@@ -1,0 +1,16 @@
+{
+  "name": "dol-life-unbound",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Degrees of Lewdity용 인생 시뮬레이션 모드 (sugarcube-2-ModLoader)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm test && npm run build",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

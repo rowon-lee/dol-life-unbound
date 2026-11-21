@@ -1,0 +1,14 @@
+{
+  "name": "dol-life-unbound",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "DoL 테스트 서버", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "npm install -g @anthropic-ai/claude-code && npm run check",
+  "customizations": {
+    "vscode": {
+      "settings": { "files.encoding": "utf8" }
+    }
+  }
+}

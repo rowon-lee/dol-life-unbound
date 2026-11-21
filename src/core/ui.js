@@ -1,0 +1,116 @@
+/* 화면. DoL의 DOM 구조에 기대지 않도록, 모드 전용 떠 있는 버튼·패널·요약 창을 따로 붙인다.
+ * P1에서 일과 슬롯 화면이 생기면 구석 UI 안으로 옮길 수 있다. */
+(function (LU) {
+  'use strict';
+  if (typeof document === 'undefined') return; // Node 테스트에서는 건너뜀
+
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  let btn, panel, overlay;
+  let open = false;
+
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  function mount() {
+    if (btn) return;
+    btn = el('button', 'lu-toggle', 'LU');
+    btn.type = 'button';
+    btn.title = 'Life Unbound';
+    btn.addEventListener('click', () => {
+      open = !open;
+      render();
+    });
+    panel = el('div', 'lu-panel');
+    overlay = el('div', 'lu-overlay');
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+    document.body.appendChild(overlay);
+    panel.addEventListener('click', onAction);
+    overlay.addEventListener('click', onAction);
+  }
+
+  function onAction(ev) {
+    const a = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-lu');
+    if (!a) return;
+    const core = LU.state.core();
+    if (a === 'eat') LU.survival.eat(30);
+    else if (a === 'settle') LU.settle.run({ day: core.day, days: 1 });
+    else if (a === 'close-summary') core.summary = null;
+    else if (a.indexOf('lang:') === 0) core.lang = a.slice(5);
+    render();
+  }
+
+  function bar(label, value) {
+    const v = Math.round(value);
+    return (
+      '<div class="lu-bar"><span>' + esc(label) + '</span><span class="lu-bar-track">' +
+      '<span class="lu-bar-fill" style="width:' + v + '%"></span></span><b>' + v + '</b></div>'
+    );
+  }
+
+  function renderPanel() {
+    const core = LU.state.core();
+    const s = LU.state.sys('survival');
+    const cur = LU.clock.current();
+    const conds = LU.conditions.all();
+    let h = '<h3>' + esc(LU.t('core.title')) + ' <small>' + esc(LU.version) + '</small></h3>';
+    if (!core.clockSource) h += '<p class="lu-warn">' + esc(LU.t('core.clockMissing')) + '</p>';
+    if (cur) h += '<p>' + esc(LU.t('core.slot')) + ': <b>' + esc(LU.t('slot.' + LU.clock.slotAt(cur.minuteOfDay))) + '</b></p>';
+    h += bar(LU.t('survival.satiety'), s.satiety);
+    h += bar(LU.t('survival.rest'), s.rest);
+    h += '<p>' + esc(LU.t('core.conditions')) + ': ';
+    h += conds.length
+      ? conds.map((c) => '<span class="lu-chip">' + esc(LU.t('cond.' + c.id)) + ' ' + Math.round(c.severity * 100) + '%</span>').join(' ')
+      : esc(LU.t('core.none'));
+    h += '</p>';
+    const focus = LU.mod.list('mind.focus');
+    if (focus.length) {
+      h += '<p class="lu-muted">' + esc(LU.t('stat.mind.focus')) + ' ×' + LU.mod.value('mind.focus', 1).toFixed(2) +
+        ' (' + focus.map((m) => esc(LU.t('cond.' + m.src.split(':')[0]))).join(', ') + ')</p>';
+    }
+    h += '<div class="lu-row">' +
+      '<button type="button" data-lu="eat">' + esc(LU.t('survival.eat')) + '</button>' +
+      '<button type="button" data-lu="settle">' + esc(LU.t('core.runSettle')) + '</button></div>';
+    h += '<div class="lu-row">' + esc(LU.t('core.language')) + ': ' +
+      LU.i18n.languages().map((l) => '<button type="button" data-lu="lang:' + l + '"' + (l === core.lang ? ' class="lu-on"' : '') + '>' + l.toUpperCase() + '</button>').join(' ') +
+      '</div>';
+    h += '<p class="lu-muted">' + esc(LU.t('core.clock')) + ': ' + esc(core.clockSource || '-') +
+      ' · ' + esc(LU.t('core.settleMs')) + ': ' + core.perf.settleMs + 'ms' +
+      ' · ' + esc(LU.t('core.saveSize')) + ': ' + (LU.state.size() / 1024).toFixed(1) + 'KB</p>';
+    if (LU.versionWarning) h += '<p class="lu-warn">' + esc(LU.versionWarning) + '</p>';
+    panel.innerHTML = h;
+  }
+
+  function renderSummary() {
+    const sum = LU.state.core().summary;
+    if (!sum) {
+      overlay.style.display = 'none';
+      return;
+    }
+    let h = '<div class="lu-card"><h3>' + esc(LU.t('core.morningSummary', { day: sum.day })) + '</h3><ul>';
+    if (sum.days > 1) h += '<li>' + esc(LU.t('core.daysPassed', { days: sum.days })) + '</li>';
+    for (const l of sum.lines) h += '<li class="lu-' + esc(l.level) + '">' + esc(LU.t(l.key, l.vars)) + '</li>';
+    h += '</ul><button type="button" data-lu="close-summary">' + esc(LU.t('core.close')) + '</button></div>';
+    overlay.innerHTML = h;
+    overlay.style.display = 'flex';
+  }
+
+  function render() {
+    try {
+      mount();
+      panel.style.display = open ? 'block' : 'none';
+      if (open) renderPanel();
+      renderSummary();
+    } catch (e) {
+      console.error('[LU] 화면 그리기 실패', e);
+    }
+  }
+
+  LU.ui = { render };
+})(globalThis.LU);

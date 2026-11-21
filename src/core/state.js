@@ -1,0 +1,96 @@
+/* 저장 데이터. 모드의 모든 상태는 State.variables.lu 하나에만 둔다.
+ *   lu.schema   스키마 버전 (마이그레이션 기준)
+ *   lu.core     시계, 난수, 언어, 요약, 기록
+ *   lu.sys.<id> 시스템별 상태
+ *   lu.conds    활성 상태(Condition) 목록
+ * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
+(function (LU) {
+  'use strict';
+  const SCHEMA = 1;
+
+  // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
+  const migrations = [
+    // { to: 2, up(lu) { ... } },
+  ];
+
+  function vars() {
+    if (typeof State === 'undefined' || !State.variables) {
+      throw new Error('[LU] SugarCube State가 아직 없습니다');
+    }
+    return State.variables;
+  }
+
+  function freshCore() {
+    return {
+      lang: 'en',
+      rng: (Date.now() ^ 0x9e3779b9) >>> 0,
+      lastStamp: null, // 마지막으로 본 게임 시각(분)
+      day: null, // 마지막으로 정산한 날짜 인덱스
+      clockSource: null,
+      summary: null, // 아직 보여주지 않은 아침 요약
+      history: [], // 최근 요약 (최대 HISTORY_MAX)
+      perf: { settleMs: 0, bytes: 0 },
+    };
+  }
+
+  function ensure() {
+    const V = vars();
+    let lu = V.lu;
+    if (!lu || typeof lu !== 'object') {
+      lu = V.lu = { schema: SCHEMA, core: freshCore(), sys: {}, conds: [] };
+    }
+    migrate(lu);
+    // 빠진 키만 채운다. 객체를 새로 만들면 다른 곳이 들고 있는 참조가 끊긴다.
+    const defaults = freshCore();
+    lu.core = lu.core || {};
+    for (const k of Object.keys(defaults)) if (lu.core[k] === undefined) lu.core[k] = defaults[k];
+    lu.sys = lu.sys || {};
+    lu.conds = lu.conds || [];
+    for (const id of Object.keys(LU.systems)) {
+      const sys = LU.systems[id];
+      if (lu.sys[id] == null && sys.init) lu.sys[id] = sys.init();
+    }
+    return lu;
+  }
+
+  function migrate(lu) {
+    if (lu.schema > SCHEMA) {
+      console.warn('[LU] 세이브가 이 모드보다 새 버전입니다', lu.schema, '>', SCHEMA);
+      return;
+    }
+    for (const m of migrations) {
+      if (lu.schema < m.to) {
+        m.up(lu);
+        lu.schema = m.to;
+      }
+    }
+    for (const id of Object.keys(LU.systems)) {
+      const sys = LU.systems[id];
+      if (sys.migrate && lu.sys && lu.sys[id]) sys.migrate(lu.sys[id], lu.schema);
+    }
+  }
+
+  LU.state = {
+    SCHEMA,
+    HISTORY_MAX: 30,
+    ensure,
+    root() {
+      return ensure();
+    },
+    core() {
+      return ensure().core;
+    },
+    sys(id) {
+      return ensure().sys[id];
+    },
+    /** 저장 크기 추정(바이트). 디버그 패널용 */
+    size() {
+      try {
+        return JSON.stringify(vars().lu || {}).length;
+      } catch (e) {
+        return -1;
+      }
+    },
+    _migrations: migrations,
+  };
+})(globalThis.LU);
