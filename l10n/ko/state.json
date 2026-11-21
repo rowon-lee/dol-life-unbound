@@ -1,5 +1,5 @@
 {
- "spentUSD": 68.758,
+ "spentUSD": 69.6771,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -259,8 +259,23 @@
    "kind": "tm",
    "requests": 29,
    "estimateUSD": 0.7246,
-   "status": "pending",
-   "created": "2026-11-21T13:24:26.373Z"
+   "status": "done",
+   "created": "2026-11-21T13:24:26.373Z",
+   "ok": 2687,
+   "failed": 47,
+   "costUSD": 0.9191,
+   "failReasons": {
+    "missing-placeholder-1": 25,
+    "missing-placeholder-3": 2,
+    "duplicate-placeholder-1": 1,
+    "missing-placeholder-6": 1,
+    "duplicate-placeholder-3": 1,
+    "unknown-placeholder-2": 1,
+    "missing-placeholder-4": 1,
+    "missing-placeholder-2": 3,
+    "html-order": 11,
+    "empty": 1
+   }
   }
  ]
 }
