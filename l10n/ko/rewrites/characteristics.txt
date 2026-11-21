@@ -1,0 +1,533 @@
+# 특성 화면(특성 버튼)의 영어 조각 문장.
+# 번역 메모리를 적용한 뒤의 글에 덧댄다(=== after). 찾는 글은 번역된 글 기준이다.
+
+=== after: Characteristics
+
+## 머리말 "You are a wolf girl." → "당신은 늑대 소녀다." (관사 a/an을 빼고 성별 뒤에 '다')
+=== find
+영혼이다
+=== replace
+영혼
+
+=== find
+<<else>>
+	a
+<</if>>
+<<if $wolfgirl gte 6 and
+=== replace
+<</if>>
+<<if $wolfgirl gte 6 and
+
+=== find
+늑대의 것 같은
+=== replace
+늑대
+
+=== find
+<<else>>
+	a<<if $player.gender is "n">>n<</if>>
+<</if>>
+<</if>>
+<<pcGender>>.
+=== replace
+<</if>>
+<</if>>
+<<if $player.gender is "f">>소녀다<<elseif $player.gender is "m">>소년이다<<else>>고아다<</if>>.
+
+## 눈 색: 원본은 JS(buildEyeDetails)가 영어 문장을 이어 붙인다. 같은 변수로 한국어 문장을 만든다.
+## 색 이름(purple 등)은 화면 사전이 한국어로 바꾼다.
+=== find
+<<print window.buildEyeDetails()>>
+=== replace
+<<print (function (map, lenses, l, r) {
+	var nm = function (k) { return typeof k === "string" && map[k] && typeof map[k] === "object" ? map[k].name : ""; };
+	var two = function (a, b, ka, kb) { return a && b && ka !== kb ? a + "{과/와} " + b : a || b; };
+	var eyes = two(nm(l), nm(r), l, r);
+	if (lenses && (lenses.right !== 0 || lenses.left !== 0)) {
+		var ln = two(nm(lenses.left), nm(lenses.right), lenses.left, lenses.right);
+		return "당신은 " + (eyes ? eyes + " 눈 위에 " : "눈에 ") + (ln ? ln + " 컬러 렌즈를" : "렌즈를") + " 끼고 있다.";
+	}
+	return eyes ? "당신의 눈은 " + eyes + "{이다/다}." : "";
+})(setup.colours.eyes_map, $makeup.eyelenses, $leftEyeColour, $rightEyeColour)>>
+
+## 피부 톤: 위젯이 "피부 톤은 ~하다." 전체를 출력한다
+=== find
+당신은 <<skintonetext>>
+=== replace
+<<skintonetext>>
+
+## "You have a vagina." → "당신에게는 질이 있다."
+=== find
+당신은
+<<if $player.penisExist>>
+	<<silently>><<penis false true>><<set _penis to _text_output>><</silently>>
+	<<a _penis>>.
+<</if>>
+<<if $player.vaginaExist>>
+	<<silently>><<pussy false true>><<set _pussy to _text_output>><</silently>>
+	<<a _pussy>>.
+<</if>>
+=== replace
+당신에게는
+<<if $player.penisExist>>
+	<<silently>><<penis false true>><<set _penis to _text_output>><</silently>>
+	<<a _penis>>{이/가} 있다.
+<</if>>
+<<if $player.vaginaExist>>
+	<<silently>><<pussy false true>><<set _pussy to _text_output>><</silently>>
+	<<a _pussy>>{이/가} 있다.
+<</if>>
+
+
+## 특성 문장 표(preText + description + postText)를 한국어 어순으로. 화면 사전은 조각만 바꿔서 어순이 깨진다.
+=== find
+preText: 'Your ',
+=== replace
+preText: '당신의 ',
+
+=== find
+postText: ' hair is short.'
+=== replace
+postText: ' 머리카락은 짧다.'
+
+=== find all
+preText: 'When left natural, your ',
+=== replace
+preText: '자연 그대로 두면, 당신의 ',
+
+=== find all
+preText: 'When left natural, your long ',
+=== replace
+preText: '자연 그대로 두면, 당신의 긴 ',
+
+=== find all
+preText: 'When left natural, your very long ',
+=== replace
+preText: '자연 그대로 두면, 당신의 아주 긴 ',
+
+=== find
+preText: 'When left natural, your extremely long ',
+=== replace
+preText: '자연 그대로 두면, 당신의 엄청나게 긴 ',
+
+=== find
+preText: 'You produce ',
+=== replace
+preText: '당신은 ',
+
+=== find
+description: '',				postText: ' no cum.'
+=== replace
+description: '',				postText: ' 정액을 전혀 만들지 못한다.'
+
+=== find
+description: 'a tiny', postText: ' amount of cum, '
+=== replace
+description: '아주 적은', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a small', postText: ' amount of cum, '
+=== replace
+description: '적은', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a limited', postText: ' amount of cum, '
+=== replace
+description: '한정된', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a decent', postText: ' amount of cum, '
+=== replace
+description: '적당한', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a large', postText: ' amount of cum, '
+=== replace
+description: '많은', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a huge', postText: ' amount of cum, '
+=== replace
+description: '엄청난', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+description: 'a prodigious', postText: ' amount of cum, '
+=== replace
+description: '어마어마한', postText: ' 양의 정액을 만들어 낸다. '
+
+=== find
+postText: ' amount of milk, ',
+=== replace
+postText: ' 양의 젖을 만들어 낸다. ',
+
+=== find
+description: 'tiny'}
+=== replace
+description: '아주 적은'}
+
+=== find
+description: 'small'}
+=== replace
+description: '적은'}
+
+=== find
+description: 'limited'}
+=== replace
+description: '한정된'}
+
+=== find
+description: 'decent'}
+=== replace
+description: '적당한'}
+
+=== find
+description: 'large'}
+=== replace
+description: '많은'}
+
+=== find
+description: 'huge'}
+=== replace
+description: '엄청난'}
+
+=== find
+description: 'prodigious'}
+=== replace
+description: '어마어마한'}
+
+=== find
+description: "but you\'ve been milked completely dry."
+=== replace
+description: "하지만 지금은 완전히 짜내져 바닥났다."
+
+=== find
+description: " but you\'ve been milked completely dry."
+=== replace
+description: "하지만 지금은 완전히 짜내져 바닥났다."
+
+=== find all
+preText: "but you\'re ",
+=== replace
+preText: "하지만 지금은 ",
+
+=== find all
+preText: "and you\'ve ",
+=== replace
+preText: "지금은 ",
+
+=== find all
+preText: "and you have ",
+=== replace
+preText: "지금은 ",
+
+=== find all
+preText: "and you\'re ",
+=== replace
+preText: "지금은 ",
+
+=== find
+description: 'almost empty. '}
+=== replace
+description: '거의 비어 있다. '}
+
+=== find
+description: ' almost empty.'}
+=== replace
+description: '거의 비어 있다.'}
+
+=== find
+description: 'running out. '}
+=== replace
+description: '떨어져 가고 있다. '}
+
+=== find
+description: ' running out.'}
+=== replace
+description: '떨어져 가고 있다.'}
+
+=== find
+description: 'running low. '}
+=== replace
+description: '얼마 남지 않았다. '}
+
+=== find
+description: ' running low.'}
+=== replace
+description: '얼마 남지 않았다.'}
+
+=== find
+description: 'about half left. '}
+=== replace
+description: '절반쯤 남아 있다. '}
+
+=== find
+description: ' about half left.'}
+=== replace
+description: '절반쯤 남아 있다.'}
+
+=== find
+description: 'plenty left. '}
+=== replace
+description: '넉넉하게 남아 있다. '}
+
+=== find
+description: ' plenty left.'}
+=== replace
+description: '넉넉하게 남아 있다.'}
+
+=== find
+description: 'almost full. '}
+=== replace
+description: '거의 가득 차 있다. '}
+
+=== find
+description: ' almost full.'}
+=== replace
+description: '거의 가득 차 있다.'}
+
+=== find
+description: 'full to the brim. '}
+=== replace
+description: '넘칠 만큼 가득 차 있다. '}
+
+=== find
+description: ' full to the brim.'}
+=== replace
+description: '넘칠 만큼 가득 차 있다.'}
+
+=== find all
+description: 'dry.',
+=== replace
+description: '말라 있다.',
+
+=== find all
+description: 'a little slick.',
+=== replace
+description: '살짝 미끈하다.',
+
+=== find all
+description: 'slick.',
+=== replace
+description: '미끈하다.',
+
+=== find all
+description: 'moist.',
+=== replace
+description: '촉촉하다.',
+
+=== find all
+description: 'wet.',
+=== replace
+description: '젖어 있다.',
+
+=== find all
+description: 'dripping.',
+=== replace
+description: '흥건하게 젖어 있다.',
+
+=== find
+description: 'drenched.',
+=== replace
+description: '흠뻑 젖어 있다.',
+
+=== find
+description: 'well-lubricated.',
+=== replace
+description: '충분히 매끄럽다.',
+
+=== find
+postText: ' Insertions will be difficult.'
+=== replace
+postText: ' 삽입하기 어려울 것이다.'
+
+=== find
+postText: ' Insertions will be difficult for all but the smallest penises.'
+=== replace
+postText: ' 아주 작은 음경이 아니면 삽입하기 어려울 것이다.'
+
+=== find
+postText: ' Most penises will have a hard time penetrating.'
+=== replace
+postText: ' 대부분의 음경은 들어가기 힘들 것이다.'
+
+=== find
+postText: ' Some penises will be able to penetrate without difficulty.'
+=== replace
+postText: ' 어떤 음경은 어렵지 않게 들어갈 수 있을 것이다.'
+
+=== find
+postText: ' Most penises will have an easy time sliding in.'
+=== replace
+postText: ' 대부분의 음경이 쉽게 미끄러져 들어갈 것이다.'
+
+=== find
+postText: ' All but the largest penises will have an easy time sliding in.'
+=== replace
+postText: ' 아주 큰 음경이 아니면 쉽게 미끄러져 들어갈 것이다.'
+
+=== find
+postText: ' Even the largest penises will have an easy time sliding in.'
+=== replace
+postText: ' 아주 큰 음경도 쉽게 미끄러져 들어갈 것이다.'
+
+=== find
+preText: 'Your vagina is ',
+=== replace
+preText: '당신의 질은 ',
+
+=== find
+preText: 'Your penis is ',
+=== replace
+preText: '당신의 음경은 ',
+
+=== find
+preText: 'Your ass is ',
+=== replace
+preText: '당신의 항문은 ',
+
+=== find
+" Insertions may be difficult."
+=== replace
+" 삽입이 어려울 수도 있다."
+
+=== find
+" It shouldn\'t have much trouble sliding into places, even at your size."
+=== replace
+" 그 크기에도 어디든 큰 어려움 없이 미끄러져 들어갈 것이다."
+
+=== find
+preText: 'Your overall school performance is ',
+=== replace
+preText: '당신의 전반적인 학업 성적은 ',
+
+=== find
+description: 'appalling.'}
+=== replace
+description: '최악이다.'}
+
+=== find
+description: 'awful.'}
+=== replace
+description: '매우 나쁘다.'}
+
+=== find
+description: 'bad.'}
+=== replace
+description: '나쁘다.'}
+
+=== find
+description: 'okay.'}
+=== replace
+description: '괜찮다.'}
+
+=== find
+description: 'good.'}
+=== replace
+description: '좋다.'}
+
+=== find
+description: 'excellent.'}
+=== replace
+description: '훌륭하다.'}
+
+=== find
+description: 'exemplary.'}
+=== replace
+description: '모범적이다.'}
+
+
+=== after: Widgets Text
+
+## <<a 낱말>>: 영어 관사(a/an)를 붙이는 위젯. 한국어에는 관사가 없다.
+=== find
+<<set _text_output to "a " + _args[0]>>
+=== replace
+<<set _text_output to _args[0]>>
+
+## "You have a light skin colour." → "당신은 피부색이 밝은 편이다." (앞의 '당신은'은 번역문에 있다)
+=== find
+<<widget "skincolourtext">>
+	<<switch Skin.color.natural>>
+		<<case "light" "rlight" "ylight" "glight" "blight">>
+			밝은
+		<<case "medium" "rmedium" "ymedium" "gmedium" "bmedium">>
+			중간 톤의
+		<<case "dark" "rdark" "ydark" "gdark" "bdark">>
+			어둡고
+		<<case "gyaru" "rgyaru" "ygyaru" "ggyaru" "bgyaru">>
+			<<set _textOverride to true>>
+	<</switch>>
+	<<if _textOverride is true>>
+		<<if Skin.color.tan gte 66>>
+			어둡고
+		<<elseif Skin.color.tan gte 33>>
+			중간 톤의
+		<<else>>
+			밝은
+		<</if>>
+		피부색.
+	<<elseif Skin.color.tan gte 80>> 짙게 그을린 피부색.
+	<<elseif Skin.color.tan gte 60>> 적당히 그을린 피부색.
+	<<elseif Skin.color.tan gte 30>> 그을린 피부색.
+	<<elseif Skin.color.tan gte 10>> 살짝 그을린 피부색.
+	<<else>> 피부색.
+	<</if>>
+<</widget>>
+=== replace
+<<widget "skincolourtext">><<silently>>
+	<<set _skinColourKo to "">>
+	<<set _skinTanKo to "">>
+	<<switch Skin.color.natural>>
+		<<case "light" "rlight" "ylight" "glight" "blight">><<set _skinColourKo to "밝은 편">>
+		<<case "medium" "rmedium" "ymedium" "gmedium" "bmedium">><<set _skinColourKo to "중간 톤">>
+		<<case "dark" "rdark" "ydark" "gdark" "bdark">><<set _skinColourKo to "어두운 편">>
+		<<case "gyaru" "rgyaru" "ygyaru" "ggyaru" "bgyaru">><<set _textOverride to true>>
+	<</switch>>
+	<<if _textOverride is true>>
+		<<if Skin.color.tan gte 66>><<set _skinColourKo to "어두운 편">>
+		<<elseif Skin.color.tan gte 33>><<set _skinColourKo to "중간 톤">>
+		<<else>><<set _skinColourKo to "밝은 편">>
+		<</if>>
+	<<elseif Skin.color.tan gte 80>><<set _skinTanKo to "짙게 그을렸다">>
+	<<elseif Skin.color.tan gte 60>><<set _skinTanKo to "적당히 그을렸다">>
+	<<elseif Skin.color.tan gte 30>><<set _skinTanKo to "그을렸다">>
+	<<elseif Skin.color.tan gte 10>><<set _skinTanKo to "살짝 그을렸다">>
+	<</if>>
+<</silently>><<print "피부색이 " + _skinColourKo + (_skinTanKo ? "이고, " + _skinTanKo + "." : "이다.")>><</widget>>
+
+## "You have a neutral skin tone." → "피부 톤은 중립적이다."
+=== find
+<<widget "skintonetext">>
+	<<switch Skin.color.natural>>
+		<<case "light" "medium" "dark" "gyaru">>
+			중립적인
+		<<case "rlight" "rmedium" "rdark" "rgyaru">>
+			따뜻한
+		<<case "ylight" "ymedium" "ydark" "ygyaru">>
+			올리브빛
+		<<case "glight" "gmedium" "gdark" "ggyaru">>
+			황금빛
+		<<case "blight" "bmedium" "bdark" "bgyaru">>
+			차가운
+	<</switch>>
+	피부 톤.
+<</widget>>
+=== replace
+<<widget "skintonetext">><<silently>>
+	<<set _skinToneKo to "">>
+	<<switch Skin.color.natural>>
+		<<case "light" "medium" "dark" "gyaru">><<set _skinToneKo to "중립적이다">>
+		<<case "rlight" "rmedium" "rdark" "rgyaru">><<set _skinToneKo to "따뜻한 느낌이다">>
+		<<case "ylight" "ymedium" "ydark" "ygyaru">><<set _skinToneKo to "올리브빛이다">>
+		<<case "glight" "gmedium" "gdark" "ggyaru">><<set _skinToneKo to "황금빛이다">>
+		<<case "blight" "bmedium" "bdark" "bgyaru">><<set _skinToneKo to "차가운 느낌이다">>
+	<</switch>>
+<</silently>><<if _skinToneKo>><<print "피부 톤은 " + _skinToneKo + ".">><</if>><</widget>>
+
+=== after: Widgets
+
+## 앞머리 문장은 머리카락 문장("~내려오며, ") 뒤에 붙는다. 번역문의 '그리고'를 뺀다.
+=== find all
+그리고 당신의 <<print $_fringe>>
+=== replace
+당신의 <<print $_fringe>>

@@ -27,9 +27,12 @@ export function translatePassages(index, tm, rewrites = new Map()) {
   for (const p of index.passages) {
     stats.unitsTotal += p.units.length;
     const original = () => p.pieces.map((x) => x.s).join('');
+    const patches = rewrites.get(p.name) || [];
+    const whole = patches.filter((x) => !x.after);
+    const after = patches.filter((x) => x.after);
     // 문장 틀을 코드 패치로 바꾸는 패시지 (옷차림 설명 등). 못 찾는 패치가 있으면 보통 번역으로 돌아간다.
-    if (rewrites.has(p.name)) {
-      const r = applyRewrites(original(), rewrites.get(p.name));
+    if (whole.length) {
+      const r = applyRewrites(original(), whole);
       if (!r.missed.length) {
         stats.rewritten++;
         stats.passages++;
@@ -67,6 +70,15 @@ export function translatePassages(index, tm, rewrites = new Map()) {
       if (ps.changed) {
         stats.possessed += ps.changed;
         text = ps.text;
+      }
+    }
+    // 번역한 뒤에 덧대는 패치 (특성 화면처럼 큰 패시지의 일부 문장 틀)
+    if (after.length) {
+      const r = applyRewrites(text ?? original(), after);
+      if (r.missed.length) stats.rewriteMissed[p.name] = r.missed.length;
+      else {
+        stats.rewritten++;
+        text = r.text;
       }
     }
     if (text != null) entries.push({ name: p.name, tags: p.tags, text });

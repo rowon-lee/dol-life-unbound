@@ -32,5 +32,19 @@
  "It's unseasonably frigid.": ["철에 맞지 않게 혹독하게 춥다.", "text"],
  "It's unseasonably cold.": ["철에 맞지 않게 춥다.", "text"],
  "It's unseasonably warm.": ["철에 맞지 않게 따뜻하다.", "text"],
- "It's unseasonably hot.": ["철에 맞지 않게 덥다.", "text"]
+ "It's unseasonably hot.": ["철에 맞지 않게 덥다.", "text"],
+ "You are malnourished.": ["당신은 영양실조 상태다.", "text"],
+ "You are emaciated.": ["당신은 몹시 수척하다.", "text"],
+ "Your body is squishy.": ["당신의 몸은 말랑말랑하다.", "text"],
+ "Your body is skinny.": ["당신의 몸은 깡말랐다.", "text"],
+ "Your body is soft and supple.": ["당신의 몸은 부드럽고 유연하다.", "text"],
+ "Your body is lithe and slender.": ["당신의 몸은 날렵하고 가늘다.", "text"],
+ "Your body is well built.": ["당신의 몸은 체격이 좋다.", "text"],
+ "Your body is slim.": ["당신의 몸은 날씬하다.", "text"],
+ "Your body is sturdy and athletic.": ["당신의 몸은 튼튼하고 잘 단련되어 있다.", "text"],
+ "Your body is slim and athletic.": ["당신의 몸은 날씬하고 잘 단련되어 있다.", "text"],
+ "Your body is robust and firm.": ["당신의 몸은 건장하고 단단하다.", "text"],
+ "Your body is toned and firm.": ["당신의 몸은 근육이 잘 잡혀 있고 단단하다.", "text"],
+ "Your body is robust and powerful.": ["당신의 몸은 건장하고 힘이 넘친다.", "text"],
+ "Your body is toned and powerful.": ["당신의 몸은 근육이 잘 잡혀 있고 힘이 넘친다.", "text"]
 }

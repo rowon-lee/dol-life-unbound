@@ -2,19 +2,22 @@
 // 이런 패시지는 l10n/ko/rewrites/*.txt의 코드 패치(찾기 → 바꾸기)로 한국어 문장 틀을 만든다.
 // 패치가 있는 패시지는 번역 메모리를 쓰지 않고 패치만 적용한다(패시지 안 글자를 모두 패치가 맡는다).
 // 원본 게임 버전이 달라 찾는 글이 하나라도 없으면 그 패시지는 원문 그대로 둔다.
+// '=== after: 패시지' 아래 패치는 번역 메모리를 적용한 뒤의 글에 덧댄다(큰 패시지의 일부만 고칠 때).
+// 이때 찾는 글은 번역된 글 기준이고, 하나라도 못 찾으면 덧대기만 건너뛴다(번역은 그대로).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** 패치 파일 글 → [{ passage, find, all, replace }] */
+/** 패치 파일 글 → [{ passage, after, find, all, replace }] */
 export function parseRewrites(src) {
   const out = [];
   let passage = null;
+  let after = false;
   let cur = null;
   let mode = null;
   let buf = [];
   const end = () => {
     const s = buf.join('\n').replace(/^\n+|\n+$/g, '');
-    if (mode === 'find') cur = { passage, find: s, all: cur?.allNext ?? false, replace: null };
+    if (mode === 'find') cur = { passage, after, find: s, all: cur?.allNext ?? false, replace: null };
     else if (mode === 'replace' && cur) {
       cur.replace = s;
       out.push(cur);
@@ -23,11 +26,12 @@ export function parseRewrites(src) {
     buf = [];
   };
   for (const line of src.split('\n')) {
-    const m = line.match(/^=== (passage: (.+)|find all|find|replace)\s*$/);
+    const m = line.match(/^=== ((passage|after): (.+)|find all|find|replace)\s*$/);
     if (m) {
       end();
-      if (m[2]) {
-        passage = m[2].trim();
+      if (m[3]) {
+        passage = m[3].trim();
+        after = m[2] === 'after';
         mode = null;
       } else if (m[1] === 'replace') mode = 'replace';
       else {
@@ -36,7 +40,7 @@ export function parseRewrites(src) {
       }
       continue;
     }
-    if (mode === null && /^#/.test(line)) continue;
+    if ((mode === null && /^#/.test(line)) || /^## /.test(line)) continue; // '## '는 패치 사이 어디서나 주석
     if (mode) buf.push(line);
   }
   end();
