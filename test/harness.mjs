@@ -25,7 +25,7 @@ export function at(days, hh, mm = 0) {
   return { days, time: hh * 60 + mm };
 }
 
-/** DoL 0.5.13.8 방식: $startDate(서기 1년부터의 초) + $timeStamp(시작일부터의 초).
+/** DoL 0.5.12.13·0.5.13.8 방식: $startDate(서기 1년부터의 초) + $timeStamp(시작일부터의 초).
  *  시작일은 게임 기본값과 같은 2022-09-04 07:00 근처의 자정 정렬 값으로 흉내낸다. */
 export const START = 86400 * 738400 + 25200; // 아무 날 07:00 (= 자정 + 25200초)
 export function dol(hoursSinceStart, sleepStat) {

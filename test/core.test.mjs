@@ -96,7 +96,7 @@ test('timeStamp(초)가 있으면 그것을 우선 쓴다', () => {
   assert.equal(g.dayIndex, 1);
 });
 
-test('DoL 0.5.13.8: $startDate + $timeStamp 로 시각과 하루 경계를 읽는다', () => {
+test('DoL 시각: $startDate + $timeStamp 로 시각과 하루 경계를 읽는다', () => {
   const { LU } = loadMod();
   assert.equal(START % 86400, 25200); // 테스트 값 자체 확인: 07:00
   const g = LU.clock.readGame(dol(0));
@@ -107,7 +107,7 @@ test('DoL 0.5.13.8: $startDate + $timeStamp 로 시각과 하루 경계를 읽�
   assert.equal(g2.dayIndex, g.dayIndex + 1);
 });
 
-test('DoL 0.5.13.8: 자정을 넘기면 정산이 돈다', () => {
+test('DoL 시각: 자정을 넘기면 정산이 돈다', () => {
   const { LU } = loadMod();
   LU.clock.tick(dol(0, 0)); // 07:00
   assert.equal(LU.clock.tick(dol(16, 0)).days, 0); // 23:00

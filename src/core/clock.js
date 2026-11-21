@@ -4,13 +4,13 @@
  *
  * DoL 내부 변수 이름은 버전마다 다를 수 있어서 어댑터가 여러 후보를 시도한다.
  * 어떤 후보를 썼는지는 디버그 패널의 "시간 출처"에 표시된다.
- * 0.5.13.8 원본 소스에서 정확한 변수/위젯을 확인하면 여기만 고치면 된다. */
+ * 원본 버전이 바뀌어 변수 이름이 달라지면 여기만 고치면 된다. */
 (function (LU) {
   'use strict';
 
   /** DoL 상태에서 시각을 읽는다. 못 찾으면 null
    *
-   * DoL 0.5.13.8 (user script의 Time 객체로 확인):
+   * DoL 0.5.12.13 (기준) · 0.5.13.8 공통 (user script의 Time 객체로 확인):
    *   $startDate  게임 시작 시각. 서기 1년 1월 1일 0시부터의 초 (기본 2022-09-04 07:00)
    *   $timeStamp  $startDate부터 지난 초
    *   $sleepStat  지금까지 잔 시간의 누계 (<<sleephour>>가 한 시간마다 1씩 올림)
@@ -20,9 +20,10 @@
     if (!V) return null;
     const num = (x) => typeof x === 'number' && isFinite(x);
     const sleepHours = num(V.sleepStat) ? V.sleepStat : null;
-    // 원본 피로 0~1 ($tiredness / C.tiredness.max, 0.5.13.8 기준 최대 2000)
-    const C = typeof globalThis.C === 'object' && globalThis.C ? globalThis.C : null;
-    const fatigueMax = (C && C.tiredness && C.tiredness.max) || 2000;
+    // 원본 피로 0~1 ($tiredness / C.tiredness.max, 두 버전 모두 최대 2000)
+    // C는 원본의 전역 상수 객체(전역 const라 globalThis에 없을 수 있음)
+    const consts = typeof C === 'object' && C ? C : null;
+    const fatigueMax = (consts && consts.tiredness && consts.tiredness.max) || 2000;
     const fatigue = num(V.tiredness) ? Math.max(0, Math.min(1, V.tiredness / fatigueMax)) : null;
     let abs = null; // 초
     let source = null;

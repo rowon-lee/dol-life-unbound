@@ -1,6 +1,7 @@
 # dol-life-unbound — Claude Code 작업 규칙
 
-Degrees of Lewdity(DoL) **0.5.13.8 영문판** 위에 올리는 인생 시뮬레이션 모드다.
+Degrees of Lewdity(DoL) **0.5.12.13 영문판** 위에 올리는 인생 시뮬레이션 모드다.
+기준 빌드는 `DoL-ModLoader-2.101.1` (안의 게임이 0.5.12.13). 2026-11-21 사용자가 0.5.13.8 대신 이 빌드로 정함.
 sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한다.
 설계 문서: https://claude.ai/artifact/BBpm2VD9Ewx5pD4iv82bWd
 
@@ -37,10 +38,10 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 9. 원본 패시지를 패치할 때는 영어 문장이 아니라 위젯 호출·변수명 같은 코드 부분을 기준으로 잡는다(번역 모드와 충돌 방지).
 10. 새 로직에는 `test/`에 테스트를 추가한다.
 
-## DoL 0.5.13.8 원본에서 확인한 것 (2026-11-21, 순정 HTML 분석 + 헤드리스 플레이)
+## DoL 원본에서 확인한 것 (2026-11-21, 0.5.13.8 순정 HTML 분석 + 0.5.12.13 ModLoader 빌드 헤드리스 플레이, 두 버전 동일)
 - 시각: `$startDate`(서기 1년 0시부터의 초, 기본 2022-09-04 07:00) + `$timeStamp`(시작일부터의 초). JS에서는 `Time.hour`, `Time.minute`, `Time.days`, `Time.pass(초)`.
 - 수면: `<<sleephour>>`가 한 시간 잘 때마다 `$sleepStat`(누계)과 `$sleepHoursTotal`(이번 잠)을 1씩 올린다. 코어는 `$sleepStat` 증가분을 잠으로 친다.
-- 게임 버전: user script의 `StartConfig.version` = "0.5.13.8".
+- 게임 버전: user script의 `StartConfig.version` (기준 "0.5.12.13"). 다르면 패널에 경고만 띄운다.
 - 피로: 원본 `$tiredness`(0 ~ `C.tiredness.max` = 2000)를 그대로 쓴다. 모드 전용 휴식 수치는 없다(스키마 2에서 제거).
 - **시간·수면은 원본 그대로 둔다.** 모드는 원본 시각을 바꾸거나 고정 일과 슬롯을 만들지 않는다. 행동마다 원본이 흘린 시간만 읽는다.
 - 원본 소스를 보려면: 게임 HTML의 `<script id="twine-user-script">`(JS)와 `<tw-passagedata>`(패시지)를 뽑아서 읽는다. 원본 파일은 커밋하지 않는다.
