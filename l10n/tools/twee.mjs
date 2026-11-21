@@ -629,6 +629,9 @@ export function normalizeParticles(ko) {
   return ko
     .replace(/^\s*\(link\)\s*/, '') // 입력의 (link) 표시를 그대로 따라 쓴 경우
     .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(이|을|은|과|으로|아)\((가|를|는|와|로|야)\)/g, (m, ph, a, b) => `${ph}{${a}/${b}}`) // 을(를) 형태
+    .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(가|를|는|와|로|야)\((이|을|은|과|으로|아)\)/g, (m, ph, b, a) => `${ph}{${a}/${b}}`) // 와(과) 형태
+    .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)\(으\)로/g, (m, ph) => `${ph}{으로/로}`) // (으)로
+    .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)\(이\)([가-힣]+)/g, (m, ph, b) => `${ph}{이${b}/${b}}`) // (이)라고
     .replace(PARTICLE_RE, (m, ph, p) => ph + PARTICLE_FORMS.get(p));
 }
 

@@ -9,7 +9,7 @@ import { parseRewrites, applyRewrites } from '../l10n/tools/rewrites.mjs';
 import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
 import { planRequests, usageCost, unitHash, userMessage, indexGame } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
-import { modFiles } from '../l10n/tools/build-ko.mjs';
+import { modFiles, translatePassages } from '../l10n/tools/build-ko.mjs';
 import { parseGameHtml } from '../l10n/tools/game.mjs';
 import { compareData } from '../l10n/tools/compare.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -241,6 +241,9 @@ test('자리표시 뒤 조사 한쪽만 쓴 것 고치기', () => {
   assert.equal(normalizeParticles('⟦3⟧을(를) 본다'), '⟦3⟧{을/를} 본다');
   assert.equal(normalizeParticles('⟦1⟧로, 간다'), '⟦1⟧{으로/로}, 간다');
   assert.equal(normalizeParticles('⟦1⟧가방'), '⟦1⟧가방'); // 낱말의 일부는 그대로
+  assert.equal(normalizeParticles('⟦1⟧와(과) ⟦2⟧'), '⟦1⟧{과/와} ⟦2⟧');
+  assert.equal(normalizeParticles('⟦1⟧(으)로 간다'), '⟦1⟧{으로/로} 간다');
+  assert.equal(normalizeParticles('⟦1⟧(이)라고 한다'), '⟦1⟧{이라고/라고} 한다');
   assert.equal(normalizeParticles('⟦1⟧{이/가} 온다'), '⟦1⟧{이/가} 온다');
   assert.equal(normalizeParticles('(link) 시선을 피한다'), '시선을 피한다');
 });
@@ -417,6 +420,31 @@ test('문장 틀 코드 패치', () => {
   const r = applyRewrites('<<set _w to "Hi">> "only"', ps);
   assert.equal(r.text, '<<set _w to "Hi">> "only"');
   assert.equal(r.missed.length, 1);
+});
+
+test('번역 뒤에 덧대는 패치 (=== after)', () => {
+  const ps = parseRewrites(`=== after: P
+## 패치 사이 주석
+=== find
+a<<if $n>>n<</if>> <<pcGender>>.
+=== replace
+<<pcGender>>다.
+`);
+  assert.equal(ps.length, 1);
+  assert.equal(ps[0].after, true);
+  assert.equal(ps[0].replace, '<<pcGender>>다.'); // 주석은 들어가지 않는다
+  const idx = indexGame({ passages: [{ name: 'P', tags: '', text: 'You are\na<<if $n>>n<</if>> <<pcGender>>.' }] });
+  const p = idx.passages[0];
+  const tm = new Map(p.list.map((u) => [u.hash, '당신은']));
+  const rw = new Map([['P', ps]]);
+  const { entries, stats } = translatePassages(idx, tm, rw);
+  assert.equal(entries[0].text, '당신은\n<<pcGender>>다.');
+  assert.equal(stats.rewritten, 1);
+  // 못 찾으면 덧대기만 건너뛰고 번역은 그대로
+  const miss = new Map([['P', parseRewrites('=== after: P\n=== find\nnope\n=== replace\nx\n')]]);
+  const r2 = translatePassages(idx, tm, miss);
+  assert.equal(r2.entries[0].text, '당신은\na<<if $n>>n<</if>> <<pcGender>>.');
+  assert.equal(r2.stats.rewriteMissed.P, 1);
 });
 
 test('링크 라벨이 든 문자열, 역슬래시 태그, 식으로 된 링크 라벨', () => {
