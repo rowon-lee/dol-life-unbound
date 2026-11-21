@@ -29,6 +29,10 @@
   "remainder-2026-11-21": {
    "step": 2,
    "status": "done"
+  },
+  "remainder2-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -312,6 +316,17 @@
    "failed": 0,
    "costUSD": 0.0275,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_015QNmDhoXvxCAG62NxscGBt",
+   "job": "remainder2-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0027,
+   "status": "pending",
+   "created": "2026-11-21T16:25:16.132Z"
   }
  ]
 }
