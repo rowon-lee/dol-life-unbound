@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles } from '../l10n/tools/twee.mjs';
-import { patchPronouns } from '../l10n/tools/pronouns.mjs';
+import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles, literalSafe } from '../l10n/tools/twee.mjs';
+import { patchPronouns, patchPossessed } from '../l10n/tools/pronouns.mjs';
+import { parseRewrites, applyRewrites } from '../l10n/tools/rewrites.mjs';
 import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
-import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/plan.mjs';
+import { planRequests, usageCost, unitHash, userMessage, indexGame } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
 import { parseGameHtml } from '../l10n/tools/game.mjs';
@@ -321,4 +322,83 @@ test('skip으로 빠진 화면 글자 다시 보기 목록', () => {
     SAVES: ['저장', 'ui'],
   };
   assert.deepEqual(retrySkipList(strings, new Set(['Bedroom'])).map((x) => x.s), ['chair', 'tube top', 'green']);
+});
+
+const join0 = (pieces) => pieces.map((p) => p.s).join('');
+const translateWith = (src, fn) => {
+  const pieces = tokenize(src, W);
+  const us = makeUnits(pieces);
+  const tr = new Map();
+  us.forEach((u, n) => {
+    const ko = fn(u);
+    if (ko != null) tr.set(n, ko);
+  });
+  return { us, ...applyTranslations(pieces, us, tr) };
+};
+
+test('매크로 문자열 안의 문장도 번역 단위로', () => {
+  const src = `<<set $_text_output to "<<possessedWord 'You' 'red'>> are completely naked!">>\n<<add_link "Travel<br>">>`;
+  const pieces = tokenize(src, W);
+  assert.equal(join0(pieces), src);
+  const us = makeUnits(pieces);
+  assert.deepEqual(us.map((u) => u.src), ["⟦1|possessedWord You red⟧ are completely naked!", 'Travel']);
+  assert.ok(us.every((u) => u.lit));
+  const r = translateWith(src, (u) => (u.src === 'Travel' ? '이동' : '⟦1⟧{은/는} "완전히" 알몸이다!'));
+  assert.equal(r.text, `<<set $_text_output to "<<possessedWord 'You' 'red'>>{은/는} “완전히” 알몸이다!">>\n<<add_link "이동<br>">>`);
+  // + 로 이어 붙이는 조각은 문장이 아니다
+  assert.equal(units(`<<set _w to "<<possessedWord 'You'>> are " + (_t ? "x" : "")>>`).length, 0);
+  // 조건 안 문자열은 그대로
+  assert.equal(units(`<<if _x is "<span>Hi there</span>">>`).length, 0);
+  assert.equal(literalSafe(`그가 "가자" 했다 '응' \\`), '그가 “가자” 했다 ’응’ ');
+});
+
+test('이어 붙인 식은 번역 어순대로 다시 만든다', () => {
+  const src = `<<set _mouth["Grab " + $_target.pronouns.his + " " + _penis] to "grab">>`;
+  const us = units(src);
+  assert.equal(us.length, 1);
+  assert.equal(us[0].src, 'Grab ⟦1|pronouns.his⟧ ⟦2|penis⟧');
+  assert.ok(us[0].ph[0].drop && !us[0].ph[1].drop);
+  const r = translateWith(src, () => '⟦2⟧{을/를} "꽉" 잡는다');
+  assert.equal(r.applied, 1);
+  assert.equal(r.text, `<<set _mouth["" + _penis + "{을/를} “꽉” 잡는다"] to "grab">>`);
+  // 왼쪽 값 + 문자열, 끝의 빈 문자열
+  const r2 = translateWith(`<<set _m["Ask "+_pron+""] to "ask">><<set _t to _name + " smiles at you.">>`, (u) =>
+    u.src.startsWith('Ask') ? '물어본다' : '⟦1⟧{이/가} 당신에게 웃는다.',
+  );
+  assert.equal(r2.text, `<<set _m["물어본다"] to "ask">><<set _t to "" + _name + "{이/가} 당신에게 웃는다.">>`);
+  // 이름·키·클래스를 만드는 식은 그대로
+  for (const s of [`<<set _x to $_loc + "Fall">>`, `<<set _cls to "bold " + _c + " tooltip">>`, `<<set _a to "img/" + _x + ".png">>`, `<<if _x is "Grab " + _y>>`, `<<set _n to _d + " year" + (_d isnot 1 ? "s" : "")>>`])
+    assert.equal(units(s).length, 0, s);
+  // 패시지 이름을 만드는 식
+  const idx = indexGame({ passages: [{ name: 'Tutorial man', tags: '', text: 'x' }, { name: 'A', tags: '', text: '<<set _p to "Tutorial " + _x>><<set _q to "Hold the " + _x>>' }] });
+  assert.deepEqual(idx.passages[1].list.map((u) => u.src), ['Hold the ⟦1|x⟧']);
+  assert.ok(userMessage(planRequests(idx)[0], []).includes('(pieces) Hold the'));
+});
+
+test('possessedWord 인자를 한국어로', () => {
+  const r = patchPossessed(`<<possessedWord 'You' 'red'>>{은/는} <<possessedWord "you're">> <<possessedWord 'your'>> <<possessedWord _x>>`);
+  assert.equal(r.text, `<<possessedWord '당신' 'red'>>{은/는} <<possessedWord '당신'>> <<possessedWord '당신의'>> <<possessedWord _x>>`);
+  assert.equal(r.changed, 3);
+});
+
+test('문장 틀 코드 패치', () => {
+  const ps = parseRewrites(`# 설명
+=== passage: Caption
+=== find
+<<set _w to "You are ">>
+=== replace
+<<set _w to "당신은 ">>
+=== find all
+"only"
+=== replace
+"만"
+`);
+  assert.equal(ps.length, 2);
+  assert.deepEqual([ps[0].passage, ps[0].all, ps[1].all], ['Caption', false, true]);
+  const src = `\t<<set   _w to "You are ">>\n"only" "only" $x`;
+  assert.equal(applyRewrites(src, ps).text, `\t<<set _w to "당신은 ">>\n"만" "만" $x`);
+  // 못 찾으면 원문 그대로
+  const r = applyRewrites('<<set _w to "Hi">> "only"', ps);
+  assert.equal(r.text, '<<set _w to "Hi">> "only"');
+  assert.equal(r.missed.length, 1);
 });

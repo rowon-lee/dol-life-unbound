@@ -149,7 +149,7 @@ export function runtimeDict(strings, overrides = {}) {
   const terms = [];
   // 한국어 문장 속 낱말 바꾸기에서 뺄 흔한 영어 낱말 (영어 이름의 일부일 때 오역 방지)
   const STOP = new Set(('the and you your for with not are was were his her him hers she they them their it its one all off on in out up down yes no none some any ' +
-    'man woman can could will would should may might must has have had but nor yet too very more most less long new old under over into onto from than then ' +
+    'can could will would should may might must has have had but nor yet too very more most less long new old under over into onto from than then ' +
     'this that these those what when where who why how here there just only also back away again still even ever never now soon').split(' '));
   for (const [en, v] of Object.entries(strings)) {
     const [ko, kind] = v;

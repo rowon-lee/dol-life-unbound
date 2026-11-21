@@ -44,15 +44,22 @@ export function usageCost(model, u) {
  */
 export function indexGame(game) {
   const widgets = collectWidgets(game.passages);
+  const names = game.passages.map((p) => p.name);
   const passages = [];
   const byHash = new Map();
   for (const p of game.passages) {
     const pieces = tokenize(p.text, widgets);
+    // 패시지 이름을 만드는 식("Tutorial " + _x)은 번역하면 이동이 깨진다
+    for (const pc of pieces) {
+      if (pc.t !== 'concat') continue;
+      const head = pc.ops[0].type === 'lit' ? pc.ops[0].s.slice(1, -1).trim() : '';
+      if (head.length >= 3 && names.some((n) => n.startsWith(head))) Object.assign(pc, { t: 'code', k: 'struct' });
+    }
     const units = makeUnits(pieces);
     const list = units.map((u) => {
       const hash = unitHash(u);
       if (!byHash.has(hash)) byHash.set(hash, u);
-      return { hash, src: u.src, label: !!u.label };
+      return u.concat ? { hash, src: u.src, label: false, concat: true } : { hash, src: u.src, label: !!u.label };
     });
     passages.push({ name: p.name, tags: p.tags, pieces, units, list });
   }
@@ -132,6 +139,8 @@ Each request holds numbered text units from one or more game passages, in readin
 
 Units marked (link) are clickable choices or buttons.
 
+Units marked (pieces) are built by game code from text pieces and values: often combat action choices ("Grab ⟦1|pronouns.his⟧ ⟦2|penis⟧" → "⟦2⟧{을/를} 잡는다"), parts of the clothing or character descriptions, or short phrases that are joined to other text ("the ⟦1|description⟧" → "⟦1⟧", "and ⟦1|fullDescription⟧" → "그리고 ⟦1⟧"). Translate them as short Korean phrases in the same style as links. Values with pronoun hints (pronouns.his, _pron) can be dropped.
+
 ## Placeholders
 Game code has been replaced by placeholders like ⟦3|he⟧. The part after | is only a hint showing what the code is; the number is what matters.
 - Keep every placeholder exactly once, written as ⟦n⟧ or ⟦n|hint⟧. Never translate, change or invent placeholders.
@@ -192,7 +201,7 @@ export function userMessage(req, glossary) {
   req.groups.forEach((g, k) => {
     const end = k + 1 < req.groups.length ? req.groups[k + 1].from : req.items.length;
     s += `### Passage: ${g.name}\n`;
-    for (const it of req.items.slice(g.from, end)) s += `[${it.i}]${it.label ? ' (link)' : ''} ${it.src}\n`;
+    for (const it of req.items.slice(g.from, end)) s += `[${it.i}]${it.label ? ' (link)' : it.concat ? ' (pieces)' : ''} ${it.src}\n`;
     s += '\n';
   });
   return s;

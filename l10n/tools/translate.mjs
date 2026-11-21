@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { loadGame } from './game.mjs';
-import { checkTranslation } from './twee.mjs';
+import { checkTranslation, literalSafe } from './twee.mjs';
 import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
 import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
 import { collectStrings, stringsRequests, stringKey, checkString, retrySkipList, RETRY_NOTE, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
@@ -240,7 +240,8 @@ export function handleResult(kind, req, result, byHash) {
       continue;
     }
     const unit = byHash.get(h);
-    const why = unit ? checkTranslation(unit, ko) : 'unknown-unit';
+    // 코드 문자열 안 문장은 넣을 때 따옴표를 바꾸므로 검사도 바꾼 글로 한다
+    const why = unit ? checkTranslation(unit, unit.lit || unit.concat ? literalSafe(ko) : ko) : 'unknown-unit';
     if (why) out.fail.push([h, why]);
     else out.ok.push([h, ko]);
   }

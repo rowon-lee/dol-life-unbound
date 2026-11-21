@@ -150,6 +150,14 @@ export function tokenize(src, widgets = new Set()) {
         i = stop;
         continue;
       }
+      // 매크로 인자 안의 문장 문자열("<<possessedWord 'You'>> are naked!" 등)은 안쪽도 나눠서 번역한다
+      const nested = splitMacroLiterals(m, name, widgets);
+      if (nested) {
+        flush();
+        out.push(...nested);
+        i = end;
+        continue;
+      }
       if (LINK_MACROS.has(name)) {
         // <<link "라벨" ...>> / <<link [[라벨|대상]]>>
         const head = m.match(/^<<\s*[\w-]+\s+/);
@@ -242,6 +250,181 @@ export function tokenize(src, widgets = new Set()) {
   return out;
 }
 
+/** 안쪽 문자열을 나누지 않는 매크로 (조건·반복·JS 코드) */
+const NO_NESTED = new Set('if elseif case switch for run script widget silently nobr capture'.split(' '));
+const MARKUP = /<<|<[A-Za-z/]|\[\[/;
+
+/** 매크로 안 문자열 하나가 번역할 문장인가 */
+function nestedCandidate(m, a, e) {
+  const q = m[a];
+  const content = m.slice(a + 1, e - 1);
+  if (content.includes('\\') || (q === '`' && content.includes('${'))) return false;
+  if (!MARKUP.test(content)) return false; // 표시 글자가 아닐 수도 있는 단순 문자열은 화면 글자 사전(strings)이 맡는다
+  const words = content.replace(/<<(?:[^"'>]|"[^"]*"|'[^']*'|>(?!>))*>>|<[^>]*>|\[\[[^\]]*\]\]/g, ' ');
+  if (!/[A-Za-z]{2,}[^<>]*[A-Za-z]{2,}|[A-Za-z]{3,}/.test(words)) return false;
+  // "a " + _x + " b" 처럼 이어 붙이는 조각은 문장이 아니다 (어순을 바꿀 수 없다)
+  const before = m.slice(0, a).trimEnd();
+  const after = m.slice(e).trimStart();
+  if (/[^+]\+$|^\+$/.test(before) || after.startsWith('+')) return false;
+  return true;
+}
+
+/** 이어 붙이는 식을 나눌 매크로 */
+const CONCAT_MACROS = new Set(['set', 'print', '=']);
+
+/** pos의 여는 괄호 (, [ 에 맞는 닫는 괄호 다음 위치. 못 찾으면 -1 */
+function skipBalanced(s, pos) {
+  const open = s[pos];
+  const close = open === '(' ? ')' : ']';
+  let depth = 0;
+  for (let j = pos; j < s.length; j++) {
+    const c = s[j];
+    if (c === '"' || c === "'" || c === '`') {
+      const e = skipQuoted(s, j);
+      if (e < 0) return -1;
+      j = e - 1;
+    } else if (c === open) depth++;
+    else if (c === close && --depth === 0) return j + 1;
+  }
+  return -1;
+}
+
+/** 피연산자 하나: 문자열, 괄호 식, 변수 경로($a.b[c], _x, fn(...)) → { type, a, e } 또는 null */
+function operandAt(s, j) {
+  while (s[j] === ' ' || s[j] === '\t') j++;
+  const c = s[j];
+  if (c === '"' || c === "'") {
+    const e = skipQuoted(s, j);
+    return e < 0 ? null : { type: 'lit', a: j, e };
+  }
+  if (c === '(') {
+    const e = skipBalanced(s, j);
+    return e < 0 ? null : { type: 'expr', a: j, e };
+  }
+  const m = s.slice(j).match(/^[$_A-Za-z][\w$]*/);
+  if (!m || /^(?:to|is|isnot|and|or|not|gt|gte|lt|lte|eq|neq|def|ndef|true|false|null|undefined|new|typeof)$/.test(m[0])) return null;
+  let e = j + m[0].length;
+  for (;;) {
+    if (s[e] === '.' && /[A-Za-z_$]/.test(s[e + 1] || '')) {
+      e += 1 + s.slice(e + 1).match(/^[\w$]+/)[0].length;
+    } else if (s[e] === '[' || s[e] === '(') {
+      const f = skipBalanced(s, e);
+      if (f < 0) return null;
+      e = f;
+    } else break;
+  }
+  return { type: 'expr', a: j, e };
+}
+
+/** "Grab " + $x + " " + _y 처럼 문자열과 값을 + 로 이어 붙인 식들. [{ a, e, ops }] */
+function concatRuns(m, start) {
+  const runs = [];
+  for (let j = start; j < m.length - 2; j++) {
+    const c = m[j];
+    if (c !== '"' && c !== "'" && c !== '`') continue;
+    const first = operandAt(m, j);
+    if (!first) {
+      const e = skipQuoted(m, j);
+      if (e < 0) return runs;
+      j = e - 1;
+      continue;
+    }
+    const ops = [first];
+    // 왼쪽에 붙은 변수: _pron + " skin"
+    const left = m.slice(0, j).match(/((?:[$_][A-Za-z_][\w$]*(?:\.[A-Za-z_$][\w$]*)*\s*\+\s*)+)$/);
+    if (left && !/(?:[\])+.$]|\b(?:is|isnot|eq|neq|gt|gte|lt|lte|==|===|!=|!==))\s*$/.test(m.slice(0, j - left[1].length))) {
+      let k = j - left[1].length;
+      for (const part of left[1].split('+').slice(0, -1)) {
+        const a = k + part.length - part.trimStart().length;
+        ops.unshift({ type: 'expr', a, e: a + part.trim().length, left: true });
+        k += part.length + 1;
+      }
+      ops.sort((x, y) => x.a - y.a);
+    }
+    let e = first.e;
+    for (;;) {
+      const rest = m.slice(e).match(/^\s*\+(?![+=])\s*/);
+      if (!rest) break;
+      const op = operandAt(m, e + rest[0].length);
+      if (!op) break;
+      ops.push(op);
+      e = op.e;
+    }
+    // 오른쪽 끝: 식이 끝나야 한다 (다른 연산자에 붙어 있으면 건드리지 않는다)
+    const after = m.slice(e).match(/^\s*(\S{0,3})/)[1];
+    if (ops.length > 1 && /^(?:\]|>>|\)|,|$)/.test(after)) runs.push({ a: ops[0].a, e, ops });
+    j = e - 1;
+  }
+  return runs;
+}
+
+/** 이어 붙인 식이 번역할 문장인가: 글자가 있는 문자열 조각 + 값, 코드·파일 이름 모양이 아님 */
+function concatCandidate(run, m) {
+  const lits = run.ops.filter((o) => o.type === 'lit').map((o) => m.slice(o.a + 1, o.e - 1));
+  if (!lits.length || run.ops.every((o) => o.type === 'lit')) return false;
+  if (lits.some((t) => /[<>$\\\[\]{}=_\/`]|\.(png|gif|jpg|webp|mp3)|^\.|^#|\w\(|^\s*[a-z-]+:\s/.test(t))) return false;
+  // 값 쪽에 영어 문자열이 든 식 (_n + " year" + (_n isnot 1 ? "s" : "")) 은 어순을 바꿀 수 없다
+  if (run.ops.some((o) => o.type === 'expr' && /(["'`])[^"'`]*[A-Za-z][^"'`]*\1/.test(m.slice(o.a, o.e)))) return false;
+  const text = lits.join(' ');
+  if (!/[A-Za-z]{2,}/.test(text)) return false;
+  // 문장 낱말: 소문자 낱말이 하나 이상, 또는 공백이 있는 대문자 시작 글 ("Grab ")
+  if (!/[a-z]{2,}/.test(text)) return false;
+  if (lits.every((t) => !/\s/.test(t))) return false; // 띄어쓰기 없이 붙이는 것은 이름·키 ($_loc + "Fall", "img")
+  // 클래스·스타일·이름표 같은 값을 만드는 식
+  const lhs = m.slice(0, run.a).match(/<<\s*set\s+([$_][\w$.]*)\s*(?:to|=|\+=)\s*$/);
+  if (lhs && /class|cls|style|css|filter|passage|link|tag|key|id$/i.test(lhs[1])) return false;
+  return true;
+}
+
+function concatHint(code) {
+  const h = code.replace(/^[$_]+/, '').replace(/["'`\s]/g, '');
+  const tail = h.split('.').slice(-2).join('.');
+  return (tail.length > 24 ? tail.slice(-24) : tail) || 'value';
+}
+
+const PRONOUN_EXPR = /(?:pronouns\.(?:his|her|he|she|him|hers|himself)|^_pron\w*|^\$_pron\w*|^_his$|^_him$|^_he$)$/i;
+
+/**
+ * 매크로 안의 문장 문자열을 조각으로 나눈다. 없으면 null.
+ * 반환 조각은 이어 붙이면 m과 같다. 문자열 안쪽 조각에는 lit: true (번역문 따옴표 처리용).
+ */
+function splitMacroLiterals(m, name, widgets) {
+  const bare = name.replace(/^\//, '');
+  if (!bare || name.startsWith('/') || NO_NESTED.has(bare)) return null;
+  const spans = [];
+  const start = (m.match(/^<<\s*\S+/) || [''])[0].length;
+  const runs = CONCAT_MACROS.has(bare) ? concatRuns(m, start).filter((r) => concatCandidate(r, m)) : [];
+  const inRun = (j) => runs.some((r) => j >= r.a && j < r.e);
+  for (let j = start; j < m.length - 2; j++) {
+    const c = m[j];
+    if (c !== '"' && c !== "'" && c !== '`') continue;
+    const e = skipQuoted(m, j);
+    if (e < 0) return null;
+    if (!inRun(j) && nestedCandidate(m, j, e)) spans.push([j, e, null]);
+    j = e - 1;
+  }
+  for (const r of runs) spans.push([r.a, r.e, r]);
+  spans.sort((x, y) => x[0] - y[0]);
+  if (!spans.length) return null;
+  const out = [];
+  let k = 0;
+  for (const [a, e, run] of spans) {
+    if (run) {
+      // 이어 붙인 식 전체가 한 조각. 번역하면 식을 새로 만든다 (makeUnits → concat 단위)
+      out.push({ t: 'code', s: m.slice(k, a), k: 'struct' });
+      const ops = run.ops.map((o) => ({ type: o.type, s: m.slice(o.a, o.e) }));
+      out.push({ t: 'concat', s: m.slice(a, e), ops });
+      k = e;
+      continue;
+    }
+    out.push({ t: 'code', s: m.slice(k, a + 1), k: 'struct' });
+    for (const p of tokenize(m.slice(a + 1, e - 1), widgets)) out.push({ ...p, lit: true });
+    k = e - 1;
+  }
+  out.push({ t: 'code', s: m.slice(k), k: 'struct' });
+  return out;
+}
+
 /** 'maybe' 매크로: 같은 줄에서 문장과 붙어 있으면 문장 안(inline), 아니면 구조 */
 function resolveMaybe(pieces) {
   const hasWords = (p) => (p.t === 'text' && /\S/.test(p.s) && LETTERS.test(p.s)) || p.t === 'label';
@@ -285,6 +468,9 @@ export function makeUnits(pieces) {
     if (p.t === 'label') {
       close();
       units.push(buildLabelUnit(p, i));
+    } else if (p.t === 'concat') {
+      close();
+      units.push(buildConcatUnit(p, i));
     } else if (p.t === 'code' && p.k === 'struct') {
       close();
     } else {
@@ -297,7 +483,22 @@ export function makeUnits(pieces) {
 
 function buildLabelUnit(p, i) {
   const m = p.s.match(/^(\s*)([\s\S]*?)(\s*)$/);
-  return { idx: [i], lead: m[1], trail: m[3], src: m[2], ph: [], label: true, quote: p.quote, bare: p.bare };
+  return { idx: [i], lead: m[1], trail: m[3], src: m[2], ph: [], label: true, quote: p.quote, bare: p.bare, lit: !!p.lit };
+}
+
+/** 이어 붙인 식 → 단위. 문자열 조각은 문장, 값은 자리표시 ("Grab ⟦1|pronouns.his⟧ ⟦2|penis⟧") */
+function buildConcatUnit(p, i) {
+  let src = '';
+  const ph = [];
+  for (const o of p.ops) {
+    if (o.type === 'lit') src += o.s.slice(1, -1);
+    else {
+      ph.push({ code: o.s, drop: PRONOUN_EXPR.test(o.s), html: false });
+      src += `⟦${ph.length}|${concatHint(o.s)}⟧`;
+    }
+  }
+  const m = src.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return { idx: [i], lead: m[1], trail: m[3], src: m[2], ph, concat: true };
 }
 
 function buildUnit(pieces, idx) {
@@ -317,7 +518,8 @@ function buildUnit(pieces, idx) {
   // 제대로 못 읽은 코드 조각이 문장처럼 보이는 경우: 건드리지 않는다
   if (/<<|>>|\[\[|\]\]/.test(words)) return null;
   const m = src.match(/^(\s*)([\s\S]*?)(\s*)$/);
-  return { idx, lead: m[1], trail: m[3], src: m[2], ph };
+  const lit = idx.some((i) => pieces[i].lit);
+  return lit ? { idx, lead: m[1], trail: m[3], src: m[2], ph, lit } : { idx, lead: m[1], trail: m[3], src: m[2], ph };
 }
 
 const PH_RE = /⟦(\d+)(?:\|[^⟧]*)?⟧/g;
@@ -357,6 +559,19 @@ export function checkTranslation(unit, ko) {
 
 /** 번역문의 자리표시를 원래 코드로 되돌린다 (검사를 통과한 번역만) */
 export function restore(unit, ko) {
+  if (unit.concat) {
+    // 문자열 조각과 값을 번역 어순대로 다시 이어 붙인 식: "" + $x + " 텍스트"
+    const parts = [];
+    let last = 0;
+    const text = unit.lead + ko + unit.trail;
+    for (const m of text.matchAll(PH_RE)) {
+      parts.push(JSON.stringify(text.slice(last, m.index)));
+      parts.push(unit.ph[Number(m[1]) - 1].code);
+      last = m.index + m[0].length;
+    }
+    parts.push(JSON.stringify(text.slice(last)));
+    return parts.filter((x, n) => !(x === '""' && n > 0 && n === parts.length - 1)).join(' + ');
+  }
   const body = unit.label ? ko : ko.replace(PH_RE, (_, n) => unit.ph[Number(n) - 1].code);
   return unit.lead + body + unit.trail;
 }
@@ -386,6 +601,16 @@ export function normalizeParticles(ko) {
     .replace(PARTICLE_RE, (m, ph, p) => ph + PARTICLE_FORMS.get(p));
 }
 
+/** 코드 문자열 안에 들어갈 번역문: 따옴표는 둥근 따옴표로, 역슬래시는 뺀다 (자리표시는 따옴표가 없다) */
+export function literalSafe(ko) {
+  let open = true;
+  return ko
+    .replace(/\\/g, '')
+    .replace(/"/g, () => ((open = !open) ? '”' : '“'))
+    .replace(/'/g, '’')
+    .replace(/`/g, '’');
+}
+
 export function applyTranslations(pieces, units, translations) {
   const repl = new Map(); // 조각 번호 → 대체 문자열 ('' = 지움)
   const skipped = [];
@@ -394,6 +619,7 @@ export function applyTranslations(pieces, units, translations) {
     let ko = translations.get(n);
     if (ko === undefined) return;
     ko = normalizeParticles(ko);
+    if (u.lit || u.concat) ko = literalSafe(ko);
     const why = checkTranslation(u, ko);
     if (why) {
       skipped.push({ unit: n, reason: why });

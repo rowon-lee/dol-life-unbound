@@ -1,9 +1,9 @@
 {
-  "id": "strings2-2026-11-21",
-  "note": "화면 글자 2차: 따옴표 없는 버튼 글자(CHARACTERISTICS 등) 추가, skip으로 빠진 옷·색깔·가구 이름 다시 보기. 상한 2달러.",
-  "capUSD": 2,
+  "id": "composite-2026-11-21",
+  "note": "조각 문장: 매크로 문자열 안 문장(약 2,100개)과 이어 붙인 식(전투 행동 이름 등 약 230개). Sonnet, 실패한 줄만 Opus. 이 작업 상한 8달러 (사용자 '이어서 해' 2026-11-21).",
+  "capUSD": 8,
   "steps": [
-    { "set": "strings", "model": "sonnet" },
-    { "set": "strings", "model": "sonnet", "retrySkip": true }
+    { "set": "all", "model": "sonnet" },
+    { "set": "all", "model": "opus" }
   ]
 }

@@ -7,5 +7,6 @@
  "Thu": ["목", "ui"],
  "Fri": ["금", "ui"],
  "Sat": ["토", "ui"],
- "You": ["", "skip"]
+ "You": ["", "skip"],
+ "pale white": ["연한 흰색", "term"]
 }
