@@ -23,8 +23,9 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
   - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기(고정 슬롯 없음, 행동마다 흐른 시간만큼 계산), `settle.js` 일일 정산 파이프라인
   - `i18n.js` 번역 `LU.t(key, vars)`, 조사 `{name|을/를}`
   - `game.js` 원본 `$` 변수 어댑터 `LU.game.add(name, delta)`. 원본에 쓰는 곳은 여기뿐이고, 쓸 수 있는 변수와 범위는 `LIMITS`에 적는다.
-  - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 모드 전용 패널, `boot.js` 시작점
-- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작 `actions.js`)만 있다.
+  - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 화면(원본 사이드바 `#statmeters`에 배고픔·목마름·위생 줄, `#overlayButtons`에 "생활" 버튼과 생활 창, 밤사이 요약. 원본 색 클래스·CSS 변수를 따르고, 사이드바가 다시 그려지면 MutationObserver로 다시 붙인다), `boot.js` 시작점
+- `src/core/actions.js` — 원본 패시지 아래에 붙는 동작 링크의 공통 틀. 시스템은 `LU.actions.register({ ids, available, run })`로 동작을 등록한다.
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작)과 `economy`(지갑·장부·물가, 카페)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
@@ -56,6 +57,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 배고픔·목마름·위생: 원본에 `$hunger`·`$thirst`·`$hygiene`(0~2000, 클수록 나쁨, 단계 경계 1/400/800/1200/1600/2000)이 있지만 시간이 흘러도 오르지 않는다. 모드가 시간에 따라 올리고(스키마 3, 모드 전용 포만도 제거), 원본 목욕·샤워(`$hygiene` 0)·병원(셋 다 0)·장면 속 `<<hunger -N>>`은 그대로 둔다. `<<drench>>`는 `$hygiene`을 3000으로 둔다.
 - 원본에는 주인공이 평소에 밥을 먹는 동작이 없다. 요리(`$foodstuff[key].amount`, `setup.foodstuff[key].category === "dish"`)는 만들기만 한다. 모드가 `:passagerender` 때 `Kitchen`·`Bathroom` 패시지 아래에 링크를 붙인다(패시지 이름 기준이라 번역 모드와 안 부딪힘).
 - `$statFreeze`가 켜져 있으면 모드도 원본 수치를 바꾸지 않는다.
+- 돈: `$money`(펜스, £1 = 100). 원본 `formatMoney()`는 임시 변수 `_printmoney`를 건드려서 모드는 `LU.game.money()`를 쓴다. 집세는 원본 Bailey(`$rentmoney`, 주마다)가 이미 받는다. 카페 `Ocean Breeze` 영업은 `Time.openingHours()` = 7~20시. 원본에는 은행이 없다.
 
 ## 아직 확인 못 한 것
 - ModLoader `dependenceInfo`의 `GameVersion`이 4자리 버전을 받는지. 확인 전까지 비워 둔다.

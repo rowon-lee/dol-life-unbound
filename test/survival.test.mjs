@@ -57,7 +57,7 @@ test('어댑터: 범위를 넘지 않고, 원본이 이미 넘겨 둔 위생 300
   V.hygiene = 3000; // <<drench>>
   assert.equal(LU.game.add('hygiene', 10), 3000);
   assert.equal(LU.game.add('hygiene', -100), 2900);
-  assert.throws(() => LU.game.add('money', 10));
+  assert.throws(() => LU.game.add('allure', 10));
 });
 
 test('원본 목욕($hygiene = 0)을 하면 다음 틱에 불결 상태가 풀린다', () => {
@@ -82,8 +82,8 @@ test('부엌: 식사 시간에 한 번만 밥을 먹고, 간식은 하루 두 �
   let ids = LU.actions.available('Kitchen', V).map((a) => a.id);
   same(ids, ['meal', 'snack', 'water']);
   assert.equal(LU.actions.run('meal', null, V).key, 'act.done.meal');
-  assert.equal(V.hunger, 1800 - LU.actions.AMOUNT.meal.hunger);
-  assert.equal(V.thirst, 900 - LU.actions.AMOUNT.meal.thirst);
+  assert.equal(V.hunger, 1800 - LU.survival.AMOUNT.meal.hunger);
+  assert.equal(V.thirst, 900 - LU.survival.AMOUNT.meal.thirst);
   assert.equal(LU.actions.run('meal', null, V), null); // 같은 아침에 두 번은 안 됨
   ids = LU.actions.available('Kitchen', V).map((a) => a.id);
   assert.ok(!ids.includes('meal'));
@@ -113,7 +113,7 @@ test('부엌: 직접 만든 요리(원본 $foodstuff)를 하나씩 꺼내 먹는
   assert.equal(dish[0].arg, 'bread');
   same(LU.actions.run('dish', 'bread', V), { key: 'act.done.dish', vars: { food: 'bread' } });
   assert.equal(V.foodstuff.bread.amount, 0);
-  assert.equal(V.hunger, 1000 - LU.actions.AMOUNT.dish.hunger);
+  assert.equal(V.hunger, 1000 - LU.survival.AMOUNT.dish.hunger);
   assert.equal(LU.actions.run('dish', 'bread', V), null);
   assert.equal(LU.actions.run('dish', 'flour', V), null); // 재료는 못 먹는다
 });

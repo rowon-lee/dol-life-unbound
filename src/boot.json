@@ -16,8 +16,10 @@
     "core/game.js",
     "core/clock.js",
     "core/settle.js",
+    "core/actions.js",
     "systems/survival/survival.js",
     "systems/survival/actions.js",
+    "systems/economy/economy.js",
     "core/ui.js",
     "core/boot.js"
   ],
