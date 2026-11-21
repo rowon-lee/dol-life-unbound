@@ -1,5 +1,5 @@
 {
- "spentUSD": 0.0803,
+ "spentUSD": 0.9094,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -31,8 +31,14 @@
    "kind": "pilot",
    "requests": 11,
    "estimateUSD": 0.61,
-   "status": "pending",
-   "created": "2026-11-21T10:20:36.445Z"
+   "status": "done",
+   "created": "2026-11-21T10:20:36.445Z",
+   "ok": 631,
+   "failed": 1,
+   "costUSD": 0.5459,
+   "failReasons": {
+    "missing-placeholder-1": 1
+   }
   },
   {
    "id": "msgbatch_019UoDRgdFAHctaUMG7B3dzi",
@@ -42,8 +48,19 @@
    "kind": "pilot",
    "requests": 11,
    "estimateUSD": 0.2408,
-   "status": "pending",
-   "created": "2026-11-21T10:20:36.716Z"
+   "status": "done",
+   "created": "2026-11-21T10:20:36.716Z",
+   "ok": 625,
+   "failed": 7,
+   "costUSD": 0.2832,
+   "failReasons": {
+    "empty": 1,
+    "missing-placeholder-3": 1,
+    "missing-placeholder-1": 1,
+    "missing-placeholder-7": 1,
+    "unknown-placeholder-7": 2,
+    "backslash-in-label": 1
+   }
   },
   {
    "id": "msgbatch_01QRxfN49ecMQVEP975Jy7ke",
