@@ -21,6 +21,10 @@
   "strings2-2026-11-21": {
    "step": 2,
    "status": "done"
+  },
+  "composite-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -246,6 +250,17 @@
    "failed": 0,
    "costUSD": 0.6986,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01U2UqHC5PeTK6NPhtTKgVxE",
+   "job": "composite-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 29,
+   "estimateUSD": 0.7246,
+   "status": "pending",
+   "created": "2026-11-21T13:24:26.373Z"
   }
  ]
 }
