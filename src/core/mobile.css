@@ -1,0 +1,72 @@
+/* 모바일 화면 틀 (html.lu-mobile: 화면 다듬기가 켜져 있고 폭이 800px 이하일 때).
+ * 위: 상태바(시각·돈·상태 칩) / 가운데: 본문 전체 폭 / 아래: 탭(생활·캐릭터·특성·사회·메뉴).
+ * 원본 사이드바는 없애지 않고 "캐릭터" 탭을 누르면 왼쪽에서 나오는 서랍으로 쓴다. */
+
+html.lu-mobile #mobileStats,
+html.lu-mobile #ui-bar.stowed #ui-bar-toggle { display: none !important; }
+html.lu-mobile #ui-bar.stowed { left: -100vw; }
+html.lu-mobile #ui-bar:not(.stowed) { width: min(85vw, 20em); max-width: none; }
+html.lu-mobile #story {
+  margin: 0 !important; padding: calc(var(--lu-hud-h, 4.5em) + 0.5em) 1em calc(4.2em + env(safe-area-inset-bottom)) !important;
+}
+html.lu-mobile #passages { font-size: 1.02em; }
+html.lu-mobile a.lu-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6em; box-sizing: border-box; width: 100%; min-height: 2.75em; padding: 0.55em 0.8em; margin: 0.3em 0;
+  line-height: 1.45;
+}
+/* 선택지 앞 아이콘은 버튼 안쪽처럼 겹쳐 보이게 숨긴다(아이콘은 원본 그대로 남아 있음) */
+html.lu-mobile #passages img.icon:has(+ a.lu-choice),
+html.lu-mobile #passages span:has(> img.icon):has(+ a.lu-choice) { display: none; }
+
+/* 위 상태바 */
+.lu-hud, .lu-nav, .lu-sheet-back { display: none; }
+html.lu-mobile .lu-hud {
+  display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 40;
+  padding: calc(0.35em + env(safe-area-inset-top)) 0.75em 0.4em;
+  background: var(--900, #151515); border-bottom: 1px solid var(--700, #3a3a3a);
+}
+.lu-hud-top { display: flex; align-items: baseline; gap: 0.6em; font-size: 0.95em; white-space: nowrap; overflow: hidden; }
+.lu-hud-top .lu-clock { font-weight: bold; font-size: 1.15em; }
+.lu-hud-top .lu-grow { flex: 1; }
+.lu-chips { display: flex; flex-wrap: wrap; gap: 0.3em; margin-top: 0.3em; }
+.lu-chip-s {
+  display: inline-flex; align-items: center; gap: 0.25em; padding: 0.05em 0.45em; border-radius: 1em;
+  font-size: 0.8em; background: var(--800, #222); border: 1px solid var(--700, #3a3a3a); cursor: pointer;
+}
+.lu-chip-s i { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
+
+/* 아래 탭 */
+html.lu-mobile .lu-nav {
+  display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--900, #151515); border-top: 1px solid var(--700, #3a3a3a);
+}
+.lu-nav button {
+  flex: 1; min-height: 3.4em; padding: 0.3em 0; background: none; border: 0; color: var(--300, #bbb);
+  font-size: 0.85em; line-height: 1.2; cursor: pointer;
+}
+.lu-nav button b { display: block; font-size: 1.35em; line-height: 1.1; }
+.lu-nav button.lu-on { color: var(--gold, #ec0); }
+
+/* 아래에서 올라오는 시트 (생활 창, 메뉴) */
+html.lu-mobile .lu-panel, .lu-sheet {
+  left: 0; right: 0; top: auto; bottom: calc(3.4em + env(safe-area-inset-bottom)); width: auto; height: auto;
+  max-height: 75vh; border-left: 0; border-top: 1px solid var(--600, #555); border-radius: 0.8em 0.8em 0 0;
+  z-index: 10000;
+}
+.lu-sheet {
+  display: none; position: fixed; background: var(--850, #1d1d1d); padding: 0.75em 1em; overflow-y: auto;
+}
+.lu-sheet button.lu-menu-item {
+  display: block; width: 100%; margin: 0.25em 0; padding: 0.7em; text-align: left;
+  background: var(--800, #222); border: 1px solid var(--700, #3a3a3a); color: inherit; font-size: 1em;
+}
+/* 시트·서랍 뒤 어두운 판. 상태바·탭(40)과 서랍(원본 사이드바, z 50)보다 아래라서 탭은 계속 누를 수 있다 */
+html.lu-mobile .lu-sheet-back.lu-open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.45); }
+html.lu-mobile .lu-card { width: 100%; }
+html.lu-mobile .lu-toggle { display: none !important; }
+/* 원본 오버레이(특성·사회…, z 1000)는 상태바·탭 위에 뜬다 */
+/* 버튼이 된 선택지 뒤 줄바꿈은 빈 줄만 만든다 */
+html.lu-mobile #passages a.lu-choice + br { display: none; }
+/* 원본·ModLoader 버전 표시는 상태바·탭과 겹쳐서 숨긴다(옵션 창에서 볼 수 있음) */
+html.lu-mobile #gameVersionDisplay, html.lu-mobile #gameVersionDisplay2 { display: none; }

@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "styleFileList": [
     "core/ui.css",
-    "core/theme.css"
+    "core/theme.css",
+    "core/mobile.css"
   ],
   "scriptFileList": [
     "core/namespace.js",
@@ -22,6 +23,7 @@
     "systems/survival/actions.js",
     "systems/economy/economy.js",
     "core/theme.js",
+    "core/mobile.js",
     "core/ui.js",
     "core/boot.js"
   ],

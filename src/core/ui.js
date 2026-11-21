@@ -215,6 +215,7 @@
           renderSidebar();
           fab.style.display = renderSidebarButton() ? 'none' : 'block';
           if (LU.theme) LU.theme.apply();
+          if (LU.mobile) LU.mobile.apply();
         } catch (e) {
           /* 다음 갱신 때 다시 */
         }
@@ -233,10 +234,21 @@
       if (open) renderPanel();
       renderSummary();
       if (LU.theme) LU.theme.apply();
+      if (LU.mobile) LU.mobile.apply();
     } catch (e) {
       console.error('[LU] 화면 그리기 실패', e);
     }
   }
 
-  LU.ui = { render };
+  LU.ui = {
+    render,
+    isOpen: () => open,
+    /** 생활 창 열기·닫기. on을 안 주면 뒤집는다 */
+    toggle(on) {
+      const next = on == null ? !open : !!on;
+      if (next === open) return;
+      open = next;
+      render();
+    },
+  };
 })(globalThis.LU);

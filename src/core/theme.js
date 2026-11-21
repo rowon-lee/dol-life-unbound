@@ -27,7 +27,7 @@
   const prefs = { theme: load('lu.theme', true), folded: load('lu.statsFolded', false) };
 
   /** 모바일 상태 줄 이름: 원본(번역된) 이름 → 두 글자. 없으면 앞 두 글자 */
-  const SHORT = { 고통: '고통', 흥분: '흥분', 피로: '피로', 스트레스: '스트', 트라우마: '트마', 통제력: '통제', 매력: '매력' };
+  const SHORT = { 고통: '고통', 흥분: '흥분', 피로: '피로', 스트레스: '스트', 트라우마: '트마', 통제력: '통제', 매력: '매력', 배고픔: '허기', 목마름: '갈증' };
   function shortName(label) {
     label = String(label).trim();
     return SHORT[label] || label.slice(0, 2);
