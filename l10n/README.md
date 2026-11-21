@@ -9,7 +9,7 @@ DoL 0.5.12.13 영어 원문을 Claude API로 한국어로 옮기는 도구입니
 3. 번역이 돌아오면 자리표시 개수·순서, 링크 글자 등을 검사하고, 통과한 것만 씁니다. 실패한 것은 `ko/failures.json`에 남고 한 번 더 보냅니다.
 4. `tools/build-ko.mjs`가 번역 메모리를 원문에 끼워 넣어 모드 zip을 만듭니다.
    모드는 ModLoader가 다른 모드를 합치기 직전에 원본 패시지 본문을 바꿉니다(`mod/inject.js`).
-   이름 뒤 조사 `{이/가}` 등은 화면에 나온 뒤 받침을 보고 고릅니다(`mod/particles.js`).
+   이름 뒤 조사 `{이/가}` 등은 화면에 나온 뒤 받침을 보고 고릅니다(`mod/screen.js`).
 
 ## 실행 (GitHub Actions)
 - `ko/job.json`을 바꿔서 push하거나, **Actions → l10n → Run workflow**를 누르면 돕니다.

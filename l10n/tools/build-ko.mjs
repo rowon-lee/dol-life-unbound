@@ -3,7 +3,7 @@
 // 번역된 패시지를 ko/passages.json(이름 → 본문)에 담고, ko/inject.js가 ModLoader가 모드를 합치기 직전에
 // 원본 패시지 본문을 바꾼다. tweeFileList로 수천 개를 대체하면 로딩이 몇 분씩 걸리고(경고가 패시지마다 찍힘)
 // 시작 패시지의 pid가 사라져 게임이 안 켜지기 때문이다. 다른 모드(LifeUnbound)의 패치는 그 뒤에 적용된다.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGame } from './game.mjs';
@@ -11,6 +11,7 @@ import { applyTranslations } from './twee.mjs';
 import { indexGame } from './plan.mjs';
 import { loadTm } from './translate.mjs';
 import { patchPronouns } from './pronouns.mjs';
+import { runtimeDict } from './strings.mjs';
 import { makeZip } from '../../scripts/zip.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -52,7 +53,7 @@ export function translatePassages(index, tm) {
 }
 
 /** 모드 zip 파일 목록 */
-export function modFiles(entries, version) {
+export function modFiles(entries, version, strings = {}) {
   const passages = Object.fromEntries(entries.map((e) => [e.name, e.text]));
   const boot = {
     name: 'DoL-KO',
@@ -60,10 +61,10 @@ export function modFiles(entries, version) {
     version,
     styleFileList: [],
     scriptFileList_inject_early: ['ko/inject.js'],
-    scriptFileList: ['ko/particles.js'],
+    scriptFileList: ['ko/screen.js'],
     tweeFileList: [],
     imgFileList: [],
-    additionFile: ['ko/passages.json'],
+    additionFile: ['ko/passages.json', 'ko/strings.json'],
     addonPlugin: [],
     dependenceInfo: [],
   };
@@ -71,8 +72,9 @@ export function modFiles(entries, version) {
   return [
     { name: 'boot.json', data: Buffer.from(JSON.stringify(boot, null, 2)) },
     { name: 'ko/inject.js', data: read('inject.js') },
-    { name: 'ko/particles.js', data: read('particles.js') },
+    { name: 'ko/screen.js', data: read('screen.js') },
     { name: 'ko/passages.json', data: Buffer.from(JSON.stringify(passages)) },
+    { name: 'ko/strings.json', data: Buffer.from(JSON.stringify(runtimeDict(strings))) },
   ];
 }
 
@@ -109,8 +111,12 @@ function main() {
     : loadTm();
   const { entries, stats } = translatePassages(index, tm);
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const sp = join(ROOT, 'l10n', 'ko', 'strings.json');
+  const strings = existsSync(sp) ? JSON.parse(readFileSync(sp, 'utf8')) : {};
+  const rd = runtimeDict(strings);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, makeZip(modFiles(entries, pkg.version)));
+  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings)));
+  console.log(`화면 글자 사전 ${Object.keys(rd.exact).length}개 (낱말 ${rd.terms.length}개)`);
   const pct = ((100 * stats.unitsApplied) / Math.max(1, stats.unitsTotal)).toFixed(1);
   console.log(`만들었어요: ${out}`);
   console.log(`번역된 패시지 ${stats.passages}개, 문장 단위 ${stats.unitsApplied}/${stats.unitsTotal} (${pct}%)`);

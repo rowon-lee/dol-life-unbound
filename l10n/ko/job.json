@@ -1,9 +1,8 @@
 {
-  "id": "full-2026-11-21",
-  "note": "본 번역: Sonnet으로 전체, 실패한 줄만 Opus로 다시. 이 작업 상한 70달러 (사용자 승인 2026-11-21).",
-  "capUSD": 70,
+  "id": "strings-2026-11-21",
+  "note": "게임 코드가 만드는 화면 글자(메뉴, 옷·가구 이름, 팁 등) 번역. 상한 6달러 (사용자 승인 2026-11-21).",
+  "capUSD": 6,
   "steps": [
-    { "set": "all", "model": "sonnet" },
-    { "set": "all", "model": "opus" }
+    { "set": "strings", "model": "sonnet" }
   ]
 }

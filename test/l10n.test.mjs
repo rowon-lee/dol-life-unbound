@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles } from '../l10n/tools/twee.mjs';
 import { patchPronouns } from '../l10n/tools/pronouns.mjs';
+import { maybeText, stringsRequests, runtimeDict, checkString, stringKey } from '../l10n/tools/strings.mjs';
 import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
@@ -173,7 +174,7 @@ test('번역 모드 zip 구성', () => {
   const files = modFiles([{ name: 'Saves Export/Import Overlay', tags: '', text: '저장' }], '1.0.0');
   const boot = JSON.parse(files.find((f) => f.name === 'boot.json').data);
   assert.deepEqual(boot.scriptFileList_inject_early, ['ko/inject.js']);
-  assert.deepEqual(boot.additionFile, ['ko/passages.json']);
+  assert.deepEqual(boot.additionFile, ['ko/passages.json', 'ko/strings.json']);
   for (const f of [...boot.scriptFileList, ...boot.scriptFileList_inject_early, ...boot.additionFile]) {
     assert.ok(files.some((x) => x.name === f), f);
   }
@@ -191,10 +192,10 @@ test('게임 HTML에서 패시지 읽기', () => {
   assert.equal(g.start, 'A & B');
 });
 
-test('조사 고르기 (particles.js)', () => {
+test('조사 고르기 (screen.js)', () => {
   const ctx = { window: {} };
   vm.createContext(ctx);
-  vm.runInContext(readFileSync(new URL('../l10n/mod/particles.js', import.meta.url), 'utf8'), ctx);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), ctx);
   const pick = ctx.window.DolKo.pickParticle;
   assert.equal(pick('빈', '이', '가'), '이'); // 로빈이
   assert.equal(pick('니', '이', '가'), '가'); // 휘트니가
@@ -255,4 +256,44 @@ test('대명사 위젯을 한국어로', () => {
   assert.ok(r.text.includes('(_npcPronoun is "m" ? "그의" : "그녀의")'));
   assert.ok(r.text.includes('<<set _text_output to $NPCList[$index].description>>'));
   assert.ok(r.text.includes('<<widget "other">><<set _t to "he">>')); // 대명사 위젯이 아니면 그대로
+});
+
+test('화면 글자 후보 고르기', () => {
+  for (const s of ['CHARACTERISTICS', 'white sundress', 'You have school tomorrow.', 'Sun', 'white']) assert.ok(maybeText(s), s);
+  for (const s of ['analchastityparasite', 'text-align-center', 'gold m-0', 'img/ui/a.png', 'npcName', '$pc.name', '<span>', 'x']) assert.ok(!maybeText(s), s);
+});
+
+test('화면 글자 요청과 결과 처리', () => {
+  const list = [{ s: 'SAVES', src: 'js' }, { s: 'white sundress', src: 'js' }, { s: 'Robin waves.', src: 'Park' }];
+  const [r] = stringsRequests(list, { glossary: [{ en: 'Robin', ko: '로빈' }] });
+  assert.ok(r.body.includes('Robin = 로빈'));
+  assert.ok(r.body.includes('### From passage code: Park'));
+  assert.deepEqual(r.items, [[1, 'SAVES'], [2, 'white sundress'], [3, 'Robin waves.']]);
+  assert.equal(stringsRequests(list, { done: new Set([stringKey('SAVES')]) })[0].items.length, 2);
+  const ok = (t) => ({ type: 'succeeded', message: { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ t }) }] } });
+  const res = handleResult('strings', r, ok([{ i: 1, kind: 'ui', ko: '저장' }, { i: 2, kind: 'term', ko: '<b>' }]), new Map());
+  assert.deepEqual(res.ok, [['SAVES', ['저장', 'ui']]]);
+  assert.deepEqual(res.fail.map((x) => x[1]).sort(), ['code-in-text', 'missing']);
+  assert.equal(checkString('x', '', 'skip'), null);
+});
+
+test('게임 안 사전과 화면 글자 바꾸기', () => {
+  const rd = runtimeDict({
+    SAVES: ['저장', 'ui'],
+    'basic desk': ['기본 책상', 'term'],
+    chair: ['의자', 'term'],
+    the: ['그', 'term'],
+    npcName: ['', 'skip'],
+  });
+  assert.equal(rd.exact.SAVES, '저장');
+  assert.ok(!('npcName' in rd.exact));
+  assert.deepEqual(rd.terms.map((x) => x[0]), ['basic desk', 'SAVES', 'chair']); // 'the' 같은 낱말은 빼고, 긴 것부터
+  const ctx = { window: { DolKo: { strings: rd } } };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), ctx);
+  const tr = ctx.window.DolKo.translateText;
+  assert.equal(tr('  SAVES '), '  저장 ');
+  assert.equal(tr('당신의 basic desk{와/과} chair가 있다.'), '당신의 기본 책상{와/과} 의자가 있다.');
+  assert.equal(tr('You sit on the chair.'), 'You sit on the chair.'); // 영어 문장은 그대로
+  assert.equal(tr('armchair 옆'), 'armchair 옆'); // 낱말 일부는 안 바꿈
 });
