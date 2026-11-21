@@ -82,7 +82,7 @@ export function modFiles(entries, version, strings = {}, overrides = {}) {
     nickName: 'DoL 한국어',
     version,
     styleFileList: [],
-    scriptFileList_inject_early: ['ko/inject.js'],
+    scriptFileList_inject_early: ['ko/sugarcube-ko.js', 'ko/inject.js'],
     scriptFileList: ['ko/screen.js'],
     tweeFileList: [],
     imgFileList: [],
@@ -93,6 +93,7 @@ export function modFiles(entries, version, strings = {}, overrides = {}) {
   const read = (f) => readFileSync(join(ROOT, 'l10n', 'mod', f));
   return [
     { name: 'boot.json', data: Buffer.from(JSON.stringify(boot, null, 2)) },
+    { name: 'ko/sugarcube-ko.js', data: read('sugarcube-ko.js') },
     { name: 'ko/inject.js', data: read('inject.js') },
     { name: 'ko/screen.js', data: read('screen.js') },
     { name: 'ko/passages.json', data: Buffer.from(JSON.stringify(passages)) },

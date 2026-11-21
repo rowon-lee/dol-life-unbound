@@ -174,7 +174,7 @@ test('비용 계산 (배치 반값)', () => {
 test('번역 모드 zip 구성', () => {
   const files = modFiles([{ name: 'Saves Export/Import Overlay', tags: '', text: '저장' }], '1.0.0');
   const boot = JSON.parse(files.find((f) => f.name === 'boot.json').data);
-  assert.deepEqual(boot.scriptFileList_inject_early, ['ko/inject.js']);
+  assert.deepEqual(boot.scriptFileList_inject_early, ['ko/sugarcube-ko.js', 'ko/inject.js']);
   assert.deepEqual(boot.additionFile, ['ko/passages.json', 'ko/strings.json']);
   for (const f of [...boot.scriptFileList, ...boot.scriptFileList_inject_early, ...boot.additionFile]) {
     assert.ok(files.some((x) => x.name === f), f);
@@ -423,4 +423,18 @@ test('링크 라벨이 든 문자열, 역슬래시 태그, 식으로 된 링크 
   assert.equal(lu[0].src, 'Wear ⟦1|outfitname⟧ and climb in bed');
   const r2 = translateWith(link, () => '⟦1⟧{을/를} 입고 침대에 눕는다');
   assert.equal(r2.text, `<<link [["" + _outfitname + "{을/를} 입고 침대에 눕는다"|_passage]]>><</link>>`);
+});
+
+test('SugarCube 기본 글자: 원래 함수를 부른 뒤 한국어로 덮고, 중국어 글자가 없다', () => {
+  const code = readFileSync(new URL('../l10n/mod/sugarcube-ko.js', import.meta.url), 'utf8');
+  const strings = { savesLabelLoad: '读取', onlyHere: 'x' };
+  const ctx = vm.createContext({ window: { initI10n: (s) => { s.savesLabelSave = '保存'; } } });
+  vm.runInContext(code, ctx);
+  ctx.window.initI10n(strings);
+  assert.equal(strings.savesLabelLoad, '불러오기');
+  assert.equal(strings.savesLabelSave, '저장');
+  assert.equal(strings.onlyHere, 'x');
+  const m = { exports: {} };
+  vm.runInContext(code, vm.createContext({ module: m }));
+  for (const [k, v] of Object.entries(m.exports.KO)) assert.ok(!/[一-鿿]/.test(v), k);
 });

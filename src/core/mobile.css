@@ -117,3 +117,52 @@ html.lu-mobile.lu-combat #replaceAction > br { display: none; }
 html.lu-mobile.lu-combat #replaceAction a {
   padding: 0.35em 0.7em; border-radius: 0.4em; border: 1px solid var(--600, #555); background: var(--850, #1d1d1d); font-size: 0.9em;
 }
+
+/* ---------- 원본 창(특성·사회·일지·옵션·저장…, #customOverlay) ---------- */
+/* 화면 전체를 쓰고, 위 탭 줄은 옆으로 밀어 보게, 닫기 버튼은 크게.
+ * 원본은 사이드바 폭만큼 왼쪽을 비워 두므로 바깥 틀(#customOverlayContainer)부터 화면 전체로 */
+html.lu-mobile #customOverlayContainer { left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; }
+html.lu-mobile #customOverlay {
+  position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0;
+  display: flex; flex-direction: column; border: 0; border-radius: 0; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top);
+}
+html.lu-mobile #customOverlayTitle {
+  display: flex; align-items: stretch; flex: none; min-height: 3em; position: relative;
+  border-bottom: 1px solid var(--700, #3a3a3a);
+}
+html.lu-mobile #overlayTabs {
+  display: flex; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-right: 3em;
+}
+html.lu-mobile #overlayTabs::-webkit-scrollbar { display: none; }
+html.lu-mobile #overlayTabs > button, html.lu-mobile #overlayTabs > mouse {
+  flex: none; display: inline-flex; align-items: center; min-height: 3em; padding: 0 0.9em; margin: 0; font-size: 0.95em;
+}
+html.lu-mobile #overlayTabs > button.tab-selected { box-shadow: inset 0 -2px 0 var(--gold, #ec0); }
+html.lu-mobile .customOverlayClose {
+  position: absolute; right: 0; top: 0; width: 3em; height: 3em; margin: 0; background-position: center; background-size: 1.3em;
+}
+html.lu-mobile #customOverlayContent {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 0.6em 0.9em calc(1.5em + env(safe-area-inset-bottom)); line-height: 1.6; box-sizing: border-box; max-height: none;
+}
+
+/* 저장 목록: 칸 하나를 카드 하나로. 머리 줄은 숨김 */
+html.lu-mobile #saves-list-container .savesListRow:first-child { display: none; }
+html.lu-mobile #saves-list-container .savesListRow {
+  display: flex; align-items: center; gap: 0.5em; margin: 0 0 0.5em; padding: 0.5em 0.6em;
+  border: 1px solid var(--700, #3a3a3a); border-radius: 0.6em; background: var(--850, #1d1d1d);
+}
+html.lu-mobile #saves-list-container .saveGroup {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.3em 0.6em; flex: 1; min-width: 0;
+}
+html.lu-mobile #saves-list-container .saveId { flex: none; width: 1.6em !important; margin: 0; font-weight: bold; font-size: 1.15em; text-align: center; }
+html.lu-mobile #saves-list-container .saveName:empty,
+html.lu-mobile #saves-list-container .saveGroup:has(.saveButton button:last-child[disabled]) .saveDetails { display: none; }
+html.lu-mobile #saves-list-container .saveName,
+html.lu-mobile #saves-list-container .saveDetails { flex: 1 1 100%; width: auto !important; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+html.lu-mobile #saves-list-container .saveDetails { font-size: 0.85em; color: var(--400, #999); }
+html.lu-mobile #saves-list-container .saveButton { display: flex; gap: 0.3em; width: auto !important; margin: 0; }
+html.lu-mobile #saves-list-container .saveButton button { flex: none; }
+html.lu-mobile #saves-list-container button { min-height: 2.4em; width: auto !important; min-width: 0; max-width: none; padding: 0 0.8em !important; border-radius: 0.4em; white-space: nowrap; }
+html.lu-mobile #saves-list-container .deleteButton { float: none; margin: 0; flex: none; }
