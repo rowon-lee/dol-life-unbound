@@ -1,0 +1,45 @@
+/* 원본 화면 다듬기. html.lu-theme 일 때만 적용(생활 창 설정에서 끌 수 있음).
+ * 원본 CSS 변수(--600 등)와 색 클래스를 따른다. 원본 옵션의 글자 크기는 em 단위라 그대로 따라간다. */
+
+/* 1) 한국어 줄바꿈: 낱말 중간에서 자르지 않는다 */
+html.lu-theme #passages,
+html.lu-theme #story-caption,
+html.lu-theme #customOverlay { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 4) 글꼴·줄 간격·본문 폭 */
+html.lu-theme #passages,
+html.lu-theme #story-caption,
+html.lu-theme #customOverlay {
+  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+}
+html.lu-theme #passages { line-height: 1.75; }
+html.lu-theme #passages .passage { max-width: 42em; }
+
+/* 3) 문단 끝 선택지는 버튼처럼. 본문 속 링크는 그대로 둔다 */
+html.lu-theme a.lu-choice {
+  display: inline-block; padding: 0.15em 0.7em; margin: 0.15em 0;
+  border: 1px solid var(--700, #3a3a3a); border-radius: 0.3em; background: var(--900, #151515);
+  text-decoration: none; line-height: 1.6;
+}
+html.lu-theme a.lu-choice:hover, html.lu-theme a.lu-choice:focus-visible {
+  border-color: var(--blue, #4372ff); background: var(--800, #222);
+}
+html.lu-theme .lu-time {
+  display: inline-block; margin-left: 0.4em; padding: 0 0.35em; border-radius: 0.25em;
+  font-size: 0.8em; line-height: 1.5; color: var(--300, #bbb); background: var(--700, #3a3a3a); vertical-align: 0.1em;
+}
+@media (max-width: 800px) {
+  html.lu-theme a.lu-choice { padding: 0.2em 0.6em; margin: 0.15em 0; line-height: 1.45; }
+}
+
+/* 5) 사이드바 상태 줄 접기 */
+.lu-fold { display: none; }
+html.lu-theme .lu-fold {
+  display: block; width: 100%; margin: 0 0 0.2em; padding: 0.1em 0; cursor: pointer;
+  background: none; border: 0; border-bottom: 1px solid var(--700, #3a3a3a); color: var(--400, #999); font-size: 0.85em;
+}
+/* 접으면 괜찮은 줄(초록·청록)은 숨기고 신경 쓸 줄만 남긴다 */
+html.lu-theme #statmeters.lu-folded .lu-ok { display: none; }
+
+/* 2) 모바일 상태 줄: 두 글자 이름 */
+html.lu-theme #mobileStats .stat mouse.lu-short { font-size: 0.55em; line-height: 1.2; letter-spacing: -0.05em; }

@@ -3,7 +3,8 @@
   "nickName": "Life Unbound",
   "version": "0.0.1",
   "styleFileList": [
-    "core/ui.css"
+    "core/ui.css",
+    "core/theme.css"
   ],
   "scriptFileList": [
     "core/namespace.js",
@@ -20,6 +21,7 @@
     "systems/survival/survival.js",
     "systems/survival/actions.js",
     "systems/economy/economy.js",
+    "core/theme.js",
     "core/ui.js",
     "core/boot.js"
   ],
