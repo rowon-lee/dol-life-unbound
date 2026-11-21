@@ -1363,6 +1363,10 @@
   "회 사용 가능)",
   "ui"
  ],
+ " wants": [
+  " 원한다",
+  "text"
+ ],
  " wardrobe": [
   " 옷장",
   "term"
@@ -11747,6 +11751,14 @@
   "",
   "skip"
  ],
+ "CHARACTERISTICS": [
+  "특성",
+  "ui"
+ ],
+ "CHEATS": [
+  "치트",
+  "ui"
+ ],
  "Cabin Actions": [
   "",
   "skip"
@@ -14210,6 +14222,10 @@
  "D-don't look": [
   "보, 보지 마",
   "text"
+ ],
+ "DEBUG": [
+  "디버그",
+  "ui"
  ],
  "DIV": [
   "",
@@ -17473,6 +17489,10 @@
  ],
  "F-fuck": [
   "F-박기",
+  "ui"
+ ],
+ "FEATS": [
+  "업적",
   "ui"
  ],
  "FOR": [
@@ -26143,6 +26163,10 @@
   "아이비",
   "term"
  ],
+ "JOURNAL": [
+  "일지",
+  "ui"
+ ],
  "Jack": [
   "잭",
   "term"
@@ -33243,6 +33267,10 @@
   "간호사 양말",
   "term"
  ],
+ "OPTIONS": [
+  "옵션",
+  "ui"
+ ],
  "Oakley": [
   "오클리",
   "term"
@@ -38731,6 +38759,10 @@
   "라이언",
   "term"
  ],
+ "SAVES": [
+  "저장",
+  "ui"
+ ],
  "SE": [
   "",
   "skip"
@@ -38742,6 +38774,14 @@
  "SLUT is printed on the front. Sure to attract attention.": [
   "앞면에 SLUT이라고 인쇄되어 있다. 분명 시선을 끌 것이다.",
   "text"
+ ],
+ "SOCIAL": [
+  "사회",
+  "ui"
+ ],
+ "STATS": [
+  "능력치",
+  "ui"
  ],
  "SV Adult Shop Opening": [
   "",
@@ -43467,6 +43507,10 @@
   "",
   "skip"
  ],
+ "TRAITS": [
+  "성향",
+  "ui"
+ ],
  "Tabi": [
   "다비",
   "term"
@@ -47801,6 +47845,10 @@
  ],
  "Up": [
   "위로",
+  "ui"
+ ],
+ "Update": [
+  "갱신",
   "ui"
  ],
  "Upgrade Waiting Room": [
