@@ -309,6 +309,12 @@ test('게임 안 사전과 화면 글자 바꾸기', () => {
   assert.equal(c2.window.DolKo.translateText('You'), 'You'); // 사람이 skip으로 고침
   assert.equal(c2.window.DolKo.translateText('Sun'), '일');
   assert.equal(c2.window.DolKo.translateText('sun'), '태양');
+  // 키보드 키 이름은 영어 그대로 (실제 사람 수정 목록으로 확인)
+  const ov = JSON.parse(readFileSync(new URL('../l10n/ko/strings-overrides.json', import.meta.url), 'utf8'));
+  const c3 = { window: { DolKo: { strings: runtimeDict({ shift: ['교대', 'term'], space: ['공간', 'term'] }, ov) } } };
+  vm.createContext(c3);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), c3);
+  for (const t of ['Shift', 'shift', 'Shift + 1', 'Space']) assert.equal(c3.window.DolKo.translateText(t), t);
 });
 
 test('skip으로 빠진 화면 글자 다시 보기 목록', () => {
