@@ -13,6 +13,10 @@
   "full-2026-11-21": {
    "step": 2,
    "status": "done"
+  },
+  "strings-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -191,6 +195,17 @@
     "duplicate-placeholder-1": 1,
     "missing-placeholder-4": 1
    }
+  },
+  {
+   "id": "msgbatch_012FQZNHaKJakExa7bQaKvYG",
+   "job": "strings-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 207,
+   "estimateUSD": 3.3811,
+   "status": "pending",
+   "created": "2026-11-21T11:30:55.221Z"
   }
  ]
 }
