@@ -32,7 +32,7 @@ html.lu-mobile .lu-hud {
 .lu-hud { gap: 0.6em; }
 html.lu-mobile .lu-hud { display: flex; align-items: center; }
 .lu-face {
-  flex: none; width: 2.9em; height: 2.9em; border-radius: 50%; image-rendering: pixelated; cursor: pointer;
+  flex: none; width: 2.9em; height: 2.9em; border-radius: 0; image-rendering: pixelated; cursor: pointer;
   background: var(--800, #222); border: 1px solid var(--600, #555);
 }
 .lu-hud-body { flex: 1; min-width: 0; }
@@ -41,10 +41,10 @@ html.lu-mobile .lu-hud { display: flex; align-items: center; }
 .lu-hud-top .lu-grow { flex: 1; }
 .lu-chips { display: flex; flex-wrap: wrap; gap: 0.3em; margin-top: 0.3em; }
 .lu-chip-s {
-  display: inline-flex; align-items: center; gap: 0.25em; padding: 0.05em 0.45em; border-radius: 1em;
+  display: inline-flex; align-items: center; gap: 0.25em; padding: 0.05em 0.45em; border-radius: 0;
   font-size: 0.8em; background: var(--800, #222); border: 1px solid var(--700, #3a3a3a); cursor: pointer;
 }
-.lu-chip-s i { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
+.lu-chip-s i { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 0; background: currentColor; }
 
 /* 아래 탭 */
 html.lu-mobile .lu-nav {
@@ -63,7 +63,7 @@ html.lu-mobile .lu-nav {
 /* 아래에서 올라오는 시트 (생활 창, 메뉴) */
 html.lu-mobile .lu-panel, .lu-sheet {
   left: 0; right: 0; top: auto; bottom: calc(3.4em + env(safe-area-inset-bottom)); width: auto; height: auto;
-  max-height: 75vh; border-left: 0; border-top: 1px solid var(--600, #555); border-radius: 0.8em 0.8em 0 0;
+  max-height: 75vh; border-left: 0; border-top: 1px solid var(--600, #555); border-radius: 0;
   z-index: 10000;
 }
 .lu-sheet {
@@ -93,7 +93,7 @@ html.lu-mobile.lu-combat #next {
 html.lu-mobile.lu-combat #next a {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-height: 3.4em; margin: 0.35em 0.6em calc(0.35em + env(safe-area-inset-bottom)); padding: 0.4em;
-  border: 1px solid var(--gold, #ec0); border-radius: 0.5em; font-size: 1.1em; font-weight: bold; text-decoration: none;
+  border: 1px solid var(--gold, #ec0); border-radius: 0; font-size: 1.1em; font-weight: bold; text-decoration: none;
 }
 html.lu-mobile.lu-combat #cbtToggleMenu {
   left: 0; right: auto; bottom: 0; width: 32%; margin: 0; box-sizing: border-box; max-height: 70vh; overflow-y: auto;
@@ -106,7 +106,7 @@ html.lu-mobile.lu-combat #story { padding-bottom: 6em !important; }
 
 /* 부위별 행동: 카드 하나에 칩 여러 개. 고른 칩은 금색 테두리 */
 html.lu-mobile.lu-combat #listContainer .radioControl {
-  margin: 0 0 0.7em; padding: 0.55em 0.65em 0.35em; border-radius: 0.6em;
+  margin: 0 0 0.7em; padding: 0.55em 0.65em 0.35em; border-radius: 0;
   background: var(--850, #1d1d1d); border: 1px solid var(--700, #3a3a3a);
 }
 html.lu-mobile.lu-combat #listContainer .radioControl > br { display: none; }
@@ -114,7 +114,7 @@ html.lu-mobile.lu-combat #listContainer .radioControl > span:first-of-type { dis
 html.lu-mobile.lu-combat #listContainer .radioControl label {
   display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.3em; position: relative;
   margin: 0 0.3em 0.4em 0; padding: 0.4em 0.75em; min-height: 2.2em; box-sizing: border-box;
-  border-radius: 1.2em; border: 1px solid var(--600, #555); background: var(--800, #222); cursor: pointer; line-height: 1.3;
+  border-radius: 0; border: 1px solid var(--600, #555); background: var(--800, #222); cursor: pointer; line-height: 1.3;
 }
 html.lu-mobile.lu-combat #listContainer .radioControl label > input[type=radio] {
   position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none;
@@ -127,7 +127,7 @@ html.lu-mobile.lu-combat #listContainer .radioControl label select { max-width: 
 html.lu-mobile.lu-combat #replaceAction { display: flex; flex-wrap: wrap; gap: 0.35em; margin-bottom: 0.7em; }
 html.lu-mobile.lu-combat #replaceAction > br { display: none; }
 html.lu-mobile.lu-combat #replaceAction a {
-  padding: 0.35em 0.7em; border-radius: 0.4em; border: 1px solid var(--600, #555); background: var(--850, #1d1d1d); font-size: 0.9em;
+  padding: 0.35em 0.7em; border-radius: 0; border: 1px solid var(--600, #555); background: var(--850, #1d1d1d); font-size: 0.9em;
 }
 
 /* ---------- 원본 창(특성·사회·일지·옵션·저장…, #customOverlay) ---------- */
@@ -163,7 +163,7 @@ html.lu-mobile #customOverlayContent {
 html.lu-mobile #saves-list-container .savesListRow:first-child { display: none; }
 html.lu-mobile #saves-list-container .savesListRow {
   display: flex; align-items: center; gap: 0.5em; margin: 0 0 0.5em; padding: 0.5em 0.6em;
-  border: 1px solid var(--700, #3a3a3a); border-radius: 0.6em; background: var(--850, #1d1d1d);
+  border: 1px solid var(--700, #3a3a3a); border-radius: 0; background: var(--850, #1d1d1d);
 }
 html.lu-mobile #saves-list-container .saveGroup {
   display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.3em 0.6em; flex: 1; min-width: 0;
@@ -176,5 +176,5 @@ html.lu-mobile #saves-list-container .saveDetails { flex: 1 1 100%; width: auto 
 html.lu-mobile #saves-list-container .saveDetails { font-size: 0.85em; color: var(--400, #999); }
 html.lu-mobile #saves-list-container .saveButton { display: flex; gap: 0.3em; width: auto !important; margin: 0; }
 html.lu-mobile #saves-list-container .saveButton button { flex: none; }
-html.lu-mobile #saves-list-container button { min-height: 2.4em; width: auto !important; min-width: 0; max-width: none; padding: 0 0.8em !important; border-radius: 0.4em; white-space: nowrap; }
+html.lu-mobile #saves-list-container button { min-height: 2.4em; width: auto !important; min-width: 0; max-width: none; padding: 0 0.8em !important; border-radius: 0; white-space: nowrap; }
 html.lu-mobile #saves-list-container .deleteButton { float: none; margin: 0; flex: none; }
