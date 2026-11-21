@@ -26,6 +26,7 @@
       rng: (Date.now() ^ 0x9e3779b9) >>> 0,
       lastStamp: null, // 마지막으로 본 게임 시각(분)
       day: null, // 마지막으로 정산한 날짜 인덱스
+      lastSleepHours: null, // 마지막으로 본 DoL 수면 누계($sleepStat)
       clockSource: null,
       summary: null, // 아직 보여주지 않은 아침 요약
       history: [], // 최근 요약 (최대 HISTORY_MAX)

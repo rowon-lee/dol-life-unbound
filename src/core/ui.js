@@ -40,7 +40,10 @@
     if (!a) return;
     const core = LU.state.core();
     if (a === 'eat') LU.survival.eat(30);
-    else if (a === 'settle') LU.settle.run({ day: core.day, days: 1 });
+    else if (a === 'settle') {
+      const cur = LU.clock.current();
+      LU.settle.run({ day: cur ? cur.gameDay : core.day, days: 1 });
+    }
     else if (a === 'close-summary') core.summary = null;
     else if (a.indexOf('lang:') === 0) core.lang = a.slice(5);
     render();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, at } from './harness.mjs';
+import { loadMod, at, dol, START } from './harness.mjs';
 
 test('처음 로드하면 V.lu 가 스키마와 함께 생긴다', () => {
   const { State, LU } = loadMod();
@@ -112,4 +112,42 @@ test('timeStamp(초)가 있으면 그것을 우선 쓴다', () => {
   assert.equal(g.source, 'timeStamp');
   assert.equal(g.minuteOfDay, 540);
   assert.equal(g.dayIndex, 1);
+});
+
+test('DoL 0.5.13.8: $startDate + $timeStamp 로 시각과 하루 경계를 읽는다', () => {
+  const { LU } = loadMod();
+  assert.equal(START % 86400, 25200); // 테스트 값 자체 확인: 07:00
+  const g = LU.clock.readGame(dol(0));
+  assert.equal(g.source, 'startDate+timeStamp');
+  assert.equal(g.minuteOfDay, 7 * 60);
+  const g2 = LU.clock.readGame(dol(17)); // 시작 17시간 뒤 = 다음 날 00:00
+  assert.equal(g2.minuteOfDay, 0);
+  assert.equal(g2.dayIndex, g.dayIndex + 1);
+});
+
+test('DoL 0.5.13.8: 자정을 넘기면 정산이 돈다', () => {
+  const { LU } = loadMod();
+  LU.clock.tick(dol(0, 0)); // 07:00
+  assert.equal(LU.clock.tick(dol(16, 0)).days, 0); // 23:00
+  assert.equal(LU.clock.tick(dol(18, 0)).days, 1); // 다음 날 01:00
+});
+
+test('$sleepStat 이 늘어난 만큼만 잠으로 친다 (낮잠도, 밤샘도)', () => {
+  const { LU } = loadMod();
+  const s = LU.state.sys('survival');
+  LU.clock.tick(dol(0, 10)); // 07:00, 누계 10시간
+  s.rest = 40;
+  LU.clock.tick(dol(3, 12)); // 10:00, 3시간 중 2시간 낮잠
+  // 깨어 1시간(-5.56) + 잠 2시간(+25)
+  assert.ok(Math.abs(s.rest - (40 - 100 / 18 + 25)) < 1e-9, String(s.rest));
+  s.rest = 40;
+  LU.clock.tick(dol(19, 12)); // 밤 02:00까지 16시간 깨어 있음: 임시 규칙이면 잠으로 셌을 것
+  assert.ok(s.rest < 40);
+});
+
+test('요약의 날짜는 시작일을 1일차로 센다', () => {
+  const { LU } = loadMod();
+  LU.clock.tick(dol(0, 0)); // 1일차 07:00
+  LU.clock.tick(dol(18, 0)); // 2일차 01:00
+  assert.equal(LU.state.core().summary.day, 2);
 });

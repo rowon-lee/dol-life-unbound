@@ -52,16 +52,14 @@
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
-      const hours = minutes / 60;
-      const asleep = minutes >= RATE.sleepMinJump && isNight(ctx.fromMinute);
-      if (asleep) {
-        s.satiety = clamp(s.satiety - RATE.satietyPerHour * RATE.sleepSatietyFactor * hours);
-        s.rest = clamp(s.rest + RATE.restPerHourSleep * hours);
-        s.sleptMinutes += minutes;
-      } else {
-        s.satiety = clamp(s.satiety - RATE.satietyPerHour * hours);
-        s.rest = clamp(s.rest - RATE.restPerHourAwake * hours);
-      }
+      let sleep;
+      if (ctx.sleptMinutes != null) sleep = ctx.sleptMinutes;
+      else sleep = minutes >= RATE.sleepMinJump && isNight(ctx.fromMinute) ? minutes : 0;
+      const awakeH = (minutes - sleep) / 60;
+      const sleepH = sleep / 60;
+      s.satiety = clamp(s.satiety - RATE.satietyPerHour * (awakeH + sleepH * RATE.sleepSatietyFactor));
+      s.rest = clamp(s.rest - RATE.restPerHourAwake * awakeH + RATE.restPerHourSleep * sleepH);
+      s.sleptMinutes += sleep;
       refreshConditions(s);
     },
   });

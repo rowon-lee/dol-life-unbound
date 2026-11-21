@@ -37,8 +37,14 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 9. 원본 패시지를 패치할 때는 영어 문장이 아니라 위젯 호출·변수명 같은 코드 부분을 기준으로 잡는다(번역 모드와 충돌 방지).
 10. 새 로직에는 `test/`에 테스트를 추가한다.
 
-## 아직 확인 못 한 것 (0.5.13.8 원본 소스로 확인 필요)
-- 시각 변수: `clock.js`는 `$timeStamp`(초) → `$days`+`$time`(분) 순서로 시도한다.
-- 수면·식사 동작의 위젯 이름. P0는 임시 규칙(밤 3시간 이상 = 수면)과 디버그 버튼을 쓴다.
-- `StartConfig.version`으로 게임 버전을 읽는다.
+## DoL 0.5.13.8 원본에서 확인한 것 (2026-11-21, 순정 HTML 분석 + 헤드리스 플레이)
+- 시각: `$startDate`(서기 1년 0시부터의 초, 기본 2022-09-04 07:00) + `$timeStamp`(시작일부터의 초). JS에서는 `Time.hour`, `Time.minute`, `Time.days`, `Time.pass(초)`.
+- 수면: `<<sleephour>>`가 한 시간 잘 때마다 `$sleepStat`(누계)과 `$sleepHoursTotal`(이번 잠)을 1씩 올린다. 코어는 `$sleepStat` 증가분을 잠으로 친다.
+- 게임 버전: user script의 `StartConfig.version` = "0.5.13.8".
+- 피로는 원본에 이미 있다(사이드바 Fatigue, `$tiredness`). P1에서 `survival.rest`를 원본 피로와 합칠지 정한다.
+- 원본 소스를 보려면: 게임 HTML의 `<script id="twine-user-script">`(JS)와 `<tw-passagedata>`(패시지)를 뽑아서 읽는다. 원본 파일은 커밋하지 않는다.
+
+## 아직 확인 못 한 것
+- 식사 동작의 위젯 이름. 지금은 디버그 버튼뿐이다.
 - ModLoader `dependenceInfo`의 `GameVersion`이 4자리 버전을 받는지. 확인 전까지 비워 둔다.
+- ModLoader가 들어간 0.5.13.8 빌드에서의 실제 로드 (순정판에 스크립트를 주입하는 방식으로만 시험함).
