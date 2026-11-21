@@ -9,6 +9,10 @@
   "pilot2-2026-11-21": {
    "step": 1,
    "status": "done"
+  },
+  "full-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -109,6 +113,17 @@
     "unknown-placeholder-7": 2,
     "empty": 1
    }
+  },
+  {
+   "id": "msgbatch_016zLDK7fzf3TauBstkBxhKh",
+   "job": "full-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 2151,
+   "estimateUSD": 50.8959,
+   "status": "pending",
+   "created": "2026-11-21T10:44:25.529Z"
   }
  ]
 }
