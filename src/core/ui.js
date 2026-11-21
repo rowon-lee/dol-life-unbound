@@ -44,7 +44,10 @@
       LU.settle.run({ day: cur ? cur.gameDay : core.day, days: 1 });
     }
     else if (a === 'close-summary') core.summary = null;
-    else if (a.indexOf('lang:') === 0) core.lang = a.slice(5);
+    else if (a.indexOf('lang:') === 0) {
+      core.lang = a.slice(5);
+      core.langChosen = true;
+    }
     render();
   }
 

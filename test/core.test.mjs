@@ -163,7 +163,7 @@ test('옛 세이브(스키마 1)를 불러오면 rest 는 지우고 포만도는
   const ctx = loadMod();
   ctx.State.variables.lu = { schema: 1, core: {}, sys: { survival: { satiety: 50, rest: 70, starvingDays: 0, sleptMinutes: 0 } }, conds: [] };
   const lu = ctx.LU.state.ensure();
-  assert.equal(lu.schema, 3);
+  assert.equal(lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(lu.sys.survival.rest, undefined);
   assert.equal(lu.sys.survival.satiety, undefined);
   assert.equal(ctx.State.variables.hunger, 1000);
