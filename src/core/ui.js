@@ -136,6 +136,10 @@
     h += '<div class="lu-row">' + esc(LU.t('core.language')) + ': ' +
       LU.i18n.languages().map((l) => '<button type="button" data-lu="lang:' + l + '"' + (l === core.lang ? ' class="lu-on"' : '') + '>' + l.toUpperCase() + '</button>').join(' ') +
       '</div>';
+    if (LU.theme) {
+      h += '<div class="lu-row"><label><input type="checkbox" data-lu="theme"' + (LU.theme.prefs.theme ? ' checked' : '') + '> ' +
+        esc(LU.t('theme.toggle')) + '</label></div>';
+    }
     h += '<details class="lu-dev"><summary>' + esc(LU.t('core.devInfo')) + '</summary>' +
       '<p class="lu-muted">' + esc(LU.t('core.clock')) + ': ' + esc(core.clockSource || '-') +
       ' · ' + esc(LU.t('core.settleMs')) + ': ' + core.perf.settleMs + 'ms' +
@@ -175,6 +179,7 @@
       LU.settle.run({ day: cur ? cur.gameDay : core.day, days: 1 });
     } else if (a === 'close-summary') core.summary = null;
     else if (a === 'close-panel') open = false;
+    else if (a === 'theme') LU.theme.set(ev.target.checked);
     else if (a.indexOf('lang:') === 0) {
       core.lang = a.slice(5);
       core.langChosen = true;
@@ -209,6 +214,7 @@
         try {
           renderSidebar();
           fab.style.display = renderSidebarButton() ? 'none' : 'block';
+          if (LU.theme) LU.theme.apply();
         } catch (e) {
           /* 다음 갱신 때 다시 */
         }
@@ -226,6 +232,7 @@
       panel.style.display = open ? 'block' : 'none';
       if (open) renderPanel();
       renderSummary();
+      if (LU.theme) LU.theme.apply();
     } catch (e) {
       console.error('[LU] 화면 그리기 실패', e);
     }

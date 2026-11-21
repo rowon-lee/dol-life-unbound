@@ -85,5 +85,11 @@
   "core.recent": "Recent days",
   "core.dayN": "Day {day}:",
   "core.settings": "Settings",
-  "core.devInfo": "Developer info"
+  "core.devInfo": "Developer info",
+  "theme.toggle": "Improved layout (line breaks, choice buttons, mobile stats)",
+  "theme.showAll": "Show all",
+  "theme.onlyIssues": "Show only what needs attention",
+  "mobile.hunger": "Hu",
+  "mobile.thirst": "Th",
+  "mobile.hygiene": "Hy"
 }

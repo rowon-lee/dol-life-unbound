@@ -85,5 +85,11 @@
   "core.recent": "최근 며칠",
   "core.dayN": "{day}일차:",
   "core.settings": "설정",
-  "core.devInfo": "개발용 정보"
+  "core.devInfo": "개발용 정보",
+  "theme.toggle": "화면 다듬기 (줄바꿈, 선택지 버튼, 모바일 상태 줄)",
+  "theme.showAll": "모두 보기",
+  "theme.onlyIssues": "신경 쓸 것만 보기",
+  "mobile.hunger": "허기",
+  "mobile.thirst": "갈증",
+  "mobile.hygiene": "위생"
 }
