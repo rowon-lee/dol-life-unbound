@@ -1,14 +1,9 @@
 {
-  "id": "pilot2-2026-11-21",
-  "note": "대명사·조사 지시를 고친 뒤 Sonnet으로 시험 패시지 50개를 다시 번역. 상한 0.6달러 (첫 시험과 합쳐 3달러 이하).",
-  "capUSD": 0.6,
+  "id": "full-2026-11-21",
+  "note": "본 번역: Sonnet으로 전체, 실패한 줄만 Opus로 다시. 이 작업 상한 70달러 (사용자 승인 2026-11-21).",
+  "capUSD": 70,
   "steps": [
-    {
-      "set": "pilot",
-      "models": [
-        "sonnet"
-      ],
-      "count": 50
-    }
+    { "set": "all", "model": "sonnet" },
+    { "set": "all", "model": "opus" }
   ]
 }
