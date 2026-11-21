@@ -1,0 +1,699 @@
+# 사교 화면(사교 버튼)의 명성 문장 표(preText + description + postText)를 한국어 어순으로.
+# 화면 사전은 조각만 바꿔서 "경찰은 aren't concerned with you," 같은 문장이 나왔다.
+
+=== after: Social
+=== find all
+preText: 'The police '
+=== replace
+preText: '경찰은 '
+
+=== find all
+description: 'aren\'t concerned with you,'
+=== replace
+description: '당신에게 관심이 없고,'
+
+=== find all
+description: 'have you on their records,'
+=== replace
+description: '당신을 기록에 올려 두었고,'
+
+=== find all
+description: 'consider you a person of interest,'
+=== replace
+description: '당신을 요주의 인물로 보고 있고,'
+
+=== find all
+description: 'consider you a troublemaker,'
+=== replace
+description: '당신을 말썽꾼으로 보고 있고,'
+
+=== find all
+description: 'consider you a criminal,'
+=== replace
+description: '당신을 범죄자로 보고 있고,'
+
+=== find all
+description: 'have a binder devoted to you,'
+=== replace
+description: '당신 몫의 서류철을 따로 두고 있고,'
+
+=== find all
+description: 'have a filing cabinet devoted to you,'
+=== replace
+description: '당신 몫의 서류 캐비닛을 따로 두고 있고,'
+
+=== find all
+description: 'and have no evidence linking you to any crime.'
+=== replace
+description: '당신을 범죄와 엮을 증거는 하나도 없다.'
+
+=== find all
+description: 'despite having a little evidence linking you to crime.'
+=== replace
+description: '당신을 범죄와 엮을 증거도 조금 갖고 있다.'
+
+=== find all
+description: 'but lack enough evidence for an arrest.'
+=== replace
+description: '체포할 만한 증거는 부족하다.'
+
+=== find all
+description: 'and have enough evidence for an arrest.'
+=== replace
+description: '체포할 만한 증거도 충분하다.'
+
+=== find all
+description: 'and have more than enough evidence for an arrest.'
+=== replace
+description: '체포하고도 남을 만큼 증거가 있다.'
+
+=== find all
+preText: 'The atmosphere in the orphanage is '
+=== replace
+preText: '고아원의 분위기는 '
+
+=== find all
+preText: 'The atmosphere in the prison is '
+=== replace
+preText: '감옥의 분위기는 '
+
+=== find all
+description: 'hopeless.'
+=== replace
+description: '절망적이다.'
+
+=== find all
+description: 'crestfallen.'
+=== replace
+description: '풀이 죽어 있다.'
+
+=== find all
+description: 'unhappy.'
+=== replace
+description: '불행하다.'
+
+=== find all
+description: 'spiteful.'
+=== replace
+description: '앙심이 서려 있다.'
+
+=== find all
+description: 'vengeful.'
+=== replace
+description: '복수심에 차 있다.'
+
+=== find all
+description: 'morose.'
+=== replace
+description: '침울하다.'
+
+=== find all
+description: 'dispirited.'
+=== replace
+description: '의기소침하다.'
+
+=== find all
+description: 'resigned.'
+=== replace
+description: '체념에 젖어 있다.'
+
+=== find all
+description: 'disobedient.'
+=== replace
+description: '반항적이다.'
+
+=== find all
+description: 'unruly.'
+=== replace
+description: '제멋대로다.'
+
+=== find all
+description: 'obedient.'
+=== replace
+description: '순종적이다.'
+
+=== find all
+description: 'compliant.'
+=== replace
+description: '고분고분하다.'
+
+=== find all
+description: 'calm.'
+=== replace
+description: '차분하다.'
+
+=== find all
+description: 'subversive.'
+=== replace
+description: '불온하다.'
+
+=== find all
+description: 'defiant.'
+=== replace
+description: '도전적이다.'
+
+=== find all
+description: 'enduring.'
+=== replace
+description: '꿋꿋하다.'
+
+=== find all
+description: 'unresistant.'
+=== replace
+description: '저항이 없다.'
+
+=== find all
+description: 'optimistic.'
+=== replace
+description: '낙관적이다.'
+
+=== find all
+description: 'rebellious.'
+=== replace
+description: '반항기가 가득하다.'
+
+=== find all
+description: 'mutinous.'
+=== replace
+description: '폭동 직전이다.'
+
+=== find all
+description: 'kind.'
+=== replace
+description: '다정하다.'
+
+=== find all
+description: 'friendly.'
+=== replace
+description: '우호적이다.'
+
+=== find all
+description: 'hopeful.'
+=== replace
+description: '희망차다.'
+
+=== find all
+description: 'idealistic.'
+=== replace
+description: '이상에 차 있다.'
+
+=== find all
+description: 'revolutionary.'
+=== replace
+description: '혁명적이다.'
+
+=== find all
+description: 'tolerant.'
+=== replace
+description: '너그럽다.'
+
+=== find all
+description: 'patient.'
+=== replace
+description: '참을성이 있다.'
+
+=== find all
+preText: 'You are considered '
+=== replace
+preText: '선생님들은 당신을 '
+
+=== find all
+postText: ' by the teachers.'
+=== replace
+postText: ' 여긴다.'
+
+=== find all
+description: 'an ideal student'
+=== replace
+description: '모범생으로'
+
+=== find all
+description: 'a normal student'
+=== replace
+description: '평범한 학생으로'
+
+=== find all
+description: 'a bad student'
+=== replace
+description: '불량 학생으로'
+
+=== find all
+description: 'a delinquent'
+=== replace
+description: '비행 학생으로'
+
+=== find all
+description: 'a terror'
+=== replace
+description: '골칫덩이로'
+
+=== find all
+preText: 'Your fellow students think you\'re '
+=== replace
+preText: '동급생들은 당신이 '
+
+=== find all
+preText: 'Your fellow students '
+=== replace
+preText: '동급생들은 '
+
+=== find all
+description: 'avoid you.'
+=== replace
+description: '당신을 피한다.'
+
+=== find all
+description: 'odd.'
+=== replace
+description: '이상하다고 생각한다.'
+
+=== find all
+description: 'dorky.'
+=== replace
+description: '어리숙하다고 생각한다.'
+
+=== find all
+description: 'ok.'
+=== replace
+description: '괜찮다고 생각한다.'
+
+=== find all
+description: 'cool.'
+=== replace
+description: '멋지다고 생각한다.'
+
+=== find all
+description: 'very cool.'
+=== replace
+description: '정말 멋지다고 생각한다.'
+
+=== find all
+description: 'aspire to be seen with you.'
+=== replace
+description: '당신과 함께 있는 모습을 보이고 싶어 한다.'
+
+=== find
+<<set _crossdressing to $player.gender isnot $player.sex ? "presumed crossdressing" : "crossdressing exploits">>
+=== replace
+<<set _crossdressing to $player.gender isnot $player.sex ? "크로스드레싱 의혹" : "크로스드레싱 행각">>
+
+=== find
+<<set _knows to $player.gender isnot $player.sex ? "believes" : "knows">>
+=== replace
+<<set _knows to $player.gender isnot $player.sex ? "믿고 있다" : "알고 있다">>
+
+=== find
+description: `A few cliques at school whisper amongst themselves about your ${_crossdressing}. Few believe it.`
+=== replace
+description: `학교의 몇몇 무리가 당신의 ${_crossdressing}에 대해 저희끼리 수군댄다. 믿는 사람은 거의 없다.`
+
+=== find
+description: `A rumour has taken root at school. Some say you're a crossdresser.`
+=== replace
+description: `학교에 소문이 뿌리를 내렸다. 당신이 크로스드레서라는 말이 돈다.`
+
+=== find
+description: `Students gossip about your supposed crossdressing, though most think it only a joke.`
+=== replace
+description: `학생들이 당신의 크로스드레싱 소문을 떠들지만, 대부분은 농담으로 여긴다.`
+
+=== find
+description: `Everyone at school has heard the rumours of your ${_crossdressing}.`
+=== replace
+description: `학교의 모두가 당신의 ${_crossdressing} 소문을 들었다.`
+
+=== find
+description: `Everyone at school ${_knows} that you crossdress, including the teachers.`
+=== replace
+description: `선생님들까지 포함해 학교의 모두가 당신이 크로스드레싱을 한다는 것을 ${_knows}.`
+
+=== find all
+preText: 'The guards '
+=== replace
+preText: '간수들은 '
+
+=== find all
+preText: 'Most fellow inmates '
+=== replace
+preText: '대부분의 동료 수감자들은 '
+
+=== find all
+preText: 'The other workers '
+=== replace
+preText: '다른 일꾼들은 '
+
+=== find all
+description: 'have you under constant surveillance.'
+=== replace
+description: '당신을 늘 감시하고 있다.'
+
+=== find all
+description: 'consider you a problem.'
+=== replace
+description: '당신을 문제아로 여긴다.'
+
+=== find all
+description: 'watch you.'
+=== replace
+description: '당신을 지켜본다.'
+
+=== find all
+description: 'are keeping an eye on you.'
+=== replace
+description: '당신을 눈여겨보고 있다.'
+
+=== find all
+description: 'expect no trouble from you.'
+=== replace
+description: '당신이 말썽을 일으키지 않으리라 생각한다.'
+
+=== find all
+description: 'overlook you.'
+=== replace
+description: '당신을 눈감아 준다.'
+
+=== find all
+description: 'forget you are here.'
+=== replace
+description: '당신이 여기 있다는 것도 잊는다.'
+
+=== find all
+description: 'see you as meat.'
+=== replace
+description: '당신을 고깃덩이로 본다.'
+
+=== find all
+description: 'think you\'re a fucktoy.'
+=== replace
+description: '당신을 성노리개로 생각한다.'
+
+=== find all
+description: 'consider you a bitch.'
+=== replace
+description: '당신을 암캐로 여긴다.'
+
+=== find all
+description: 'see you as one of them.'
+=== replace
+description: '당신을 자기들 중 하나로 본다.'
+
+=== find all
+description: 'have a good opinion of you.'
+=== replace
+description: '당신을 좋게 본다.'
+
+=== find all
+description: 'respect you.'
+=== replace
+description: '당신을 존중한다.'
+
+=== find all
+description: 'think you\'re the boss.'
+=== replace
+description: '당신을 우두머리로 생각한다.'
+
+=== find all
+description: 'view you with contempt.'
+=== replace
+description: '당신을 경멸한다.'
+
+=== find all
+description: 'view you with suspicion.'
+=== replace
+description: '당신을 의심스럽게 본다.'
+
+=== find all
+description: 'tolerate you.'
+=== replace
+description: '당신을 참아 준다.'
+
+=== find all
+description: 'accept you.'
+=== replace
+description: '당신을 받아들인다.'
+
+=== find all
+description: 'admire you.'
+=== replace
+description: '당신을 동경한다.'
+
+=== find all
+preText: 'The pirates view you as '
+=== replace
+preText: '해적들은 당신을 '
+
+=== find all
+description: 'wretched scum.'
+=== replace
+description: '비참한 쓰레기로 본다.'
+
+=== find all
+description: 'worthless scum.'
+=== replace
+description: '쓸모없는 쓰레기로 본다.'
+
+=== find all
+description: 'pathetic scum.'
+=== replace
+description: '한심한 쓰레기로 본다.'
+
+=== find all
+description: 'sloppy scum.'
+=== replace
+description: '굼뜬 쓰레기로 본다.'
+
+=== find all
+description: 'endearing scum.'
+=== replace
+description: '정이 가는 쓰레기로 본다.'
+
+=== find all
+description: 'scum no longer.'
+=== replace
+description: '더 이상 쓰레기로 보지 않는다.'
+
+=== find all
+description: 'a scummy mate.'
+=== replace
+description: '쓰레기 같은 선원으로 본다.'
+
+=== find all
+description: 'a useless mate.'
+=== replace
+description: '쓸모없는 선원으로 본다.'
+
+=== find all
+description: 'an untested mate.'
+=== replace
+description: '검증되지 않은 선원으로 본다.'
+
+=== find all
+description: 'a second-class mate.'
+=== replace
+description: '이류 선원으로 본다.'
+
+=== find all
+description: 'a mate in good standing.'
+=== replace
+description: '어엿한 선원으로 본다.'
+
+=== find all
+description: 'a first-class mate.'
+=== replace
+description: '일류 선원으로 본다.'
+
+=== find all
+<<set _people to "boys">>
+=== replace
+<<set _people to " 소년">>
+
+=== find all
+<<set _people to "girls">>
+=== replace
+<<set _people to " 소녀">>
+
+=== find all
+<<set _people to "people">>
+=== replace
+<<set _people to " 인간">>
+
+=== find all
+<<set _cowpeople to "bullboys">>
+=== replace
+<<set _cowpeople to "황소 소년">>
+
+=== find all
+<<set _cowpeople to "cowgirls">>
+=== replace
+<<set _cowpeople to "소 소녀">>
+
+=== find all
+<<set _cowpeople to "cowgirls and bullboys">>
+=== replace
+<<set _cowpeople to "소 소녀와 황소 소년">>
+
+=== find
+preText: `The ${$settings.monsterChance is 100 ? 'centaurs ' : 'steeds '}`
+=== replace
+preText: `${$settings.monsterChance is 100 ? '켄타우로스들은 ' : '말들은 '}`
+
+=== find
+preText: `The ${$settings.monsterChance is 100 ? 'pig' + _people : 'pigs '}`
+=== replace
+preText: `${$settings.monsterChance is 100 ? '돼지' + _people + '들은 ' : '돼지들은 '}`
+
+=== find
+preText: `The ${$settings.monsterChance is 100 ? _cowpeople : 'cattle '}`
+=== replace
+preText: `${$settings.monsterChance is 100 ? _cowpeople + '들은 ' : '소들은 '}`
+
+=== find
+preText: `The ${$settings.monsterChance is 100 ? 'dog' + _people : 'dogs '}`
+=== replace
+preText: `${$settings.monsterChance is 100 ? '개' + _people + '들은 ' : '개들은 '}`
+
+=== find all
+postText: ' you.'
+=== replace
+postText: ' '
+
+=== find all
+postText: ' for you.'
+=== replace
+postText: ' '
+
+=== find all
+description: 'see you as a fucktoy.'
+=== replace
+description: '당신을 성노리개로 본다.'
+
+=== find all
+description: 'see you as an annoyance.'
+=== replace
+description: '당신을 귀찮은 존재로 본다.'
+
+=== find all
+description: 'have little respect'
+=== replace
+description: '당신을 별로 존중하지 않는다.'
+
+=== find all
+description: 'are wary of'
+=== replace
+description: '당신을 경계한다.'
+
+=== find all
+description: 'trust'
+=== replace
+description: '당신을 신뢰한다.'
+
+=== find all
+description: 'respect'
+=== replace
+description: '당신을 존중한다.'
+
+=== find all
+preText: 'Sex:'
+=== replace
+preText: '성관계:'
+
+=== find all
+preText: 'Prostitution:'
+=== replace
+preText: '매춘:'
+
+=== find all
+preText: 'Rape:'
+=== replace
+preText: '강간:'
+
+=== find all
+preText: 'Exhibitionism:'
+=== replace
+preText: '노출:'
+
+=== find all
+preText: 'Pregnancy:'
+=== replace
+preText: '임신:'
+
+=== find all
+preText: 'Combat:'
+=== replace
+preText: '싸움:'
+
+=== find all
+preText: 'Kindness:'
+=== replace
+preText: '선행:'
+
+=== find all
+preText: 'Business:'
+=== replace
+preText: '사업:'
+
+=== find all
+preText: 'Socialite:'
+=== replace
+preText: '사교:'
+
+=== find all
+preText: 'Modelling:'
+=== replace
+preText: '모델:'
+
+=== find all
+preText: 'Overall:'
+=== replace
+preText: '전체:'
+
+=== find
+<<set $_pre to "Bestiality:">>
+=== replace
+<<set $_pre to "수간:">>
+
+=== find
+<<set $_pre to "Monster People:">>
+=== replace
+<<set $_pre to "괴물 인간:">>
+
+=== find all
+description: ' Unknown'
+=== replace
+description: ' 무명'
+
+=== find all
+description: ' Obscure'
+=== replace
+description: ' 거의 무명'
+
+=== find all
+description: ' Low-key'
+=== replace
+description: ' 조금 알려짐'
+
+=== find all
+description: ' Known'
+=== replace
+description: ' 알려짐'
+
+=== find all
+description: ' Recognised'
+=== replace
+description: ' 꽤 알려짐'
+
+=== find all
+description: ' Famous'
+=== replace
+description: ' 유명함'
+
+=== find all
+description: ' Notorious _config.flavorText'
+=== replace
+description: ' 악명 높은 _config.flavorText'
+
+=== find all
+description: ' Notorious'
+=== replace
+description: ' 악명 높음'
+

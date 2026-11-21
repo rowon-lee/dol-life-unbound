@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles, literalSafe } from '../l10n/tools/twee.mjs';
 import { patchPronouns, patchPossessed } from '../l10n/tools/pronouns.mjs';
-import { parseRewrites, applyRewrites } from '../l10n/tools/rewrites.mjs';
+import { parseRewrites, applyRewrites, loadRewrites } from '../l10n/tools/rewrites.mjs';
 import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
 import { planRequests, usageCost, unitHash, userMessage, indexGame } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
@@ -445,6 +445,22 @@ a<<if $n>>n<</if>> <<pcGender>>.
   const r2 = translatePassages(idx, tm, miss);
   assert.equal(r2.entries[0].text, '당신은\na<<if $n>>n<</if>> <<pcGender>>.');
   assert.equal(r2.stats.rewriteMissed.P, 1);
+});
+
+test('저장소의 패치 파일은 모두 찾기·바꾸기 짝이 맞다', () => {
+  const map = loadRewrites(new URL('../l10n/ko/rewrites', import.meta.url).pathname);
+  assert.ok(map.size >= 7);
+  for (const [name, ps] of map) {
+    for (const x of ps) {
+      assert.ok(x.find && x.find.trim(), `${name}: 빈 찾기`);
+      assert.equal(typeof x.replace, 'string', `${name}: 바꾸기 없음 (${x.find.slice(0, 40)})`);
+      assert.ok(!/^#/m.test(x.replace) || name === 'Widgets Clothing caption text', `${name}: 주석이 바꾸기에 들어감`);
+    }
+  }
+  // 사교 화면 표: 영어 서술어 대신 한국어
+  const social = map.get('Social');
+  assert.ok(social.every((x) => x.after));
+  assert.ok(social.some((x) => x.replace.includes('경찰은')));
 });
 
 test('링크 라벨이 든 문자열, 역슬래시 태그, 식으로 된 링크 라벨', () => {
