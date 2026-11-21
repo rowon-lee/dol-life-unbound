@@ -545,7 +545,7 @@
   "last": "missing-placeholder-4"
  },
  "1164a8348fc21df1": {
-  "all": 1,
+  "all": 2,
   "last": "unknown-placeholder-6"
  },
  "1171568e7032a352": {
@@ -625,7 +625,7 @@
   "last": "missing"
  },
  "13ad5e44022a29ab": {
-  "all": 1,
+  "all": 2,
   "last": "html-order"
  },
  "13b111ac95e73986": {
@@ -985,7 +985,7 @@
   "last": "missing-placeholder-2"
  },
  "1db5c4e4dc5484ac": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-3"
  },
  "1dc8d4445c4fc035": {
@@ -1209,7 +1209,7 @@
   "last": "missing-placeholder-3"
  },
  "2574f42fa889a6a5": {
-  "all": 1,
+  "all": 2,
   "last": "html-order"
  },
  "25b3d20dcc045e6c": {
@@ -1297,7 +1297,7 @@
   "last": "missing-placeholder-4"
  },
  "2876a086a95208a1": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-1"
  },
  "2887cfba0dff0dfd": {
@@ -1745,7 +1745,7 @@
   "last": "missing-placeholder-1"
  },
  "33776cca630b8eb2": {
-  "all": 1,
+  "all": 2,
   "last": "unknown-placeholder-1"
  },
  "33e2c1420e3455d1": {
@@ -2951,8 +2951,8 @@
   "last": "duplicate-placeholder-1"
  },
  "56c3567277ff20ff": {
-  "all": 1,
-  "last": "missing-placeholder-2"
+  "all": 2,
+  "last": "duplicate-placeholder-1"
  },
  "56d98fe983866707": {
   "all": 1,
@@ -3011,7 +3011,7 @@
   "last": "missing-placeholder-3"
  },
  "58d359cb8778649e": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-3"
  },
  "58d98689e7a6a387": {
@@ -3227,7 +3227,7 @@
   "last": "missing-placeholder-1"
  },
  "608cd3adf05403df": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-1"
  },
  "60de6f05082c00d7": {
@@ -3463,7 +3463,7 @@
   "last": "missing-placeholder-1"
  },
  "686718f976d2d3b3": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-6"
  },
  "688351286e78afca": {
@@ -4015,7 +4015,7 @@
   "last": "missing"
  },
  "7a0a10df002faa71": {
-  "all": 1,
+  "all": 2,
   "last": "unknown-placeholder-6"
  },
  "7a281c5f8f2d78f9": {
@@ -5076,7 +5076,7 @@
   "last": "missing-placeholder-1"
  },
  "978e5414cf14d70b": {
-  "all": 1,
+  "all": 2,
   "last": "unknown-placeholder-3"
  },
  "97b132ca7703b715": {
@@ -5784,7 +5784,7 @@
   "last": "missing-placeholder-1"
  },
  "ab196296020497b6": {
-  "all": 1,
+  "all": 2,
   "last": "html-order"
  },
  "ab29b663d7bca09e": {
@@ -6000,7 +6000,7 @@
   "last": "unknown-placeholder-1"
  },
  "b2e2560d18207abc": {
-  "all": 1,
+  "all": 2,
   "last": "empty"
  },
  "b2f0e2e8b293cea4": {
@@ -7996,7 +7996,7 @@
   "last": "missing-placeholder-1"
  },
  "ee075ed50a696330": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-3"
  },
  "ee12b5f5d6ee64a7": {
@@ -8284,8 +8284,8 @@
   "last": "missing"
  },
  "f5ea97f61ad44c0c": {
-  "all": 1,
-  "last": "missing"
+  "all": 2,
+  "last": "missing-placeholder-4"
  },
  "f5ec2edc7fe9796a": {
   "all": 1,
@@ -8388,7 +8388,7 @@
   "last": "missing"
  },
  "f9413538a89145d1": {
-  "all": 1,
+  "all": 2,
   "last": "html-order"
  },
  "f972d4327220ec57": {
@@ -8408,7 +8408,7 @@
   "last": "missing-placeholder-3"
  },
  "fa1a6ab309205d21": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-3"
  },
  "fa2ad2134fc6d09f": {
@@ -8504,7 +8504,7 @@
   "last": "duplicate-placeholder-1"
  },
  "fdd5ab71d74ef486": {
-  "all": 1,
+  "all": 2,
   "last": "missing-placeholder-1"
  },
  "fe0c9872c8ec1fca": {
