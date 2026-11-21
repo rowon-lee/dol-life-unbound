@@ -23,6 +23,7 @@
       const c = consts();
       return [0, (c && c.tiredness && c.tiredness.max) || 2000];
     },
+    money: () => [0, Infinity], // 펜스 단위 (£1 = 100)
     stress: (V) => [0, typeof V.stressmax === 'number' && V.stressmax > 0 ? V.stressmax : 10000],
   };
 
@@ -36,7 +37,18 @@
     return typeof x === 'number' && isFinite(x) ? x : 0;
   }
 
+  /** 펜스 → "£12.50". 원본 formatMoney와 같은 모양이지만 원본 임시 변수를 건드리지 않는다 */
+  function money(p) {
+    p = Math.round(p);
+    const sign = p < 0 ? '-' : '';
+    const a = Math.abs(p);
+    const pounds = Math.floor(a / 100);
+    const pence = a % 100;
+    return sign + '£' + pounds.toLocaleString('en-GB') + (pence && pounds <= 9999 ? '.' + String(pence).padStart(2, '0') : '');
+  }
+
   LU.game = {
+    money,
     LIMITS,
     get(name, V) {
       return num(vars(V)[name]);

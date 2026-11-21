@@ -68,5 +68,18 @@
   "cond.filthy": "Filthy",
   "stat.body.tirednessPerHour": "Extra fatigue per hour",
   "stat.mind.stressPerHour": "Extra stress per hour",
-  "stat.social.impression": "Impression"
+  "stat.social.impression": "Impression",
+  "econ.money": "Money",
+  "econ.today": "Today: earned {in}, spent {out}",
+  "econ.cpi": "Price level",
+  "econ.ledger": "Yesterday you earned {in} and spent {out}.",
+  "econ.pricesUp": "Prices have risen {pct}%.",
+  "econ.pricesDown": "Prices have fallen {pct}%.",
+  "econ.notEnough": "not enough money",
+  "act.cafeMeal": "Buy a hot meal, {price}",
+  "act.cafeCoffee": "Buy a coffee, {price}",
+  "act.cafeBun": "Buy a bun, {price}",
+  "act.done.cafeMeal": "You pay {price} and eat a hot meal by the window.",
+  "act.done.cafeCoffee": "You pay {price} and sip a strong coffee. You feel more awake.",
+  "act.done.cafeBun": "You pay {price} and eat a soft bun."
 }

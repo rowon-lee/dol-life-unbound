@@ -43,3 +43,4 @@
 /* 원본 패시지 아래에 붙는 동작 링크 */
 .lu-actions { margin: 12px 0; padding: 8px 10px; border-left: 3px solid #4f7cc0; }
 .lu-actions-msg { color: #8fd0a0; }
+.lu-actions-off { color: #8a94a6; }

@@ -68,5 +68,18 @@
   "cond.filthy": "불결",
   "stat.body.tirednessPerHour": "시간당 추가 피로",
   "stat.mind.stressPerHour": "시간당 추가 스트레스",
-  "stat.social.impression": "인상"
+  "stat.social.impression": "인상",
+  "econ.money": "돈",
+  "econ.today": "오늘 번 돈 {in}, 쓴 돈 {out}",
+  "econ.cpi": "물가",
+  "econ.ledger": "어제 {in|을/를} 벌고 {out|을/를} 썼어요.",
+  "econ.pricesUp": "물가가 {pct}% 올랐어요.",
+  "econ.pricesDown": "물가가 {pct}% 내렸어요.",
+  "econ.notEnough": "돈이 모자라요",
+  "act.cafeMeal": "따뜻한 식사 사 먹기, {price}",
+  "act.cafeCoffee": "커피 사 마시기, {price}",
+  "act.cafeBun": "빵 하나 사 먹기, {price}",
+  "act.done.cafeMeal": "{price|을/를} 내고 창가에서 따뜻한 밥을 먹었어요.",
+  "act.done.cafeCoffee": "{price|을/를} 내고 진한 커피를 마셨어요. 정신이 좀 들어요.",
+  "act.done.cafeBun": "{price|을/를} 내고 말랑한 빵을 먹었어요."
 }

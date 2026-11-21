@@ -78,6 +78,12 @@
     h += needBar('hunger', V) + needBar('thirst', V) + needBar('hygiene', V);
     if (cur && cur.fatigue != null) h += bar(LU.t('survival.fatigue'), cur.fatigue * 100);
     if (V.stress != null) h += bar(LU.t('survival.stress'), (LU.game.get('stress', V) / LU.game.max('stress', V)) * 100);
+    const eco = LU.state.sys('economy');
+    if (typeof V.money === 'number') {
+      h += '<p>' + esc(LU.t('econ.money')) + ': <b>' + esc(LU.game.money(V.money)) + '</b> · ' +
+        esc(LU.t('econ.cpi')) + ' ' + (eco.cpi * 100).toFixed(1) + '</p>';
+      h += '<p class="lu-muted">' + esc(LU.t('econ.today', { in: LU.game.money(eco.today.in), out: LU.game.money(eco.today.out) })) + '</p>';
+    }
     h += '<p>' + esc(LU.t('core.conditions')) + ': ';
     h += conds.length
       ? conds.map((c) => '<span class="lu-chip">' + esc(LU.t('cond.' + c.id)) + ' ' + Math.round(c.severity * 100) + '%</span>').join(' ')
