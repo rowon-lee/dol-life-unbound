@@ -276,6 +276,17 @@
     "html-order": 11,
     "empty": 1
    }
+  },
+  {
+   "id": "msgbatch_01RbRiyjcsTKuKhTDfYQS88x",
+   "job": "composite-2026-11-21",
+   "step": 1,
+   "model": "opus",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0414,
+   "status": "pending",
+   "created": "2026-11-21T13:30:35.010Z"
   }
  ]
 }
