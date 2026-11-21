@@ -18,14 +18,14 @@ html.lu-theme #passages .passage { max-width: 42em; }
 /* 3) 문단 끝 선택지는 버튼처럼. 본문 속 링크는 그대로 둔다 */
 html.lu-theme a.lu-choice {
   display: inline-block; padding: 0.15em 0.7em; margin: 0.15em 0;
-  border: 1px solid var(--700, #3a3a3a); border-radius: 0.3em; background: var(--900, #151515);
+  border: 1px solid var(--700, #3a3a3a); border-radius: 0; background: var(--900, #151515);
   text-decoration: none; line-height: 1.6;
 }
 html.lu-theme a.lu-choice:hover, html.lu-theme a.lu-choice:focus-visible {
   border-color: var(--blue, #4372ff); background: var(--800, #222);
 }
 html.lu-theme .lu-time {
-  display: inline-block; margin-left: 0.4em; padding: 0 0.35em; border-radius: 0.25em;
+  display: inline-block; margin-left: 0.4em; padding: 0 0.35em; border-radius: 0;
   font-size: 0.8em; line-height: 1.5; color: var(--300, #bbb); background: var(--700, #3a3a3a); vertical-align: 0.1em;
 }
 @media (max-width: 800px) {
