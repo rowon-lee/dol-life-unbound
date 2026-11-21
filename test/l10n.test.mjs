@@ -8,6 +8,10 @@ import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/pl
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
 import { parseGameHtml } from '../l10n/tools/game.mjs';
+import { compareData } from '../l10n/tools/compare.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const W = new Set(['He', 'he', 'his', 'person', 'gstress', 'npc']);
 const units = (src) => makeUnits(tokenize(src, W));
@@ -197,4 +201,26 @@ test('조사 고르기 (particles.js)', () => {
   assert.equal(pick('3', '을', '를'), '을'); // 삼을
   assert.equal(pick('n', '은', '는'), '은'); // Robin은
   assert.equal(pick('y', '은', '는'), '는'); // Whitney는
+});
+
+test('비교 페이지 데이터', () => {
+  const idx = fakeIndex([
+    ['A', 'Hello there.\n[[Next|B]]'],
+    ['B', 'Unused.'],
+  ]);
+  const [h1, h2] = idx.passages[0].list.map((u) => u.hash);
+  const dir = mkdtempSync(join(tmpdir(), 'dolko-'));
+  mkdirSync(join(dir, 'pilot'));
+  writeFileSync(join(dir, 'pilot', 'passages.json'), JSON.stringify(['A']));
+  writeFileSync(join(dir, 'pilot', 'opus.json'), JSON.stringify({ [h1]: '안녕.', [h2]: '다음' }));
+  writeFileSync(join(dir, 'pilot', 'haiku.json'), JSON.stringify({ [h1]: '안녕하세요.' }));
+  writeFileSync(join(dir, 'failures.json'), JSON.stringify({ [h2]: { haiku: 1, last: 'bad-json' } }));
+  writeFileSync(join(dir, 'state.json'), JSON.stringify({ batches: [{ kind: 'pilot', model: 'opus', costUSD: 0.5 }] }));
+  const d = compareData(idx, dir);
+  assert.deepEqual(d.models, ['opus', 'haiku']);
+  assert.equal(d.passages.length, 1);
+  assert.deepEqual(d.passages[0].rows[1], { en: 'Next', label: true, ko: { opus: '다음', haiku: null }, why: 'bad-json' });
+  assert.deepEqual(d.stats.haiku, { ok: 1, fail: 1, chars: 6 });
+  assert.equal(d.cost.opus, 0.5);
+  assert.ok(d.totalChars > d.pilotChars);
 });

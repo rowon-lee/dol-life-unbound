@@ -33,3 +33,7 @@ DoL 0.5.12.13 영어 원문을 Claude API로 한국어로 옮기는 도구입니
 ## 게임에서 보기
 `dist/DoL-KO.mod.zip`이 있으면 `npm run serve`가 LifeUnbound보다 먼저 자동으로 로드합니다.
 내 PC에서는 Mod 관리 화면에서 `DoL-KO.mod.zip`을 LifeUnbound보다 먼저 추가합니다.
+
+## 시험 번역 비교 페이지
+`node l10n/tools/compare.mjs --game <게임 파일>` → `dist/l10n-compare.html`. 영어 원문과 모델별 번역을 나란히 보고,
+더 나은 칸을 눌러 모델별로 몇 번 골랐는지 셀 수 있습니다. 게임 원문이 들어가므로 커밋하지 않습니다.
