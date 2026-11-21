@@ -366,6 +366,11 @@ test('이어 붙인 식은 번역 어순대로 다시 만든다', () => {
     u.src.startsWith('Ask') ? '물어본다' : '⟦1⟧{이/가} 당신에게 웃는다.',
   );
   assert.equal(r2.text, `<<set _m["물어본다"] to "ask">><<set _t to "" + _name + "{이/가} 당신에게 웃는다.">>`);
+  // 남긴 대명사 값은 한국어로 바꾸는 식으로 감싼다
+  const r3 = translateWith(`<<set _m["Ask "+_pron+""] to "ask">>`, () => '⟦1⟧에게 부탁한다');
+  assert.equal(r3.text, `<<set _m["" + ({him:"그",her:"그녀",it:"그것",them:"그들"}[_pron] ?? _pron) + "에게 부탁한다"] to "ask">>`);
+  const ctx = { _pron: 'her' };
+  assert.equal(vm.runInNewContext(r3.text.match(/\[(.*)\] to/)[1], ctx), '그녀에게 부탁한다');
   // 이름·키·클래스를 만드는 식은 그대로
   for (const s of [`<<set _x to $_loc + "Fall">>`, `<<set _cls to "bold " + _c + " tooltip">>`, `<<set _a to "img/" + _x + ".png">>`, `<<if _x is "Grab " + _y>>`, `<<set _n to _d + " year" + (_d isnot 1 ? "s" : "")>>`])
     assert.equal(units(s).length, 0, s);

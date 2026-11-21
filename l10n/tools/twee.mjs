@@ -384,6 +384,21 @@ function concatHint(code) {
 
 const PRONOUN_EXPR = /(?:pronouns\.(?:his|her|he|she|him|hers|himself)|^_pron\w*|^\$_pron\w*|^_his$|^_him$|^_he$)$/i;
 
+// 이어 붙인 식에 남은 대명사 값(his, him …)은 실행 때 영어가 나오므로 한국어로 바꿔 주는 식으로 감싼다
+const PRONOUN_KO = {
+  his: '{his:"그의",her:"그녀의",its:"그것의",their:"그들의"}',
+  him: '{him:"그",her:"그녀",it:"그것",them:"그들"}',
+  he: '{he:"그",she:"그녀",it:"그것",they:"그들"}',
+  hers: '{his:"그의 것",hers:"그녀의 것",its:"그것의 것",theirs:"그들의 것"}',
+  himself: '{himself:"자신",herself:"자신",itself:"자신",themself:"자신",themselves:"자신들"}',
+};
+function pronounExpr(code) {
+  const name = (code.match(/(?:pronouns\.|_)(his|hers|himself|him|he|she|her|pron\w*)$/i) || [])[1]?.toLowerCase() || '';
+  const kind = name.startsWith('pron') || name === 'her' ? 'him' : name === 'she' ? 'he' : name;
+  const map = PRONOUN_KO[kind];
+  return map ? `(${map}[${code}] ?? ${code})` : code;
+}
+
 /**
  * 매크로 안의 문장 문자열을 조각으로 나눈다. 없으면 null.
  * 반환 조각은 이어 붙이면 m과 같다. 문자열 안쪽 조각에는 lit: true (번역문 따옴표 처리용).
@@ -566,7 +581,8 @@ export function restore(unit, ko) {
     const text = unit.lead + ko + unit.trail;
     for (const m of text.matchAll(PH_RE)) {
       parts.push(JSON.stringify(text.slice(last, m.index)));
-      parts.push(unit.ph[Number(m[1]) - 1].code);
+      const ph = unit.ph[Number(m[1]) - 1];
+      parts.push(ph.drop ? pronounExpr(ph.code) : ph.code);
       last = m.index + m[0].length;
     }
     parts.push(JSON.stringify(text.slice(last)));
