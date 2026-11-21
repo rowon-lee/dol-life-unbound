@@ -203,6 +203,12 @@ test('조사 고르기 (particles.js)', () => {
   assert.equal(pick('3', '을', '를'), '을'); // 삼을
   assert.equal(pick('n', '은', '는'), '은'); // Robin은
   assert.equal(pick('y', '은', '는'), '는'); // Whitney는
+  assert.equal(pick('빈', '와', '과'), '과'); // 순서가 바뀐 표시
+  assert.equal(pick('니', '와', '과'), '와');
+  assert.equal(pick('빈', '이다', '다'), '이다'); // 서술격 조사
+  assert.equal(pick('니', '이라고', '라고'), '라고');
+  assert.equal(pick('빈', '도', '도'), '도'); // 같은 말
+  assert.equal(pick('빈', '에', '에게'), '에'); // 모르는 짝은 앞쪽
 });
 
 test('비교 페이지 데이터', () => {
@@ -234,6 +240,7 @@ test('자리표시 뒤 조사 한쪽만 쓴 것 고치기', () => {
   assert.equal(normalizeParticles('⟦1⟧로, 간다'), '⟦1⟧{으로/로}, 간다');
   assert.equal(normalizeParticles('⟦1⟧가방'), '⟦1⟧가방'); // 낱말의 일부는 그대로
   assert.equal(normalizeParticles('⟦1⟧{이/가} 온다'), '⟦1⟧{이/가} 온다');
+  assert.equal(normalizeParticles('(link) 시선을 피한다'), '시선을 피한다');
 });
 
 test('대명사 위젯을 한국어로', () => {
