@@ -188,6 +188,23 @@
     if (drawerOpen()) setDrawer(false);
   }
 
+  /* ---------- 전투 화면 ----------
+   * 원본 전투(기본 "Radio" 조작)는 부위마다 라디오 버튼을 " | "로 이어 붙여서 좁은 화면에서 읽기 어렵다.
+   * 구분선 글자만 지우고(나머지는 CSS로 칩 모양) 아래 "다음"·"전투 메뉴"를 탭 자리에 크게 둔다. */
+  const PIPE = /^[\s\u00a0]*\|[\s\u00a0]*$/;
+  function decorateCombat() {
+    const list = document.querySelector('#passages #listContainer');
+    document.documentElement.classList.toggle('lu-combat', !!list);
+    if (!list) return;
+    const roots = [list, document.getElementById('replaceAction')].filter(Boolean);
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const dead = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if (PIPE.test(n.textContent)) dead.push(n);
+      for (const n of dead) n.remove();
+    }
+  }
+
   function mount() {
     if (hud) return;
     hud = document.createElement('div');
@@ -207,6 +224,21 @@
       sync();
     });
     if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+    // 전투 중 행동 종류를 바꾸면(대체·순종·반항) 원본이 패시지 이동 없이 목록을 다시 그린다
+    const story = document.getElementById('story') || document.body;
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued || !document.documentElement.classList.contains('lu-mobile')) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        try {
+          decorateCombat();
+        } catch (e) {
+          /* 다음 갱신 때 다시 */
+        }
+      });
+    }).observe(story, { childList: true, subtree: true });
   }
 
   function apply() {
@@ -216,12 +248,14 @@
     root.classList.toggle('lu-mobile', on);
     if (!on) {
       if (back) back.classList.remove('lu-open');
+      root.classList.remove('lu-combat');
       return;
     }
     try {
       mount();
       // 모바일 틀로 처음 바뀔 때는 서랍을 닫아 둔다
       if (!was && drawerOpen()) setDrawer(false);
+      decorateCombat();
       sync();
     } catch (e) {
       console.error('[LU] 모바일 화면 실패', e);
