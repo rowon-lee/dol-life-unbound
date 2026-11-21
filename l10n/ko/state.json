@@ -22,6 +22,39 @@
    "failed": 0,
    "costUSD": 0.0675,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01CjxyfEXSwWPPzApQ9v7sGZ",
+   "job": "pilot-2026-11-21",
+   "step": 1,
+   "model": "opus",
+   "kind": "pilot",
+   "requests": 11,
+   "estimateUSD": 0.61,
+   "status": "pending",
+   "created": "2026-11-21T10:20:36.445Z"
+  },
+  {
+   "id": "msgbatch_019UoDRgdFAHctaUMG7B3dzi",
+   "job": "pilot-2026-11-21",
+   "step": 1,
+   "model": "sonnet",
+   "kind": "pilot",
+   "requests": 11,
+   "estimateUSD": 0.2408,
+   "status": "pending",
+   "created": "2026-11-21T10:20:36.716Z"
+  },
+  {
+   "id": "msgbatch_01QRxfN49ecMQVEP975Jy7ke",
+   "job": "pilot-2026-11-21",
+   "step": 1,
+   "model": "haiku",
+   "kind": "pilot",
+   "requests": 11,
+   "estimateUSD": 0.0121,
+   "status": "pending",
+   "created": "2026-11-21T10:20:37.006Z"
   }
  ]
 }
