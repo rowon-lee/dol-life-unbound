@@ -28,7 +28,12 @@ export function collectStrings(game, index) {
   const add = (s, src) => {
     if (maybeText(s) && !seen.has(s)) seen.set(s, src);
   };
-  for (const m of game.userScript.matchAll(LIT)) add(m[1] ?? m[2] ?? m[3], 'js');
+  for (const m of game.userScript.matchAll(LIT)) {
+    const lit = m[1] ?? m[2] ?? m[3];
+    add(lit, 'js');
+    // HTML이 든 JS 문자열("<span class='green'>It's warm.</span>")은 화면에서 태그 사이 글자가 따로 나온다
+    if (/<[A-Za-z\/]/.test(lit) && !/\$\{|<</.test(lit)) for (const seg of htmlSegments(lit)) add(seg, 'js');
+  }
   for (const p of index.passages) {
     for (const pc of p.pieces) {
       if (pc.t !== 'code') continue;
@@ -39,6 +44,15 @@ export function collectStrings(game, index) {
     }
   }
   return [...seen.entries()].map(([s, src]) => ({ s, src }));
+}
+
+/** HTML 문자열에서 태그 사이 글자 조각 (앞뒤 공백 제거, 두 낱말 이상) */
+export function htmlSegments(lit) {
+  return lit
+    .replace(/\\(["'])/g, '$1')
+    .split(/<[^>]*>/)
+    .map((x) => x.trim())
+    .filter((x) => /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(x) && !/[<>{}=;\\]/.test(x));
 }
 
 export const stringKey = (s) => sha('S\u0000' + s);

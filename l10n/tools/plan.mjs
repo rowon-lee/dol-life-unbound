@@ -52,8 +52,9 @@ export function indexGame(game) {
     // 패시지 이름을 만드는 식("Tutorial " + _x)은 번역하면 이동이 깨진다
     for (const pc of pieces) {
       if (pc.t !== 'concat') continue;
-      const head = pc.ops[0].type === 'lit' ? pc.ops[0].s.slice(1, -1).trim() : '';
-      if (head.length >= 3 && names.some((n) => n.startsWith(head))) Object.assign(pc, { t: 'code', k: 'struct' });
+      // 식 모양(문자열은 그대로, 값은 아무 글자)과 통째로 맞는 패시지 이름이 있으면 건드리지 않는다
+      const re = new RegExp('^' + pc.ops.map((o) => (o.type === 'lit' ? o.s.slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '.+')).join('') + '$');
+      if (names.some((n) => re.test(n))) Object.assign(pc, { t: 'code', k: 'struct' });
     }
     const units = makeUnits(pieces);
     const list = units.map((u) => {

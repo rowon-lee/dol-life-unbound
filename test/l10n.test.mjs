@@ -369,6 +369,8 @@ test('이어 붙인 식은 번역 어순대로 다시 만든다', () => {
   // 남긴 대명사 값은 한국어로 바꾸는 식으로 감싼다
   const r3 = translateWith(`<<set _m["Ask "+_pron+""] to "ask">>`, () => '⟦1⟧에게 부탁한다');
   assert.equal(r3.text, `<<set _m["" + ({him:"그",her:"그녀",it:"그것",them:"그들"}[_pron] ?? _pron) + "에게 부탁한다"] to "ask">>`);
+  const r4 = translateWith(`<<set _m["Lick " + $_t.pronouns.his + " hand"] to "lick">>`, () => '⟦1⟧의 손을 핥는다');
+  assert.ok(r4.text.includes(`[$_t.pronouns.his] ?? $_t.pronouns.his) + " 손을 핥는다"`), r4.text);
   const ctx = { _pron: 'her' };
   assert.equal(vm.runInNewContext(r3.text.match(/\[(.*)\] to/)[1], ctx), '그녀에게 부탁한다');
   // 이름·키·클래스를 만드는 식은 그대로

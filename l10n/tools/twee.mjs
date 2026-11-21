@@ -591,7 +591,9 @@ export function restore(unit, ko) {
     // 문자열 조각과 값을 번역 어순대로 다시 이어 붙인 식: "" + $x + " 텍스트"
     const parts = [];
     let last = 0;
-    const text = unit.lead + ko + unit.trail;
+    // 소유격 대명사 값 뒤에 붙인 '의'는 뺀다 (값이 이미 "그의"가 된다)
+    const text = (unit.lead + ko + unit.trail).replace(PH_RE, (all, n) => all + '\u0000').replace(/(⟦(\d+)(?:\|[^⟧]*)?⟧)\u0000의/g, (all, ph, n) =>
+      /his$/i.test(unit.ph[Number(n) - 1].code) && unit.ph[Number(n) - 1].drop ? ph : ph + '의').replace(/\u0000/g, '');
     for (const m of text.matchAll(PH_RE)) {
       parts.push(JSON.stringify(text.slice(last, m.index)));
       const ph = unit.ph[Number(m[1]) - 1];
