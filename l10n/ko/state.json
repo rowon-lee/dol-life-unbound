@@ -1,5 +1,5 @@
 {
- "spentUSD": 1.1898,
+ "spentUSD": 61.0582,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -122,8 +122,49 @@
    "kind": "tm",
    "requests": 2151,
    "estimateUSD": 50.8959,
-   "status": "pending",
-   "created": "2026-11-21T10:44:25.529Z"
+   "status": "done",
+   "created": "2026-11-21T10:44:25.529Z",
+   "ok": 132328,
+   "failed": 2081,
+   "costUSD": 59.8684,
+   "failReasons": {
+    "duplicate-placeholder-1": 69,
+    "missing-placeholder-1": 506,
+    "missing-placeholder-9": 13,
+    "missing-placeholder-6": 42,
+    "missing-placeholder-4": 129,
+    "missing-placeholder-2": 327,
+    "missing-placeholder-5": 71,
+    "missing-placeholder-3": 237,
+    "unknown-placeholder-1": 95,
+    "duplicate-placeholder-3": 16,
+    "missing": 339,
+    "code-in-text": 1,
+    "missing-placeholder-8": 14,
+    "unknown-placeholder-6": 5,
+    "unknown-placeholder-3": 26,
+    "unknown-placeholder-2": 29,
+    "unknown-placeholder-4": 9,
+    "missing-placeholder-7": 19,
+    "html-order": 4,
+    "empty": 20,
+    "duplicate-placeholder-4": 7,
+    "duplicate-placeholder-2": 14,
+    "duplicate-placeholder-8": 1,
+    "missing-placeholder-10": 4,
+    "duplicate-placeholder-5": 7,
+    "unknown-placeholder-0": 2,
+    "placeholder-in-label": 8,
+    "link-syntax-in-label": 1,
+    "duplicate-placeholder-9": 1,
+    "missing-placeholder-13": 1,
+    "unknown-placeholder-5": 2,
+    "unknown-placeholder-9": 1,
+    "missing-placeholder-11": 3,
+    "max-tokens": 55,
+    "unknown-placeholder-7": 2,
+    "unknown-placeholder-8": 1
+   }
   }
  ]
 }
