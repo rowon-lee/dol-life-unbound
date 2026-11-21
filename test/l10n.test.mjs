@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { tokenize, makeUnits, checkTranslation, applyTranslations } from '../l10n/tools/twee.mjs';
+import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles } from '../l10n/tools/twee.mjs';
+import { patchPronouns } from '../l10n/tools/pronouns.mjs';
 import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
@@ -54,7 +55,8 @@ test('문장 단위와 자리표시', () => {
 test('번역 검사', () => {
   const [, u2, u3, link] = units(SAMPLE);
   assert.equal(checkTranslation(u2, '⟦1⟧{이/가} 네 팔을 잡는다. "따라와, ⟦2⟧." ⟦4⟧'), null); // 대명사 ⟦3⟧은 빼도 된다
-  assert.equal(checkTranslation(u2, '⟦3⟧가 말한다.⟦4⟧'), 'missing-placeholder-2');
+  assert.equal(checkTranslation(u2, '⟦1⟧ ⟦3⟧가 말한다.⟦4⟧'), 'missing-placeholder-2');
+  assert.equal(checkTranslation(u2, '⟦2⟧ ⟦3⟧가 말한다.⟦4⟧'), 'missing-placeholder-1'); // <<He>>는 이름을 출력하므로 뺄 수 없다
   assert.equal(checkTranslation(u2, '⟦1⟧⟦1⟧ ⟦2⟧ ⟦4⟧'), 'duplicate-placeholder-1');
   assert.equal(checkTranslation(u2, '⟦1⟧ ⟦2⟧ ⟦4⟧ ⟦9⟧'), 'unknown-placeholder-9');
   assert.equal(checkTranslation(u2, '⟦1⟧ ⟦2⟧ ⟦4⟧ <<set $x to 1>>'), 'code-in-text');
@@ -223,4 +225,27 @@ test('비교 페이지 데이터', () => {
   assert.deepEqual(d.stats.haiku, { ok: 1, fail: 1, chars: 6 });
   assert.equal(d.cost.opus, 0.5);
   assert.ok(d.totalChars > d.pilotChars);
+});
+
+test('자리표시 뒤 조사 한쪽만 쓴 것 고치기', () => {
+  assert.equal(normalizeParticles('⟦1⟧가 말한다.'), '⟦1⟧{이/가} 말한다.');
+  assert.equal(normalizeParticles('⟦2|He⟧는 웃는다'), '⟦2|He⟧{은/는} 웃는다');
+  assert.equal(normalizeParticles('⟦3⟧을(를) 본다'), '⟦3⟧{을/를} 본다');
+  assert.equal(normalizeParticles('⟦1⟧로, 간다'), '⟦1⟧{으로/로}, 간다');
+  assert.equal(normalizeParticles('⟦1⟧가방'), '⟦1⟧가방'); // 낱말의 일부는 그대로
+  assert.equal(normalizeParticles('⟦1⟧{이/가} 온다'), '⟦1⟧{이/가} 온다');
+});
+
+test('대명사 위젯을 한국어로', () => {
+  const src = `<<widget "he">><<silently>><<if $pronoun is "m">><<set _text_output to "he">><<elseif $pronoun is "f">><<set _text_output to "she">><</if>><</silently>><<print _text_output>><</widget>>
+<<widget "nnpc_his">><<set _text_output to (_npcPronoun is "m" ? "his" : "her")>><</widget>>
+<<widget "He">><<set _text_output to "The " + $NPCList[$index].description>><</widget>>
+<<widget "other">><<set _t to "he">><</widget>>`;
+  const r = patchPronouns(src);
+  assert.equal(r.changed, 3);
+  assert.ok(r.text.includes('$pronoun is "m">><<set _text_output to "그">>'));
+  assert.ok(r.text.includes('<<set _text_output to "그녀">>'));
+  assert.ok(r.text.includes('(_npcPronoun is "m" ? "그의" : "그녀의")'));
+  assert.ok(r.text.includes('<<set _text_output to $NPCList[$index].description>>'));
+  assert.ok(r.text.includes('<<widget "other">><<set _t to "he">>')); // 대명사 위젯이 아니면 그대로
 });

@@ -17,8 +17,7 @@
  },
  "127acc062d8970bd": {
   "haiku": 1,
-  "last": "backslash-in-label",
-  "sonnet": 1
+  "last": "backslash-in-label"
  },
  "260a5df2635be8c6": {
   "haiku": 1,
@@ -52,10 +51,6 @@
   "haiku": 1,
   "last": "missing"
  },
- "4270e8068a38c648": {
-  "sonnet": 1,
-  "last": "missing-placeholder-3"
- },
  "4325f6d2385df9ea": {
   "haiku": 1,
   "last": "missing"
@@ -72,14 +67,6 @@
   "haiku": 1,
   "last": "missing"
  },
- "4d7dd31a27367b7e": {
-  "sonnet": 1,
-  "last": "missing-placeholder-1"
- },
- "4df4f859e3461e34": {
-  "sonnet": 1,
-  "last": "empty"
- },
  "5ae7ee05ab175c94": {
   "haiku": 1,
   "last": "missing"
@@ -87,14 +74,6 @@
  "641039e2f0251e75": {
   "haiku": 1,
   "last": "missing-placeholder-1"
- },
- "715bb754a250e1bb": {
-  "sonnet": 1,
-  "last": "unknown-placeholder-7"
- },
- "731aebffbfed6552": {
-  "sonnet": 1,
-  "last": "missing-placeholder-7"
  },
  "751c5a7d60d88803": {
   "haiku": 1,
@@ -191,10 +170,6 @@
  "cc60c06f9cee55a0": {
   "haiku": 1,
   "last": "missing"
- },
- "cf80c51591e33a54": {
-  "sonnet": 1,
-  "last": "unknown-placeholder-7"
  },
  "d2541f2c9625844c": {
   "haiku": 1,

@@ -21,7 +21,8 @@ const STRUCT_MACROS = new Set(
 const LINK_MACROS = new Set(['link', 'button', 'linkreplace', 'linkappend', 'linkprepend']);
 
 /** 문장 안에서 쓰여도 한국어에서 빼도 되는 대명사 위젯 */
-const DROPPABLE = /^(nnpc_|b)?(he|He|his|His|him|Him|himself|Himself|hers|Hers|hes|Hes|she|She|her|Her|pher|pHer|phim|pHim)$/;
+// 한국어에서 빼도 되는 대명사 위젯. <<He>>(대문자)는 대명사가 아니라 이름·묘사("로빈", "the doctor")를 출력하므로 뺄 수 없다.
+const DROPPABLE = /^(?:(?:nnpc_|b)(?:he|He)|(?:nnpc_|b)?(?:he|his|His|him|Him|himself|Himself|hers|Hers|hes|Hes|she|She|her|Her|pher|pHer|phim|pHim))$/;
 
 /** 문장 안 HTML로 보는 태그 (나머지는 구조) */
 const INLINE_TAGS = new Set('span b i em strong u s small big a sup sub mark font abbr'.split(' '));
@@ -364,13 +365,34 @@ export function restore(unit, ko) {
  * 번역을 끼워 넣은 새 본문. translations: Map(unit 번호 → 한국어), 없거나 검사 실패면 원문 유지.
  * 반환: { text, applied, skipped: [{unit, reason}] }
  */
+// 자리표시 바로 뒤에 조사를 한쪽만 쓴 경우(⟦1⟧가) 받침에 맞게 고를 수 있도록 {이/가} 형태로 바꾼다.
+const PARTICLE_PAIRS = [
+  ['이에요', '예요'], ['이었', '였'], ['이랑', '랑'], ['이나', '나'], ['이라', '라'], ['으로', '로'],
+  ['이', '가'], ['을', '를'], ['은', '는'], ['과', '와'], ['아', '야'],
+];
+const PARTICLE_FORMS = new Map();
+for (const [a, b] of PARTICLE_PAIRS) {
+  PARTICLE_FORMS.set(a, `{${a}/${b}}`);
+  PARTICLE_FORMS.set(b, `{${a}/${b}}`);
+}
+const PARTICLE_RE = new RegExp(
+  `(⟦\\d+(?:\\|[^⟧]*)?⟧)(${[...PARTICLE_FORMS.keys()].sort((x, y) => y.length - x.length).join('|')})(?=[\\s.,!?…"'”’)\\]~-]|$)`,
+  'g',
+);
+export function normalizeParticles(ko) {
+  return ko
+    .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(이|을|은|과|으로|아)\((가|를|는|와|로|야)\)/g, (m, ph, a, b) => `${ph}{${a}/${b}}`) // 을(를) 형태
+    .replace(PARTICLE_RE, (m, ph, p) => ph + PARTICLE_FORMS.get(p));
+}
+
 export function applyTranslations(pieces, units, translations) {
   const repl = new Map(); // 조각 번호 → 대체 문자열 ('' = 지움)
   const skipped = [];
   let applied = 0;
   units.forEach((u, n) => {
-    const ko = translations.get(n);
+    let ko = translations.get(n);
     if (ko === undefined) return;
+    ko = normalizeParticles(ko);
     const why = checkTranslation(u, ko);
     if (why) {
       skipped.push({ unit: n, reason: why });

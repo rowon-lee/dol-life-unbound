@@ -136,8 +136,10 @@ Units marked (link) are clickable choices or buttons.
 Game code has been replaced by placeholders like ⟦3|he⟧. The part after | is only a hint showing what the code is; the number is what matters.
 - Keep every placeholder exactly once, written as ⟦n⟧ or ⟦n|hint⟧. Never translate, change or invent placeholders.
 - You may move placeholders to fit Korean word order.
-- Placeholders whose hint is a pronoun (he, He, his, him, himself, hers, she, her, pher, phim, nnpc_he, nnpc_His, …) may be dropped when Korean naturally omits the pronoun. When kept, they print "그" or "그녀" (his/hers → "그의"/"그녀의"), which end without a final consonant, so the particle after them is 는/가/를/와.
-- Other placeholders print words decided at run time (a name, a noun like person/man/woman, a number, or a status notice). When a particle follows such a placeholder, write both forms in braces so the game can pick the right one: {이/가}, {을/를}, {은/는}, {과/와}, {으로/로}, {아/야}, {이랑/랑}, {이나/나}. Example: "⟦1|person⟧{이/가} 웃는다."
+- ⟦n|He⟧ (exactly "He", capital H) is not a pronoun: it prints the character's name or a short description such as "로빈" or "경찰관". Never drop it.
+- Placeholders whose hint is a real pronoun (he, she, his, His, him, Him, himself, hers, hes, her, pher, phim, nnpc_he, nnpc_He, bhe, bHe, bhis, …) print Korean pronouns: "그"/"그녀"/"그것"/"그들" (his → "그의"/"그녀의", himself → "자신"). Korean usually omits pronouns, so drop these placeholders where natural, especially repeated subjects. When kept, use them like Korean words (e.g. "⟦2|his⟧ 손").
+- Every other placeholder prints words decided at run time (a name, a noun like person/man/woman, a number, or a status notice).
+- Whenever a particle directly follows ANY placeholder (pronouns and ⟦n|He⟧ included), write both forms in braces so the game picks the right one: {이/가}, {을/를}, {은/는}, {과/와}, {으로/로}, {아/야}, {이랑/랑}, {이나/나}. Never write a single form like ⟦1⟧가 or ⟦1⟧을(를). Example: "⟦1|person⟧{이/가} 웃는다."
 - Placeholders with hints like stress, trauma, gstress, ltrauma, arousal, pain, pass, tearful are game effects or notices; keep them at the end of the sentence where they were.
 - Never write SugarCube or HTML code yourself: no << >>, [[ ]], $variables or <tags>.
 

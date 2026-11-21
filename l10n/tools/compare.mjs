@@ -1,7 +1,7 @@
 // 시험 번역 비교 페이지: 영어 원문과 모델별 번역을 패시지별로 나란히 보여 주는 HTML 한 장.
 //   node l10n/tools/compare.mjs --game <zip|html|html.gz> [--ko l10n/ko] [--out dist/l10n-compare.html]
 // 결과 HTML에는 게임 원문이 들어가므로 저장소에 커밋하지 않는다(dist/는 gitignore).
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGame } from './game.mjs';
@@ -15,13 +15,21 @@ const readJson = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) 
 /** 비교 데이터 만들기 (HTML과 분리해서 테스트하기 쉽게) */
 export function compareData(index, koDir) {
   const names = readJson(join(koDir, 'pilot', 'passages.json'), []);
-  const models = MODEL_ORDER.filter((m) => existsSync(join(koDir, 'pilot', `${m}.json`)));
+  // 기본 모델 순서 + 예전 시험 결과(sonnet-v1 등)는 뒤에
+  const files = existsSync(join(koDir, 'pilot'))
+    ? readdirSync(join(koDir, 'pilot')).filter((f) => f.endsWith('.json') && f !== 'passages.json').map((f) => f.slice(0, -5))
+    : [];
+  const rank = (m) => (MODEL_ORDER.includes(m) ? MODEL_ORDER.indexOf(m) : MODEL_ORDER.length);
+  const models = files.sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   const tm = Object.fromEntries(models.map((m) => [m, readJson(join(koDir, 'pilot', `${m}.json`), {})]));
   const failures = readJson(join(koDir, 'failures.json'), {});
   const state = readJson(join(koDir, 'state.json'), { batches: [] });
+  // 모델별 비용은 가장 최근 시험 작업의 것만 (예전 결과 파일은 비용 표시 없음)
   const cost = {};
+  const lastJob = {};
+  for (const b of state.batches || []) if (b.kind === 'pilot') lastJob[b.model] = b.job;
   for (const b of state.batches || []) {
-    if (b.kind !== 'pilot') continue;
+    if (b.kind !== 'pilot' || b.job !== lastJob[b.model]) continue;
     cost[b.model] = (cost[b.model] || 0) + (b.costUSD ?? 0);
   }
   const byName = new Map(index.passages.map((p) => [p.name, p]));

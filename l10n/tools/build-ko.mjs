@@ -10,6 +10,7 @@ import { loadGame } from './game.mjs';
 import { applyTranslations } from './twee.mjs';
 import { indexGame } from './plan.mjs';
 import { loadTm } from './translate.mjs';
+import { patchPronouns } from './pronouns.mjs';
 import { makeZip } from '../../scripts/zip.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -20,20 +21,32 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
  */
 export function translatePassages(index, tm) {
   const entries = [];
-  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {} };
+  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {}, pronounWidgets: 0 };
   for (const p of index.passages) {
     stats.unitsTotal += p.units.length;
     const tr = new Map();
     p.list.forEach((u, n) => {
       if (tm.has(u.hash)) tr.set(n, tm.get(u.hash));
     });
-    if (!tr.size) continue;
-    const r = applyTranslations(p.pieces, p.units, tr);
-    for (const s of r.skipped) stats.skipped[s.reason] = (stats.skipped[s.reason] || 0) + 1;
-    if (!r.applied) continue;
-    stats.passages++;
-    stats.unitsApplied += r.applied;
-    entries.push({ name: p.name, tags: p.tags, text: r.text });
+    let text = null;
+    if (tr.size) {
+      const r = applyTranslations(p.pieces, p.units, tr);
+      for (const s of r.skipped) stats.skipped[s.reason] = (stats.skipped[s.reason] || 0) + 1;
+      if (r.applied) {
+        stats.passages++;
+        stats.unitsApplied += r.applied;
+        text = r.text;
+      }
+    }
+    // 대명사 위젯(<<he>> 등)은 번역 여부와 상관없이 한국어로 출력하게 바꾼다
+    if (/widget/.test(p.tags)) {
+      const pr = patchPronouns(text ?? p.pieces.map((x) => x.s).join(''));
+      if (pr.changed) {
+        stats.pronounWidgets += pr.changed;
+        text = pr.text;
+      }
+    }
+    if (text != null) entries.push({ name: p.name, tags: p.tags, text });
   }
   return { entries, stats };
 }
@@ -101,6 +114,7 @@ function main() {
   const pct = ((100 * stats.unitsApplied) / Math.max(1, stats.unitsTotal)).toFixed(1);
   console.log(`만들었어요: ${out}`);
   console.log(`번역된 패시지 ${stats.passages}개, 문장 단위 ${stats.unitsApplied}/${stats.unitsTotal} (${pct}%)`);
+  console.log(`한국어로 바꾼 대명사 위젯 ${stats.pronounWidgets}개`);
   if (Object.keys(stats.skipped).length) console.log('검사에서 빠진 번역:', stats.skipped);
 }
 

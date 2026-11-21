@@ -92,7 +92,7 @@ select#pick { display: none; width: 100%; font: .95rem var(--sans); padding: 8px
 <body>
 <div class="wrap">
   <h1>DoL 시험 번역 비교</h1>
-  <p class="lede">패시지 50개를 세 모델로 번역한 결과예요. 원문 한 줄마다 모델별 번역이 옆에 있어요. 더 나은 번역 칸을 누르면 초록색으로 표시되고, 위 카드에 모델별로 몇 번 골랐는지 쌓여요. 회색 상자는 게임이 채우는 부분(이름, 대명사, 코드)이에요.</p>
+  <p class="lede">시험 패시지 50개를 모델별로 번역한 결과예요. 원문 한 줄마다 모델별 번역이 옆에 있어요. 더 나은 번역 칸을 누르면 초록색으로 표시되고, 위 카드에 모델별로 몇 번 골랐는지 쌓여요. 회색 상자는 게임이 채우는 부분(이름, 대명사, 코드)이에요.</p>
   <div class="summary" id="summary"></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-text" aria-selected="true">번역 비교</button>
@@ -112,7 +112,7 @@ select#pick { display: none; width: 100%; font: .95rem var(--sans); padding: 8px
 </div>
 <script>
 const DATA = /*__DATA__*/null;
-const NAMES = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' };
+const NAMES = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku', 'sonnet-v1': 'Sonnet (1차)' };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const store = {
