@@ -1,0 +1,22 @@
+:: LU Bank [lu exitCheckBypass]
+/* 모드 장소 패시지. 링크는 core/actions.js가 :passagerender 때 붙인다.
+ * 원본 "링크 없음" 검사(StoryCaption의 _link 확인)는 붙이기 전에 돌아서 exitCheckBypass 태그로 건너뛴다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "bank.place">></span>
+<br><br>
+<<lu_t "bank.placeDesc">>
+<br>
+
+:: LU Jobs [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "job.place">></span>
+<br><br>
+<<lu_t "job.placeDesc">>
+<br>
+
+:: LU Training [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "edu.place">></span>
+<br><br>
+<<lu_t "edu.placeDesc">>
+<br>

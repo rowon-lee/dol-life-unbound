@@ -1,0 +1,319 @@
+/* 은행 (경제 시스템): 계좌, 체크카드, 대출, 신용점수.
+ * 원본 DoL에는 은행이 없다. 하이 스트리트 사무실 건물 로비(Office Lobby)에 지점을 두고,
+ * 창구는 모드 패시지 "LU Bank"(src/twee/places.twee)다.
+ *
+ *   계좌   지갑 돈을 맡기고 찾는다. 연 1.5% 이자를 날마다 쌓아 두었다가 4주마다 넣어 준다.
+ *          계좌를 만들면 체크카드가 함께 나온다. 지갑이 모자라면 모드 가게에서 카드로 낸다.
+ *          급여(LU.pay.income)는 계좌가 있으면 계좌로 들어간다.
+ *   대출   신용점수 450 이상이면 빌릴 수 있다. 26주 동안 매주 같은 돈을 계좌에서 자동으로 뺀다.
+ *          이자율은 신용점수에 따라 연 10~35%. 못 내면 연체료가 붙고 점수가 떨어진다.
+ *          4번 연속 못 내면 추심: 지갑에서 그 주 납부금만큼 가져간다.
+ *   신용점수 300~850, 처음 600. 제때 내면 오르고, 연체하면 크게 떨어진다. 급여가 들어올 때마다 1점.
+ *
+ * 정산은 경과 일수로 한 번에 계산한다. 주마다 돌아오는 납부일만 그 수만큼 처리한다(대출 기간이 상한). */
+(function (LU) {
+  'use strict';
+
+  const BANK = {
+    place: 'LU Bank',
+    lobby: 'Office Lobby',
+    lobbyExit: 'High Street', // 로비가 평소 갈래로 그려졌을 때만 있는 원본 링크
+    savingsAPR: 0.015,
+    interestEvery: 28, // 이자를 넣어 주는 주기(일)
+    termWeeks: 26,
+    lateFee: 1000, // 연체료 £10
+    minScore: 450,
+    offers: [10000, 30000, 100000, 200000], // 빌릴 수 있는 돈(펜스)
+    collectAfter: 4, // 연속 연체 이 횟수부터 추심
+    score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15 },
+  };
+
+  LU.conditions.define({
+    id: 'debtOverdue',
+    effects: [{ stat: 'mind.stressPerHour', add: 8 }],
+  });
+
+  const st = () => LU.state.sys('economy');
+  const clampScore = (x) => Math.max(BANK.score.min, Math.min(BANK.score.max, Math.round(x)));
+
+  /** 은행 영업시간: 월~금 9~17시, 토 9~13시 (weekDay 1~7 = 일~토) */
+  function isOpen(now) {
+    if (now.weekDay >= 2 && now.weekDay <= 6) return now.hour >= 9 && now.hour < 17;
+    if (now.weekDay === 7) return now.hour >= 9 && now.hour < 13;
+    return false;
+  }
+
+  /** 연이율: 점수 300 → 35%, 850 → 10% */
+  function loanAPR(score) {
+    const t = (clampScore(score) - BANK.score.min) / (BANK.score.max - BANK.score.min);
+    return Math.round((0.35 - 0.25 * t) * 1000) / 1000;
+  }
+
+  /** 매주 낼 돈 (원리금 균등, 펜스 올림) */
+  function weekly(principal, apr, weeks) {
+    const r = apr / 52;
+    if (r <= 0) return Math.ceil(principal / weeks);
+    return Math.ceil((principal * r) / (1 - Math.pow(1 + r, -weeks)));
+  }
+
+  /** 빌릴 수 있는 최대 금액 (펜스). 점수와 최근 4주 급여로 정한다 */
+  function loanLimit(s) {
+    if (!s.bank || s.credit.score < BANK.minScore) return 0;
+    const byScore = ((s.credit.score - BANK.minScore) / (BANK.score.max - BANK.minScore)) * 100000;
+    const wages = s.wages.reduce((a, w) => a + w.amount, 0);
+    return Math.min(300000, Math.round(byScore + wages * 2));
+  }
+
+  function offers(s) {
+    const lim = loanLimit(s);
+    return BANK.offers.filter((o) => o <= lim);
+  }
+
+  function syncOverdue(s) {
+    const run = s.loan ? s.loan.run : 0;
+    if (run > 0) LU.conditions.apply('debtOverdue', { severity: Math.min(1, run / 3), src: 'economy' });
+    else if (LU.conditions.has('debtOverdue')) LU.conditions.remove('debtOverdue');
+  }
+
+  function today() {
+    return LU.state.core().day;
+  }
+
+  /* ---------- 창구 동작 ---------- */
+  function open(V) {
+    const s = st();
+    if (s.bank) return false;
+    s.bank = { balance: 0, card: true, opened: today(), interest: 0, period: Math.floor(today() / BANK.interestEvery) };
+    s.credit.score = clampScore(s.credit.score + BANK.score.open);
+    LU.events.emit('bank:opened', {});
+    return true;
+  }
+
+  function deposit(amount, V) {
+    const s = st();
+    if (!s.bank) return 0;
+    amount = Math.min(amount, LU.game.get('money', V));
+    if (!(amount > 0)) return 0;
+    LU.economy.cash(-amount, V, false);
+    s.bank.balance += amount;
+    return amount;
+  }
+
+  function withdraw(amount, V) {
+    const s = st();
+    if (!s.bank) return 0;
+    amount = Math.min(amount, s.bank.balance);
+    if (!(amount > 0)) return 0;
+    s.bank.balance -= amount;
+    LU.economy.cash(amount, V, false);
+    return amount;
+  }
+
+  function borrow(amount, V) {
+    const s = st();
+    if (!s.bank || s.loan || offers(s).indexOf(amount) < 0) return null;
+    const apr = loanAPR(s.credit.score);
+    s.loan = {
+      principal: amount,
+      owed: amount,
+      apr,
+      weekly: weekly(amount, apr, BANK.termWeeks),
+      next: today() + 7, // 첫 납부일
+      run: 0, // 연속 연체
+      missed: 0,
+      paid: 0,
+    };
+    s.bank.balance += amount; // 빌린 돈은 계좌로. 소득이 아니므로 장부에 적지 않는다
+    LU.events.emit('bank:loan', { amount });
+    return s.loan;
+  }
+
+  /** 미리 갚기: 한 주 치, 또는 전부 (계좌에서) */
+  function repay(all) {
+    const s = st();
+    const L = s.loan;
+    if (!s.bank || !L) return 0;
+    const want = all ? L.owed : Math.min(L.weekly, L.owed);
+    if (s.bank.balance < want) return 0;
+    s.bank.balance -= want;
+    s.today.out += want;
+    L.owed -= want;
+    if (L.owed <= 0) closeLoan(s, null);
+    return want;
+  }
+
+  function closeLoan(s, ctx) {
+    s.credit.score = clampScore(s.credit.score + BANK.score.closed);
+    s.credit.paid += 1;
+    s.loan = null;
+    if (ctx) ctx.report('bank.loanPaid');
+    LU.events.emit('bank:loanPaid', {});
+    syncOverdue(s);
+  }
+
+  /* ---------- 정산 ---------- */
+  LU.settle.on('economy', (ctx) => {
+    const s = st();
+    const day = today();
+    const V = typeof State !== 'undefined' ? State.variables : null;
+    // 예금 이자: 지난 일수만큼 한 번에 쌓고, 주기가 바뀌면 넣어 준다
+    if (s.bank) {
+      s.bank.interest += (s.bank.balance * BANK.savingsAPR * ctx.days) / 365;
+      const period = Math.floor(day / BANK.interestEvery);
+      if (s.bank.period == null) s.bank.period = period;
+      if (period !== s.bank.period) {
+        const p = Math.floor(s.bank.interest);
+        s.bank.interest -= p;
+        s.bank.period = period;
+        if (p > 0) {
+          s.bank.balance += p;
+          s.today.in += p;
+          ctx.report('bank.interest', { amount: LU.game.money(p) });
+        }
+      }
+    }
+    // 대출 납부: 지난 납부일 수만큼 (대출 기간이 상한이라 몇 번 안 돈다)
+    const L = s.loan;
+    if (L && s.bank) {
+      let paid = 0;
+      let missed = 0;
+      let seized = 0;
+      let guard = 0;
+      while (s.loan && L.next <= day && guard++ < 520) {
+        L.owed += Math.round((L.owed * L.apr) / 52); // 그 주 이자
+        const due = Math.min(L.weekly, L.owed);
+        if (s.bank.balance >= due) {
+          s.bank.balance -= due;
+          s.today.out += due;
+          L.owed -= due;
+          L.paid += 1;
+          L.run = 0;
+          paid += due;
+          s.credit.score = clampScore(s.credit.score + BANK.score.paid);
+        } else {
+          L.owed += BANK.lateFee;
+          L.run += 1;
+          L.missed += 1;
+          missed += 1;
+          s.credit.missed += 1;
+          s.credit.score = clampScore(s.credit.score + BANK.score.missed);
+          if (L.run >= BANK.collectAfter && V) {
+            // 추심: 지갑에서 그 주 납부금만큼
+            const take = Math.min(LU.game.get('money', V), Math.min(L.weekly, L.owed));
+            if (take > 0) {
+              LU.economy.cash(-take, V);
+              L.owed -= take;
+              seized += take;
+            }
+          }
+        }
+        L.next += 7;
+        if (L.owed <= 0) closeLoan(s, ctx);
+      }
+      if (paid) ctx.report('bank.loanPayment', { amount: LU.game.money(paid) });
+      if (missed) ctx.report('bank.loanMissed', { n: missed, score: s.credit.score }, 'warn');
+      if (seized) ctx.report('bank.collected', { amount: LU.game.money(seized) }, 'warn');
+      syncOverdue(s);
+    }
+  });
+
+  /* ---------- 링크 ---------- */
+  const AMOUNTS = [1000, 5000];
+
+  LU.actions.register({
+    ids: ['bankOpen', 'bankDeposit', 'bankWithdraw', 'bankBorrow', 'bankRepay'],
+    requires: { [BANK.lobby]: BANK.lobbyExit },
+    available(passage, V, now) {
+      const s = st();
+      if (passage === BANK.lobby) {
+        if (!LU.actions.decent(V)) return [];
+        if (!isOpen(now)) return [{ label: 'bank.enter', disabled: 'bank.closed', minutes: 0 }];
+        return [{ label: 'bank.enter', to: BANK.place, minutes: 1 }];
+      }
+      if (passage !== BANK.place) return [];
+      const out = [];
+      const leave = { label: 'bank.leave', to: BANK.lobby, minutes: 1, last: true };
+      if (!isOpen(now)) return [{ label: 'bank.closedNow', note: true }, leave];
+      if (!s.bank) {
+        out.push({ id: 'bankOpen', label: 'bank.open', minutes: 15 });
+        return out.concat(leave);
+      }
+      const money = LU.game.get('money', V);
+      out.push({ label: 'bank.status', note: true, vars: { balance: LU.game.money(s.bank.balance), score: s.credit.score } });
+      for (const a of AMOUNTS) if (money >= a) out.push({ id: 'bankDeposit', arg: a, label: 'bank.deposit', vars: { amount: LU.game.money(a) }, minutes: 2 });
+      if (money > 0 && AMOUNTS.indexOf(money) < 0) out.push({ id: 'bankDeposit', arg: money, label: 'bank.depositAll', vars: { amount: LU.game.money(money) }, minutes: 2 });
+      const bal = s.bank.balance;
+      for (const a of AMOUNTS) if (bal >= a) out.push({ id: 'bankWithdraw', arg: a, label: 'bank.withdraw', vars: { amount: LU.game.money(a) }, minutes: 2 });
+      if (bal > 0 && AMOUNTS.indexOf(bal) < 0) out.push({ id: 'bankWithdraw', arg: bal, label: 'bank.withdrawAll', vars: { amount: LU.game.money(bal) }, minutes: 2 });
+      if (s.loan) {
+        const L = s.loan;
+        out.push({ label: 'bank.loanStatus', note: true, vars: { owed: LU.game.money(L.owed), weekly: LU.game.money(L.weekly), days: Math.max(0, L.next - now.dayIndex) } });
+        const one = Math.min(L.weekly, L.owed);
+        const r1 = { id: 'bankRepay', arg: 'week', label: 'bank.repayWeek', vars: { amount: LU.game.money(one) }, minutes: 5 };
+        if (bal < one) r1.disabled = 'bank.lowBalance';
+        out.push(r1);
+        if (L.owed > one) {
+          const r2 = { id: 'bankRepay', arg: 'all', label: 'bank.repayAll', vars: { amount: LU.game.money(L.owed) }, minutes: 5 };
+          if (bal < L.owed) r2.disabled = 'bank.lowBalance';
+          out.push(r2);
+        }
+      } else {
+        const list = offers(s);
+        const apr = loanAPR(s.credit.score);
+        if (!list.length) out.push({ label: 'bank.loan', disabled: s.credit.score < BANK.minScore ? 'bank.loanLowScore' : 'bank.loanNoIncome', minutes: 0 });
+        for (const o of list) {
+          out.push({
+            id: 'bankBorrow',
+            arg: o,
+            minutes: 20,
+            label: 'bank.borrow',
+            vars: { amount: LU.game.money(o), apr: Math.round(apr * 1000) / 10, weeks: BANK.termWeeks, weekly: LU.game.money(weekly(o, apr, BANK.termWeeks)) },
+          });
+        }
+      }
+      return out.concat(leave);
+    },
+    run(id, arg, V, now) {
+      if (!isOpen(now)) return null;
+      const s = st();
+      if (id === 'bankOpen') return open(V) ? { key: 'bank.done.open' } : null;
+      if (id === 'bankDeposit') {
+        const n = deposit(Number(arg), V);
+        return n ? { key: 'bank.done.deposit', vars: { amount: LU.game.money(n), balance: LU.game.money(s.bank.balance) } } : null;
+      }
+      if (id === 'bankWithdraw') {
+        const n = withdraw(Number(arg), V);
+        return n ? { key: 'bank.done.withdraw', vars: { amount: LU.game.money(n), balance: LU.game.money(s.bank.balance) } } : null;
+      }
+      if (id === 'bankBorrow') {
+        const L = borrow(Number(arg), V);
+        return L ? { key: 'bank.done.borrow', vars: { amount: LU.game.money(L.principal), weekly: LU.game.money(L.weekly) } } : null;
+      }
+      if (id === 'bankRepay') {
+        const n = repay(arg === 'all');
+        if (!n) return null;
+        return { key: s.loan ? 'bank.done.repay' : 'bank.done.repaidAll', vars: { amount: LU.game.money(n) } };
+      }
+      return null;
+    },
+  });
+
+  /** 생활 창의 돈 칸 아래: 신용점수, 대출 */
+  function bankPanel(esc) {
+    const s = st();
+    let h = '';
+    if (s.bank) {
+      h += '<p class="lu-muted">' + esc(LU.t('bank.panelCredit', { score: s.credit.score })) + (s.bank.card ? ' · ' + esc(LU.t('bank.card')) : '') + '</p>';
+    } else {
+      h += '<p class="lu-muted">' + esc(LU.t('bank.panelNone')) + '</p>';
+    }
+    if (s.loan) {
+      const L = s.loan;
+      h += '<p' + (L.run ? ' class="lu-warn"' : '') + '>' + esc(LU.t('bank.panelLoan', { owed: LU.game.money(L.owed), weekly: LU.game.money(L.weekly) })) +
+        (L.run ? ' · ' + esc(LU.t('bank.panelOverdue', { n: L.run })) : '') + '</p>';
+    }
+    return h;
+  }
+
+  Object.assign(LU.economy, { BANK, isOpen, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
+})(globalThis.LU);

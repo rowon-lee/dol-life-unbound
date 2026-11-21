@@ -6,38 +6,78 @@
  * 시스템은 동작 묶음을 등록한다:
  *   LU.actions.register({
  *     ids: ['meal', ...],
- *     available(passage, V, now) → [{ id, arg?, minutes, label, vars?, wiki?, disabled? }],
+ *     requires?: { 'Office Lobby': 'High Street' },   // 이 패시지에서는 이 링크가 보일 때만 붙인다
+ *     available(passage, V, now) → [{ id, arg?, minutes, label, vars?, wiki?, disabled?, to?, last?, note? }],
  *     run(id, arg, V, now) → { key, vars? } | null,   // 결과 문장 키, 실패면 null
  *   })
- * now = { day(게임 일차), hour }. available/run은 DOM 없이 돌아서 Node 테스트로 검사한다. */
+ *   to: 다른 패시지로 가는 링크(기본은 같은 패시지를 다시 그림). last: 맨 아래(나가기 등).
+ *   note: 링크 대신 안내 한 줄(라벨 키). disabled: 링크 대신 흐린 글 + 이유 키.
+ * requires는 원본 패시지가 이벤트·기절·노출 같은 다른 갈래로 그려졌을 때 링크를 붙이지 않으려는 것이다.
+ * 평소 갈래에만 있는 원본 링크(나가는 길)의 대상 패시지 이름으로 확인한다.
+ * now = { day(게임 일차), dayIndex, hour, minuteOfDay, weekDay(1~7 = 일~토) }.
+ * available/run은 DOM 없이 돌아서 Node 테스트로 검사한다. */
 (function (LU) {
   'use strict';
   const providers = [];
   const byId = {};
 
-  function nowInfo() {
-    const cur = LU.clock.current();
+  /** 지금 시각. 마지막 틱 값이 아니라 원본 변수를 바로 읽는다:
+   * 링크를 누르면 원본이 <<pass>>로 시간을 먼저 흘리고 다음 패시지를 그리는데(:passagerender),
+   * 모드의 틱(:passageend)은 그 뒤라서 마지막 틱 값은 링크에 걸린 시간만큼 늦다. */
+  function nowInfo(V) {
+    let cur = null;
+    try {
+      V = V || (typeof State !== 'undefined' ? State.variables : null);
+      cur = V ? LU.clock.readGame(V) : null;
+      if (cur) LU.clock.syncWeekDay(cur);
+    } catch (e) {
+      cur = null;
+    }
+    cur = cur || LU.clock.current();
     if (!cur) return null;
-    return { day: cur.gameDay, hour: Math.floor(cur.minuteOfDay / 60), minuteOfDay: cur.minuteOfDay };
+    return {
+      day: cur.gameDay,
+      dayIndex: cur.dayIndex,
+      hour: Math.floor(cur.minuteOfDay / 60),
+      minuteOfDay: cur.minuteOfDay,
+      weekDay: LU.clock.weekDay(cur.dayIndex), // 1~7 = 일~토
+    };
   }
 
-  function available(passage, V, now) {
-    now = now || nowInfo();
-    if (!now) return [];
+  /** content(DOM)가 있으면 provider.requires 를 확인한다. Node 테스트에서는 content 없이 부른다 */
+  function allowed(p, passage, content) {
+    const need = p.requires && p.requires[passage];
+    if (!need || !content || !content.querySelector) return true;
+    return !!content.querySelector('[data-passage="' + String(need).replace(/"/g, '\\"') + '"]');
+  }
+
+  function available(passage, V, now, content) {
     V = V || State.variables;
+    now = now || nowInfo(V);
+    if (!now) return [];
     const out = [];
+    const tail = [];
     for (const p of providers) {
-      for (const a of p.available(passage, V, now) || []) out.push(a);
+      if (!allowed(p, passage, content)) continue;
+      for (const a of p.available(passage, V, now) || []) (a.last ? tail : out).push(a);
     }
-    return out;
+    return out.concat(tail);
   }
 
   function run(id, arg, V, now) {
     V = V || State.variables;
-    now = now || nowInfo();
+    now = now || nowInfo(V);
     const p = byId[id];
     if (!p || !now) return null;
     return p.run(id, arg, V, now);
+  }
+
+  /** 원본이 노출·기절 같은 상태일 때는 가게·은행 동작을 막는다 */
+  function decent(V) {
+    if (!V) return false;
+    if (typeof V.exposed === 'number' && V.exposed >= 1) return false;
+    if (typeof V.stressmax === 'number' && typeof V.stress === 'number' && V.stress >= V.stressmax) return false;
+    return true;
   }
 
   let flash = null; // 다음 화면에 한 번 보여줄 결과 문장
@@ -53,6 +93,7 @@
     available,
     run,
     nowInfo,
+    decent,
     /** 링크에서 부른다 */
     click(id, arg) {
       flash = run(id, arg);
@@ -61,27 +102,31 @@
 
   if (typeof document === 'undefined' || typeof jQuery === 'undefined') return;
 
-  const hm = (m) => '(' + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ')';
+  const hm = (m) => (m > 0 ? ' (' + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ')' : '');
 
   jQuery(document).on(':passagerender', (ev) => {
     try {
       const name = ev.passage && ev.passage.title;
-      const acts = available(name, State.variables);
+      const acts = available(name, State.variables, null, ev.content);
       const msg = flash;
       flash = null;
       if (!acts.length && !msg) return;
       // 링크 글자는 임시 변수로 넘겨서 따옴표·특수문자 걱정을 없앤다
-      State.temporary.luActs = acts.map((a) => ({ text: LU.t(a.label, a.vars) + ' ' + hm(a.minutes), to: name }));
+      State.temporary.luActs = acts.map((a) => ({ text: LU.t(a.label, a.vars) + hm(a.minutes), to: a.to || name }));
       let w = '<div class="lu-actions">';
       if (msg) w += '<span class="lu-actions-msg"><<print LU.t(' + JSON.stringify(msg.key) + ', ' + JSON.stringify(msg.vars || {}) + ')>></span><br>';
       acts.forEach((a, i) => {
+        if (a.note) {
+          w += '<span class="lu-actions-note"><<print _luActs[' + i + '].text>></span><br>';
+          return;
+        }
         if (a.disabled) {
           w += '<span class="lu-actions-off"><<print _luActs[' + i + '].text>> · <<print LU.t(' + JSON.stringify(a.disabled) + ')>></span><br>';
           return;
         }
-        w += '<<link `_luActs[' + i + '].text` `_luActs[' + i + '].to`>>' +
-          '<<run LU.actions.click(' + JSON.stringify(a.id) + ', ' + JSON.stringify(a.arg == null ? null : a.arg) + ')>>' +
-          (a.wiki || '') + '<<pass ' + a.minutes + '>><</link>><br>';
+        const click = a.id ? '<<run LU.actions.click(' + JSON.stringify(a.id) + ', ' + JSON.stringify(a.arg == null ? null : a.arg) + ')>>' : '';
+        w += '<<link `_luActs[' + i + '].text` `_luActs[' + i + '].to`>>' + click +
+          (a.wiki || '') + (a.minutes > 0 ? '<<pass ' + a.minutes + '>>' : '') + '<</link>><br>';
       });
       w += '</div>';
       jQuery(ev.content).append(jQuery('<div>').wiki(w).children());

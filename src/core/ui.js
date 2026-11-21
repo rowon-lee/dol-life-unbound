@@ -87,7 +87,12 @@
       .map((e) => {
         const name = LU.t('stat.' + e.stat);
         if (e.mul != null) return name + ' ×' + (1 + (e.mul - 1) * c.severity).toFixed(2);
-        if (e.add != null) return name + ' +' + Math.round(e.add * c.severity);
+        if (e.add != null) {
+          const v = e.add * c.severity;
+          // 1보다 작은 값(확률 등)은 퍼센트로
+          const txt = Math.abs(e.add) < 1 ? Math.round(v * 100) + '%' : String(Math.round(v));
+          return name + ' ' + (v > 0 ? '+' : '') + txt;
+        }
         return '';
       })
       .filter(Boolean)
@@ -113,13 +118,8 @@
       h += '<p class="lu-muted">' + esc(LU.t('core.none')) + '</p>';
     }
 
-    // 돈
-    const eco = LU.state.sys('economy');
-    if (V && typeof V.money === 'number' && eco) {
-      h += '<h4>' + esc(LU.t('econ.money')) + '</h4>';
-      h += '<p><span class="gold">' + esc(LU.game.money(V.money)) + '</span> · ' + esc(LU.t('econ.cpi')) + ' ' + (eco.cpi * 100).toFixed(1) + '</p>';
-      h += '<p class="lu-muted">' + esc(LU.t('econ.today', { in: LU.game.money(eco.today.in), out: LU.game.money(eco.today.out) })) + '</p>';
-    }
+    // 시스템 칸 (돈, 일, 학업 …): LU.panel
+    h += LU.panel.html(V);
 
     // 최근 요약
     if (core.history.length) {
