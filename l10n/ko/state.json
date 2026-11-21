@@ -25,6 +25,10 @@
   "composite-2026-11-21": {
    "step": 2,
    "status": "done"
+  },
+  "remainder-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -293,6 +297,17 @@
    "failReasons": {
     "html-order": 10
    }
+  },
+  {
+   "id": "msgbatch_018VNRJkFeVKiFueVKvzucBz",
+   "job": "remainder-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0219,
+   "status": "pending",
+   "created": "2026-11-21T16:15:42.872Z"
   }
  ]
 }
