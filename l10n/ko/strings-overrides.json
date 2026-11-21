@@ -24,5 +24,13 @@
  "tab": ["", "skip"],
  "Tab": ["", "skip"],
  "esc": ["", "skip"],
- "Esc": ["", "skip"]
+ "Esc": ["", "skip"],
+ "It's cool for this time of year.": ["이맘때치고는 서늘하다.", "text"],
+ "It's cold for this time of year.": ["이맘때치고는 춥다.", "text"],
+ "It's warm for this time of year.": ["이맘때치고는 따뜻하다.", "text"],
+ "It's hot for this time of year.": ["이맘때치고는 덥다.", "text"],
+ "It's unseasonably frigid.": ["철에 맞지 않게 혹독하게 춥다.", "text"],
+ "It's unseasonably cold.": ["철에 맞지 않게 춥다.", "text"],
+ "It's unseasonably warm.": ["철에 맞지 않게 따뜻하다.", "text"],
+ "It's unseasonably hot.": ["철에 맞지 않게 덥다.", "text"]
 }

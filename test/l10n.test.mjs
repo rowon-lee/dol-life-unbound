@@ -315,6 +315,9 @@ test('게임 안 사전과 화면 글자 바꾸기', () => {
   vm.createContext(c3);
   vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), c3);
   for (const t of ['Shift', 'shift', 'Shift + 1', 'Space']) assert.equal(c3.window.DolKo.translateText(t), t);
+  // 값이 끼워지는 날씨 문구(\`It's ${warm} for this time of year.\`)는 경우마다 사람 수정 목록에 있다
+  assert.equal(c3.window.DolKo.translateText("It's hot for this time of year."), '이맘때치고는 덥다.');
+  assert.equal(c3.window.DolKo.translateText("It's unseasonably frigid."), '철에 맞지 않게 혹독하게 춥다.');
 });
 
 test('skip으로 빠진 화면 글자 다시 보기 목록', () => {
