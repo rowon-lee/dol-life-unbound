@@ -1,0 +1,240 @@
+/* 모바일 화면 틀 (html.lu-mobile). 화면 다듬기가 켜져 있고 폭이 800px 이하일 때만.
+ *   위 상태바: 시각·요일, 날씨·기온, 돈 / 신경 쓸 상태 칩(원본 사이드바 줄을 그대로 읽음). 칩을 누르면 캐릭터 서랍
+ *   아래 탭: 생활(모드 창) · 캐릭터(원본 사이드바를 서랍으로) · 특성 · 사회 · 저장 · 더보기(나머지 원본 버튼)
+ * 원본 버튼은 새로 만들지 않고 원본 사이드바의 버튼을 대신 눌러 준다. 순서(위치)로 찾으니 번역 모드와 부딪히지 않는다.
+ * 원본 사이드바 버튼 순서(0.5.12.13): 특성, 사회, 성향, 일지, 능력치, 업적, (치트), 옵션, 저장 */
+(function (LU) {
+  'use strict';
+
+  const OK = ['green', 'teal'];
+  const COLORS = ['green', 'teal', 'lblue', 'blue', 'purple', 'pink', 'red'];
+
+  /** 원본 날씨 이름 → 번역 키. 눈이 오는 중이면 비 대신 눈 */
+  function weatherKey(name, isSnow) {
+    if (!name) return null;
+    if (isSnow && /Precipitation|storm/i.test(name)) return 'weather.snow.' + name;
+    return 'weather.' + name;
+  }
+
+  /** 사이드바 상태 줄 "이름: 설명" + 색 → 칩. 괜찮은 줄(초록·청록)은 빼고, 나쁜 순서로 */
+  function chipsFrom(rows) {
+    return rows
+      .filter((r) => r.label && r.color && !OK.includes(r.color))
+      .map((r) => ({ label: LU.theme ? LU.theme._shortName(r.label) : r.label, full: r.label + ': ' + r.desc, color: r.color }))
+      .sort((a, b) => COLORS.indexOf(b.color) - COLORS.indexOf(a.color));
+  }
+
+  if (typeof document === 'undefined') {
+    LU.mobile = { weatherKey, chipsFrom, apply() {} };
+    return;
+  }
+
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const mq = typeof matchMedia === 'function' ? matchMedia('(max-width: 800px)') : null;
+  let hud, nav, sheet, back;
+  let sheetOpen = false;
+
+  function uiBar() {
+    return typeof UIBar !== 'undefined' ? UIBar : null;
+  }
+  function drawerOpen() {
+    const bar = document.getElementById('ui-bar');
+    return !!bar && !bar.classList.contains('stowed');
+  }
+  function setDrawer(on) {
+    const U = uiBar();
+    if (!U) return;
+    if (on) U.unstow();
+    else U.stow();
+    sync();
+  }
+
+  /** 원본 사이드바 버튼(모드 버튼 제외)을 순서대로 */
+  function originalButtons() {
+    const box = document.getElementById('overlayButtons');
+    if (!box) return [];
+    return [...box.querySelectorAll('button')].filter((b) => !b.id || b.id.indexOf('lu-') !== 0);
+  }
+
+  function readRows() {
+    const meters = document.getElementById('statmeters');
+    if (!meters) return [];
+    const rows = [...meters.children].filter((r) => r.id !== 'lu-needs');
+    const needs = document.getElementById('lu-needs');
+    if (needs) rows.push(...needs.children);
+    return rows.map((r) => {
+      const span = r.querySelector('span[class]');
+      const text = (r.firstElementChild || r).textContent || '';
+      const i = text.indexOf(':');
+      return {
+        label: i > 0 ? text.slice(0, i).trim() : '',
+        desc: span ? span.textContent.trim() : '',
+        color: span ? COLORS.find((c) => span.classList.contains(c)) || null : null,
+      };
+    });
+  }
+
+  function renderHud() {
+    const V = typeof State !== 'undefined' ? State.variables : null;
+    const cur = LU.clock.current();
+    let top = '';
+    if (cur) {
+      top += '<span class="lu-clock">' + LU.clock.hhmm(cur.minuteOfDay) + '</span>';
+      try {
+        top += '<span>' + esc(LU.t('weekday.' + Time.weekDay)) + '</span>';
+      } catch (e) {
+        /* 요일 없음 */
+      }
+      try {
+        const k = weatherKey(Weather.name, Weather.isSnow);
+        if (k) top += '<span>' + esc(LU.t(k)) + ' ' + Math.round(Weather.temperature) + '°</span>';
+      } catch (e) {
+        /* 날씨 없음 */
+      }
+    }
+    top += '<span class="lu-grow"></span>';
+    if (V && typeof V.money === 'number') top += '<span class="gold">' + esc(LU.game.money(V.money)) + '</span>';
+    const chips = chipsFrom(readRows());
+    const list = chips.length
+      ? chips.map((c) => '<span class="lu-chip-s ' + c.color + '" title="' + esc(c.full) + '"><i></i>' + esc(c.label) + '</span>').join('')
+      : '<span class="lu-chip-s green"><i></i>' + esc(LU.t('mobile.allOk')) + '</span>';
+    const html = '<div class="lu-hud-top">' + top + '</div><div class="lu-chips" data-lu-m="drawer">' + list + '</div>';
+    if (hud._luHtml !== html) {
+      hud.innerHTML = html;
+      hud._luHtml = html;
+      document.documentElement.style.setProperty('--lu-hud-h', hud.offsetHeight + 'px');
+    }
+  }
+
+  const TABS = [
+    { id: 'life', icon: '♥', key: 'core.lifeButton' },
+    { id: 'drawer', icon: '☰', key: 'mobile.character' },
+    { id: 'btn:0', icon: '✦', orig: 0 },
+    { id: 'btn:1', icon: '☺', orig: 1 },
+    { id: 'save', icon: '⎙', key: 'mobile.save' },
+    { id: 'more', icon: '⋯', key: 'mobile.more' },
+  ];
+
+  function renderNav() {
+    const btns = originalButtons();
+    const panelOn = LU.ui && LU.ui.isOpen();
+    const html = TABS.map((t) => {
+      const label = t.key ? LU.t(t.key) : btns[t.orig] ? btns[t.orig].textContent.trim() : '';
+      const on = (t.id === 'life' && panelOn) || (t.id === 'drawer' && drawerOpen()) || (t.id === 'more' && sheetOpen);
+      return '<button type="button" data-lu-m="' + t.id + '"' + (on ? ' class="lu-on"' : '') + '><b>' + t.icon + '</b>' + esc(label) + '</button>';
+    }).join('');
+    if (nav._luHtml !== html) {
+      nav.innerHTML = html;
+      nav._luHtml = html;
+    }
+  }
+
+  function renderSheet() {
+    sheet.style.display = sheetOpen ? 'block' : 'none';
+    if (!sheetOpen) return;
+    // 특성·사회·저장은 탭에 있으니 나머지(성향, 일지, 능력치, 업적, 옵션…)만
+    const btns = originalButtons();
+    let h = '<div class="lu-head"><h3>' + esc(LU.t('mobile.more')) + '</h3>' +
+      '<button type="button" class="lu-x" data-lu-m="close">×</button></div>';
+    btns.forEach((b, i) => {
+      if (i < 2 || i === btns.length - 1) return;
+      h += '<button type="button" class="lu-menu-item" data-lu-m="btn:' + i + '">' + esc(b.textContent.trim()) + '</button>';
+    });
+    sheet.innerHTML = h;
+  }
+
+  function sync() {
+    if (!hud) return;
+    renderHud();
+    renderNav();
+    renderSheet();
+    const panelOn = LU.ui && LU.ui.isOpen();
+    back.classList.toggle('lu-open', drawerOpen() || sheetOpen || !!panelOn);
+  }
+
+  function onTap(ev) {
+    const t = ev.target.closest && ev.target.closest('[data-lu-m]');
+    if (!t) return;
+    const a = t.getAttribute('data-lu-m');
+    const wasSheet = sheetOpen;
+    sheetOpen = false;
+    if (a === 'life') {
+      if (drawerOpen()) setDrawer(false);
+      LU.ui.toggle();
+    } else if (a === 'drawer') {
+      LU.ui.toggle(false);
+      setDrawer(!drawerOpen());
+    } else if (a === 'more') {
+      LU.ui.toggle(false);
+      if (drawerOpen()) setDrawer(false);
+      sheetOpen = !wasSheet;
+    } else if (a === 'save') {
+      // 원본 사이드바의 마지막 버튼이 저장
+      closeAll();
+      const all = originalButtons();
+      if (all.length) all[all.length - 1].click();
+    } else if (a.indexOf('btn:') === 0) {
+      closeAll();
+      const b = originalButtons()[+a.slice(4)];
+      if (b) b.click();
+    }
+    sync();
+  }
+
+  function closeAll() {
+    sheetOpen = false;
+    if (LU.ui) LU.ui.toggle(false);
+    if (drawerOpen()) setDrawer(false);
+  }
+
+  function mount() {
+    if (hud) return;
+    hud = document.createElement('div');
+    hud.className = 'lu-hud';
+    nav = document.createElement('nav');
+    nav.className = 'lu-nav';
+    sheet = document.createElement('div');
+    sheet.className = 'lu-sheet';
+    back = document.createElement('div');
+    back.className = 'lu-sheet-back';
+    for (const e of [back, hud, nav, sheet]) {
+      document.body.appendChild(e);
+      e.addEventListener('click', onTap);
+    }
+    back.addEventListener('click', () => {
+      closeAll();
+      sync();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+  }
+
+  function apply() {
+    const on = !!(LU.theme && LU.theme.prefs.theme && mq && mq.matches);
+    const root = document.documentElement;
+    const was = root.classList.contains('lu-mobile');
+    root.classList.toggle('lu-mobile', on);
+    if (!on) {
+      if (back) back.classList.remove('lu-open');
+      return;
+    }
+    try {
+      mount();
+      // 모바일 틀로 처음 바뀔 때는 서랍을 닫아 둔다
+      if (!was && drawerOpen()) setDrawer(false);
+      sync();
+    } catch (e) {
+      console.error('[LU] 모바일 화면 실패', e);
+    }
+  }
+
+  // 다른 패시지로 넘어가면 열려 있던 서랍·시트를 닫는다
+  LU.events.on('passage:end', () => {
+    if (hud && document.documentElement.classList.contains('lu-mobile')) {
+      sheetOpen = false;
+      if (drawerOpen()) setDrawer(false);
+    }
+  });
+
+  LU.mobile = { weatherKey, chipsFrom, apply, closeAll };
+})(globalThis.LU);
