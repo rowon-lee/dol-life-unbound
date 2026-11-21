@@ -39,8 +39,7 @@
     const a = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-lu');
     if (!a) return;
     const core = LU.state.core();
-    if (a === 'eat') LU.survival.eat(30);
-    else if (a === 'settle') {
+    if (a === 'settle') {
       const cur = LU.clock.current();
       LU.settle.run({ day: cur ? cur.gameDay : core.day, days: 1 });
     }
@@ -49,36 +48,49 @@
     render();
   }
 
-  function bar(label, value) {
-    const v = Math.round(value);
+  function bar(label, value, note) {
+    const v = Math.max(0, Math.min(100, Math.round(value)));
+    const cls = v >= 80 ? ' lu-bad' : v >= 60 ? ' lu-mid' : '';
     return (
       '<div class="lu-bar"><span>' + esc(label) + '</span><span class="lu-bar-track">' +
-      '<span class="lu-bar-fill" style="width:' + v + '%"></span></span><b>' + v + '</b></div>'
+      '<span class="lu-bar-fill' + cls + '" style="width:' + v + '%"></span></span><b>' + v + '</b></div>' +
+      (note ? '<div class="lu-bar-note">' + esc(note) + '</div>' : '')
     );
+  }
+
+  // 원본 수치(0~2000, 클수록 나쁨)를 막대로: 단계 문장도 같이 보여준다
+  function needBar(key, V) {
+    const val = LU.game.get(key, V);
+    return bar(LU.t('survival.' + key), (val / 2000) * 100, LU.t('need.' + key + '.' + LU.survival.level(val)));
   }
 
   function renderPanel() {
     const core = LU.state.core();
-    const s = LU.state.sys('survival');
+    const V = State.variables;
     const cur = LU.clock.current();
     const conds = LU.conditions.all();
     let h = '<h3>' + esc(LU.t('core.title')) + ' <small>' + esc(LU.version) + '</small></h3>';
     if (!core.clockSource) h += '<p class="lu-warn">' + esc(LU.t('core.clockMissing')) + '</p>';
     if (cur) h += '<p>' + esc(LU.t('core.now', { day: cur.gameDay, time: LU.clock.hhmm(cur.minuteOfDay) })) + '</p>';
-    h += bar(LU.t('survival.satiety'), s.satiety);
+    h += needBar('hunger', V) + needBar('thirst', V) + needBar('hygiene', V);
     if (cur && cur.fatigue != null) h += bar(LU.t('survival.fatigue'), cur.fatigue * 100);
+    if (V.stress != null) h += bar(LU.t('survival.stress'), (LU.game.get('stress', V) / LU.game.max('stress', V)) * 100);
     h += '<p>' + esc(LU.t('core.conditions')) + ': ';
     h += conds.length
       ? conds.map((c) => '<span class="lu-chip">' + esc(LU.t('cond.' + c.id)) + ' ' + Math.round(c.severity * 100) + '%</span>').join(' ')
       : esc(LU.t('core.none'));
     h += '</p>';
-    const focus = LU.mod.list('mind.focus');
-    if (focus.length) {
-      h += '<p class="lu-muted">' + esc(LU.t('stat.mind.focus')) + ' ×' + LU.mod.value('mind.focus', 1).toFixed(2) +
-        ' (' + focus.map((m) => esc(LU.t('cond.' + m.src.split(':')[0]))).join(', ') + ')</p>';
+    // 보정치: 왜 이 수치인지 출처와 함께
+    const why = (stat) => ' (' + LU.mod.list(stat).map((m) => esc(LU.t('cond.' + m.src.split(':')[0]))).join(', ') + ')';
+    if (LU.mod.list('mind.focus').length) {
+      h += '<p class="lu-muted">' + esc(LU.t('stat.mind.focus')) + ' ×' + LU.mod.value('mind.focus', 1).toFixed(2) + why('mind.focus') + '</p>';
+    }
+    for (const stat of ['body.tirednessPerHour', 'mind.stressPerHour']) {
+      if (LU.mod.list(stat).length) {
+        h += '<p class="lu-muted">' + esc(LU.t('stat.' + stat)) + ' +' + Math.round(LU.mod.value(stat, 0)) + why(stat) + '</p>';
+      }
     }
     h += '<div class="lu-row">' +
-      '<button type="button" data-lu="eat">' + esc(LU.t('survival.eat')) + '</button>' +
       '<button type="button" data-lu="settle">' + esc(LU.t('core.runSettle')) + '</button></div>';
     h += '<div class="lu-row">' + esc(LU.t('core.language')) + ': ' +
       LU.i18n.languages().map((l) => '<button type="button" data-lu="lang:' + l + '"' + (l === core.lang ? ' class="lu-on"' : '') + '>' + l.toUpperCase() + '</button>').join(' ') +

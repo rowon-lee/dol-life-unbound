@@ -1,0 +1,69 @@
+/* 원본 변수 어댑터. 모드가 원본 $ 변수에 쓰는 곳은 여기 한 군데뿐이다(규칙 2).
+ * 쓸 수 있는 변수와 범위를 LIMITS에 적어 두고, 범위를 넘지 않게 자른다.
+ *
+ * DoL 0.5.12.13에는 배고픔·목마름·위생 변수가 이미 있다(0~2000, 클수록 나쁨).
+ *   $hunger  : <<hunger N>> 위젯과 몇몇 장면(새 탑, 목장)이 쓴다. 시간이 흘러도 원본은 올리지 않는다.
+ *   $thirst  : 몇몇 장면에서 줄어들기만 한다.
+ *   $hygiene : 장면에서 더러워지면 오르고, 목욕·샤워·병원에서 0이 된다. <<drench>>는 3000으로 둔다.
+ * 모드는 이 값들을 그대로 쓰고, 시간에 따라 오르는 부분만 더한다.
+ * $statFreeze 가 켜져 있으면(원본 디버그 기능) 아무것도 바꾸지 않는다. */
+(function (LU) {
+  'use strict';
+
+  function consts() {
+    // C는 원본의 전역 상수 객체(전역 const라 globalThis에 없을 수 있음)
+    return typeof C === 'object' && C ? C : null;
+  }
+
+  const LIMITS = {
+    hunger: () => [0, 2000],
+    thirst: () => [0, 2000],
+    hygiene: () => [0, 3000],
+    tiredness: () => {
+      const c = consts();
+      return [0, (c && c.tiredness && c.tiredness.max) || 2000];
+    },
+    stress: (V) => [0, typeof V.stressmax === 'number' && V.stressmax > 0 ? V.stressmax : 10000],
+  };
+
+  function vars(V) {
+    if (V) return V;
+    if (typeof State === 'undefined' || !State.variables) throw new Error('[LU] SugarCube State가 아직 없습니다');
+    return State.variables;
+  }
+
+  function num(x) {
+    return typeof x === 'number' && isFinite(x) ? x : 0;
+  }
+
+  LU.game = {
+    LIMITS,
+    get(name, V) {
+      return num(vars(V)[name]);
+    },
+    max(name, V) {
+      return LIMITS[name](vars(V))[1];
+    },
+    /** 더하고 범위로 자른다. 원본이 이미 최대치를 넘겨 둔 값(예: $hygiene 3000)은 더 올리지만 않는다. */
+    add(name, delta, V) {
+      V = vars(V);
+      if (!LIMITS[name]) throw new Error('[LU] 쓸 수 없는 원본 변수: ' + name);
+      if (V.statFreeze === true || !delta) return num(V[name]);
+      const [lo, hi] = LIMITS[name](V);
+      const cur = num(V[name]);
+      let next = cur + delta;
+      if (delta > 0) next = Math.min(next, Math.max(hi, cur));
+      next = Math.max(lo, next);
+      V[name] = next;
+      return next;
+    },
+    /** 원본 음식 보관함($foodstuff)에서 하나 꺼낸다. 성공하면 true */
+    takeFood(key, V) {
+      V = vars(V);
+      const f = V.foodstuff && V.foodstuff[key];
+      if (!f || !(f.amount > 0)) return false;
+      f.amount -= 1;
+      return true;
+    },
+  };
+})(globalThis.LU);

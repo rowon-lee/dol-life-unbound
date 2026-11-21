@@ -13,9 +13,11 @@
     "core/events.js",
     "core/state.js",
     "core/conditions.js",
+    "core/game.js",
     "core/clock.js",
     "core/settle.js",
     "systems/survival/survival.js",
+    "systems/survival/actions.js",
     "core/ui.js",
     "core/boot.js"
   ],

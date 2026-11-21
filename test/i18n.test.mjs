@@ -11,9 +11,9 @@ test('영어·한국어 키가 서로 같다', () => {
 
 test('언어를 바꾸면 번역이 바뀌고, 없는 키는 영어로 대체된다', () => {
   const { LU } = loadMod();
-  assert.equal(LU.t('survival.satiety'), 'Satiety');
+  assert.equal(LU.t('survival.hunger'), 'Hunger');
   LU.state.core().lang = 'ko';
-  assert.equal(LU.t('survival.satiety'), '포만도');
+  assert.equal(LU.t('survival.hunger'), '배고픔');
   LU.i18n.register('en', { 'only.en': 'English only' });
   assert.equal(LU.t('only.en'), 'English only');
   assert.equal(LU.t('no.such.key'), 'no.such.key');

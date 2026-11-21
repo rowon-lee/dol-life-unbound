@@ -6,12 +6,14 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 2;
+  const SCHEMA = 3;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
     // 2: survival.rest 제거 (원본 피로로 대체). 실제 삭제는 survival.migrate 가 한다.
     { to: 2, up() {} },
+    // 3: survival.satiety 제거 (원본 $hunger로 대체). 값 옮기기는 survival.migrate 가 한다.
+    { to: 3, up() {} },
   ];
 
   function vars() {

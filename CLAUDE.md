@@ -22,8 +22,9 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
   - `conditions.js` 상태(Condition)와 보정치(`LU.mod.value(stat, base)`)
   - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기(고정 슬롯 없음, 행동마다 흐른 시간만큼 계산), `settle.js` 일일 정산 파이프라인
   - `i18n.js` 번역 `LU.t(key, vars)`, 조사 `{name|을/를}`
+  - `game.js` 원본 `$` 변수 어댑터 `LU.game.add(name, delta)`. 원본에 쓰는 곳은 여기뿐이고, 쓸 수 있는 변수와 범위는 `LIMITS`에 적는다.
   - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 모드 전용 패널, `boot.js` 시작점
-- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(포만도)만 있다.
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작 `actions.js`)만 있다.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
@@ -52,9 +53,11 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 피로: 원본 `$tiredness`(0 ~ `C.tiredness.max` = 2000)를 그대로 쓴다. 모드 전용 휴식 수치는 없다(스키마 2에서 제거).
 - **시간·수면은 원본 그대로 둔다.** 모드는 원본 시각을 바꾸거나 고정 일과 슬롯을 만들지 않는다. 행동마다 원본이 흘린 시간만 읽는다.
 - 원본 소스를 보려면: 게임 HTML의 `<script id="twine-user-script">`(JS)와 `<tw-passagedata>`(패시지)를 뽑아서 읽는다. 원본 파일은 커밋하지 않는다.
+- 배고픔·목마름·위생: 원본에 `$hunger`·`$thirst`·`$hygiene`(0~2000, 클수록 나쁨, 단계 경계 1/400/800/1200/1600/2000)이 있지만 시간이 흘러도 오르지 않는다. 모드가 시간에 따라 올리고(스키마 3, 모드 전용 포만도 제거), 원본 목욕·샤워(`$hygiene` 0)·병원(셋 다 0)·장면 속 `<<hunger -N>>`은 그대로 둔다. `<<drench>>`는 `$hygiene`을 3000으로 둔다.
+- 원본에는 주인공이 평소에 밥을 먹는 동작이 없다. 요리(`$foodstuff[key].amount`, `setup.foodstuff[key].category === "dish"`)는 만들기만 한다. 모드가 `:passagerender` 때 `Kitchen`·`Bathroom` 패시지 아래에 링크를 붙인다(패시지 이름 기준이라 번역 모드와 안 부딪힘).
+- `$statFreeze`가 켜져 있으면 모드도 원본 수치를 바꾸지 않는다.
 
 ## 아직 확인 못 한 것
-- 식사 동작의 위젯 이름. 지금은 디버그 버튼뿐이다.
 - ModLoader `dependenceInfo`의 `GameVersion`이 4자리 버전을 받는지. 확인 전까지 비워 둔다.
 
 ## ModLoader에서 확인한 것 (DoL-ModLoader-2.101.1, 안의 게임은 DoL 0.5.12.13)

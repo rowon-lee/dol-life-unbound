@@ -1,4 +1,4 @@
-/* 번역. 짧은 문자열은 키로 쓴다: LU.t('survival.satiety')
+/* 번역. 짧은 문자열은 키로 쓴다: LU.t('survival.hunger')
  * 문자열 표는 빌드 때 src/i18n/*.json 에서 i18n/strings.js 로 만들어진다.
  * 한국어에 키가 없으면 영어로, 영어에도 없으면 키 자체를 보여준다. */
 (function (LU) {
