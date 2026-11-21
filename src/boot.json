@@ -1,0 +1,27 @@
+{
+  "name": "LifeUnbound",
+  "nickName": "Life Unbound",
+  "version": "0.0.1",
+  "styleFileList": [
+    "core/ui.css"
+  ],
+  "scriptFileList": [
+    "core/namespace.js",
+    "core/rng.js",
+    "core/i18n.js",
+    "i18n/strings.js",
+    "core/events.js",
+    "core/state.js",
+    "core/conditions.js",
+    "core/clock.js",
+    "core/settle.js",
+    "systems/survival/survival.js",
+    "core/ui.js",
+    "core/boot.js"
+  ],
+  "tweeFileList": [],
+  "imgFileList": [],
+  "additionFile": [],
+  "addonPlugin": [],
+  "dependenceInfo": []
+}

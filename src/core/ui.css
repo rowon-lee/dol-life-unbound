@@ -1,0 +1,38 @@
+/* Life Unbound — 모드 전용 화면. 원본 스타일과 섞이지 않게 모두 lu- 접두사를 쓴다. */
+.lu-toggle {
+  position: fixed; right: 12px; bottom: 12px; z-index: 10000;
+  width: 44px; height: 44px; border-radius: 22px;
+  background: #2b4c7e; color: #fff; border: 1px solid #6b8cc0; font-weight: bold; cursor: pointer;
+}
+.lu-panel {
+  display: none; position: fixed; right: 12px; bottom: 64px; z-index: 10000;
+  width: 320px; max-width: calc(100vw - 24px); max-height: 70vh; overflow: auto;
+  background: #151a22; color: #e6e6e6; border: 1px solid #3a4558; border-radius: 8px;
+  padding: 12px; font-size: 14px; line-height: 1.45;
+}
+.lu-panel h3, .lu-card h3 { margin: 0 0 8px; font-size: 16px; }
+.lu-panel small { color: #8a94a6; font-weight: normal; }
+.lu-panel p { margin: 6px 0; }
+.lu-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.lu-bar > span:first-child { width: 64px; }
+.lu-bar-track { flex: 1; height: 8px; background: #2a3140; border-radius: 4px; overflow: hidden; }
+.lu-bar-fill { display: block; height: 100%; background: #5f9e6e; }
+.lu-bar b { width: 28px; text-align: right; }
+.lu-chip { display: inline-block; padding: 0 6px; border-radius: 4px; background: #3a2f22; color: #f0c98a; }
+.lu-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+.lu-row button, .lu-card button {
+  background: #24324a; color: #e6e6e6; border: 1px solid #3f5476; border-radius: 4px; padding: 3px 8px; cursor: pointer;
+}
+.lu-row button.lu-on { background: #2b4c7e; }
+.lu-muted { color: #8a94a6; font-size: 12px; }
+.lu-warn { color: #f0a35e; }
+.lu-error { color: #f07c7c; }
+.lu-overlay {
+  display: none; position: fixed; inset: 0; z-index: 10001;
+  background: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center;
+}
+.lu-card {
+  background: #151a22; color: #e6e6e6; border: 1px solid #3a4558; border-radius: 8px;
+  padding: 16px; width: 420px; max-width: calc(100vw - 32px);
+}
+.lu-card ul { margin: 0 0 12px; padding-left: 20px; }

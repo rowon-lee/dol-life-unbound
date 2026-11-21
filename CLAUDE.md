@@ -1,0 +1,44 @@
+# dol-life-unbound — Claude Code 작업 규칙
+
+Degrees of Lewdity(DoL) **0.5.13.8 영문판** 위에 올리는 인생 시뮬레이션 모드다.
+sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한다.
+설계 문서: https://claude.ai/artifact/BBpm2VD9Ewx5pD4iv82bWd
+
+## 작업 환경
+- 사용자는 터미널이 없는 PC에서 GitHub Codespaces로 작업한다. 명령은 코드스페이스 터미널에서 돈다.
+- 외부 npm 패키지는 꼭 필요할 때만 추가한다. 지금은 의존성 0개다.
+
+## 명령
+- `npm test` — Node 내장 테스트 (`test/*.test.mjs`). 게임 없이 코어 로직을 검사한다.
+- `npm run build` — `src/` → `dist/LifeUnbound.mod.zip`. 빠진 번역 키도 보고한다.
+- `npm run check` — 테스트 + 빌드.
+- `npm run serve` — `game/`(DoL HTML, 커밋 안 함)와 `dist/`를 8080 포트로 제공.
+
+## 구조
+- `src/boot.json` — ModLoader 모드 정의. **새 스크립트는 `scriptFileList`에 로드 순서대로 추가**해야 zip에 들어간다.
+- `src/core/` — 공통 코어. 시스템들은 이것만 쓴다.
+  - `state.js` 저장 데이터 `State.variables.lu` (schema, core, sys, conds) + 마이그레이션
+  - `conditions.js` 상태(Condition)와 보정치(`LU.mod.value(stat, base)`)
+  - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기 + 일과 슬롯, `settle.js` 일일 정산 파이프라인
+  - `i18n.js` 번역 `LU.t(key, vars)`, 조사 `{name|을/를}`
+  - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 모드 전용 패널, `boot.js` 시작점
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(포만도·휴식)만 있다.
+- `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
+
+## 규칙
+1. **DoL 원본 파일은 저장소에 넣지 않는다.** `game/`은 gitignore 대상이다.
+2. 모드 상태는 `State.variables.lu` 아래에만 둔다. 원본 변수(`$` 변수)는 읽기만 하고, 써야 하면 코어에 어댑터를 만든다.
+3. 시스템끼리 서로의 내부를 부르지 않는다. 연결은 상태(Condition), 보정치, 이벤트로만 한다.
+4. 정산 단계 순서는 `settle.js`의 `STAGES`에서만 정한다: body → npc → work → economy → social → news.
+5. 갱신 함수는 경과 시간(`minutes`, `ctx.days`)을 받아 한 번에 계산한다. 하루씩 반복하지 않는다(빨리감기 대비).
+6. 정의 데이터(아이템, 상태 종류)는 코드에 두고 저장하지 않는다. 저장에는 id와 바뀐 값만 둔다.
+7. 저장 형태를 바꾸면 `state.js`의 `SCHEMA`를 올리고 마이그레이션을 추가한다.
+8. 화면에 보이는 모든 문자열은 `LU.t()`로 쓰고 en/ko 둘 다에 키를 넣는다.
+9. 원본 패시지를 패치할 때는 영어 문장이 아니라 위젯 호출·변수명 같은 코드 부분을 기준으로 잡는다(번역 모드와 충돌 방지).
+10. 새 로직에는 `test/`에 테스트를 추가한다.
+
+## 아직 확인 못 한 것 (0.5.13.8 원본 소스로 확인 필요)
+- 시각 변수: `clock.js`는 `$timeStamp`(초) → `$days`+`$time`(분) 순서로 시도한다.
+- 수면·식사 동작의 위젯 이름. P0는 임시 규칙(밤 3시간 이상 = 수면)과 디버그 버튼을 쓴다.
+- `StartConfig.version`으로 게임 버전을 읽는다.
+- ModLoader `dependenceInfo`의 `GameVersion`이 4자리 버전을 받는지. 확인 전까지 비워 둔다.
