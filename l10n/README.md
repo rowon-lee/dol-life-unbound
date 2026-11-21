@@ -1,0 +1,35 @@
+# DoL 한국어 번역 (DoL-KO 모드)
+
+DoL 0.5.12.13 영어 원문을 Claude API로 한국어로 옮기는 도구입니다. 결과는 LifeUnbound와 따로 쓰는 번역 모드
+`DoL-KO.mod.zip`이 됩니다. 게임 코드(매크로, 변수, 링크 대상)는 건드리지 않고 화면 글자만 바꿉니다.
+
+## 어떻게 돌아가나
+1. `tools/twee.mjs`가 패시지를 코드와 글로 나눕니다. 문장 안의 코드는 `⟦1⟧` 같은 자리표시로 바꿔서 보냅니다.
+2. 같은 문장은 한 번만 번역합니다(해시 기준). 결과는 `ko/tm/*.json`(번역 메모리)에 쌓입니다.
+3. 번역이 돌아오면 자리표시 개수·순서, 링크 글자 등을 검사하고, 통과한 것만 씁니다. 실패한 것은 `ko/failures.json`에 남고 한 번 더 보냅니다.
+4. `tools/build-ko.mjs`가 번역 메모리를 원문에 끼워 넣어 모드 zip을 만듭니다.
+   모드는 ModLoader가 다른 모드를 합치기 직전에 원본 패시지 본문을 바꿉니다(`mod/inject.js`).
+   이름 뒤 조사 `{이/가}` 등은 화면에 나온 뒤 받침을 보고 고릅니다(`mod/particles.js`).
+
+## 실행 (GitHub Actions)
+- `ko/job.json`을 바꿔서 push하거나, **Actions → l10n → Run workflow**를 누르면 돕니다.
+- API 키는 저장소 시크릿 `ANTHROPIC_API_KEY`를 씁니다. 키를 파일이나 로그에 넣지 마세요.
+- 게임 파일은 이 저장소의 임시(draft) 릴리스 `game-0.5.12.13`에서 받습니다. 저장소에는 올리지 않습니다.
+- 배치 API(반값)로 보내고 최대 약 5시간 기다립니다. 다 못 받으면 다음 실행 때 이어서 받습니다.
+- 결과를 받을 때마다 봇이 같은 브랜치에 커밋합니다. 다 끝나면 **DoL-KO-mod** 아티팩트에 모드 zip이 올라갑니다.
+
+## 비용 상한
+- `job.json`의 `capUSD`: 이 작업에 쓸 최대 금액. 보내기 전에 예상 금액을 더해 보고 넘으면 멈춥니다.
+- `ko/state.json`의 `maxTotalUSD`(기본 95): 지금까지 쓴 돈 전체의 한도.
+- 비용만 미리 보기: `node l10n/tools/translate.mjs estimate --game <게임 zip 또는 html>`
+
+## job.json 단계
+| set | 뜻 |
+|---|---|
+| `glossary` | 인물·장소·수치 이름 용어집 만들기 (`ko/glossary.json`) |
+| `pilot` | 시험 번역. 패시지 `count`개를 `models` 각각으로 번역해 `ko/pilot/<모델>.json`에 저장 (비교용) |
+| `all` | 본 번역. `limit`으로 요청 수를 나눠서 보낼 수 있음. `ko/tm/`에 저장 |
+
+## 게임에서 보기
+`dist/DoL-KO.mod.zip`이 있으면 `npm run serve`가 LifeUnbound보다 먼저 자동으로 로드합니다.
+내 PC에서는 Mod 관리 화면에서 `DoL-KO.mod.zip`을 LifeUnbound보다 먼저 추가합니다.

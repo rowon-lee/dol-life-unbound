@@ -1,0 +1,376 @@
+// 번역 실행기: 작업 파일(l10n/ko/job.json)의 단계를 순서대로 배치 API로 보내고, 결과를 받아 검사·저장한다.
+//
+//   node l10n/tools/translate.mjs estimate --game <zip>            비용만 계산 (API 안 씀)
+//   node l10n/tools/translate.mjs run --game <zip> [--max-wait 330] 작업 실행 (ANTHROPIC_API_KEY 필요)
+//
+// 중간에 끊겨도 다시 실행하면 이어서 한다. 상태와 결과는 l10n/ko/ 아래 JSON에 남고,
+// L10N_GIT_PUSH=1 이면 단계마다 커밋·푸시한다 (Actions에서 사용).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { loadGame } from './game.mjs';
+import { checkTranslation } from './twee.mjs';
+import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
+import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const KO = join(ROOT, 'l10n', 'ko');
+const P = {
+  job: join(KO, 'job.json'),
+  state: join(KO, 'state.json'),
+  glossary: join(KO, 'glossary.json'),
+  failures: join(KO, 'failures.json'),
+  tm: join(KO, 'tm'),
+  pilot: join(KO, 'pilot'),
+  batches: join(KO, 'batches'),
+};
+const MAX_ATTEMPTS = 2;
+
+// ---------- 파일 ----------
+const readJson = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : d);
+function writeJson(p, v) {
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, JSON.stringify(v, null, 1) + '\n');
+}
+
+export function loadTm(dir = P.tm) {
+  const tm = new Map();
+  if (!existsSync(dir)) return tm;
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    for (const [h, v] of Object.entries(readJson(join(dir, f), {}))) tm.set(h, v);
+  }
+  return tm;
+}
+
+/** 번역 메모리 저장: 해시 앞 2글자로 나눈 파일 256개 (커밋 크기를 작게) */
+function saveTmEntries(entries) {
+  const byShard = new Map();
+  for (const [h, ko] of entries) {
+    const s = h.slice(0, 2);
+    if (!byShard.has(s)) byShard.set(s, []);
+    byShard.get(s).push([h, ko]);
+  }
+  for (const [s, list] of byShard) {
+    const p = join(P.tm, `${s}.json`);
+    const cur = readJson(p, {});
+    for (const [h, ko] of list) cur[h] = ko;
+    writeJson(p, sortObj(cur));
+  }
+}
+const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+function pilotPath(model) {
+  return join(P.pilot, `${model}.json`);
+}
+
+function git(msg) {
+  if (process.env.L10N_GIT_PUSH !== '1') return;
+  const run = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
+  run('add', 'l10n/ko');
+  try {
+    execFileSync('git', ['diff', '--cached', '--quiet'], { cwd: ROOT });
+    return; // 바뀐 것 없음
+  } catch {}
+  run('commit', '-m', msg);
+  const branch = process.env.GITHUB_REF_NAME || 'HEAD';
+  for (let k = 0; k < 4; k++) {
+    try {
+      run('push', 'origin', `HEAD:${branch}`);
+      return;
+    } catch {
+      run('pull', '--rebase', 'origin', branch);
+    }
+  }
+  throw new Error('git push 실패');
+}
+
+// ---------- 계획 ----------
+function doneSet(set, model) {
+  const done = new Set(set === 'pilot' ? Object.keys(readJson(pilotPath(model), {})) : loadTm().keys());
+  for (const [h, f] of Object.entries(readJson(P.failures, {}))) {
+    const key = set === 'pilot' ? `${model}` : 'all';
+    if ((f[key] || 0) >= MAX_ATTEMPTS) done.add(h); // 두 번 실패하면 영어로 둔다
+  }
+  return done;
+}
+
+/** 단계 하나 → [{ model, kind, reqs: [{cid, params, items|size}] , estimate }] */
+export function planStep(step, game, index) {
+  const glossary = readJson(P.glossary, []);
+  if (step.set === 'glossary') {
+    const model = step.model || 'opus';
+    const cands = glossaryCandidates(index, game.passages);
+    const have = new Set(glossary.map((g) => g.en));
+    const todo = cands.filter((c) => !have.has(c.en));
+    const reqs = glossaryRequests(todo).map((r) => ({
+      cid: r.cid,
+      params: {
+        model: MODELS[model].id,
+        max_tokens: 16000,
+        system: GLOSSARY_SYSTEM,
+        messages: [{ role: 'user', content: r.body }],
+        ...MODELS[model].params,
+        output_config: {
+          ...(MODELS[model].params.output_config || {}),
+          format: { type: 'json_schema', schema: GLOSSARY_SCHEMA },
+        },
+      },
+      size: r.size,
+    }));
+    const outTok = todo.length * 40 * (1 + MODELS[model].thinkingOverhead);
+    const inTok = reqs.reduce((a, r) => a + (GLOSSARY_SYSTEM.length + r.params.messages[0].content.length) / 3.2, 0);
+    const usd = usageCost(model, { input_tokens: inTok, output_tokens: outTok });
+    return [{ model, kind: 'glossary', reqs, estimate: { requests: reqs.length, inTok, outTok, usd } }];
+  }
+  const models = step.models || [step.model || 'sonnet'];
+  let names;
+  if (step.set === 'pilot') {
+    names = readJson(join(P.pilot, 'passages.json'), null) || pickPilot(index, step.count || 50);
+    writeJson(join(P.pilot, 'passages.json'), names);
+  } else if (step.passages) {
+    names = step.passages;
+  }
+  return models.map((model) => {
+    const plan = planRequests(index, { names, done: doneSet(step.set, model), limit: step.limit ?? Infinity });
+    return {
+      model,
+      kind: step.set === 'pilot' ? 'pilot' : 'tm',
+      reqs: plan.map((r) => ({ cid: r.cid, params: requestParams(model, r, glossary), items: r.items.map((x) => [x.i, x.hash]) })),
+      estimate: estimateCost(model, plan, glossary),
+    };
+  });
+}
+
+// ---------- 결과 처리 ----------
+function textOf(message) {
+  return (message.content || [])
+    .filter((b) => b.type === 'text')
+    .map((b) => b.text)
+    .join('');
+}
+
+/**
+ * 결과 한 건 처리 (API 없이도 테스트할 수 있게 분리).
+ * 반환: { ok: [[hash, ko]], fail: [[hash, reason]], terms?: [...] }
+ */
+export function handleResult(kind, req, result, byHash) {
+  const out = { ok: [], fail: [], terms: [] };
+  const failAll = (why) => {
+    for (const [, h] of req.items || []) out.fail.push([h, why]);
+  };
+  if (result.type !== 'succeeded') {
+    failAll(`api-${result.type}`);
+    return out;
+  }
+  const msg = result.message;
+  if (msg.stop_reason === 'refusal') {
+    failAll('refusal');
+    return out;
+  }
+  let data;
+  try {
+    data = JSON.parse(textOf(msg));
+  } catch {
+    failAll(msg.stop_reason === 'max_tokens' ? 'max-tokens' : 'bad-json');
+    return out;
+  }
+  if (kind === 'glossary') {
+    out.terms = (data.terms || []).filter((t) => t.en && t.ko);
+    return out;
+  }
+  const got = new Map((data.t || []).map((x) => [x.i, x.ko]));
+  for (const [i, h] of req.items) {
+    const ko = got.get(i);
+    if (ko === undefined) {
+      out.fail.push([h, 'missing']);
+      continue;
+    }
+    const unit = byHash.get(h);
+    const why = unit ? checkTranslation(unit, ko) : 'unknown-unit';
+    if (why) out.fail.push([h, why]);
+    else out.ok.push([h, ko]);
+  }
+  return out;
+}
+
+async function client() {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY 비밀값이 없어요');
+  const { default: Anthropic } = await import('@anthropic-ai/sdk');
+  return new Anthropic();
+}
+
+async function collect(api, state, index) {
+  let changed = false;
+  for (const b of state.batches.filter((x) => x.status !== 'done')) {
+    const info = await api.messages.batches.retrieve(b.id);
+    if (info.processing_status !== 'ended') {
+      console.log(`  배치 ${b.id} (${b.model}, ${b.kind}): 처리 중 ${info.request_counts.processing}건`);
+      continue;
+    }
+    const reqMap = readJson(join(P.batches, `${b.id}.json`), {});
+    const failures = readJson(P.failures, {});
+    const tmNew = [];
+    const pilot = b.kind === 'pilot' ? readJson(pilotPath(b.model), {}) : null;
+    let glossary = b.kind === 'glossary' ? readJson(P.glossary, []) : null;
+    let cost = 0;
+    const reasons = {};
+    for await (const r of await api.messages.batches.results(b.id)) {
+      const req = reqMap[r.custom_id] || {};
+      if (r.result.type === 'succeeded') cost += usageCost(b.model, r.result.message.usage);
+      const res = handleResult(b.kind, req, r.result, index.byHash);
+      for (const [h, ko] of res.ok) {
+        if (pilot) pilot[h] = ko;
+        else tmNew.push([h, ko]);
+      }
+      for (const [h, why] of res.fail) {
+        const key = b.kind === 'pilot' ? b.model : 'all';
+        failures[h] = failures[h] || {};
+        failures[h][key] = (failures[h][key] || 0) + 1;
+        failures[h].last = why;
+        reasons[why] = (reasons[why] || 0) + 1;
+      }
+      if (glossary && res.terms.length) {
+        const have = new Set(glossary.map((g) => g.en));
+        for (const t of res.terms) if (!have.has(t.en)) glossary.push({ ...t, by: b.model });
+      }
+      b.ok = (b.ok || 0) + res.ok.length;
+      b.failed = (b.failed || 0) + res.fail.length;
+    }
+    if (pilot) writeJson(pilotPath(b.model), sortObj(pilot));
+    if (tmNew.length) saveTmEntries(tmNew);
+    if (glossary) writeJson(P.glossary, glossary.sort((a, c) => a.kind.localeCompare(c.kind) || a.en.localeCompare(c.en)));
+    writeJson(P.failures, sortObj(failures));
+    b.status = 'done';
+    b.costUSD = round(cost);
+    b.failReasons = reasons;
+    state.spentUSD = round(state.spentUSD + cost);
+    console.log(`  배치 ${b.id} 끝: 성공 ${b.ok || 0}, 실패 ${b.failed || 0} ${JSON.stringify(reasons)}, 비용 $${b.costUSD}`);
+    changed = true;
+  }
+  return changed;
+}
+const round = (x) => Math.round(x * 10000) / 10000;
+
+async function submit(api, state, job, stepNo, parts) {
+  for (const part of parts) {
+    if (!part.reqs.length) continue;
+    // 한 배치는 최대 1만 건으로 나눈다
+    for (let k = 0; k < part.reqs.length; k += 10000) {
+      const chunk = part.reqs.slice(k, k + 10000);
+      const batch = await api.messages.batches.create({
+        requests: chunk.map((r) => ({ custom_id: r.cid, params: r.params })),
+      });
+      const map = Object.fromEntries(chunk.map((r) => [r.cid, { items: r.items, size: r.size }]));
+      writeJson(join(P.batches, `${batch.id}.json`), map);
+      state.batches.push({
+        id: batch.id,
+        job: job.id,
+        step: stepNo,
+        model: part.model,
+        kind: part.kind,
+        requests: chunk.length,
+        estimateUSD: round((part.estimate.usd * chunk.length) / part.reqs.length),
+        status: 'pending',
+        created: new Date().toISOString(),
+      });
+      console.log(`  보냄: ${batch.id} (${part.model}, ${part.kind}, ${chunk.length}건)`);
+    }
+  }
+}
+
+function jobSpent(state, jobId) {
+  return state.batches
+    .filter((b) => b.job === jobId)
+    .reduce((a, b) => a + (b.status === 'done' ? b.costUSD || 0 : b.estimateUSD || 0), 0);
+}
+
+function pendingEstimate(state) {
+  return state.batches.filter((b) => b.status !== 'done').reduce((a, b) => a + (b.estimateUSD || 0), 0);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function run({ gamePath, maxWaitMin = 330, estimateOnly = false }) {
+  const job = readJson(P.job, null);
+  if (!job) throw new Error('l10n/ko/job.json 이 없어요');
+  const state = readJson(P.state, { spentUSD: 0, maxTotalUSD: 95, jobs: {}, batches: [] });
+  const js = (state.jobs[job.id] = state.jobs[job.id] || { step: 0, status: 'running' });
+  console.log(`작업 ${job.id}: 단계 ${js.step + 1}/${job.steps.length}, 지금까지 쓴 돈 $${state.spentUSD} (전체 한도 $${state.maxTotalUSD}, 이 작업 한도 $${job.capUSD})`);
+  const game = loadGame(gamePath);
+  console.log(`게임 ${game.version}, 패시지 ${game.passages.length}개`);
+  const index = indexGame(game);
+
+  if (estimateOnly) {
+    for (let s = js.step; s < job.steps.length; s++) {
+      for (const part of planStep(job.steps[s], game, index))
+        console.log(`단계 ${s + 1} ${part.model} ${part.kind}: 요청 ${part.estimate.requests}건, 예상 $${part.estimate.usd.toFixed(2)}`);
+    }
+    return;
+  }
+
+  const api = await client();
+  const deadline = Date.now() + maxWaitMin * 60000;
+  const save = (msg) => {
+    writeJson(P.state, state);
+    git(msg);
+  };
+
+  while (js.step < job.steps.length) {
+    if (await collect(api, state, index)) save(`l10n: ${job.id} 결과 받음`);
+    const mine = state.batches.filter((b) => b.job === job.id && b.step === js.step);
+    if (mine.length && mine.every((b) => b.status === 'done')) {
+      js.step++;
+      save(`l10n: ${job.id} 단계 ${js.step} 끝`);
+      continue;
+    }
+    if (mine.length) {
+      if (Date.now() > deadline) {
+        console.log('기다리는 시간이 끝났어요. 다음 실행 때 이어서 받습니다.');
+        save(`l10n: ${job.id} 대기 중`);
+        return;
+      }
+      await sleep(60000);
+      continue;
+    }
+    // 새 단계 보내기
+    const parts = planStep(job.steps[js.step], game, index);
+    const est = parts.reduce((a, p) => a + p.estimate.usd, 0);
+    for (const p of parts) console.log(`단계 ${js.step + 1} ${p.model} ${p.kind}: 요청 ${p.estimate.requests}건, 예상 $${p.estimate.usd.toFixed(2)}`);
+    if (!parts.some((p) => p.reqs.length)) {
+      console.log('보낼 것이 없어요 (이미 다 번역됨).');
+      js.step++;
+      continue;
+    }
+    const spentJob = jobSpent(state, job.id);
+    if (spentJob + est > job.capUSD) {
+      js.status = 'stopped-cap';
+      save(`l10n: ${job.id} 비용 상한에서 멈춤`);
+      throw new Error(`이 작업 한도 $${job.capUSD}를 넘어요 (쓴 돈+대기 $${spentJob.toFixed(2)} + 예상 $${est.toFixed(2)}). job.json의 capUSD를 올리거나 limit을 줄이세요.`);
+    }
+    if (state.spentUSD + pendingEstimate(state) + est > state.maxTotalUSD) {
+      js.status = 'stopped-total';
+      save(`l10n: ${job.id} 전체 한도에서 멈춤`);
+      throw new Error(`전체 한도 $${state.maxTotalUSD}를 넘어요 (쓴 돈 $${state.spentUSD} + 예상 $${est.toFixed(2)}).`);
+    }
+    await submit(api, state, job, js.step, parts);
+    save(`l10n: ${job.id} 단계 ${js.step + 1} 보냄`);
+  }
+  js.status = 'done';
+  save(`l10n: ${job.id} 완료`);
+  console.log(`작업 ${job.id} 완료. 지금까지 쓴 돈 $${state.spentUSD}`);
+}
+
+function arg(name, d) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : d;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const cmd = process.argv[2];
+  const gamePath = arg('game', join(ROOT, 'game', 'game.zip'));
+  run({ gamePath, maxWaitMin: Number(arg('max-wait', 330)), estimateOnly: cmd === 'estimate' }).catch((e) => {
+    console.error('실패:', e.message);
+    process.exit(1);
+  });
+}

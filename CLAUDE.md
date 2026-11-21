@@ -26,6 +26,13 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(포만도)만 있다.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
+## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
+- 원본 영어를 Claude 배치 API로 번역하는 도구. 설명은 `l10n/README.md`. 테스트는 `test/l10n.test.mjs`.
+- 실행은 GitHub Actions `l10n` 워크플로(`l10n/ko/job.json` push 또는 수동). 키는 시크릿 `ANTHROPIC_API_KEY`, 게임은 draft 릴리스 `game-0.5.12.13`.
+- **API를 쓰는 실행(job.json 변경)은 사용자 허락을 받고 한다.** `capUSD`(작업)·`maxTotalUSD`(전체 95달러) 상한을 지킨다.
+- 모드는 `inject.js`가 `beforePatchModToGame` 훅에서 원본 패시지 본문을 바꾼다. tweeFileList로 수천 개를 대체하면 로딩이 몇 분 걸리고 시작 패시지 pid가 사라져서 쓰지 않는다.
+- `l10n/ko/` 아래 JSON(번역 메모리, 상태)은 봇이 커밋한다. 손으로 고칠 때는 실행 중이 아닌지 확인한다.
+
 ## 규칙
 1. **DoL 원본 파일은 저장소에 넣지 않는다.** `game/`은 gitignore 대상이다.
 2. 모드 상태는 `State.variables.lu` 아래에만 둔다. 원본 변수(`$` 변수)는 읽기만 하고, 써야 하면 코어에 어댑터를 만든다.

@@ -1,0 +1,9 @@
+{
+  "id": "pilot-2026-11-21",
+  "note": "용어집(opus) + 시험 번역 패시지 50개를 세 모델로. 이 작업 전체 비용 상한 3달러.",
+  "capUSD": 3,
+  "steps": [
+    { "set": "glossary", "model": "opus" },
+    { "set": "pilot", "models": ["opus", "sonnet", "haiku"], "count": 50 }
+  ]
+}
