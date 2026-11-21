@@ -231,6 +231,17 @@
    "failed": 0,
    "costUSD": 0.0016,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_017URkvpyFHYDZ1AvGrsw4ar",
+   "job": "strings2-2026-11-21",
+   "step": 1,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 40,
+   "estimateUSD": 0.5938,
+   "status": "pending",
+   "created": "2026-11-21T11:41:56.386Z"
   }
  ]
 }
