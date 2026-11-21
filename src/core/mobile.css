@@ -11,12 +11,16 @@ html.lu-mobile #story {
 }
 html.lu-mobile #passages { font-size: 1.02em; }
 html.lu-mobile a.lu-choice {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.6em; box-sizing: border-box; width: 100%; min-height: 2.75em; padding: 0.55em 0.8em; margin: 0.3em 0;
+  display: flex; align-items: center; gap: 0.6em; transition: transform 0.08s, background-color 0.08s;
+  -webkit-tap-highlight-color: transparent; box-sizing: border-box; width: 100%; min-height: 2.75em; padding: 0.55em 0.8em; margin: 0.3em 0;
   line-height: 1.45;
 }
-/* 선택지 앞 아이콘은 버튼 안쪽처럼 겹쳐 보이게 숨긴다(아이콘은 원본 그대로 남아 있음) */
-html.lu-mobile #passages img.icon:has(+ a.lu-choice),
-html.lu-mobile #passages span:has(> img.icon):has(+ a.lu-choice) { display: none; }
+html.lu-mobile a.lu-choice .lu-time { margin-left: auto; }
+html.lu-mobile a.lu-choice:active { transform: scale(0.98); background-color: var(--800, #222); }
+/* 원본 아이콘은 버튼 안 왼쪽에 (mobile.js가 옮김) */
+html.lu-mobile a.lu-choice .lu-ico { display: inline-flex; flex: none; align-items: center; }
+html.lu-mobile a.lu-choice .lu-ico img.icon { position: static; margin: 0; float: none; }
+html.lu-mobile a.lu-choice .lu-ico span { display: inline-flex; position: relative; }
 
 /* 위 상태바 */
 .lu-hud, .lu-nav, .lu-sheet-back { display: none; }
@@ -25,6 +29,13 @@ html.lu-mobile .lu-hud {
   padding: calc(0.35em + env(safe-area-inset-top)) 0.75em 0.4em;
   background: var(--900, #151515); border-bottom: 1px solid var(--700, #3a3a3a);
 }
+.lu-hud { gap: 0.6em; }
+html.lu-mobile .lu-hud { display: flex; align-items: center; }
+.lu-face {
+  flex: none; width: 2.9em; height: 2.9em; border-radius: 50%; image-rendering: pixelated; cursor: pointer;
+  background: var(--800, #222); border: 1px solid var(--600, #555);
+}
+.lu-hud-body { flex: 1; min-width: 0; }
 .lu-hud-top { display: flex; align-items: baseline; gap: 0.6em; font-size: 0.95em; white-space: nowrap; overflow: hidden; }
 .lu-hud-top .lu-clock { font-weight: bold; font-size: 1.15em; }
 .lu-hud-top .lu-grow { flex: 1; }
@@ -47,6 +58,7 @@ html.lu-mobile .lu-nav {
 }
 .lu-nav button b { display: block; font-size: 1.35em; line-height: 1.1; }
 .lu-nav button.lu-on { color: var(--gold, #ec0); }
+.lu-nav button:active, .lu-sheet button.lu-menu-item:active, .lu-chip-s:active { opacity: 0.7; }
 
 /* 아래에서 올라오는 시트 (생활 창, 메뉴) */
 html.lu-mobile .lu-panel, .lu-sheet {

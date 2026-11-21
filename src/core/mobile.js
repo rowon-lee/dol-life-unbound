@@ -100,10 +100,73 @@
       ? chips.map((c) => '<span class="lu-chip-s ' + c.color + '" title="' + esc(c.full) + '"><i></i>' + esc(c.label) + '</span>').join('')
       : '<span class="lu-chip-s green"><i></i>' + esc(LU.t('mobile.allOk')) + '</span>';
     const html = '<div class="lu-hud-top">' + top + '</div><div class="lu-chips" data-lu-m="drawer">' + list + '</div>';
-    if (hud._luHtml !== html) {
-      hud.innerHTML = html;
-      hud._luHtml = html;
+    if (!hudBody) {
+      face = document.createElement('canvas');
+      face.className = 'lu-face';
+      face.width = FACE.size;
+      face.height = FACE.size;
+      face.setAttribute('data-lu-m', 'drawer');
+      hudBody = document.createElement('div');
+      hudBody.className = 'lu-hud-body';
+      hud.appendChild(face);
+      hud.appendChild(hudBody);
+    }
+    if (hudBody._luHtml !== html) {
+      hudBody.innerHTML = html;
+      hudBody._luHtml = html;
       document.documentElement.style.setProperty('--lu-hud-h', hud.offsetHeight + 'px');
+    }
+    drawFace();
+  }
+
+  /* 상태바 얼굴: 원본 사이드바 캐릭터 그림(256×256)의 머리 부분을 잘라 그린다.
+   * 원본 그림은 그림 파일을 다 읽은 뒤에 그려지므로 조금 뒤에 한 번 더 그린다. */
+  const FACE = { x: 84, y: 22, size: 72 };
+  let face, hudBody, faceTimer;
+  function drawFace() {
+    if (!face) return;
+    const src = document.querySelector('#img canvas.mainCanvas');
+    const ctx = face.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, FACE.size, FACE.size);
+    if (src && src.width) {
+      ctx.imageSmoothingEnabled = false;
+      try {
+        ctx.drawImage(src, FACE.x, FACE.y, FACE.size, FACE.size, 0, 0, FACE.size, FACE.size);
+      } catch (e) {
+        /* 그림을 못 읽으면 빈칸 */
+      }
+    }
+    clearTimeout(faceTimer);
+    if (!face._luRetry) {
+      face._luRetry = true;
+      faceTimer = setTimeout(() => {
+        face._luRetry = false;
+        drawFace();
+      }, 1200);
+    } else face._luRetry = false;
+  }
+
+  /* 선택지 앞 원본 아이콘을 버튼 안으로 옮긴다(그림만 옮기고 링크 동작은 그대로) */
+  function iconsIntoChoices() {
+    const pass = document.getElementById('passages');
+    if (!pass) return;
+    for (const a of pass.querySelectorAll('a.lu-choice:not(.lu-has-ico)')) {
+      a.classList.add('lu-has-ico');
+      let n = a.previousSibling;
+      const icons = [];
+      while (n) {
+        if (n.nodeType === 3 && !n.textContent.trim()) n = n.previousSibling;
+        else if (n.nodeType === 1 && ((n.tagName === 'IMG' && n.classList.contains('icon')) || (n.tagName === 'SPAN' && !n.textContent.trim() && n.querySelector('img.icon')))) {
+          icons.unshift(n);
+          n = n.previousSibling;
+        } else break;
+      }
+      if (!icons.length) continue;
+      const box = document.createElement('span');
+      box.className = 'lu-ico';
+      for (const i of icons) box.appendChild(i);
+      a.insertBefore(box, a.firstChild);
     }
   }
 
@@ -256,6 +319,7 @@
       // 모바일 틀로 처음 바뀔 때는 서랍을 닫아 둔다
       if (!was && drawerOpen()) setDrawer(false);
       decorateCombat();
+      iconsIntoChoices();
       sync();
     } catch (e) {
       console.error('[LU] 모바일 화면 실패', e);
