@@ -23,7 +23,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
   - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기(고정 슬롯 없음, 행동마다 흐른 시간만큼 계산), `settle.js` 일일 정산 파이프라인
   - `i18n.js` 번역 `LU.t(key, vars)`, 조사 `{name|을/를}`
   - `game.js` 원본 `$` 변수 어댑터 `LU.game.add(name, delta)`. 원본에 쓰는 곳은 여기뿐이고, 쓸 수 있는 변수와 범위는 `LIMITS`에 적는다.
-  - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 모드 전용 패널, `boot.js` 시작점
+  - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 화면(원본 사이드바 `#statmeters`에 배고픔·목마름·위생 줄, `#overlayButtons`에 "생활" 버튼과 생활 창, 밤사이 요약. 원본 색 클래스·CSS 변수를 따르고, 사이드바가 다시 그려지면 MutationObserver로 다시 붙인다), `boot.js` 시작점
 - `src/core/actions.js` — 원본 패시지 아래에 붙는 동작 링크의 공통 틀. 시스템은 `LU.actions.register({ ids, available, run })`로 동작을 등록한다.
 - `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작)과 `economy`(지갑·장부·물가, 카페)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).

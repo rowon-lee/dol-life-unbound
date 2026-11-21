@@ -20,7 +20,12 @@
   function onPassageEnd() {
     try {
       LU.state.ensure();
-      LU.clock.tick(State.variables);
+      const V = State.variables;
+      const before = V.tiredness + ':' + V.stress;
+      LU.clock.tick(V);
+      LU.events.emit('passage:end', V); // 원본이 바꾼 값(목욕 등)을 시간이 안 흘러도 바로 반영
+      // 원본 사이드바는 이 이벤트보다 먼저 그려진다. 모드가 피로·스트레스를 바꿨으면 다시 그린다
+      if (before !== V.tiredness + ':' + V.stress && typeof UIBar !== 'undefined' && UIBar.update) UIBar.update();
       LU.ui.render();
     } catch (e) {
       console.error('[LU] 패시지 처리 실패', e);

@@ -15,7 +15,6 @@
   "core.daysPassed": "{days} days passed.",
   "core.settleError": "The {stage} step failed. See the browser console.",
   "core.gameVersionMismatch": "This mod targets DoL {target}, but the game reports {actual}.",
-  "survival.fatigue": "Fatigue (game)",
   "survival.dailySleep": "Slept {hours} hours.",
   "survival.starvingDays": "Starving for {days} day(s).",
   "survival.exhausted": "You are exhausted.",
@@ -27,7 +26,6 @@
   "survival.hunger": "Hunger",
   "survival.thirst": "Thirst",
   "survival.hygiene": "Dirtiness",
-  "survival.stress": "Stress (game)",
   "survival.dehydratedDays": "Dehydrated for {days} day(s).",
   "need.hunger.0": "You are full.",
   "need.hunger.1": "You are satiated.",
@@ -81,5 +79,11 @@
   "act.cafeBun": "Buy a bun, {price}",
   "act.done.cafeMeal": "You pay {price} and eat a hot meal by the window.",
   "act.done.cafeCoffee": "You pay {price} and sip a strong coffee. You feel more awake.",
-  "act.done.cafeBun": "You pay {price} and eat a soft bun."
+  "act.done.cafeBun": "You pay {price} and eat a soft bun.",
+  "core.lifeButton": "LIFE",
+  "core.lifeTitle": "Life",
+  "core.recent": "Recent days",
+  "core.dayN": "Day {day}:",
+  "core.settings": "Settings",
+  "core.devInfo": "Developer info"
 }

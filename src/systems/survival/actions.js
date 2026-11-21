@@ -44,6 +44,9 @@
     }
   }
 
+  // 패시지가 끝날 때마다 원본 값으로 상태를 맞춘다(목욕으로 위생 0, 디버그로 바꾼 값 등)
+  LU.events.on('passage:end', (V) => LU.survival.refresh(V));
+
   // 다른 시스템이 준 음식: { hunger?, thirst?, tiredness?, V? }
   LU.events.on('food:consumed', (p) => apply(p, p.V || State.variables));
 
