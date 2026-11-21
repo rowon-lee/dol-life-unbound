@@ -331,6 +331,17 @@
    "failed": 0,
    "costUSD": 0.0055,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01JvCc5cNmB7GYyW7E5rKLKo",
+   "job": "remainder2-2026-11-21",
+   "step": 1,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 8,
+   "estimateUSD": 0.0952,
+   "status": "pending",
+   "created": "2026-11-21T16:27:24.212Z"
   }
  ]
 }
