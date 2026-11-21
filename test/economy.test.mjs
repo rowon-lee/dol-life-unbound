@@ -53,9 +53,10 @@ test('물가는 시드 난수로 오르고, 같은 시드면 같은 결과, 1년
 test('물가가 1% 넘게 바뀌면 요약에 알린다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
+  LU.state.core().rng = 7; // 시드 고정: 매번 같은 결과
   let V = game(ctx, 0);
   LU.clock.tick(V);
-  V = game(ctx, 24 * 200);
+  V = game(ctx, 24 * 730); // 2년: 평균 6% 오름, 흔들림(약 2%)보다 훨씬 크다
   LU.clock.tick(V);
   const keys = LU.state.core().summary.lines.map((l) => l.key);
   assert.ok(keys.includes('econ.pricesUp') || keys.includes('econ.pricesDown'), keys.join());
