@@ -407,3 +407,18 @@ test('문장 틀 코드 패치', () => {
   assert.equal(r.text, '<<set _w to "Hi">> "only"');
   assert.equal(r.missed.length, 1);
 });
+
+test('링크 라벨이 든 문자열, 역슬래시 태그, 식으로 된 링크 라벨', () => {
+  const src = `<<add_link "<<danubeicon>><<link [[Danube Street (0:05) (Mansions)|Danube Street]]>><<pass 5>><</link>><br>">>`;
+  assert.deepEqual(units(src).map((u) => [u.src, !!u.label]), [['Danube Street (0:05) (Mansions)', true]]);
+  const tips = `<<set _t to [\n\t"Your <span class=\\"def\\">defiant</span> acts hurt.",\n\t"It\\'s fine <b>ok</b>"\n]>>`;
+  const tu = units(tips);
+  assert.deepEqual(tu.map((u) => u.src), ['Your ⟦1|span⟧defiant⟦2|/span⟧ acts hurt.']); // 글자 쪽에 역슬래시가 있는 것은 그대로
+  const r = translateWith(tips, () => '당신의 ⟦1⟧반항적인⟦2⟧ 행동은 아프다.');
+  assert.ok(r.text.includes(`"당신의 <span class=\\"def\\">반항적인</span> 행동은 아프다."`));
+  const link = `<<link [["Wear "+_outfitname+" and climb in bed"|_passage]]>><</link>>`;
+  const lu = units(link);
+  assert.equal(lu[0].src, 'Wear ⟦1|outfitname⟧ and climb in bed');
+  const r2 = translateWith(link, () => '⟦1⟧{을/를} 입고 침대에 눕는다');
+  assert.equal(r2.text, `<<link [["" + _outfitname + "{을/를} 입고 침대에 눕는다"|_passage]]>><</link>>`);
+});

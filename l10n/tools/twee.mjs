@@ -185,6 +185,15 @@ export function tokenize(src, widgets = new Set()) {
                 i = end;
                 continue;
               }
+              // 식으로 된 라벨: [["Wear " + _outfit.name + " and climb in bed"|_passage]]
+              const cl = !parts.bare && /^["']/.test(parts.label) ? concatRuns(parts.label, 0) : [];
+              if (cl.length === 1 && cl[0].a === 0 && cl[0].e === parts.label.length && concatCandidate(cl[0], parts.label)) {
+                code(m.slice(0, a + 2) + parts.pre, 'struct');
+                out.push({ t: 'concat', s: parts.label, ops: cl[0].ops.map((o) => ({ type: o.type, s: parts.label.slice(o.a, o.e) })) });
+                code(parts.post + m.slice(le - 2), 'struct');
+                i = end;
+                continue;
+              }
             }
           }
         }
@@ -258,9 +267,13 @@ const MARKUP = /<<|<[A-Za-z/]|\[\[/;
 function nestedCandidate(m, a, e) {
   const q = m[a];
   const content = m.slice(a + 1, e - 1);
-  if (content.includes('\\') || (q === '`' && content.includes('${'))) return false;
+  if (q === '`' && content.includes('${')) return false;
   if (!MARKUP.test(content)) return false; // 표시 글자가 아닐 수도 있는 단순 문자열은 화면 글자 사전(strings)이 맡는다
-  const words = content.replace(/<<(?:[^"'>]|"[^"]*"|'[^']*'|>(?!>))*>>|<[^>]*>|\[\[[^\]]*\]\]/g, ' ');
+  // 링크 라벨은 글자로 친다: <<link [[Danube Street (0:05)|Danube Street]]>>
+  const labels = [...content.matchAll(/\[\[([^\]|]*?)(?:\||->|\]\])|<<(?:link|button)\s+(?:"([^"]*)"|'([^']*)')/g)].map((x) => x[1] ?? x[2] ?? x[3]);
+  const words = content.replace(/<<(?:[^"'>]|"[^"]*"|'[^']*'|>(?!>))*>>|<[^>]*>|\[\[[^\]]*\]\]/g, ' ') + ' ' + labels.join(' ');
+  // 역슬래시는 태그 속성의 \" 같은 코드 안에서만 허용한다 (글자 쪽에 있으면 건드리지 않는다)
+  if (words.includes('\\')) return false;
   if (!/[A-Za-z]{2,}[^<>]*[A-Za-z]{2,}|[A-Za-z]{3,}/.test(words)) return false;
   // "a " + _x + " b" 처럼 이어 붙이는 조각은 문장이 아니다 (어순을 바꿀 수 없다)
   const before = m.slice(0, a).trimEnd();
