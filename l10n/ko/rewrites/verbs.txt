@@ -1,0 +1,37 @@
+# 영어 동사를 변수에 담아 끼워 넣는 문장("<<He>> _looks eager.")은 번역문에 변수가 그대로 남아
+# "그는 looks 의욕에 차 보인다"처럼 나온다. 한국어 번역문이 이미 서술어를 갖고 있으므로 변수를 비우거나 한국어로 바꾼다.
+
+=== after: Widgets State Man
+## 전투 중 상대 상태 문장 (looks/look, doesn't look/don't look, is/are)
+=== find
+<<set _looks to ($_enemies is 1? "looks" : "look")>>
+=== replace
+<<set _looks to "">>
+
+=== find
+<<set _doesntlook to ($_enemies is 1? "doesn't look" : "don't look")>>
+=== replace
+<<set _doesntlook to "">>
+
+=== find
+<<set _is to ($_enemies is 1? "is" : "are")>>
+=== replace
+<<set _is to "">>
+
+## 사랑에 취한 상태는 번역되지 않은 채 남아 있었다
+=== find
+<<He>> _looks <<print either("love-drunk", "sinful", "crazed", "wild with lust", "rapturous")>>.
+=== replace
+<<He>>{은/는} <<print either("사랑에 취한", "죄악에 물든", "미쳐 버린", "욕정에 미쳐 버린", "황홀경에 빠진")>> 듯 보인다.
+
+=== after: Riding School Contact
+## "<<He>>{이/가} 당신을 _looks." (쳐다보지 않는다 / 흘끗 본다)
+=== find all
+"doesn't look"
+=== replace
+"쳐다보지도 않는다"
+
+=== find all
+"glances"
+=== replace
+"흘끗 본다"
