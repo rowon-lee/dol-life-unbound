@@ -31,7 +31,15 @@
         }
       }
       if (window.modSC2DataManager && window.modSC2DataManager.flushAfterPatchCache) window.modSC2DataManager.flushAfterPatchCache();
-      var msg = '[DoL-KO] 번역된 패시지 ' + n + '개 적용 (' + (Date.now() - t0) + 'ms)';
+      // 게임 코드가 만드는 화면 글자 사전 (ko/screen.js가 씀)
+      var sf = zip.file('ko/strings.json');
+      var ns = 0;
+      if (sf) {
+        window.DolKo = window.DolKo || {};
+        window.DolKo.strings = JSON.parse(await sf.async('string'));
+        ns = Object.keys(window.DolKo.strings.exact).length;
+      }
+      var msg = '[DoL-KO] 번역된 패시지 ' + n + '개, 화면 글자 ' + ns + '개 적용 (' + (Date.now() - t0) + 'ms)';
       console.log(msg);
       try {
         mu.getLogger().log(msg);

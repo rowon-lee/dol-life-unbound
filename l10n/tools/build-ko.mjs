@@ -3,14 +3,16 @@
 // 번역된 패시지를 ko/passages.json(이름 → 본문)에 담고, ko/inject.js가 ModLoader가 모드를 합치기 직전에
 // 원본 패시지 본문을 바꾼다. tweeFileList로 수천 개를 대체하면 로딩이 몇 분씩 걸리고(경고가 패시지마다 찍힘)
 // 시작 패시지의 pid가 사라져 게임이 안 켜지기 때문이다. 다른 모드(LifeUnbound)의 패치는 그 뒤에 적용된다.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGame } from './game.mjs';
 import { applyTranslations } from './twee.mjs';
 import { indexGame } from './plan.mjs';
 import { loadTm } from './translate.mjs';
-import { patchPronouns } from './pronouns.mjs';
+import { patchPronouns, patchPossessed } from './pronouns.mjs';
+import { loadRewrites, applyRewrites } from './rewrites.mjs';
+import { runtimeDict } from './strings.mjs';
 import { makeZip } from '../../scripts/zip.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -19,11 +21,24 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
  * 번역 적용 → twee 패시지 목록.
  * 반환: { entries: [{name, tags, text}], stats }
  */
-export function translatePassages(index, tm) {
+export function translatePassages(index, tm, rewrites = new Map()) {
   const entries = [];
-  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {}, pronounWidgets: 0 };
+  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {}, pronounWidgets: 0, rewritten: 0, rewriteMissed: {}, possessed: 0 };
   for (const p of index.passages) {
     stats.unitsTotal += p.units.length;
+    const original = () => p.pieces.map((x) => x.s).join('');
+    // 문장 틀을 코드 패치로 바꾸는 패시지 (옷차림 설명 등). 못 찾는 패치가 있으면 보통 번역으로 돌아간다.
+    if (rewrites.has(p.name)) {
+      const r = applyRewrites(original(), rewrites.get(p.name));
+      if (!r.missed.length) {
+        stats.rewritten++;
+        stats.passages++;
+        stats.unitsApplied += p.units.length;
+        entries.push({ name: p.name, tags: p.tags, text: patchPossessed(r.text).text });
+        continue;
+      }
+      stats.rewriteMissed[p.name] = r.missed.length;
+    }
     const tr = new Map();
     p.list.forEach((u, n) => {
       if (tm.has(u.hash)) tr.set(n, tm.get(u.hash));
@@ -46,13 +61,21 @@ export function translatePassages(index, tm) {
         text = pr.text;
       }
     }
+    // <<possessedWord 'You'>> 인자 (번역문에 그대로 남은 영어)
+    if (text != null || /<<possessedWord/.test(p.pieces.map((x) => x.s).join(''))) {
+      const ps = patchPossessed(text ?? original());
+      if (ps.changed) {
+        stats.possessed += ps.changed;
+        text = ps.text;
+      }
+    }
     if (text != null) entries.push({ name: p.name, tags: p.tags, text });
   }
   return { entries, stats };
 }
 
 /** 모드 zip 파일 목록 */
-export function modFiles(entries, version) {
+export function modFiles(entries, version, strings = {}, overrides = {}) {
   const passages = Object.fromEntries(entries.map((e) => [e.name, e.text]));
   const boot = {
     name: 'DoL-KO',
@@ -60,10 +83,10 @@ export function modFiles(entries, version) {
     version,
     styleFileList: [],
     scriptFileList_inject_early: ['ko/inject.js'],
-    scriptFileList: ['ko/particles.js'],
+    scriptFileList: ['ko/screen.js'],
     tweeFileList: [],
     imgFileList: [],
-    additionFile: ['ko/passages.json'],
+    additionFile: ['ko/passages.json', 'ko/strings.json'],
     addonPlugin: [],
     dependenceInfo: [],
   };
@@ -71,8 +94,9 @@ export function modFiles(entries, version) {
   return [
     { name: 'boot.json', data: Buffer.from(JSON.stringify(boot, null, 2)) },
     { name: 'ko/inject.js', data: read('inject.js') },
-    { name: 'ko/particles.js', data: read('particles.js') },
+    { name: 'ko/screen.js', data: read('screen.js') },
     { name: 'ko/passages.json', data: Buffer.from(JSON.stringify(passages)) },
+    { name: 'ko/strings.json', data: Buffer.from(JSON.stringify(runtimeDict(strings, overrides))) },
   ];
 }
 
@@ -107,14 +131,22 @@ function main() {
   const tm = pilot
     ? new Map(Object.entries(JSON.parse(readFileSync(join(ROOT, 'l10n', 'ko', 'pilot', `${pilot}.json`), 'utf8'))))
     : loadTm();
-  const { entries, stats } = translatePassages(index, tm);
+  const { entries, stats } = translatePassages(index, tm, loadRewrites(join(ROOT, 'l10n', 'ko', 'rewrites')));
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const sp = join(ROOT, 'l10n', 'ko', 'strings.json');
+  const op = join(ROOT, 'l10n', 'ko', 'strings-overrides.json');
+  const strings = existsSync(sp) ? JSON.parse(readFileSync(sp, 'utf8')) : {};
+  const overrides = existsSync(op) ? JSON.parse(readFileSync(op, 'utf8')) : {}; // 사람이 고친 것이 우선
+  const rd = runtimeDict(strings, overrides);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, makeZip(modFiles(entries, pkg.version)));
+  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings, overrides)));
+  console.log(`화면 글자 사전 ${Object.keys(rd.exact).length}개 (낱말 ${rd.terms.length}개)`);
   const pct = ((100 * stats.unitsApplied) / Math.max(1, stats.unitsTotal)).toFixed(1);
   console.log(`만들었어요: ${out}`);
   console.log(`번역된 패시지 ${stats.passages}개, 문장 단위 ${stats.unitsApplied}/${stats.unitsTotal} (${pct}%)`);
-  console.log(`한국어로 바꾼 대명사 위젯 ${stats.pronounWidgets}개`);
+  console.log(`한국어로 바꾼 대명사 위젯 ${stats.pronounWidgets}개, possessedWord 인자 ${stats.possessed}곳`);
+  console.log(`문장 틀을 고친 패시지 ${stats.rewritten}개`);
+  if (Object.keys(stats.rewriteMissed).length) console.log('찾지 못한 패치가 있어 건너뛴 패시지:', stats.rewriteMissed);
   if (Object.keys(stats.skipped).length) console.log('검사에서 빠진 번역:', stats.skipped);
 }
 

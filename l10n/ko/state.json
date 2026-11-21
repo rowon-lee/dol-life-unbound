@@ -1,5 +1,5 @@
 {
- "spentUSD": 63.9564,
+ "spentUSD": 69.8716,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -12,6 +12,26 @@
   },
   "full-2026-11-21": {
    "step": 2,
+   "status": "done"
+  },
+  "strings-2026-11-21": {
+   "step": 1,
+   "status": "done"
+  },
+  "strings2-2026-11-21": {
+   "step": 2,
+   "status": "done"
+  },
+  "composite-2026-11-21": {
+   "step": 2,
+   "status": "done"
+  },
+  "remainder-2026-11-21": {
+   "step": 2,
+   "status": "done"
+  },
+  "remainder2-2026-11-21": {
+   "step": 3,
    "status": "done"
   }
  },
@@ -191,6 +211,141 @@
     "duplicate-placeholder-1": 1,
     "missing-placeholder-4": 1
    }
+  },
+  {
+   "id": "msgbatch_012FQZNHaKJakExa7bQaKvYG",
+   "job": "strings-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 207,
+   "estimateUSD": 3.3811,
+   "status": "done",
+   "created": "2026-11-21T11:30:55.221Z",
+   "ok": 26524,
+   "failed": 1,
+   "costUSD": 4.1014,
+   "failReasons": {
+    "empty": 1
+   }
+  },
+  {
+   "id": "msgbatch_017qCqsxwnnfRUivt79gReVz",
+   "job": "strings2-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 1,
+   "estimateUSD": 0.0012,
+   "status": "done",
+   "created": "2026-11-21T11:39:50.886Z",
+   "ok": 12,
+   "failed": 0,
+   "costUSD": 0.0016,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_017URkvpyFHYDZ1AvGrsw4ar",
+   "job": "strings2-2026-11-21",
+   "step": 1,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 40,
+   "estimateUSD": 0.5938,
+   "status": "done",
+   "created": "2026-11-21T11:41:56.386Z",
+   "ok": 5972,
+   "failed": 0,
+   "costUSD": 0.6986,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01U2UqHC5PeTK6NPhtTKgVxE",
+   "job": "composite-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 29,
+   "estimateUSD": 0.7246,
+   "status": "done",
+   "created": "2026-11-21T13:24:26.373Z",
+   "ok": 2687,
+   "failed": 47,
+   "costUSD": 0.9191,
+   "failReasons": {
+    "missing-placeholder-1": 25,
+    "missing-placeholder-3": 2,
+    "duplicate-placeholder-1": 1,
+    "missing-placeholder-6": 1,
+    "duplicate-placeholder-3": 1,
+    "unknown-placeholder-2": 1,
+    "missing-placeholder-4": 1,
+    "missing-placeholder-2": 3,
+    "html-order": 11,
+    "empty": 1
+   }
+  },
+  {
+   "id": "msgbatch_01RbRiyjcsTKuKhTDfYQS88x",
+   "job": "composite-2026-11-21",
+   "step": 1,
+   "model": "opus",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0414,
+   "status": "done",
+   "created": "2026-11-21T13:30:35.010Z",
+   "ok": 37,
+   "failed": 10,
+   "costUSD": 0.0529,
+   "failReasons": {
+    "html-order": 10
+   }
+  },
+  {
+   "id": "msgbatch_018VNRJkFeVKiFueVKvzucBz",
+   "job": "remainder-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0219,
+   "status": "done",
+   "created": "2026-11-21T16:15:42.872Z",
+   "ok": 114,
+   "failed": 0,
+   "costUSD": 0.0275,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_015QNmDhoXvxCAG62NxscGBt",
+   "job": "remainder2-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "tm",
+   "requests": 1,
+   "estimateUSD": 0.0027,
+   "status": "done",
+   "created": "2026-11-21T16:25:16.132Z",
+   "ok": 12,
+   "failed": 0,
+   "costUSD": 0.0055,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01JvCc5cNmB7GYyW7E5rKLKo",
+   "job": "remainder2-2026-11-21",
+   "step": 1,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 8,
+   "estimateUSD": 0.0952,
+   "status": "done",
+   "created": "2026-11-21T16:27:24.212Z",
+   "ok": 437,
+   "failed": 0,
+   "costUSD": 0.1086,
+   "failReasons": {}
   }
  ]
 }

@@ -3,9 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles } from '../l10n/tools/twee.mjs';
-import { patchPronouns } from '../l10n/tools/pronouns.mjs';
-import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/plan.mjs';
+import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles, literalSafe } from '../l10n/tools/twee.mjs';
+import { patchPronouns, patchPossessed } from '../l10n/tools/pronouns.mjs';
+import { parseRewrites, applyRewrites } from '../l10n/tools/rewrites.mjs';
+import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
+import { planRequests, usageCost, unitHash, userMessage, indexGame } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
 import { parseGameHtml } from '../l10n/tools/game.mjs';
@@ -173,7 +175,7 @@ test('번역 모드 zip 구성', () => {
   const files = modFiles([{ name: 'Saves Export/Import Overlay', tags: '', text: '저장' }], '1.0.0');
   const boot = JSON.parse(files.find((f) => f.name === 'boot.json').data);
   assert.deepEqual(boot.scriptFileList_inject_early, ['ko/inject.js']);
-  assert.deepEqual(boot.additionFile, ['ko/passages.json']);
+  assert.deepEqual(boot.additionFile, ['ko/passages.json', 'ko/strings.json']);
   for (const f of [...boot.scriptFileList, ...boot.scriptFileList_inject_early, ...boot.additionFile]) {
     assert.ok(files.some((x) => x.name === f), f);
   }
@@ -191,10 +193,10 @@ test('게임 HTML에서 패시지 읽기', () => {
   assert.equal(g.start, 'A & B');
 });
 
-test('조사 고르기 (particles.js)', () => {
+test('조사 고르기 (screen.js)', () => {
   const ctx = { window: {} };
   vm.createContext(ctx);
-  vm.runInContext(readFileSync(new URL('../l10n/mod/particles.js', import.meta.url), 'utf8'), ctx);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), ctx);
   const pick = ctx.window.DolKo.pickParticle;
   assert.equal(pick('빈', '이', '가'), '이'); // 로빈이
   assert.equal(pick('니', '이', '가'), '가'); // 휘트니가
@@ -255,4 +257,170 @@ test('대명사 위젯을 한국어로', () => {
   assert.ok(r.text.includes('(_npcPronoun is "m" ? "그의" : "그녀의")'));
   assert.ok(r.text.includes('<<set _text_output to $NPCList[$index].description>>'));
   assert.ok(r.text.includes('<<widget "other">><<set _t to "he">>')); // 대명사 위젯이 아니면 그대로
+});
+
+test('화면 글자 후보 고르기', () => {
+  for (const s of ['CHARACTERISTICS', 'white sundress', 'You have school tomorrow.', 'Sun', 'white']) assert.ok(maybeText(s), s);
+  for (const s of ['analchastityparasite', 'text-align-center', 'gold m-0', 'img/ui/a.png', 'npcName', '$pc.name', '<span>', 'x']) assert.ok(!maybeText(s), s);
+});
+
+test('화면 글자 요청과 결과 처리', () => {
+  const list = [{ s: 'SAVES', src: 'js' }, { s: 'white sundress', src: 'js' }, { s: 'Robin waves.', src: 'Park' }];
+  const [r] = stringsRequests(list, { glossary: [{ en: 'Robin', ko: '로빈' }] });
+  assert.ok(r.body.includes('Robin = 로빈'));
+  assert.ok(r.body.includes('### From passage code: Park'));
+  assert.deepEqual(r.items, [[1, 'SAVES'], [2, 'white sundress'], [3, 'Robin waves.']]);
+  assert.equal(stringsRequests(list, { done: new Set([stringKey('SAVES')]) })[0].items.length, 2);
+  const ok = (t) => ({ type: 'succeeded', message: { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ t }) }] } });
+  const res = handleResult('strings', r, ok([{ i: 1, kind: 'ui', ko: '저장' }, { i: 2, kind: 'term', ko: '<b>' }]), new Map());
+  assert.deepEqual(res.ok, [['SAVES', ['저장', 'ui']]]);
+  assert.deepEqual(res.fail.map((x) => x[1]).sort(), ['code-in-text', 'missing']);
+  assert.equal(checkString('x', '', 'skip'), null);
+});
+
+test('게임 안 사전과 화면 글자 바꾸기', () => {
+  const rd = runtimeDict({
+    SAVES: ['저장', 'ui'],
+    'basic desk': ['기본 책상', 'term'],
+    chair: ['의자', 'term'],
+    the: ['그', 'term'],
+    npcName: ['', 'skip'],
+  });
+  assert.equal(rd.exact.SAVES, '저장');
+  assert.ok(!('npcName' in rd.exact));
+  assert.deepEqual(rd.terms.map((x) => x[0]), ['basic desk', 'SAVES', 'chair']); // 'the' 같은 낱말은 빼고, 긴 것부터
+  const ctx = { window: { DolKo: { strings: rd } } };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), ctx);
+  const tr = ctx.window.DolKo.translateText;
+  assert.equal(tr('  SAVES '), '  저장 ');
+  assert.equal(tr('당신의 basic desk{와/과} chair가 있다.'), '당신의 기본 책상{와/과} 의자가 있다.');
+  assert.equal(tr('You sit on the chair.'), 'You sit on the chair.'); // 영어 문장은 그대로
+  assert.equal(tr('basic desk chair'), '기본 책상 의자'); // 낱말이 모두 사전에 있으면 바꿈
+  assert.equal(tr('armchair 옆'), 'armchair 옆'); // 낱말 일부는 안 바꿈
+  assert.equal(tr('saves'), '저장'); // 대소문자 무시
+
+  const rd2 = runtimeDict({ you: ['너', 'term'], sun: ['태양', 'term'] }, { You: ['', 'skip'], Sun: ['일', 'ui'], _note: ['x', 'skip'] });
+  assert.equal(rd2.exact.You, null);
+  assert.ok(!('_note' in rd2.exact));
+  const c2 = { window: { DolKo: { strings: JSON.parse(JSON.stringify(rd2)) } } };
+  vm.createContext(c2);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), c2);
+  assert.equal(c2.window.DolKo.translateText('You'), 'You'); // 사람이 skip으로 고침
+  assert.equal(c2.window.DolKo.translateText('Sun'), '일');
+  assert.equal(c2.window.DolKo.translateText('sun'), '태양');
+});
+
+test('skip으로 빠진 화면 글자 다시 보기 목록', () => {
+  const strings = {
+    chair: ['', 'skip'],
+    'tube top': ['', 'skip'],
+    'Bully Strip Flaunt': ['', 'skip'], // 이벤트 이름 모양
+    Bedroom: ['', 'skip'], // 패시지 이름
+    actionCarry: ['', 'skip'],
+    green: ['', 'skip', 1], // 이미 다시 봄 (목록에는 있고, 실행기에서 거른다)
+    SAVES: ['저장', 'ui'],
+  };
+  assert.deepEqual(retrySkipList(strings, new Set(['Bedroom'])).map((x) => x.s), ['chair', 'tube top', 'green']);
+});
+
+const join0 = (pieces) => pieces.map((p) => p.s).join('');
+const translateWith = (src, fn) => {
+  const pieces = tokenize(src, W);
+  const us = makeUnits(pieces);
+  const tr = new Map();
+  us.forEach((u, n) => {
+    const ko = fn(u);
+    if (ko != null) tr.set(n, ko);
+  });
+  return { us, ...applyTranslations(pieces, us, tr) };
+};
+
+test('매크로 문자열 안의 문장도 번역 단위로', () => {
+  const src = `<<set $_text_output to "<<possessedWord 'You' 'red'>> are completely naked!">>\n<<add_link "Travel<br>">>`;
+  const pieces = tokenize(src, W);
+  assert.equal(join0(pieces), src);
+  const us = makeUnits(pieces);
+  assert.deepEqual(us.map((u) => u.src), ["⟦1|possessedWord You red⟧ are completely naked!", 'Travel']);
+  assert.ok(us.every((u) => u.lit));
+  const r = translateWith(src, (u) => (u.src === 'Travel' ? '이동' : '⟦1⟧{은/는} "완전히" 알몸이다!'));
+  assert.equal(r.text, `<<set $_text_output to "<<possessedWord 'You' 'red'>>{은/는} “완전히” 알몸이다!">>\n<<add_link "이동<br>">>`);
+  // + 로 이어 붙이는 조각은 문장이 아니다
+  assert.equal(units(`<<set _w to "<<possessedWord 'You'>> are " + (_t ? "x" : "")>>`).length, 0);
+  // 조건 안 문자열은 그대로
+  assert.equal(units(`<<if _x is "<span>Hi there</span>">>`).length, 0);
+  assert.equal(literalSafe(`그가 "가자" 했다 '응' \\`), '그가 “가자” 했다 ’응’ ');
+});
+
+test('이어 붙인 식은 번역 어순대로 다시 만든다', () => {
+  const src = `<<set _mouth["Grab " + $_target.pronouns.his + " " + _penis] to "grab">>`;
+  const us = units(src);
+  assert.equal(us.length, 1);
+  assert.equal(us[0].src, 'Grab ⟦1|pronouns.his⟧ ⟦2|penis⟧');
+  assert.ok(us[0].ph[0].drop && !us[0].ph[1].drop);
+  const r = translateWith(src, () => '⟦2⟧{을/를} "꽉" 잡는다');
+  assert.equal(r.applied, 1);
+  assert.equal(r.text, `<<set _mouth["" + _penis + "{을/를} “꽉” 잡는다"] to "grab">>`);
+  // 왼쪽 값 + 문자열, 끝의 빈 문자열
+  const r2 = translateWith(`<<set _m["Ask "+_pron+""] to "ask">><<set _t to _name + " smiles at you.">>`, (u) =>
+    u.src.startsWith('Ask') ? '물어본다' : '⟦1⟧{이/가} 당신에게 웃는다.',
+  );
+  assert.equal(r2.text, `<<set _m["물어본다"] to "ask">><<set _t to "" + _name + "{이/가} 당신에게 웃는다.">>`);
+  // 남긴 대명사 값은 한국어로 바꾸는 식으로 감싼다
+  const r3 = translateWith(`<<set _m["Ask "+_pron+""] to "ask">>`, () => '⟦1⟧에게 부탁한다');
+  assert.equal(r3.text, `<<set _m["" + ({him:"그",her:"그녀",it:"그것",them:"그들"}[_pron] ?? _pron) + "에게 부탁한다"] to "ask">>`);
+  const r4 = translateWith(`<<set _m["Lick " + $_t.pronouns.his + " hand"] to "lick">>`, () => '⟦1⟧의 손을 핥는다');
+  assert.ok(r4.text.includes(`[$_t.pronouns.his] ?? $_t.pronouns.his) + " 손을 핥는다"`), r4.text);
+  const ctx = { _pron: 'her' };
+  assert.equal(vm.runInNewContext(r3.text.match(/\[(.*)\] to/)[1], ctx), '그녀에게 부탁한다');
+  // 이름·키·클래스를 만드는 식은 그대로
+  for (const s of [`<<set _x to $_loc + "Fall">>`, `<<set _cls to "bold " + _c + " tooltip">>`, `<<set _a to "img/" + _x + ".png">>`, `<<if _x is "Grab " + _y>>`, `<<set _n to _d + " year" + (_d isnot 1 ? "s" : "")>>`])
+    assert.equal(units(s).length, 0, s);
+  // 패시지 이름을 만드는 식
+  const idx = indexGame({ passages: [{ name: 'Tutorial man', tags: '', text: 'x' }, { name: 'A', tags: '', text: '<<set _p to "Tutorial " + _x>><<set _q to "Hold the " + _x>>' }] });
+  assert.deepEqual(idx.passages[1].list.map((u) => u.src), ['Hold the ⟦1|x⟧']);
+  assert.ok(userMessage(planRequests(idx)[0], []).includes('(pieces) Hold the'));
+});
+
+test('possessedWord 인자를 한국어로', () => {
+  const r = patchPossessed(`<<possessedWord 'You' 'red'>>{은/는} <<possessedWord "you're">> <<possessedWord 'your'>> <<possessedWord _x>>`);
+  assert.equal(r.text, `<<possessedWord '당신' 'red'>>{은/는} <<possessedWord '당신'>> <<possessedWord '당신의'>> <<possessedWord _x>>`);
+  assert.equal(r.changed, 3);
+});
+
+test('문장 틀 코드 패치', () => {
+  const ps = parseRewrites(`# 설명
+=== passage: Caption
+=== find
+<<set _w to "You are ">>
+=== replace
+<<set _w to "당신은 ">>
+=== find all
+"only"
+=== replace
+"만"
+`);
+  assert.equal(ps.length, 2);
+  assert.deepEqual([ps[0].passage, ps[0].all, ps[1].all], ['Caption', false, true]);
+  const src = `\t<<set   _w to "You are ">>\n"only" "only" $x`;
+  assert.equal(applyRewrites(src, ps).text, `\t<<set _w to "당신은 ">>\n"만" "만" $x`);
+  // 못 찾으면 원문 그대로
+  const r = applyRewrites('<<set _w to "Hi">> "only"', ps);
+  assert.equal(r.text, '<<set _w to "Hi">> "only"');
+  assert.equal(r.missed.length, 1);
+});
+
+test('링크 라벨이 든 문자열, 역슬래시 태그, 식으로 된 링크 라벨', () => {
+  const src = `<<add_link "<<danubeicon>><<link [[Danube Street (0:05) (Mansions)|Danube Street]]>><<pass 5>><</link>><br>">>`;
+  assert.deepEqual(units(src).map((u) => [u.src, !!u.label]), [['Danube Street (0:05) (Mansions)', true]]);
+  const tips = `<<set _t to [\n\t"Your <span class=\\"def\\">defiant</span> acts hurt.",\n\t"It\\'s fine <b>ok</b>"\n]>>`;
+  const tu = units(tips);
+  assert.deepEqual(tu.map((u) => u.src), ['Your ⟦1|span⟧defiant⟦2|/span⟧ acts hurt.']); // 글자 쪽에 역슬래시가 있는 것은 그대로
+  const r = translateWith(tips, () => '당신의 ⟦1⟧반항적인⟦2⟧ 행동은 아프다.');
+  assert.ok(r.text.includes(`"당신의 <span class=\\"def\\">반항적인</span> 행동은 아프다."`));
+  const link = `<<link [["Wear "+_outfitname+" and climb in bed"|_passage]]>><</link>>`;
+  const lu = units(link);
+  assert.equal(lu[0].src, 'Wear ⟦1|outfitname⟧ and climb in bed');
+  const r2 = translateWith(link, () => '⟦1⟧{을/를} 입고 침대에 눕는다');
+  assert.equal(r2.text, `<<link [["" + _outfitname + "{을/를} 입고 침대에 눕는다"|_passage]]>><</link>>`);
 });
