@@ -143,6 +143,26 @@
   "",
   "skip"
  ],
+ " : C.npc.Avery.rage gte 20 ? ": [
+  "",
+  "skip"
+ ],
+ " : C.npc.Robin.trauma gte 40 ? ": [
+  "",
+  "skip"
+ ],
+ " : _robin.trauma gte 40 ? ": [
+  "",
+  "skip"
+ ],
+ " : _scandalous ? ": [
+  "",
+  "skip"
+ ],
+ " : _win_chance gte 50 ? ": [
+  "",
+  "skip"
+ ],
  " All but the largest penises will have an easy time sliding in.": [
   " 가장 큰 음경이 아니면 모두 쉽게 미끄러져 들어갈 것이다.",
   "text"
@@ -5491,6 +5511,10 @@
   "",
   "skip"
  ],
+ "'eye-'+_colour.replace(/ /g, '-')": [
+  "",
+  "skip"
+ ],
  "'feat-' + _featsCount": [
   "",
   "skip"
@@ -5615,6 +5639,10 @@
   "",
   "skip"
  ],
+ "'s anal shield": [
+  "의 항문 보호대",
+  "term"
+ ],
  "'s eyes widen with nostalgia": [
   "의 눈이 향수에 젖어 커진다",
   "text"
@@ -5710,6 +5738,10 @@
  "(Medium)": [
   "(보통)",
   "ui"
+ ],
+ "(No reload, No links in debug menu)": [
+  "",
+  "skip"
  ],
  "(Stored)": [
   "(저장됨)",
@@ -5876,6 +5908,14 @@
   "skip"
  ],
  "(prefers-color-scheme: dark)": [
+  "",
+  "skip"
+ ],
+ ") + (_binds ? ": [
+  "",
+  "skip"
+ ],
+ ") : (C.npc.Whitney.pronoun is ": [
   "",
   "skip"
  ],
@@ -6103,7 +6143,271 @@
   "",
   "skip"
  ],
+ ",\n\t\t\t\tmuseum: \"'Bleeding Ward' hangs on the wall.\",\n\t\t\t\tname: \"Bleeding Ward\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"'Hopeless Cycle' hangs on the wall.\",\n\t\t\t\tname: \"Hopeless Cycle\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"A copper coin sits on display.\",\n\t\t\t\tname: \"Copper Coin\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"A gold coin sits on display.\",\n\t\t\t\tname: \"Gold Coin\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"A sheet has been drawn over the bell's pedestal, concealing its contents.\",\n\t\t\t\tstolen: \"The bell's pedestal is empty, save a note from Winter, apologising that the intended display is unavailable.\",\n\t\t\t\trecovered: \"\",\n\t\t\t\tname: \"Sonorous Bell\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"A silver coin sits on display.\",\n\t\t\t\tname: \"Silver Coin\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The Bailey sign rests on a cushion.\",\n\t\t\t\tname: \"Bailey Sign\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The arousing crystal sits on a red pillow on top of a pedestal.\",\n\t\t\t\tname: \"Arousing Crystal\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The artillery shell rests on a pedestal.\",\n\t\t\t\tname: \"Artillery Shell\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The bucket rests on a pedestal.\",\n\t\t\t\tname: \"Bucket\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The bullet rests on a pedestal.\",\n\t\t\t\tname: \"Bullet\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The chocolate tin rests open, behind a glass case.\",\n\t\t\t\tname: \"Chocolate\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The copper compass sits on a pedestal. It points north, as appropriate.\",\n\t\t\t\tname: \"Copper Compass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The copper ring rests on a pedestal.\",\n\t\t\t\tname: \"Copper Ring\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The coral ring rests on a pedestal.\",\n\t\t\t\tname: \"Coral Ring\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The cutlass hangs on the wall.\",\n\t\t\t\tname: \"Cutlass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The decorated horn rests on a pedestal.\",\n\t\t\t\tname: \"Intricate Horn\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The diamond rests on a pillow.\",\n\t\t\t\tname: \"Diamond\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The discarded cup sits on a pedestal.\",\n\t\t\t\tname: \"Discarded Cup\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The forgotten brass statuette sits on a pedestal.\",\n\t\t\t\tname: \"Forgotten Brass Statuette\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold amulet sits on a pedestal.\",\n\t\t\t\tname: \"Gold Amulet\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold brooch rests on a pedestal.\",\n\t\t\t\tname: \"Gold Brooch\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold compass rests on a pedestal.\",\n\t\t\t\tname: \"Gold Compass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold dagger rests on a pedestal.\",\n\t\t\t\tname: \"Gold Dagger\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold mask rests on a pedestal.\",\n\t\t\t\tname: \"Gold Mask\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The gold ring rests on a pedestal.\",\n\t\t\t\tname: \"Gold Ring\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The golden chastity belt is wrapped around a feminine mannequin.\",\n\t\t\t\tname: \"Golden Chastity Belt\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The grenade sits on a pedestal. You assume it isn't live.\",\n\t\t\t\tname: \"Old Grenade\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The hunting horn sits on a red pillow on top of a pedestal.\",\n\t\t\t\tname: \"Hunting Horn\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The incense burner sits on a pedestal. It seems to have been cleaned and restored recently.\",\n\t\t\t\tname: \"Incense Burner\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The inscribed hourglass rests on a pedestal.\",\n\t\t\t\tname: \"Inscribed Hourglass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The island arrow rests on a pedestal.\",\n\t\t\t\tname: \"Islander Arrow\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The ivory box sits on a pedestal.\",\n\t\t\t\tname: \"Waterlogged Ivory Box\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The ivory statuette rests on a pedestal.\",\n\t\t\t\tname: \"Ivory Statuette\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The leather map rests on the wall.\",\n\t\t\t\tname: \"Leather Map\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The mossy forest arrow sits on a green pillow on top of a pedestal.\",\n\t\t\t\tname: \"Mossy Forest Arrow\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The noble candle stick sits in a mockup of a sconce hanging from the wall.\",\n\t\t\t\tname: \"Noble Candlestick\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The obsidian disc rests on a pedestal.\",\n\t\t\t\tname: \"Obsidian Disc\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The odd medical aid sits on a pedestal.\",\n\t\t\t\tname: \"Odd Medical Aid\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The old watch sits in a specially prepared case on top of a pedestal.\",\n\t\t\t\tname: \"Old Watch\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The ornate gold necklace sits on a red pillow on top of a pedestal.\",\n\t\t\t\tname: \"Ornate Gold Necklace\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The pulsing forest gem sits on a green pillow on top of a pedestal.\",\n\t\t\t\tname: \"Pulsing Forest Gem\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The rusted cutlass hangs on the wall.\",\n\t\t\t\tname: \"Rusted Cutlass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The rusted forest dagger sits on a green pillow on top of a pedestal.\",\n\t\t\t\tname: \"Rusted Forest Dagger\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver amulet rests on a pedestal.\",\n\t\t\t\tname: \"Silver Amulet\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver blade rests on a pedestal.\",\n\t\t\t\tname: \"Silver Blade\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver brooch sits on a pedestal.\",\n\t\t\t\tname: \"Silver Brooch\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver compass rests on a pedestal.\",\n\t\t\t\tname: \"Silver Compass\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver crown rests on a pedestal.\",\n\t\t\t\tname: \"Silver Crown\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver dagger rests on the wall.\",\n\t\t\t\tname: \"Silver Dagger\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver goblet rests on a pedestal.\",\n\t\t\t\tname: \"Silver Goblet\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver manacle rests on a pedestal.\",\n\t\t\t\tname: \"Silver Manacle\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The silver mask rests on the wall.\",\n\t\t\t\tname: \"Silver Mask\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The snuffer rests on a pedestal.\",\n\t\t\t\tname: \"Snuffer\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The spot for the immaculate ivory necklace is bare, as it was taken away.\",\n\t\t\t\tname: \"Immaculate Ivory Necklace\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The stone talisman sits on a pedestal.\",\n\t\t\t\tname: \"Stone Talisman\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The strange fetish rests on a pedestal.\",\n\t\t\t\tname: \"Strange Fetish\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The sword cane rests behind glass.\",\n\t\t\t\tname: \"Sword Cane\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The tea caddy rests on a pedestal.\",\n\t\t\t\tname: \"Tea Caddy\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The trilobite fossil rests on a pedestal.\",\n\t\t\t\tname: \"Trilobite Fossil\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The whip rests on a pedestal.\",\n\t\t\t\tname: \"Whip\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The white crystal rests on a cushion.\",\n\t\t\t\tname: \"White Crystal\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The wooden figurine rests on a pedestal.\",\n\t\t\t\tname: \"Wooden Figurine\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The wooden mask rests on a pedestal.\",\n\t\t\t\tname: \"Wooden Mask\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
+ ",\n\t\t\t\tmuseum: \"The worn silver ring sits on a red pillow on top of a pedestal.\",\n\t\t\t\tname: \"Worn Silver Ring\",\n\t\t\t\tjournal: ": [
+  "",
+  "skip"
+ ],
  ",\n\t\t\t\tname: ": [
+  "",
+  "skip"
+ ],
+ ", `\"I said stop! You": [
   "",
   "skip"
  ],
@@ -6133,6 +6437,10 @@
  ],
  ", and starting to tire.": [
   ", 슬슬 지쳐간다.",
+  "text"
+ ],
+ ", and you feel yourself heating up.": [
+  ", 그리고 몸이 달아오르는 것이 느껴진다.",
   "text"
  ],
  ", before blushing": [
@@ -6203,6 +6511,10 @@
   ", 한쪽 눈썹을 치켜올리며.",
   "text"
  ],
+ ", postText: ": [
+  "",
+  "skip"
+ ],
  ", safe to remove from here as long as also removed from ": [
   "",
   "skip"
@@ -6213,6 +6525,10 @@
  ],
  ", so you'd best correct your behaviour if you know what's good for you.": [
   ", 그러니 어떻게 하는 게 좋은지 안다면 행동을 바로잡는 게 좋을 거예요.",
+  "text"
+ ],
+ ", they are almost too much for you.": [
+  ", 거의 견디기 힘들 정도다.",
   "text"
  ],
  ", unconvinced": [
@@ -6843,6 +7159,10 @@
   "",
   "skip"
  ],
+ "A 'medical aid.' Beyond obsolete. Often unsanitary. Speaking of unsanitary, I heard that someone managed to stumble into the old sewers.": [
+  "'의료 보조 기구'다. 완전히 구식이고 종종 비위생적이다. 비위생적이라고 하니 말인데, 누군가 옛 하수도에 우연히 들어갔다는 소문을 들었다.",
+  "text"
+ ],
  "A Baroque-inspired, delicate dress.": [
   "바로크 양식에서 영감을 받은 섬세한 드레스.",
   "text"
@@ -6935,6 +7255,10 @@
   "현대적이고 미니멀한 양식으로 만든 침대다. 매우 편안하고 두 명이 눕는다.",
   "text"
  ],
+ "A bell, a relic of the old religion. Only one was made. They used to keep it at the temple, but it was stolen. Not been seen since. Surprised it hasn't turned up in a museum elsewhere.": [
+  "종이다. 옛 종교의 유물이다. 단 하나만 만들어졌다. 신전에 보관되어 있었지만 도난당했고, 그 뒤로 행방을 알 수 없다. 다른 지역의 박물관에서조차 나타나지 않았다니 놀랍구나.",
+  "text"
+ ],
  "A big beret, with bow.": [
   "리본이 달린 커다란 베레모.",
   "text"
@@ -6961,6 +7285,14 @@
  ],
  "A bright orange hue fills the sky.": [
   "밝은 주황빛이 하늘을 가득 채운다.",
+  "text"
+ ],
+ "A brooch made from sterling silver. Something like this should be more common. The design was popular just a few decades ago. It's likely hidden away in a loft somewhere. Someone with a rebellious streak is bound to find one digging through their parents' old belongings eventually.": [
+  "순은으로 만든 브로치다. 이런 물건은 더 흔해야 한다. 불과 몇십 년 전까지 유행하던 디자인이다. 아마 어딘가의 다락방에 처박혀 있을 것이다. 반항기 있는 사람이라면 부모님의 오래된 물건을 뒤지다가 언젠가는 하나쯤 찾아내기 마련이다.",
+  "text"
+ ],
+ "A bullet, left over from the Great War. They'd practise with live ammunition. Ramblers find them on occasion. They used to drill volunteers out on the moor.": [
+  "대전쟁 때 남은 총알이다. 그들은 실탄으로 훈련을 했다. 가끔 산책객들이 발견하곤 한다. 황무지에서 지원병들을 훈련시키던 시절의 흔적이다.",
   "text"
  ],
  "A bunch of colourful lipsticks stand on a shelf.": [
@@ -7015,12 +7347,20 @@
   "편안한 클래식 스타일이다.",
   "text"
  ],
+ "A compass, but not just any. Something used by a person of class. Not the sort of item to be misplaced. Not willingly.": [
+  "나침반이다. 하지만 아무 나침반이나 되는 것은 아니다. 지체 높은 사람이 쓰던 물건이다. 함부로 잃어버릴 만한 물건이 아니다. 적어도 스스로 내놓지는 않았을 것이다.",
+  "text"
+ ],
  "A convenient handle to yank you around with.": [
   "당신을 끌고 다니기 편한 손잡이다.",
   "text"
  ],
  "A copper coin sits on display.": [
   "구리 동전이 전시되어 있다.",
+  "text"
+ ],
+ "A copper compass. Many were made, and they saw frequent use. I heard one washed ashore a few towns over. There must be more out there, lost at sea.": [
+  "구리 나침반이다. 많이 만들어졌고 자주 쓰였다. 몇 마을 건너 해안으로 하나가 떠밀려 왔다는 이야기를 들었다. 바다에서 잃어버린 것들이 분명 더 있을 것이다.",
   "text"
  ],
  "A corpse can't speak.": [
@@ -7055,6 +7395,14 @@
   "귀여운 상의다.",
   "text"
  ],
+ "A cutlass, even a rusted one would do. They were used by sailors. I'd be surprised if some weren't hidden in their old haunts.": [
+  "커틀러스다. 녹슨 것이라도 괜찮다. 선원들이 쓰던 물건이다. 그들의 옛 소굴 어딘가에 숨겨져 있어도 놀랍지 않다.",
+  "text"
+ ],
+ "A cutlass, preferably a well-preserved example. The ones I've seen have all been rusted and worn. Thousands must have passed through town. Some should have survived intact.": [
+  "커틀러스다. 보존 상태가 좋은 것이면 더 좋다. 내가 본 것들은 하나같이 녹슬고 닳아 있었다. 수천 자루가 마을을 거쳐 갔을 텐데, 온전하게 남은 것도 몇 자루는 있을 것이다.",
+  "text"
+ ],
  "A cylindrical jar. Can be put on your windowsill.": [
   "원통형 유리병이다. 창턱에 놓을 수 있다.",
   "text"
@@ -7078,6 +7426,10 @@
  "A fairy tale": [
   "동화",
   "term"
+ ],
+ "A familiar uncertainty fills your being. Your Hypnotic Peace has faded.": [
+  "익숙한 불안감이 온몸을 채운다. 최면의 평온이 사라졌다.",
+  "text"
  ],
  "A fell mist hangs over Elk Street.": [
   "불길한 안개가 엘크 거리에 드리워져 있다.",
@@ -7153,6 +7505,14 @@
  ],
  "A gold coin sits on display.": [
   "금화가 전시되어 있다.",
+  "text"
+ ],
+ "A gold dagger. Perhaps part of a private collection.": [
+  "금 단검. 어쩌면 개인 소장품의 일부였을지도 모른다.",
+  "text"
+ ],
+ "A gold necklace. This would be quite the rare find. Usually worn by people of a higher class. Did you know that Gold never rusts? You could keep it submerged until the end of time.": [
+  "금목걸이다. 꽤 보기 드문 물건이다. 보통 상류층 사람들이 착용했다. 금은 절대 녹슬지 않는다는 걸 알고 있었나? 영원히 물속에 담가 둘 수도 있다.",
   "text"
  ],
  "A golden light shines down on you.": [
@@ -7235,8 +7595,24 @@
   "공포 영화",
   "text"
  ],
+ "A humble candle, turned into a symbol of power for a house of nobles. With how many were made, there must be some still around. The old sewers are the most likely place to find one.": [
+  "소박한 양초가 귀족 가문의 권력을 상징하는 물건이 되었다. 워낙 많이 만들어졌으니 아직 남아 있는 것도 있을 것이다. 옛 하수도가 하나 발견될 가능성이 가장 높은 곳이다.",
+  "text"
+ ],
+ "A hunting trophy of some kind, a hollowed out horn. Hunters in the old town loved their trophies. Sadly, most remains of the old town are buried.": [
+  "일종의 사냥 전리품으로, 속을 파낸 뿔이다. 옛 마을의 사냥꾼들은 전리품을 무척 아꼈다. 안타깝게도 옛 마을의 흔적 대부분은 땅에 묻혀 있다.",
+  "text"
+ ],
  "A jester": [
   "광대",
+  "text"
+ ],
+ "A jewel, or gemstone. Smugglers used to traffic such objects through town. A long time ago.": [
+  "보석, 혹은 원석이다. 밀수꾼들이 이런 물건을 마을을 통해 들여오곤 했다. 아주 오래전의 일이다.",
+  "text"
+ ],
+ "A jewellery case. People around here used to keep their valuables in ornate boxes, sculpted of the finest ivory and hewn from wood found right outside town. I'd imagine they don't look like anything you'd find today. If you had paid attention in my class, you might know what to look for.": [
+  "보석함이다. 이 근방 사람들은 귀중품을 정교하게 장식된 상자에 보관하곤 했다. 가장 좋은 상아를 조각하고 마을 바로 밖에서 구한 나무를 깎아 만든 것이다. 요즘에는 그런 모양을 찾아보기 힘들 것이다. 내 수업을 잘 들었다면 무엇을 찾아야 하는지 알았을 텐데.",
   "text"
  ],
  "A kitty pillow wrapping around your neck.": [
@@ -7261,6 +7637,10 @@
  ],
  "A little defiance can go a long way.": [
   "약간의 반항이 큰 도움이 될 수 있다.",
+  "text"
+ ],
+ "A little faster for me, won't you?": [
+  "나를 위해 조금만 더 빨리 해 주겠니?",
   "text"
  ],
  "A little light goes a long way.": [
@@ -7363,6 +7743,10 @@
   "핀으로 고정한 리본이다.",
   "text"
  ],
+ "A pirate map, legend says they hid treasure in the nearby countryside. Sounds far-fetched, but pirates and smugglers did use a secret passage to enter town. Perhaps some of their effects are still there.": [
+  "해적 지도다. 전설에 따르면 해적들이 근처 시골 어딘가에 보물을 숨겼다고 한다. 터무니없는 소리처럼 들리지만, 해적과 밀수꾼들이 비밀 통로로 마을에 드나든 것은 사실이다. 그들의 물건이 아직 거기 남아 있을지도 모른다.",
+  "text"
+ ],
  "A pity. You could've made much more with me.": [
   "안타깝군. 나와 함께였다면 훨씬 더 벌 수 있었을 텐데.",
   "text"
@@ -7423,6 +7807,14 @@
   "슬픈 결말은 실패가 아니라 하나의 탐험일 뿐이다.",
   "text"
  ],
+ "A second": [
+  "두 번째",
+  "term"
+ ],
+ "A set of antique chainmail": [
+  "고풍스러운 사슬 갑옷 한 벌",
+  "term"
+ ],
  "A set of armchairs with a rounded back, in exotic colours. A chore to set up.": [
   "이국적인 색상의 둥근 등받이 안락의자 한 세트다. 조립하기 귀찮다.",
   "text"
@@ -7463,6 +7855,10 @@
   "날카로운 비명이 울린다",
   "text"
  ],
+ "A sign for an old mine. Was thrown away years ago.": [
+  "오래된 광산의 표지판. 몇 해 전에 버려졌다.",
+  "text"
+ ],
  "A silhouette paces back and forth. As if sensing your gaze, it pauses abruptly in front of the window, staring back at you.": [
   "어떤 실루엣이 이리저리 서성인다. 당신의 시선을 느끼기라도 한 듯, 그것은 창문 앞에서 갑자기 멈춰 서서 당신을 마주 본다.",
   "text"
@@ -7477,6 +7873,14 @@
  ],
  "A simple desk with modernist appeal. Popular in the mid-twentieth century.": [
   "모더니즘 느낌의 단순한 책상이다. 20세기 중반에 인기가 있었다.",
+  "text"
+ ],
+ "A simple drinking cup. These were common barely a century ago. No one thinks to keep them around. Most people toss them away like common rubbish.": [
+  "평범한 물 마시는 컵이다. 불과 한 세기 전만 해도 흔했다. 아무도 보관할 생각을 하지 않는다. 대부분 흔한 쓰레기처럼 내다 버린다.",
+  "text"
+ ],
+ "A simple silver band. Silver was common in jewellery like this. Hardy enough to outlive its owner, so it was often buried with them. Silver is even known to hold up well underwater, compared to most other metals.": [
+  "단순한 은반지다. 이런 장신구에는 은이 흔했다. 주인보다 오래 버틸 만큼 튼튼해서 종종 주인과 함께 묻혔다. 은은 다른 대부분의 금속에 비해 물속에서도 잘 견디는 것으로 알려져 있다.",
   "text"
  ],
  "A single daisy, its stem can be threaded through hair.": [
@@ -7599,6 +8003,10 @@
   "가느다란 보라색 촉수",
   "text"
  ],
+ "A third": [
+  "세 번째",
+  "term"
+ ],
  "A thunderstorm rages at dawn.": [
   "새벽에 뇌우가 몰아친다.",
   "text"
@@ -7623,6 +8031,10 @@
   "수건",
   "term"
  ],
+ "A trilobite fossil, of a rare species.": [
+  "희귀종 삼엽충의 화석.",
+  "text"
+ ],
  "A video game": [
   "비디오 게임",
   "text"
@@ -7637,6 +8049,10 @@
  ],
  "A warm breeze slips through your feathers.": [
   "따뜻한 바람이 당신의 깃털 사이로 스며든다.",
+  "text"
+ ],
+ "A wooden mask, worn by people of old.": [
+  "옛사람들이 쓰던 나무 가면.",
   "text"
  ],
  "AA": [
@@ -8001,6 +8417,10 @@
  ],
  "Affordable, like an assistive device should be.": [
   "보조 기구답게 저렴하다.",
+  "text"
+ ],
+ "Afraid of me yet?": [
+  "이제 좀 내가 무섭나?",
   "text"
  ],
  "Afraid. Alone. You'll share that pain.": [
@@ -8407,6 +8827,94 @@
   "새어 나오려던 신음이 끊긴 낮은 으르렁거림으로 바뀐다",
   "text"
  ],
+ "An ancient bucket. Played a role in something important.": [
+  "고대의 양동이. 중요한 일에 쓰였다.",
+  "text"
+ ],
+ "An ancient copper coin. Perhaps buried underground.": [
+  "고대의 구리 동전이다. 아마 땅속에 묻혀 있을 것이다.",
+  "text"
+ ],
+ "An ancient coral ring, once worn by a pirate captain. Perhaps it's lost at sea.": [
+  "고대의 산호 반지다. 한때 해적 선장이 끼던 물건이다. 바다에서 잃어버렸을지도 모른다.",
+  "text"
+ ],
+ "An ancient decorated horn. Perhaps part of a statue.": [
+  "고대의 장식된 뿔. 어쩌면 조각상의 일부였을지도 모른다.",
+  "text"
+ ],
+ "An ancient gold amulet. Perhaps part of a private collection.": [
+  "고대의 금 부적이다. 어쩌면 개인 소장품의 일부일지도 모른다.",
+  "text"
+ ],
+ "An ancient gold brooch, something hidden by nobility. Perhaps in one of their homes.": [
+  "고대의 금 브로치다. 귀족이 숨겨 둔 물건이다. 어쩌면 그들의 저택 어딘가에 있을지도 모른다.",
+  "text"
+ ],
+ "An ancient gold coin. Perhaps buried underground.": [
+  "고대의 금화. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient gold mask. Perhaps part of a private collection.": [
+  "고대의 금 가면이다. 어쩌면 개인 소장품의 일부일지도 모른다.",
+  "text"
+ ],
+ "An ancient gold ring, something worn by nobility. It would be somewhere no one's looked. Perhaps buried.": [
+  "고대의 금반지다. 귀족이 끼던 물건이다. 아무도 찾아보지 않은 곳에 있을 것이다. 어쩌면 땅속에 묻혀 있을지도 모른다.",
+  "text"
+ ],
+ "An ancient holy necklace, it would have been used in rituals far from the town proper. Not sure where you'd find one, I'm afraid. Somewhere no person has thought to look.": [
+  "고대의 성스러운 목걸이다. 마을 한참 바깥에서 의식에 쓰였을 것이다. 어디서 찾을 수 있을지는 나도 모르겠구나. 아무도 찾아볼 생각을 하지 못한 곳이겠지.",
+  "text"
+ ],
+ "An ancient hourglass, though how ancient is up for debate. It likely fell into bad hands.": [
+  "고대의 모래시계다. 얼마나 오래된 것인지는 논쟁의 여지가 있다. 아마 나쁜 자의 손에 넘어갔을 것이다.",
+  "text"
+ ],
+ "An ancient ivory statuette. Perhaps buried underground.": [
+  "고대의 상아 조각상. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient silver amulet. Hidden by someone rich.": [
+  "고대의 은 부적. 어느 부자가 숨겨두었다.",
+  "text"
+ ],
+ "An ancient silver blade. Perhaps buried underground.": [
+  "고대의 은검. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient silver coin. Perhaps buried underground.": [
+  "고대의 은화다. 아마 땅속에 묻혀 있을 것이다.",
+  "text"
+ ],
+ "An ancient silver crown. Perhaps buried underground.": [
+  "고대의 은 왕관. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient silver goblet. Perhaps buried underground.": [
+  "고대의 은잔. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient silver manacle. Cast aside by the temple.": [
+  "고대의 은 수갑. 신전에서 내버린 물건이다.",
+  "text"
+ ],
+ "An ancient snuffer. Some might remain in ruins.": [
+  "고대의 촛불 끄개. 폐허에 아직 남아 있을지도 모른다.",
+  "text"
+ ],
+ "An ancient strange fetish. Perhaps buried underground.": [
+  "고대의 기이한 주물. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
+ "An ancient whip. Cast out by the temple.": [
+  "고대의 채찍. 신전에서 내쳐진 물건이다.",
+  "text"
+ ],
+ "An ancient white crystal. Perhaps buried underground.": [
+  "고대의 하얀 수정. 어쩌면 땅속에 묻혀 있었을지도 모른다.",
+  "text"
+ ],
  "An angry": [
   "화난",
   "term"
@@ -8417,6 +8925,10 @@
  ],
  "An anti-androgen hormonal treatment containing 370mg of Dynthryme aiming at blocking the production of androsterone and testosterone in your body, effectively blocking penile growth.": [
   "몸에서 안드로스테론과 테스토스테론이 만들어지는 것을 막아 음경의 성장을 효과적으로 차단하는 것을 목표로 하는, 딘트리메 370mg이 든 항안드로겐 호르몬 치료제이다.",
+  "text"
+ ],
+ "An arrowhead. A very common find, little more than a curiosity, but having one to display would be valued nonetheless. They're strewn about everywhere just outside of town.": [
+  "화살촉이다. 아주 흔한 물건이라 호기심거리에 불과하지만, 전시할 수 있다면 그래도 높이 평가받을 것이다. 마을 바로 바깥 곳곳에 널려 있다.",
   "text"
  ],
  "An assailant foiled by a chastity belt will become angrier.": [
@@ -8459,8 +8971,20 @@
   "인체공학적으로 설계된 침대다. 매우 편안하다.",
   "text"
  ],
+ "An exotic statuette, cast in brass. These particular ones were never produced here, truly ancient. It might have spiritual significance to whoever brought it here. I'm sure you could find something like this if you dug through enough religious areas.": [
+  "황동으로 주조한 이국적인 작은 조각상이다. 이런 종류는 이곳에서 만들어진 적이 없으며, 정말 오래된 물건이다. 이것을 가져온 사람에게는 영적인 의미가 있었을지도 모른다. 종교 관련 장소를 충분히 뒤지다 보면 비슷한 것을 찾을 수 있을 것이다.",
+  "text"
+ ],
  "An expensive status symbol.": [
   "값비싼 신분의 상징이다.",
+  "text"
+ ],
+ "An explosive, left over from the Great War. Ammunition would go missing, and turn up on the black market. They used to practise with live ammunition out on the moor.": [
+  "대전쟁 때 남은 폭발물이다. 탄약이 사라졌다가 암시장에 나타나곤 했다. 황무지에서 실탄으로 훈련을 하던 시절의 흔적이다.",
+  "text"
+ ],
+ "An incense burner used in religious ceremonies, the temple still has some lying around. Don't think you can just take one, though. They threw away a batch of these not too long ago. I suspect they burn through after too much use.": [
+  "종교 의식에 쓰이던 향로로, 신전에 아직 몇 개 남아 있다. 하지만 그냥 가져갈 수 있다고 생각하지는 마라. 얼마 전에 이런 것을 한 무더기 내다 버렸다. 너무 오래 쓰면 닳아서 못 쓰게 되는 모양이다.",
   "text"
  ],
  "An indignant gasp": [
@@ -8475,12 +8999,20 @@
   "보이지 않는 상처가 당신의 심장 위에 드리워져 있다. 트라우마와 각성도가 시간이 지날수록 증가한다. 순결은 시간이 지날수록 감소한다.",
   "text"
  ],
+ "An obsidian disc, made by people of old.": [
+  "옛사람들이 만든 흑요석 원반.",
+  "text"
+ ],
  "An occasional bolt of lightning brightens the clouds.": [
   "이따금 번개가 구름을 밝힌다.",
   "text"
  ],
  "An old holy symbol on a simple string.": [
   "소박한 끈에 매단 오래된 성스러운 상징이다.",
+  "text"
+ ],
+ "An old weapon, most likely buried under a few metres of dirt, and a good distance away from town. Watch where you step out there, just in case.": [
+  "오래된 무기로, 마을에서 꽤 떨어진 곳의 몇 미터 아래 흙 속에 묻혀 있을 가능성이 크다. 혹시 모르니 그곳에서는 발밑을 조심해라.",
   "text"
  ],
  "An old, creaky wardrobe. Doesn't hold much.": [
@@ -8505,6 +9037,10 @@
  ],
  "An onlooker giggling grabs your attention.": [
   "구경꾼이 킬킬대는 소리가 당신의 주의를 끈다.",
+  "text"
+ ],
+ "An ornamental weapon. Something not meant for combat, but worn as an accessory. Sailors used to wear them.": [
+  "장식용 무기다. 싸우기 위한 물건이 아니라 장신구처럼 차고 다니던 것이다. 선원들이 이런 것을 차고 다니곤 했다.",
   "text"
  ],
  "An ornate, antique desk. Built to last a lifetime.": [
@@ -8698,6 +9234,10 @@
   "정체 모를 입들이 계속해서 굶주린 듯 당신의 젖을 빨아낸다.",
   "text"
  ],
+ "Another": [
+  "또 하나의",
+  "term"
+ ],
  "Another dog awaits its turn. There are two dogs instead of one.": [
   "또 다른 개가 차례를 기다린다. 개가 한 마리가 아니라 두 마리다.",
   "text"
@@ -8760,6 +9300,10 @@
  ],
  "Apologise": [
   "사과한다",
+  "ui"
+ ],
+ "Apologise, behave": [
+  "사과한다, 얌전히 굴어라",
   "ui"
  ],
  "Apologising more than once is pointless.": [
@@ -8943,6 +9487,10 @@
  ],
  "As Two, As One, yet the Third remains unfound.": [
   "둘로서, 하나로서, 그러나 셋째는 아직 찾지 못했다.",
+  "text"
+ ],
+ "As cute as it is to see you so eager to stay in my good graces, once was enough.": [
+  "내 눈에 들려고 그렇게 애쓰는 모습이 귀엽긴 하지만, 한 번이면 충분했다.",
   "text"
  ],
  "As if you got dressed in the dark.": [
@@ -9129,6 +9677,10 @@
   "비대칭 줄무늬 가터",
   "term"
  ],
+ "At least I don't have to look at your whore face.": [
+  "적어도 네 창녀 같은 얼굴은 안 봐도 되겠네.",
+  "text"
+ ],
  "At least my whores have some dignity.": [
   "적어도 내 창녀들은 품위가 있지.",
   "text"
@@ -9143,6 +9695,10 @@
  ],
  "At least you know what you're good for.": [
   "적어도 네가 뭘 잘하는지는 아는군.",
+  "text"
+ ],
+ "At least you're good for something.": [
+  "그래도 쓸모는 있구나.",
   "text"
  ],
  "At least you're not knocked up this time.": [
@@ -9838,6 +10394,10 @@
   "바깥이 얼어붙을 만큼 추울 때 옷을 너무 적게 입지 않도록 조심해라. 저체온증의 위험이 있다.",
   "text"
  ],
+ "Be good. You'll make both our lives easier.": [
+  "얌전히 굴어라. 그러면 우리 둘 다 편해질 거다.",
+  "text"
+ ],
  "Be in control.": [
   "주도권을 쥔다.",
   "text"
@@ -10088,6 +10648,10 @@
   "감시자들과 친해졌다.",
   "text"
  ],
+ "Beg for it, I know you want it.": [
+  "빌어 봐, 네가 원하는 거 다 알아.",
+  "text"
+ ],
  "Beguiled": [
   "홀린",
   "ui"
@@ -10116,6 +10680,10 @@
   "현혹된 갈망",
   "ui"
  ],
+ "Behave": [
+  "얌전히 굴어라",
+  "ui"
+ ],
  "Being a Boy": [
   "소년으로 살기",
   "ui"
@@ -10134,6 +10702,10 @@
  ],
  "Being drunk can help reduce incoming pain.": [
   "술에 취하면 받는 고통을 줄이는 데 도움이 될 수 있다.",
+  "text"
+ ],
+ "Being flushed is a good sign.": [
+  "달아오른 건 좋은 징조야.",
   "text"
  ],
  "Being raped is more traumatic than just being molested.": [
@@ -10588,6 +11160,10 @@
  "Bitch": [
   "암캐",
   "term"
+ ],
+ "Bitches like you deserve a hard spanking.": [
+  "너 같은 년은 엉덩이를 세게 맞아도 싸.",
+  "text"
  ],
  "Bite": [
   "깨문다",
@@ -12088,6 +12664,14 @@
   "카디건 세일러 교복",
   "term"
  ],
+ "Careful now. I'd hate to have to buy you a muzzle.": [
+  "조심해라. 재갈을 사 줘야 하는 일은 없었으면 좋겠구나.",
+  "text"
+ ],
+ "Careful, that's no way to speak to me.": [
+  "조심해, 나한테 그딴 식으로 말하면 안 돼.",
+  "text"
+ ],
  "Cargo pants": [
   "카고 바지",
   "term"
@@ -12994,6 +13578,10 @@
   "클래식한 빈티지 스타일이다.",
   "text"
  ],
+ "Classless trash like you ought to be glad for my attention, so act like it!": [
+  "너 같은 천박한 쓰레기는 내 관심을 받는 것에 감사해야 한다. 그러니 그렇게 행동해라!",
+  "text"
+ ],
  "Classy vampire jacket": [
   "고급스러운 뱀파이어 재킷",
   "term"
@@ -13078,6 +13666,10 @@
  "Clench your buttcheeks against ": [
   "엉덩이를 조인다 ",
   "ui"
+ ],
+ "Click any blue regular link in-game": [
+  "",
+  "skip"
  ],
  "Click the ": [
   "",
@@ -13479,6 +14071,10 @@
   "용기",
   "ui"
  ],
+ "Content here": [
+  "",
+  "skip"
+ ],
  "Continue the assault on ": [
   "계속 공략한다: ",
   "ui"
@@ -13828,6 +14424,10 @@
   "얼굴을 가린다",
   "ui"
  ],
+ "Cover your face if you want slut, you can't hide everything.": [
+  "원하면 얼굴을 가려, 걸레야. 전부 다 숨길 순 없겠지만.",
+  "text"
+ ],
  "Cover your fingers in semen": [
   "손가락에 정액을 묻힌다",
   "ui"
@@ -13912,6 +14512,10 @@
  ],
  "Cow print chaps": [
   "소 무늬 챕스",
+  "term"
+ ],
+ "Cow print clothes and a cow bell": [
+  "젖소 무늬 옷과 소 방울",
   "term"
  ],
  "Cow sleeves": [
@@ -15047,6 +15651,14 @@
   "좆같은 놈",
   "term"
  ],
+ "Did I ask for your forgiveness? Better keep it zipped.": [
+  "내가 용서를 구했나? 입 다물고 있는 게 좋을걸.",
+  "text"
+ ],
+ "Did I give you permission to speak?": [
+  "내가 말해도 된다고 허락했나?",
+  "text"
+ ],
  "Did someone scratch you? What are these?": [
   "누가 널 긁었어? 이게 다 뭐야?",
   "text"
@@ -15904,6 +16516,10 @@
   "놓치지 마라.",
   "text"
  ],
+ "Don't make me regret going easy on you.": [
+  "봐준 걸 후회하게 만들지 마.",
+  "text"
+ ],
  "Don't make me repeat myself.": [
   "같은 말을 두 번 하게 만들지 마.",
   "text"
@@ -15924,6 +16540,10 @@
   "나한테 이래라저래라 하지 마, 어차피 그럴 거였으니까.",
   "text"
  ],
+ "Don't test my patience.": [
+  "내 인내심을 시험하지 마라.",
+  "text"
+ ],
  "Don't touch me": [
   "만지지 마",
   "text"
@@ -15938,6 +16558,18 @@
  ],
  "Don't want you to waste away.": [
   "네가 야위어 가는 건 싫어.",
+  "text"
+ ],
+ "Don't worry yourself, I'll give you plenty to forgive.": [
+  "걱정하지 마, 용서할 일을 잔뜩 만들어줄 테니까.",
+  "text"
+ ],
+ "Don't worry, we'll use you properly.": [
+  "걱정 마, 제대로 써줄 테니까.",
+  "text"
+ ],
+ "Don't you know that I own you?": [
+  "내가 널 소유하고 있다는 걸 모르느냐?",
   "text"
  ],
  "Doomed to an eternity alone.": [
@@ -16814,6 +17446,10 @@
   "호수에 비운다",
   "ui"
  ],
+ "Enable": [
+  "활성화",
+  "ui"
+ ],
  "Enable Debug Lines": [
   "디버그 선 켜기",
   "ui"
@@ -17279,6 +17915,14 @@
   "",
   "skip"
  ],
+ "Event Added": [
+  "",
+  "skip"
+ ],
+ "Event Removed": [
+  "",
+  "skip"
+ ],
  "Event pool is empty": [
   "",
   "skip",
@@ -17364,6 +18008,14 @@
  "Ex-fucking-scuse me?": [
   "뭐라고 씨발?",
   "text"
+ ],
+ "Example usage (with added span for separate styles for the tooltip - and sugarcube variable)": [
+  "",
+  "skip"
+ ],
+ "Example usage (with customised settings):": [
+  "",
+  "skip"
  ],
  "Excellent": [
   "훌륭함",
@@ -18353,6 +19005,10 @@
   "깃털 달린 케루빔",
   "term"
  ],
+ "Feathered accessories": [
+  "깃털 장신구",
+  "term"
+ ],
  "Feathered cap": [
   "깃털 달린 모자",
   "term"
@@ -18396,6 +19052,10 @@
  "Feed it _f.name (0:05)": [
   "_f.name에게 먹이를 준다 (0:05)",
   "ui"
+ ],
+ "Feeds your hungry": [
+  "당신의 굶주린 것을 먹여준다",
+  "text"
  ],
  "Feeling Full": [
   "배부른 느낌",
@@ -19472,8 +20132,40 @@
   "발소리",
   "text"
  ],
+ "For a copper ring made centuries ago.": [
+  "수 세기 전에 만들어진 구리 반지.",
+  "text"
+ ],
+ "For a gold compass that was stolen.": [
+  "도난당했던 금 나침반.",
+  "text"
+ ],
  "For a moment, the forest looks just a little more green.": [
   "잠시 동안, 숲이 조금 더 푸르러 보인다.",
+  "text"
+ ],
+ "For a painting of a crying woman emerging from a snake husk.": [
+  "뱀의 허물에서 빠져나오는 울고 있는 여자를 그린 그림이다.",
+  "text"
+ ],
+ "For a painting of a figure lying in the water as the moon above turns red.": [
+  "물 속에 누운 인물과, 그 위에서 붉게 물드는 달을 그린 그림이다.",
+  "text"
+ ],
+ "For a sword cane, held by those of violent temperament.": [
+  "난폭한 성미의 사람들이 지니던 검 지팡이.",
+  "text"
+ ],
+ "For a tea caddy used to carry cargo across the sea.": [
+  "바다 건너 화물을 나르는 데 쓰이던 찻통.",
+  "text"
+ ],
+ "For a wooden figurine that might have originated abroad.": [
+  "외국에서 건너왔을지도 모르는 나무 인형.",
+  "text"
+ ],
+ "For an arrow used by people of old, made entirely of wood.": [
+  "옛사람들이 쓰던, 전부 나무로 만든 화살.",
   "text"
  ],
  "For anal play. This item can be worn in your bottom or played with.": [
@@ -19506,6 +20198,10 @@
  ],
  "For cheering your team to victory.": [
   "팀의 승리를 응원하기 위한 물건이다.",
+  "text"
+ ],
+ "For chocolate left uneaten for many years.": [
+  "오랜 세월 먹지 않고 남겨둔 초콜릿.",
   "text"
  ],
  "For creatures of the night.": [
@@ -19694,6 +20390,10 @@
  ],
  "Foreign football shorts": [
   "외국 축구 반바지",
+  "term"
+ ],
+ "Foreign school clothes": [
+  "외국 학교 의상",
   "term"
  ],
  "Foreign school swimsuit": [
@@ -20871,6 +21571,10 @@
   "이리 들어와.",
   "text"
  ],
+ "Get lost.": [
+  "꺼져.",
+  "text"
+ ],
  "Get off my case, I don't even know you.": [
   "귀찮게 굴지 마, 난 널 알지도 못하잖아.",
   "text"
@@ -21087,6 +21791,10 @@
   "안경",
   "ui"
  ],
+ "Glenridding": [
+  "글렌리딩",
+  "term"
+ ],
  "Gloomy": [
   "우울한상",
   "ui"
@@ -21154,6 +21862,10 @@
  "Godfrey": [
   "가드프리",
   "term"
+ ],
+ "Going to rip this thing off if it's the last thing I do.": [
+  "죽는 한이 있어도 이 물건은 뜯어내고 만다.",
+  "text"
  ],
  "Going without underwear makes you more vulnerable, particularly if you're wearing a skirt.": [
   "속옷을 입지 않으면 더 취약해진다. 특히 치마를 입고 있다면 더욱 그렇다.",
@@ -21878,6 +22590,10 @@
   "",
   "skip"
  ],
+ "Halloween clothes": [
+  "핼러윈 옷",
+  "term"
+ ],
  "Hallucinations": [
   "환각",
   "ui"
@@ -21959,6 +22675,10 @@
   "",
   "skip"
  ],
+ "Hands off.": [
+  "손 떼.",
+  "text"
+ ],
  "Handsome": [
   "잘생김",
   "term"
@@ -21978,6 +22698,10 @@
  "Hard (Ironman)": [
   "어려움 (아이언맨)",
   "ui"
+ ],
+ "Hard to believe a slut like you is a virgin.": [
+  "너 같은 걸레가 처녀라니 믿기 힘들군.",
+  "text"
  ],
  "Hard to take off.": [
   "벗기 어렵다.",
@@ -22198,6 +22922,10 @@
  ],
  "Have a vaginal birth as a virgin.": [
   "처녀인 채로 질을 통해 출산한다.",
+  "text"
+ ],
+ "Have you learnt your lesson yet?": [
+  "이제 교훈을 얻었나?",
   "text"
  ],
  "Have you not stolen enough from me?": [
@@ -23785,6 +24513,10 @@
   "감히 네가!?",
   "text"
  ],
+ "How did I ever manage without you...": [
+  "네가 없을 땐 어떻게 지냈는지 모르겠어...",
+  "text"
+ ],
  "How do you feel about some sex ed?": [
   "성교육 좀 받아보는 건 어때?",
   "text"
@@ -23896,6 +24628,10 @@
  "Hurt me": [
   "날 아프게 해줘",
   "term"
+ ],
+ "Hurts, don't it.": [
+  "아프지, 안 그래?",
+  "text"
  ],
  "Hyacinth": [
   "히아신스",
@@ -24017,6 +24753,10 @@
   "\"이런 거 다 부럽지, 안 그래?\"",
   "text"
  ],
+ "I bet you're loving how fucking shocked I am. You won't be smiling when I'm through with you.": [
+  "내가 얼마나 충격받았는지 아주 즐거워하겠지. 내가 널 끝장내고 나면 웃지 못할 거다.",
+  "text"
+ ],
  "I bet your baby's going to be adorable,": [
   "\"네 아기, 분명 엄청 귀여울 거야,\"",
   "text"
@@ -24049,6 +24789,10 @@
   "그렇게 작다니 믿을 수가 없네,",
   "text"
  ],
+ "I can't believe you tricked me into thinking you were normal. You're gonna pay.": [
+  "네가 정상인 줄 알고 속았다니 믿을 수가 없어. 대가를 치르게 해 주마.",
+  "text"
+ ],
  "I can't believe you're pregnant! It must be nice, huh?": [
   "\"네가 임신했다니 믿기지 않아! 좋겠다, 그치?\"",
   "text"
@@ -24065,6 +24809,10 @@
   "나 때문에 네가 다치는 걸 가만히 지켜볼 수는 없어",
   "text"
  ],
+ "I can't wait to pop your cherry.": [
+  "네 처녀를 따먹을 날이 기다려지는군.",
+  "text"
+ ],
  "I can't wait to post this online.": [
   "이걸 빨리 온라인에 올리고 싶네.",
   "text"
@@ -24077,8 +24825,16 @@
   "내가 훌륭한 베이비시터가 될 수 있을 텐데.",
   "text"
  ],
+ "I could make you finish like this if I wanted to. Should I?": [
+  "원하면 이대로 널 가게 만들 수도 있다. 그럴까?",
+  "text"
+ ],
  "I could make you have my kids, and you wouldn't be able to do a damn thing.": [
   "내 아이를 낳게 만들 수도 있어, 넌 아무것도 못 할 테고.",
+  "text"
+ ],
+ "I could play with you like this all day... if I didn't have more important matters to attend to.": [
+  "더 중요한 일만 없다면... 하루 종일 이렇게 너와 놀아 줄 수 있을 텐데.",
   "text"
  ],
  "I could use a lift,": [
@@ -24153,6 +24909,10 @@
   "누군가를 짜증 나게 만들 게 아니면 실내에선 안 피워,",
   "text"
  ],
+ "I don't think I'll ever tire of this.": [
+  "이건 평생 질릴 것 같지 않아.",
+  "text"
+ ],
  "I don't understand how you wear these, but... here.": [
   "이걸 어떻게 입는지 이해는 안 되지만... 자, 여기.",
   "text"
@@ -24181,8 +24941,24 @@
   "하고 싶지 않아—",
   "text"
  ],
+ "I expect obedience next time.": [
+  "다음엔 순종을 기대하겠다.",
+  "text"
+ ],
  "I feel great about my body.": [
   "내 몸이 정말 마음에 들어요.",
+  "text"
+ ],
+ "I feel... numb.": [
+  "아무 감각이... 없어.",
+  "text"
+ ],
+ "I fill it up": [
+  "내가 가득 채운다",
+  "text"
+ ],
+ "I fill it with cum": [
+  "내가 정액으로 가득 채운다",
   "text"
  ],
  "I find myself wondering if our batons would make for a good purging aid.": [
@@ -24249,6 +25025,10 @@
   "조금이라도 도움이 되면 좋겠어.",
   "text"
  ],
+ "I hope this means you've learnt your lesson.": [
+  "이제 교훈을 얻었길 바라는군.",
+  "text"
+ ],
  "I hope you brought one.": [
   "하나 가져왔길 바란다.",
   "text"
@@ -24313,6 +25093,10 @@
   "나 알몸이 잘 어울리죠, 안 그래요?",
   "text"
  ],
+ "I love it when sluts cower.": [
+  "걸레들이 움츠러드는 걸 보면 좋단 말이지.",
+  "text"
+ ],
  "I love to show off my body.": [
   "내 몸을 보여주는 게 정말 좋아요.",
   "text"
@@ -24353,6 +25137,10 @@
   "네가 움직일 수 있어야 해. 이 녀석은 내가 떼어 놓을게.",
   "text"
  ],
+ "I needed this...": [
+  "이게 필요했어...",
+  "text"
+ ],
  "I prefer bigger ones, myself,": [
   "난 개인적으로 더 큰 게 좋아,",
   "text"
@@ -24373,12 +25161,20 @@
   "나는 정말 마음에 들어 ",
   "text"
  ],
+ "I received a call about the object meant for this one, a small pinkish crystal with an engraving. How unusual. Whoever called about it mentioned losing something down a drainage pipe.": [
+  "이 자리에 있어야 할 물건에 대해 전화를 한 통 받았다. 조각이 새겨진 작은 분홍빛 수정이라고 한다. 이상한 일이다. 전화한 사람은 배수관 아래로 뭔가를 잃어버렸다고 했다.",
+  "text"
+ ],
  "I recommend having": [
   "나는 ~하길 권한다",
   "text"
  ],
  "I said so": [
   "내가 그렇게 말했으니까",
+  "text"
+ ],
+ "I see you like it a little rough.": [
+  "좀 거칠게 당하는 걸 좋아하는 모양이군.",
   "text"
  ],
  "I see you. I see you. I see through you.": [
@@ -24423,6 +25219,10 @@
  ],
  "I think my body deserves to be seen.": [
   "내 몸은 보여줄 가치가 있다고 생각해요.",
+  "text"
+ ],
+ "I think this drug company is about to be the end of me. No side effects ? Who do they think they're kidding ?!": [
+  "이 제약회사 때문에 내가 망할 것 같다. 부작용이 없다고? 지금 누굴 놀리는 거야?!",
   "text"
  ],
  "I think those are the best tits I've seen all week.": [
@@ -24537,6 +25337,10 @@
   "안 할 거야.",
   "text"
  ],
+ "I wonder sometimes if you act out just to end up here.": [
+  "가끔은 네가 일부러 말썽을 부려서 여기까지 오는 건가 싶구나.",
+  "text"
+ ],
  "I would've figured that would work. Still nothing?": [
   "이러면 될 줄 알았는데. 그래도 아무것도 안 나와?",
   "text"
@@ -24569,6 +25373,14 @@
   "괜찮다면 오늘 밤은 혼자 자고 싶어",
   "text"
  ],
+ "I'll beat you into submission if I have to.": [
+  "필요하면 두들겨 패서라도 복종시켜 주지.",
+  "text"
+ ],
+ "I'll break every single finger on that hand before I let you hit me again.": [
+  "다시는 날 못 치게, 그 손가락을 하나도 남김없이 부러뜨려 주마.",
+  "text"
+ ],
  "I'll breed you good, slut.": [
   "제대로 임신시켜 줄게, 걸레야.",
   "text"
@@ -24595,6 +25407,10 @@
  ],
  "I'll handle this one myself": [
   "이 녀석은 내가 직접 처리하겠다",
+  "text"
+ ],
+ "I'll have my fun, even if I have to beat it out of you.": [
+  "두들겨 패서라도 즐길 건 즐길 거야.",
   "text"
  ],
  "I'll have to pick _one up myself": [
@@ -24701,6 +25517,10 @@
   "준비해 와서 다행이군",
   "text"
  ],
+ "I'm going to rip this thing off if it's the last thing I do.": [
+  "죽는 한이 있어도 이 물건은 뜯어내고 말 거야.",
+  "text"
+ ],
  "I'm gonna fuck the shit out of you someday.": [
   "언젠가 널 죽도록 따먹어 줄 거야.",
   "text"
@@ -24759,6 +25579,10 @@
  ],
  "I'm proud you're being such a hard worker, but we can't have such a valuable member of our herd fainting, now can we?": [
   "열심히 일하는 건 기특하지만, 이렇게 귀한 우리 무리의 일원이 쓰러지면 곤란하잖니, 그렇지?",
+  "text"
+ ],
+ "I'm sick and tired of your disobedience!": [
+  "네 불복종에는 이제 진절머리가 난다!",
   "text"
  ],
  "I'm so glad to have you.": [
@@ -24825,8 +25649,20 @@
   "일하는 중이야,",
   "text"
  ],
+ "I've acquired many fine things in life. None of them look quite like this.": [
+  "살면서 좋은 것들을 많이 손에 넣었지만, 이런 건 하나도 없었어.",
+  "text"
+ ],
  "I've been needing this so badly.": [
   "이게 너무나 필요했어.",
+  "text"
+ ],
+ "I've been thinking about this all day, if you must know.": [
+  "굳이 알고 싶다면, 하루 종일 이 생각만 했어.",
+  "text"
+ ],
+ "I've got a problem. I've been gambling like mad.": [
+  "문제가 생겼습니다. 도박에 미친 듯이 빠져 버렸어요.",
   "text"
  ],
  "I've lost ourself.": [
@@ -25015,6 +25851,10 @@
   "거칠게 놀고 싶다면, 그러라지.",
   "text"
  ],
+ "If you annoy me, I'll give you a spanking.": [
+  "날 화나게 하면 엉덩이를 때려 줄 거야.",
+  "text"
+ ],
  "If you aren't just pulling my leg then... that's adorable!": [
   "나를 놀리는 게 아니라면... 정말 귀엽다!",
   "text"
@@ -25025,6 +25865,14 @@
  ],
  "If you get a reputation as a delinquent, teachers will no longer respond to your cries for help.": [
   "불량 학생이라는 평판이 붙으면 선생님들은 더 이상 당신의 도움 요청에 응하지 않는다.",
+  "text"
+ ],
+ "If you insist on behaving like a brat, don't complain when you're treated like one.": [
+  "계속 버릇없이 굴겠다면, 그런 취급을 받아도 불평하지 마라.",
+  "text"
+ ],
+ "If you insist on defying me, then you're just asking to be punished!": [
+  "계속 내게 맞서겠다면 벌을 받겠다는 거나 마찬가지다!",
   "text"
  ],
  "If you lose your virginity, you'll never be entirely pure again.": [
@@ -25045,6 +25893,10 @@
  ],
  "If you suffer too much pain, you'll be disabled and unable to act until you recover.": [
   "고통을 너무 많이 받으면 몸을 가누지 못하게 되어 회복할 때까지 움직일 수 없다.",
+  "text"
+ ],
+ "If you think I'll fall for that again, you're more foolish than I thought!": [
+  "내가 또 그 수에 넘어갈 거라 생각한다면, 생각보다 더 어리석구나!",
   "text"
  ],
  "If you think about it, neither of us are really here.": [
@@ -25257,6 +26109,10 @@
  ],
  "Incense Burner": [
   "향로",
+  "term"
+ ],
+ "Inchbare": [
+  "인치베어",
   "term"
  ],
  "Increases awareness gains and losses.": [
@@ -25516,6 +26372,10 @@
   "",
   "skip"
  ],
+ "Invalid code.": [
+  "",
+  "skip"
+ ],
  "Invalid color value": [
   "",
   "skip",
@@ -25573,6 +26433,10 @@
   "",
   "skip"
  ],
+ "Invalid string, make sure you copied it correctly without any spaces around it.": [
+  "",
+  "skip"
+ ],
  "Invalid time to pass: ": [
   "",
   "skip"
@@ -25623,6 +26487,10 @@
  ],
  "Is it mine, baby?": [
   "내 애야, 자기야?",
+  "text"
+ ],
+ "Is my little puppy throwing a tantrum? Come, let me smooth it over.": [
+  "내 강아지가 떼를 쓰는 거냐? 이리 오렴, 내가 달래 주마.",
   "text"
  ],
  "Is that a parasite?": [
@@ -25922,6 +26790,14 @@
   "박물관에 있어야 할 물건!",
   "ui"
  ],
+ "It continues to force you to play with yourself, but limits its control so you can do your task.": [
+  "그것은 계속 당신이 스스로를 만지도록 강요하지만, 당신이 할 일을 할 수 있도록 지배를 조금 늦춘다.",
+  "text"
+ ],
+ "It continues to force you to play with yourself.": [
+  "그것은 계속 당신이 스스로를 만지도록 강요한다.",
+  "text"
+ ],
  "It doesn't mean I get any special treatment, though": [
   "그렇다고 내가 특별 대우를 받는다는 뜻은 아니지만",
   "text"
@@ -25998,6 +26874,10 @@
   "많은 이에게는 터무니없게 들리지만, 학교에는 남자와 여자의 신체 부위를 모두 가진 학생에 대한 소문이 자자하다.",
   "text"
  ],
+ "It tastes very strange": [
+  "맛이 매우 이상하다",
+  "text"
+ ],
  "It truly brings joy to my heart to receive your blessing.": [
   "당신의 축복을 받으니 진심으로 마음이 기쁩니다.",
   "text"
@@ -26055,6 +26935,10 @@
   "숲속은 외롭다",
   "term"
  ],
+ "It's a comfortable temperature outside.": [
+  "바깥은 쾌적한 기온이다.",
+  "text"
+ ],
  "It's a little early in the morning for that attitude, don't you think?": [
   "아침부터 그런 태도는 좀 이르지 않나?",
   "text"
@@ -26099,8 +26983,16 @@
   "여긴 언제나 정말 붐벼.",
   "text"
  ],
+ "It's better when you behave. For both of us.": [
+  "네가 얌전할 때가 더 좋아. 우리 둘 다 말이지.",
+  "text"
+ ],
  "It's called a kitten heel because it's only three centimetres.": [
   "굽이 겨우 3센티미터라서 키튼 힐이라고 부른다.",
+  "text"
+ ],
+ "It's cold outside.": [
+  "바깥은 춥다.",
   "text"
  ],
  "It's cold, with a gentle breeze.": [
@@ -26127,8 +27019,20 @@
   "죄책감으로 가슴이 가득 찰 정도다.",
   "text"
  ],
+ "It's extremely cold outside.": [
+  "바깥은 몹시 춥다.",
+  "text"
+ ],
+ "It's extremely hot outside.": [
+  "바깥은 몹시 덥다.",
+  "text"
+ ],
  "It's food, you should eat it.": [
   "음식이야, 먹어야 해.",
+  "text"
+ ],
+ "It's frigid, likely one of the coldest days of the year.": [
+  "살을 에듯 춥다. 아마 올해 가장 추운 날 중 하나일 것이다.",
   "text"
  ],
  "It's getting hot.": [
@@ -26165,6 +27069,10 @@
  ],
  "It's hot out": [
   "밖이 덥다",
+  "text"
+ ],
+ "It's hot outside.": [
+  "바깥은 덥다.",
   "text"
  ],
  "It's me!": [
@@ -26239,6 +27147,10 @@
   "정말 손에서 놓을 수 없는 책이다",
   "text"
  ],
+ "It's sweltering. There might be a heatwave passing by.": [
+  "푹푹 찐다. 폭염이 지나가고 있는 모양이다.",
+  "text"
+ ],
  "It's the least you can do": [
   "그 정도는 해야지",
   "text"
@@ -26253,6 +27165,10 @@
  ],
  "It's true!": [
   "사실이야!",
+  "text"
+ ],
+ "It's very cold outside.": [
+  "바깥은 매우 춥다.",
   "text"
  ],
  "It's your turn.": [
@@ -26606,6 +27522,14 @@
   "그냥 평범한 남성용 셔츠다.",
   "text"
  ],
+ "Just don't forget our little one needs it too.": [
+  "우리 아이도 그게 필요하다는 걸 잊지 마.",
+  "text"
+ ],
+ "Just give it up already. Your clothes belong to me now!": [
+  "그냥 포기해. 네 옷은 이제 내 거야!",
+  "text"
+ ],
  "Just long": [
   "딱 길 정도로",
   "text"
@@ -26678,6 +27602,10 @@
   "감시한다: ",
   "ui"
  ],
+ "Keep arching into it like a degenerate and see how much harder I'm willing to strike.": [
+  "타락한 놈처럼 계속 허리를 휘어 봐라. 내가 얼마나 더 세게 칠 수 있는지 보게 될 테니.",
+  "text"
+ ],
  "Keep behind": [
   "계속 뒤에 둔다",
   "ui"
@@ -26729,6 +27657,10 @@
  "Keep pushing back": [
   "계속 밀어낸다",
   "ui"
+ ],
+ "Keep resisting me, and I'll make you regret it. I'm already tempted enough as it is.": [
+  "계속 저항하면 후회하게 해 주마. 지금도 이미 충분히 참기 힘드니까.",
+  "text"
  ],
  "Keep right arm still": [
   "오른팔을 가만히 둔다",
@@ -27122,6 +28054,10 @@
  "Known": [
   "아는 사람 있음",
   "ui"
+ ],
+ "Knutsford": [
+  "넛츠퍼드",
+  "term"
  ],
  "Kolleen": [
   "콜린",
@@ -29732,6 +30668,10 @@
   "로니",
   "term"
  ],
+ "Look at how much precum you're leaking. Are you about to pump a huge load into me? Am I gonna be able to take it all? Can you let me see it?": [
+  "선주가 얼마나 흘러나오는지 좀 봐. 내 안에 잔뜩 쏟아낼 거야? 내가 다 받아낼 수 있을까? 나도 볼 수 있게 해줄래?",
+  "text"
+ ],
  "Look at me.": [
   "나를 봐.",
   "text"
@@ -29826,6 +30766,10 @@
  ],
  "Looks like someone wants to be raped.": [
   "누군가 강간당하고 싶은 모양이군.",
+  "text"
+ ],
+ "Looks like we'll have to teach this stupid virgin a lesson.": [
+  "이 멍청한 처녀한테 본때를 보여 줘야겠군.",
   "text"
  ],
  "Looks like we're in for a wild ride.": [
@@ -30873,6 +31817,10 @@
   "언젠가 같이 해볼 수도 있겠지,",
   "text"
  ],
+ "Maybe you like being beaten? I can accommodate that.": [
+  "맞는 게 좋은가 보지? 얼마든지 해 주지.",
+  "text"
+ ],
  "Me": [
   "나",
   "term"
@@ -31218,6 +32166,10 @@
   "뾰족한 끝을 조심하라.",
   "text"
  ],
+ "Mind your manners, brat.": [
+  "예의를 지켜라, 버릇없는 녀석.",
+  "text"
+ ],
  "Mine to keep.": [
   "내가 간직할 것.",
   "text"
@@ -31398,6 +32350,10 @@
  ],
  "Money. Material. Meaningless noise.": [
   "돈. 물질. 무의미한 소음.",
+  "text"
+ ],
+ "Monk and nun outfits are now available at the forest shop!": [
+  "수도사와 수녀 의상이 이제 숲속 가게에 들어왔다!",
   "text"
  ],
  "Monk's habit": [
@@ -32042,6 +32998,10 @@
   "내 친구들이 이거 엄청 좋아하겠네.",
   "text"
  ],
+ "My generosity only goes so far.": [
+  "내 관대함에도 한계가 있다.",
+  "text"
+ ],
  "My new favourite game's supposed to update—": [
   "내가 제일 좋아하는 새 게임이 곧 업데이트될—",
   "text"
@@ -32056,6 +33016,14 @@
  ],
  "My talons itch for prey.": [
   "발톱이 먹잇감을 갈망해.",
+  "text"
+ ],
+ "My, aren't we feisty today? Calm down and let me handle you.": [
+  "이런, 오늘은 꽤 발끈하는구나? 진정하고 나한테 맡겨라.",
+  "text"
+ ],
+ "My, my. Someone is feeling feisty today. Shall I fetch your leash?": [
+  "이런, 이런. 오늘은 누군가 발끈하는구나. 목줄을 가져올까?",
   "text"
  ],
  "My, what charming service": [
@@ -32428,6 +33396,10 @@
   "신참 사제",
   "ui"
  ],
+ "New clothes are available at the forest shop:": [
+  "숲속 가게에 새 옷이 들어왔다:",
+  "text"
+ ],
  "New preset": [
   "새 프리셋",
   "ui"
@@ -32478,6 +33450,10 @@
  ],
  "Nice ass, baby!": [
   "엉덩이 죽이네, 자기야!",
+  "text"
+ ],
+ "Nice ass. At least you've got something going for you, slut.": [
+  "엉덩이 괜찮네. 적어도 내세울 거 하나는 있군, 걸레야.",
   "text"
  ],
  "Nice cock!": [
@@ -33219,6 +34195,10 @@
   "강간 방지 호루라기로는 효과가 없다.",
   "text"
  ],
+ "Not enough money": [
+  "돈이 부족하다.",
+  "text"
+ ],
  "Not fast enough,": [
   "충분히 빠르지 않았군,",
   "text"
@@ -33315,12 +34295,32 @@
   "당신에게 줄 건 없어요,",
   "text"
  ],
+ "Nothing like teasing some freak's cock to assert your superiority.": [
+  "괴물 같은 놈의 자지를 괴롭히는 것만큼 우월함을 드러내는 일도 없지.",
+  "text"
+ ],
+ "Nothing like teasing some fucktoy's dick to assert your superiority.": [
+  "성욕 처리용 장난감의 자지를 괴롭히는 것만큼 우월함을 드러내는 일도 없지.",
+  "text"
+ ],
+ "Nothing like teasing some slut's clit to assert your superiority.": [
+  "걸레 클리를 괴롭히는 것만큼 우월함을 드러내는 일도 없지.",
+  "text"
+ ],
  "Nothing suspicious at all.": [
   "전혀 수상한 게 없다.",
   "text"
  ],
  "Nothing,": [
   "없어요,",
+  "text"
+ ],
+ "Notice: No side effects could be determined during the experimental stage of this drug, and it passed all safety regulations.": [
+  "주의: 이 약물은 실험 단계에서 부작용이 확인되지 않았으며 모든 안전 규정을 통과했습니다.",
+  "text"
+ ],
+ "Notice: No side effects were determined during the trials for this drug. Taking more than 1 pill per 24 hours is ineffective": [
+  "주의: 임상 시험 중 이 약물의 부작용은 확인되지 않았습니다. 24시간 동안 1알을 초과해 복용해도 효과가 없습니다.",
   "text"
  ],
  "Notorious": [
@@ -33447,6 +34447,10 @@
  "Nurse socks": [
   "간호사 양말",
   "term"
+ ],
+ "Nurtures your bottomless": [
+  "당신의 끝없는 것을 길러준다",
+  "text"
  ],
  "OPTIONS": [
   "옵션",
@@ -33609,6 +34613,10 @@
   "오 그래! 바로 그렇게, 내 귀여운 섹스 장난감!",
   "text"
  ],
+ "Oh, I could just eat you up...": [
+  "아, 통째로 삼켜버리고 싶네...",
+  "text"
+ ],
  "Oh, I needed this": [
   "아, 이게 필요했어요",
   "text"
@@ -33656,6 +34664,10 @@
  "Old Watch": [
   "낡은 시계",
   "term"
+ ],
+ "Old clockwork of some sort, you'd be surprised how valuable a simple wristwatch could be. Sometimes they were even locked in specialised safe boxes with a matching timer.": [
+  "일종의 오래된 태엽 장치다. 평범한 손목시계가 얼마나 값질 수 있는지 알면 놀랄 것이다. 때로는 짝이 맞는 타이머가 달린 특수 금고에 잠겨 있기도 했다.",
+  "text"
  ],
  "Old mine sign": [
   "오래된 광산 간판",
@@ -34897,6 +35909,10 @@
   "후추 스프레이 표시:",
   "ui"
  ],
+ "Pepper sprays": [
+  "후추 스프레이",
+  "term"
+ ],
  "Percentage of beasts attracted to you that are male:": [
   "당신에게 끌리는 짐승 중 수컷의 비율:",
   "ui"
@@ -35510,8 +36526,20 @@
   "부디 뉘우치세요.",
   "text"
  ],
+ "Please tell me if you want me to stop": [
+  "멈추길 원하면 말해 줘",
+  "text"
+ ],
  "Please tell me they compare boob sizes!": [
   "\"쟤네 가슴 크기 비교한다고 말해줘!\"",
+  "text"
+ ],
+ "Please,": [
+  "제발,",
+  "text"
+ ],
+ "Please, control yourself. This is for your own good.": [
+  "부디 진정하십시오. 당신을 위한 일입니다.",
   "text"
  ],
  "Please, listen! What I feel for Cass is no mere interest! We were truly meant to be together!": [
@@ -36017,6 +37045,10 @@
  "Pride of the Farm": [
   "농장의 자랑",
   "ui"
+ ],
+ "Priestesses of old would wear special... protection, for ceremonies. Higher quality than what the temple gives out today. I imagine it could be used for more than just protection, however. The word 'Gilded' comes up in the translation multiple times. Reminds me of a tale of tainted religious objects being cleansed in a holy lake.": [
+  "옛 여사제들은 의식 때 특별한... 보호구를 착용했다. 오늘날 신전에서 나눠 주는 것보다 품질이 훨씬 좋다. 다만 단순한 보호 이상의 용도로도 쓰일 수 있을 것 같다. 번역문에 '도금된'이라는 말이 여러 번 나온다. 더럽혀진 종교 물품을 성스러운 호수에서 정화했다는 이야기가 떠오른다.",
+  "text"
  ],
  "Prim and proper.": [
   "단정하고 품위 있다.",
@@ -36983,6 +38015,10 @@
  "Put random NPC in the Pillory": [
   "무작위 NPC를 칼에 채우기",
   "ui"
+ ],
+ "Put that shit away, you fucking slut.": [
+  "그 빌어먹을 거 치워, 이 씨발 걸레야.",
+  "text"
  ],
  "Put the shiv down you crazy prick,": [
   "그 단검 내려놔, 이 미친 새끼야,",
@@ -38984,6 +40020,10 @@
   "라이언",
   "term"
  ],
+ "S-stop it!": [
+  "그, 그만해!",
+  "text"
+ ],
  "SAVES": [
   "저장",
   "ui"
@@ -39213,9 +40253,17 @@
   "저장",
   "ui"
  ],
+ "Save some for the baby, alright?": [
+  "아기 몫도 좀 남겨 둬, 알았지?",
+  "text"
+ ],
  "Save to file": [
   "파일로 저장",
   "ui"
+ ],
+ "Save your breath. You used up your forgiveness the moment you crossed me again.": [
+  "헛수고 마라. 네가 또다시 나를 거스른 순간 용서는 바닥났다.",
+  "text"
  ],
  "Saved by a plant person": [
   "식물 인간에게 구조되었다",
@@ -40504,6 +41552,10 @@
   "플레이보이 바니에게 어울릴 만큼 섹시하고, 집사에게 어울릴 만큼 품격 있다.",
   "text"
  ],
+ "Sexy nun and priest outfits": [
+  "섹시한 수녀와 사제 의상",
+  "term"
+ ],
  "Sexy nun's gloves": [
   "섹시한 수녀 장갑",
   "term"
@@ -40822,6 +41874,10 @@
   "크리켓과 비슷한 외국 스포츠와 관련된 반바지 디자인.",
   "text"
  ],
+ "Should I keep going? I don't want to hurt you": [
+  "계속해도 될까? 널 아프게 하고 싶지 않아",
+  "text"
+ ],
  "Should help keep the chill off.": [
   "한기를 막는 데 도움이 될 것이다.",
   "text"
@@ -40903,8 +41959,16 @@
   "skip",
   1
  ],
+ "Shut up before I give you something to choke on.": [
+  "목이 메일 만한 걸 물려주기 전에 닥쳐.",
+  "text"
+ ],
  "Shut up, don't be stupid.": [
   "닥쳐, 멍청하게 굴지 마.",
+  "text"
+ ],
+ "Shut up, or I'll shut you up.": [
+  "닥쳐, 아니면 내가 닥치게 해줄 테니까.",
   "text"
  ],
  "Shut up, slut. I'm in control here.": [
@@ -41593,6 +42657,10 @@
   "정말 폭신하다.",
   "text"
  ],
+ "So fragile. Don't make me break you.": [
+  "참 연약하구나. 내가 널 부수게 만들지 마라.",
+  "text"
+ ],
  "So is this the 'right forum' to air staff grievances?": [
   "그럼 여기가 교직원 불만을 터놓기에 '딱 맞는 자리'인가?",
   "text"
@@ -41838,6 +42906,10 @@
   "학교에서 누가 들러서—",
   "text"
  ],
+ "Someone from the same class as you reported this one to me, they spun a tale of a verdant gemstone with shifting patterns that made them feel unnaturally calm. If it is indeed real, there's a decent reward for bringing it to me. They used to mine gems like this deep in the forest.": [
+  "당신과 같은 반인 누군가가 이것을 내게 알려 왔다. 무늬가 일렁이는 푸른 보석인데, 보고 있으면 부자연스러울 만큼 마음이 차분해졌다고 했다. 정말 사실이라면 내게 가져올 경우 꽤 괜찮은 보상이 있을 것이다. 예전에는 숲 깊은 곳에서 이런 보석을 캐곤 했다.",
+  "text"
+ ],
  "Someone said they saw a whale that had, like, tentacles, like a squid. Think squids and whales finally put their differences aside and got busy?": [
   "누가 그러던데, 오징어처럼 촉수 달린 고래를 봤대. 오징어랑 고래가 드디어 앙금을 풀고 눈이 맞은 걸까?",
   "text"
@@ -41864,6 +42936,14 @@
  ],
  "Something just came up. Give me a minute": [
   "급한 일이 생겼어. 잠깐만 기다려",
+  "text"
+ ],
+ "Something left over from the great war. Something that never saw its intended use. People out in the countryside sometimes find war relics, and build collections of their own.": [
+  "대전쟁 때 남은 물건으로, 끝내 본래의 용도로는 쓰이지 못했다. 시골 사람들은 가끔 전쟁 유물을 발견해서 자기만의 수집품을 만들곤 한다.",
+  "text"
+ ],
+ "Something peculiar, like ancient religious garb. Or perhaps jewellery. No idea where you'd find one. Perhaps one will turn up as you search for other things.": [
+  "고대 종교 복식처럼 뭔가 특이한 물건이다. 아니면 장신구일지도 모른다. 어디서 찾을 수 있을지는 모르겠다. 다른 것을 찾다 보면 하나쯤 나올지도 모른다.",
   "text"
  ],
  "Something seems special about this set of clothing.": [
@@ -42508,6 +43588,10 @@
   "그만해.",
   "text"
  ],
+ "Stop struggling and accept your place.": [
+  "그만 버둥거리고 네 처지를 받아들여.",
+  "text"
+ ],
  "Stop taking them": [
   "먹기를 멈춘다",
   "ui"
@@ -43001,6 +44085,10 @@
   "멍청하고 좆같은 섹스 꼬시기 암캐 년",
   "term"
  ],
+ "Stupid slut! Stop it!": [
+  "멍청한 걸레 같으니! 그만해!",
+  "text"
+ ],
  "Stupid slut, you think you can tell me what to do?": [
   "\"멍청한 년, 네가 나한테 이래라저래라 할 수 있을 것 같아?\"",
   "text"
@@ -43110,6 +44198,14 @@
   "참 생산적인 사회 구성원들이네요.",
   "text"
  ],
+ "Such soft skin for someone so rough around the edges.": [
+  "이렇게 거친 녀석치고는 피부가 참 부드럽구나.",
+  "text"
+ ],
+ "Such tension is unhealthy.": [
+  "그런 긴장은 몸에 해롭습니다.",
+  "text"
+ ],
  "Suck": [
   "빤다",
   "ui"
@@ -43211,6 +44307,10 @@
   "해 뜰 때부터 해 질 때까지",
   "term"
  ],
+ "Sunscreen prevented you from tanning.": [
+  "선크림 때문에 피부가 타지 않았다.",
+  "text"
+ ],
  "Super Debug Character": [
   "",
   "skip"
@@ -43230,6 +44330,10 @@
  "Superhero": [
   "슈퍼히어로",
   "term"
+ ],
+ "Support development:": [
+  "개발 후원:",
+  "ui"
  ],
  "Suppressed Insomnia": [
   "억제된 불면증",
@@ -43886,6 +44990,10 @@
  "Take pill": [
   "알약을 먹는다",
   "ui"
+ ],
+ "Take that you stupid fuck!": [
+  "이거나 받아라, 이 멍청한 새끼야!",
+  "text"
  ],
  "Take the ass": [
   "엉덩이를 받아들인다",
@@ -44592,6 +45700,10 @@
   "네 검은 심장이 다시 사랑할 수 있도록.",
   "text"
  ],
+ "That's a good slut.": [
+  "착한 쌍년이구나.",
+  "text"
+ ],
  "That's a lot of junk in your trunk.": [
   "트렁크에 짐이 엄청 많네.",
   "text"
@@ -44602,6 +45714,10 @@
  ],
  "That's all I have, is it enough? I can work harder next week!": [
   "내가 가진 건 이게 전부야, 충분해? 다음 주엔 더 열심히 일할 수 있어!",
+  "text"
+ ],
+ "That's cold of you. Real cold.": [
+  "쌀쌀맞네. 아주 쌀쌀맞아.",
   "text"
  ],
  "That's enough": [
@@ -44626,6 +45742,10 @@
  ],
  "That's not appropriate.": [
   "그건 부적절해요.",
+  "text"
+ ],
+ "That's not yours.": [
+  "그건 네 거 아니야.",
   "text"
  ],
  "That's one way to get attention.": [
@@ -44860,6 +45980,10 @@
   "종의 받침대는 비어 있고, 윈터가 남긴 쪽지만 놓여 있다. 예정된 전시물을 쓸 수 없게 되어 죄송하다는 내용이다.",
   "text"
  ],
+ "The belly dancer's set and harem set": [
+  "벨리댄서 세트와 하렘 세트",
+  "term"
+ ],
  "The best for dancing.": [
   "춤추기에 최고다.",
   "text"
@@ -44899,6 +46023,10 @@
  "The burning torch is hot.": [
   "타오르는 횃불이 뜨겁다.",
   "text"
+ ],
+ "The butterfly costume": [
+  "나비 의상",
+  "term"
  ],
  "The canteen food is actually pretty good. It's a guilty pleasure of mine.": [
   "사실 급식 꽤 맛있어. 내 죄책감 드는 즐거움이야.",
@@ -45124,9 +46252,25 @@
   "여우는 기꺼이 엘크를 먹인다.",
   "text"
  ],
+ "The freak reacts to having its cock teased, what a surprise.": [
+  "괴물 같은 놈이 자지를 건드리니 반응하는군, 놀랍지도 않아.",
+  "text"
+ ],
  "The fruits speak to me. They beg to be devoured.": [
   "과일들이 내게 말을 걸어. 먹어 달라고 애원해.",
   "text"
+ ],
+ "The fucktoy reacts to having its clit teased, what a surprise.": [
+  "성욕 처리용 장난감이 클리를 건드리니 반응하는군, 놀랍지도 않아.",
+  "text"
+ ],
+ "The fucktoy reacts to having its glans teased, what a surprise.": [
+  "성욕 처리용 장난감이 귀두를 건드리니 반응하는군, 놀랍지도 않아.",
+  "text"
+ ],
+ "The futuristic bodysuit costume": [
+  "미래풍 보디수트 의상",
+  "term"
  ],
  "The gaoler lacks faith in his beliefs. The 'Banish' action is restricted to once for the entire week.": [
   "간수는 자신의 믿음에 확신이 없다. '추방' 행동은 한 주 동안 단 한 번만 할 수 있다.",
@@ -45697,6 +46841,10 @@
   "하늘이 개지 않는다.",
   "text"
  ],
+ "The sky glows with a vivid purple hue.": [
+  "하늘이 선명한 보랏빛으로 빛난다.",
+  "text"
+ ],
  "The sky is bright and sunny.": [
   "하늘이 밝고 화창하다.",
   "text"
@@ -45717,6 +46865,26 @@
   "귀 속의 슬라임이 당신 대신 계속하기로 결정한다.",
   "text"
  ],
+ "The slime in your ear feel it's not worth trying to force you to masturbate in your current state,": [
+  "귓속의 슬라임은 지금 상태의 당신에게 자위를 강요해 봐야 소용없다고 느끼고,",
+  "text"
+ ],
+ "The slime in your ear is forcing you to lick your pussy.": [
+  "귓속의 슬라임이 당신이 자신의 보지를 핥도록 강제한다.",
+  "text"
+ ],
+ "The slime in your ear is forcing you to suck on your penis.": [
+  "귓속의 슬라임이 당신이 자신의 성기를 빨도록 강제한다.",
+  "text"
+ ],
+ "The slime in your ear is forcing your mouth to be in front of your chastity parasite.": [
+  "귓속의 슬라임이 당신의 입을 정조 기생체 앞으로 가져가도록 강제한다.",
+  "text"
+ ],
+ "The slime in your ear is forcing your mouth to be in front of your penis.": [
+  "귓속의 슬라임이 당신의 입을 성기 앞으로 가져가도록 강제한다.",
+  "text"
+ ],
  "The slime in your ear is upset you were unable to complete what you said you would do.": [
   "귓속의 슬라임은 당신이 말한 일을 해내지 못해 화가 났다.",
   "text"
@@ -45727,6 +46895,10 @@
  ],
  "The slime prevents you from moving your left hand away.": [
   "슬라임 때문에 왼손을 뗄 수 없다.",
+  "text"
+ ],
+ "The slime prevents you from moving your mouth away from your chastity parasite.": [
+  "슬라임 때문에 입을 정조 기생충에서 뗄 수 없다.",
   "text"
  ],
  "The slime prevents you from moving your mouth away from your vagina.": [
@@ -45767,6 +46939,14 @@
  ],
  "The song worms its way into your head,": [
   "노래가 머릿속으로 파고든다,",
+  "text"
+ ],
+ "The sooner you accept that you're nothing but a cock-sleeve, the easier it'll be for you.": [
+  "넌 그저 자지 집일 뿐이라는 걸 빨리 받아들일수록 편해질 거야.",
+  "text"
+ ],
+ "The sooner you accept that you're nothing but a piece of fuckmeat, the easier it'll be for you.": [
+  "넌 그저 박히는 고깃덩어리일 뿐이라는 걸 빨리 받아들일수록 편해질 거야.",
   "text"
  ],
  "The soothing warmth in your back fades.": [
@@ -45828,6 +47008,10 @@
  "The students, while trying to act serious during a comedy routine, struggle not to break character. However, the performance is received well.": [
   "학생들은 코미디 공연 중에 진지하게 연기하려다 웃음을 참느라 애를 먹는다. 그래도 공연은 좋은 반응을 얻는다.",
   "text"
+ ],
+ "The succubus costume": [
+  "서큐버스 의상",
+  "term"
  ],
  "The sun shines brightly through the clouds.": [
   "태양이 구름 사이로 환하게 빛난다.",
@@ -46218,12 +47402,28 @@
   "내일은 학교에 가지 않는다.",
   "text"
  ],
+ "There's nothing wrong with putting you to your proper use.": [
+  "널 제대로 된 용도로 쓰는 게 뭐가 잘못이야.",
+  "text"
+ ],
+ "There's plenty more punishment to come, whore.": [
+  "벌은 아직 한참 남았어, 창녀야.",
+  "text"
+ ],
  "There's something peculiar about this object.": [
   "이 물건에는 어딘가 기묘한 구석이 있다.",
   "text"
  ],
  "There's something wrong with you, and people can tell.": [
   "당신에게는 뭔가 문제가 있고, 사람들도 그것을 알아챈다.",
+  "text"
+ ],
+ "There. It feels good, doesn't it?": [
+  "자, 기분 좋지 않습니까?",
+  "text"
+ ],
+ "There. See? You can be good when you want to be.": [
+  "봐라. 마음만 먹으면 착하게 굴 수 있지 않느냐.",
   "text"
  ],
  "These rags?": [
@@ -46252,6 +47452,10 @@
  ],
  "They cried for you, in their last moments.": [
   "그들은 마지막 순간에 널 위해 울었어.",
+  "text"
+ ],
+ "They did something to me,": [
+  "그들이 나한테 무슨 짓을 했어,",
   "text"
  ],
  "They don't conceal much.": [
@@ -46443,6 +47647,10 @@
   "이 브라우저는 DoL의 최소 요구 사항(ES2020)을 충족하지 않습니다. 브렐니르와 개발팀에 알리고 웹 브라우저를 업데이트해 주세요.",
   "text"
  ],
+ "This device is rather tiresome. I do hope you reconsider that silly vow of yours soon.": [
+  "이 장치는 꽤나 성가시구나. 그 어리석은 맹세를 곧 다시 생각해 주길 바란다.",
+  "text"
+ ],
  "This event title already exists. It needs to be unique!": [
   "",
   "skip"
@@ -46455,8 +47663,16 @@
   "이 아이는 착했어. 네 벌이 이 아이의 상이야.",
   "text"
  ],
+ "This hurts me more than it hurts you.": [
+  "이건 너보다 내가 더 아파.",
+  "text"
+ ],
  "This hurts me, truly, but punish you I must.": [
   "나도 정말 마음이 아프지만, 널 벌줄 수밖에 없구나.",
+  "text"
+ ],
+ "This is all I wanted from you today. Was that so hard?": [
+  "오늘 내가 원했던 건 이게 전부야. 그렇게 어려웠어?",
   "text"
  ],
  "This is all you get for phoning it in like that": [
@@ -46553,6 +47769,10 @@
  ],
  "This will end the current hunting session": [
   "이렇게 하면 현재의 사냥이 끝난다",
+  "text"
+ ],
+ "This would be easier if you'd relax.": [
+  "긴장을 풀면 훨씬 수월할 겁니다.",
   "text"
  ],
  "This, too, is a trial.": [
@@ -46927,6 +48147,10 @@
  "Tote bag": [
   "토트백",
   "term"
+ ],
+ "Touch me like that again and I'll ensure you're rotting in a cell by tonight.": [
+  "다시 한 번 그렇게 나를 만지면 오늘 밤엔 감방에서 썩게 해 주마.",
+  "text"
  ],
  "Tough Guy": [
   "터프가이",
@@ -47465,6 +48689,10 @@
   "날 임신시키려는 거야? 좋네.",
   "text"
  ],
+ "Trying to protect yourself? It only makes me want to claim you more.": [
+  "스스로를 지키려는 거냐? 오히려 널 더 차지하고 싶어질 뿐이다.",
+  "text"
+ ],
  "Tsk, tsk,": [
   "쯧쯧,",
   "text"
@@ -47907,6 +49135,10 @@
   "안타깝게도 먹을 수는 없다.",
   "text"
  ],
+ "Ungrateful piece of shit.": [
+  "배은망덕한 쓰레기 같은 놈.",
+  "text"
+ ],
  "Unitard": [
   "유니타드",
   "term"
@@ -48283,6 +49515,10 @@
   "발",
   "term"
  ],
+ "Valentine's day clothes": [
+  "밸런타인데이 옷",
+  "term"
+ ],
  "Value": [
   "값",
   "ui"
@@ -48427,6 +49663,10 @@
  ],
  "Vintage suitcase": [
   "빈티지 슈트케이스",
+  "term"
+ ],
+ "Vintage suits": [
+  "빈티지 정장",
   "term"
  ],
  "Violence": [
@@ -48712,6 +49952,10 @@
  ],
  "Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.": [
   "경고: 하루 최대 복용량을 초과하면 심각한 부작용이 있을 수 있습니다. 의문이 있으면 의사와 상담하십시오. 다른 호르몬 치료와 병행하지 마십시오.",
+  "text"
+ ],
+ "Warning: The side effects upon reaching maximum dosage have not undergone sufficient study. Proceed with caution.": [
+  "경고: 최대 복용량에 도달했을 때의 부작용은 충분히 연구되지 않았습니다. 주의하여 진행하십시오.",
   "text"
  ],
  "Warning: example pill may cause explosive decompression.": [
@@ -49103,6 +50347,10 @@
  ],
  "What size are your boobs?": [
   "가슴 사이즈가 어떻게 돼?",
+  "text"
+ ],
+ "What sweet sounds...": [
+  "달콤한 소리구나...",
   "text"
  ],
  "What that dick do?": [
@@ -50075,6 +51323,10 @@
   "그림자를 드리우는 꿈과 함께.",
   "text"
  ],
+ "With a final push, you're able to shove all five fingers into your pussy.": [
+  "마지막으로 힘껏 밀어 넣자, 다섯 손가락이 모두 보지 속으로 들어간다.",
+  "text"
+ ],
  "With a jump, you manage to snatch the cord and tug.": [
   "뛰어올라 줄을 붙잡고 잡아당긴다.",
   "text"
@@ -50093,6 +51345,10 @@
  ],
  "With the door shut, no one can hear your cry.": [
   "문이 닫혀 있어서 아무도 당신의 비명을 들을 수 없다.",
+  "text"
+ ],
+ "With the loss of the control from the slime in your ear, you move away from your chastity parasite.": [
+  "귓속 슬라임의 통제가 사라지자, 당신은 정조 기생체에서 몸을 뗀다.",
   "text"
  ],
  "Withering Truth": [
@@ -50667,6 +51923,10 @@
   "그래, 자기야, 바로 그렇게!",
   "text"
  ],
+ "Yes, baby. Take our cocks you filthy cock-sleeve.": [
+  "그래, 아가. 우리 자지를 받아, 이 더러운 자지집아.",
+  "text"
+ ],
  "Yesterday, today and tomorrow": [
   "어제, 오늘, 그리고 내일",
   "text"
@@ -50783,6 +52043,10 @@
   "장면을 연기하고 우스꽝스러운 목소리를 내자 아이들이 몹시 즐거워한다",
   "text"
  ],
+ "You almost scream out as": [
+  "당신은 거의 비명을 지를 뻔한다.",
+  "text"
+ ],
  "You almost take the phallus plant into your mouth, but suddenly feel apprehensive.": [
   "팰러스 식물을 입에 넣으려다가, 갑자기 불안한 기분이 든다.",
   "text"
@@ -50821,6 +52085,10 @@
  ],
  "You are": [
   "당신은",
+  "text"
+ ],
+ "You are a prize, dear.": [
+  "넌 보물이란다, 얘야.",
   "text"
  ],
  "You are a slut.": [
@@ -51203,6 +52471,10 @@
   "날아서 도망칠 순 없어. 나한테서는 못 도망쳐.",
   "text"
  ],
+ "You can't follow a single order, can you?": [
+  "넌 명령 하나 제대로 따르질 못하는구나, 그렇지?",
+  "text"
+ ],
  "You can't get comfortable unless you know it's safely locked.": [
   "안전하게 잠겨 있다는 확신이 없으면 편히 쉴 수 없다.",
   "text"
@@ -51213,6 +52485,10 @@
  ],
  "You can't help but feel awkward making this request.": [
   "이런 부탁을 하려니 어색한 기분을 감출 수 없다.",
+  "text"
+ ],
+ "You can't push the": [
+  "당신은 다음을 밀 수 없다:",
   "text"
  ],
  "You can't remember the last time you woke up without barking. Dogs will be present from the start.": [
@@ -51369,6 +52645,18 @@
  ],
  "You don't remember when the fog rolled in. It's already hard to see.": [
   "언제 안개가 밀려왔는지 기억나지 않는다. 벌써 앞이 잘 보이지 않는다.",
+  "text"
+ ],
+ "You don't want to annoy me, not with your clit vulnerable like this.": [
+  "클리가 이렇게 무방비한 상태에서 날 화나게 하진 않는 게 좋을걸.",
+  "text"
+ ],
+ "You don't want to annoy me, not with your cock and pussy vulnerable like this.": [
+  "자지와 보지가 이렇게 무방비한 상태에서 날 화나게 하진 않는 게 좋을걸.",
+  "text"
+ ],
+ "You don't want to annoy me, not with your dick vulnerable like this.": [
+  "자지가 이렇게 무방비한 상태에서 날 화나게 하진 않는 게 좋을걸.",
   "text"
  ],
  "You drive the end of your rod into the earth to keep from falling": [
@@ -51679,6 +52967,10 @@
   "눈꺼풀이 무거워지는 것이 느껴진다.",
   "text"
  ],
+ "You feel your muscles part for the intrusion and pulse around your hand.": [
+  "근육이 침입에 맞춰 벌어졌다가 손을 감싸며 맥동하는 것이 느껴진다.",
+  "text"
+ ],
  "You feel your vessel emptying into Gwylan's.": [
   "당신의 그릇이 귈란의 그릇 속으로 비워지는 것을 느낀다.",
   "text"
@@ -51741,6 +53033,10 @@
  ],
  "You gently squeeze the parasite.": [
   "기생체를 부드럽게 움켜쥔다.",
+  "text"
+ ],
+ "You get close enough to your chasitity parasite to reach out and lick it with your tongue.": [
+  "정조 기생체에 가까이 다가가 혀로 핥을 수 있게 된다.",
   "text"
  ],
  "You get dressed": [
@@ -51879,6 +53175,10 @@
   "당신은 성에 대해 아는 것이 별로 없다.",
   "text"
  ],
+ "You have a magnificent body.": [
+  "훌륭한 몸을 가졌구나.",
+  "text"
+ ],
  "You have a normal understanding of sexuality.": [
   "당신은 성에 대해 보통 수준으로 이해하고 있다.",
   "text"
@@ -51897,6 +53197,10 @@
  ],
  "You have a strange urge to munch grass.": [
   "풀을 우적우적 씹고 싶다는 묘한 충동이 든다.",
+  "text"
+ ],
+ "You have a sweet mouth, but I know you're a rotten whore.": [
+  "입은 달콤하지만, 넌 썩어빠진 창녀라는 걸 알아.",
   "text"
  ],
  "You have a terrible epiphany. The abuse you've endured can be ignored no longer.": [
@@ -51933,6 +53237,10 @@
  ],
  "You have missed your Valentine's date with Avery.": [
   "당신은 에이버리와의 밸런타인 데이트를 놓쳤다.",
+  "text"
+ ],
+ "You have no idea what you do to me. It's deeply inconvenient.": [
+  "네가 내게 무슨 짓을 하는지 넌 모른다. 정말 곤란할 정도로 말이지.",
   "text"
  ],
  "You have peered into the depths of depravity.": [
@@ -52303,6 +53611,14 @@
   "생으로 하는 게 좋다 이거지?",
   "text"
  ],
+ "You like that, slut? Two fat cocks stretching you out?": [
+  "좋아, 걸레? 굵은 자지 두 개가 널 벌려놓는 게?",
+  "text"
+ ],
+ "You little brat. Was this truly necessary?": [
+  "이 못된 녀석. 정말 이럴 필요가 있었나?",
+  "text"
+ ],
  "You look down anxiously at your clothes, now clinging tightly to your body and giving a hint of transparency.": [
   "이제 몸에 딱 달라붙어 살짝 비쳐 보이는 옷을 불안하게 내려다본다.",
   "text"
@@ -52395,6 +53711,14 @@
   "불알에서 손을 뗀다.",
   "text"
  ],
+ "You move your hands away from your chastity parasite.": [
+  "당신은 정조 기생체에서 손을 뗀다.",
+  "text"
+ ],
+ "You move your mouth away from your chastity parasite.": [
+  "당신은 정조 기생체에서 입을 뗀다.",
+  "text"
+ ],
  "You move your mouth away from your pussy.": [
   "입을 보지에서 뗀다.",
   "text"
@@ -52479,6 +53803,10 @@
   "넌 반드시 메워야 할 구멍을 열었다.",
   "text"
  ],
+ "You ought to be far more grateful I'm still willing to touch you when you behave like a spoiled brat.": [
+  "버릇없는 아이처럼 굴어 놓고도 내가 여전히 널 만져 주는 것에 훨씬 더 감사해야 한다.",
+  "text"
+ ],
  "You part your knees a little as you stretch, bringing your feet a little closer together to widen the gap": [
   "당신은 스트레칭하며 무릎을 약간 벌리고, 발을 조금 더 모아 틈을 넓힌다",
   "text"
@@ -52541,6 +53869,10 @@
  ],
  "You really do keep me safe!": [
   "넌 정말 날 안전하게 지켜 줘!",
+  "text"
+ ],
+ "You really enjoy testing my patience like this? Big mistake.": [
+  "이렇게 내 인내심을 시험하는 게 그렇게 좋으냐? 큰 실수다.",
   "text"
  ],
  "You really love me?": [
@@ -52613,6 +53945,14 @@
  ],
  "You rub your vulva against the phallus plant.": [
   "팰러스 식물에 음순을 문지른다.",
+  "text"
+ ],
+ "You run your fingers over your chastity parasite and briefly freeze.": [
+  "정조 기생체 위로 손가락을 훑다가 순간 얼어붙는다.",
+  "text"
+ ],
+ "You run your fingers over your chastity parasite and shiver in anticipation.": [
+  "정조 기생체 위로 손가락을 훑으며 기대감에 몸을 떤다.",
   "text"
  ],
  "You run your fingers up and down the length of your virgin penis.": [
@@ -52811,8 +54151,24 @@
   "당신은 따라가기 벅차다.",
   "text"
  ],
+ "You struggle to lick the parasite, for each one,": [
+  "당신은 기생체를 핥으려 애쓰고, 그럴 때마다",
+  "text"
+ ],
+ "You struggle to squeeze the parasite, for each one,": [
+  "당신은 기생체를 쥐어짜려 애쓰고, 그럴 때마다",
+  "text"
+ ],
  "You struggle to swallow it all. The excess trickles out of your lips and dribbles down your chin.": [
   "전부 삼키려 애쓰지만, 넘친 것이 입술 사이로 새어 나와 턱을 타고 흘러내린다.",
+  "text"
+ ],
+ "You struggle to tease the parasite, for each one,": [
+  "당신은 기생체를 애무하려 애쓰고, 그럴 때마다",
+  "text"
+ ],
+ "You suck on the plant.": [
+  "당신은 식물을 빤다.",
   "text"
  ],
  "You suck on the plant. It tastes very sweet, and you feel yourself heating up.": [
@@ -52951,6 +54307,10 @@
   "들으려고 애써보지만 아무것도 머리에 들어오지 않는다.",
   "text"
  ],
+ "You try to remove the": [
+  "당신은 다음을 벗기려 한다:",
+  "text"
+ ],
  "You understand. To succumb to the weight of the world is the only justice.": [
   "넌 이해하지. 세상의 무게에 굴복하는 것만이 유일한 정의라는 걸.",
   "text"
@@ -53001,6 +54361,10 @@
  ],
  "You walked under a ladder on your way in again.": [
   "들어오는 길에 또 사다리 밑을 지나온 모양이다.",
+  "text"
+ ],
+ "You want some more of this? Huh?": [
+  "더 당하고 싶어? 응?",
   "text"
  ],
  "You want to be chased, is that it?": [
@@ -53103,6 +54467,14 @@
   "넌 내가 원하는 대로 할 거야.",
   "text"
  ],
+ "You'll feel cooler once we're done here.": [
+  "여기서 끝나고 나면 한결 시원해질 거야.",
+  "text"
+ ],
+ "You'll give me what I want, or I'll keep pulling.": [
+  "내가 원하는 걸 내놓든가, 아니면 계속 잡아당길 거야.",
+  "text"
+ ],
  "You'll have to do it.": [
   "네가 해야 해.",
   "text"
@@ -53139,6 +54511,10 @@
   "날아오르면 이해하게 될 거야.",
   "text"
  ],
+ "You're a bratty little shit, aren't you?": [
+  "넌 버릇없는 꼬맹이 년이지, 안 그래?",
+  "text"
+ ],
  "You're a creep, you know that?": [
   "넌 변태야, 알고 있어?",
   "text"
@@ -53147,8 +54523,24 @@
   "가스 얘기를 할 처지는 아니잖아!",
   "text"
  ],
+ "You're a passable whore, if nothing else.": [
+  "다른 건 몰라도 쓸 만한 창녀는 되겠구나.",
+  "text"
+ ],
+ "You're a perversion, but I'm gonna fuck you senseless anyway.": [
+  "넌 변태지만, 그래도 정신 못 차릴 때까지 박아 주마.",
+  "text"
+ ],
+ "You're a presumptuous little shit, aren't you?": [
+  "넌 건방진 꼬맹이 년이지, 안 그래?",
+  "text"
+ ],
  "You're a problem specimen": [
   "넌 문제가 있는 표본이야",
+  "text"
+ ],
+ "You're a submissive little shit, aren't you?": [
+  "넌 순종적인 꼬맹이 년이지, 안 그래?",
   "text"
  ],
  "You're already playing with yourself with one hand, but it'd be better with two.": [
@@ -53161,6 +54553,10 @@
  ],
  "You're asking for trouble if you wear this.": [
   "이걸 입으면 화를 자초하는 셈이다.",
+  "text"
+ ],
+ "You're begging for a beating, but I think I'll smother your pride first.": [
+  "매를 맞고 싶어 안달이구나. 하지만 먼저 네 자존심부터 짓뭉개 주마.",
   "text"
  ],
  "You're being a creep, just go away.": [
@@ -53211,6 +54607,14 @@
   "뭐라도 느끼려면 손가락을 거칠게 위아래로 움직일 수밖에 없다.",
   "text"
  ],
+ "You're forgiven a little more with every sound you make. Keep going.": [
+  "소리를 낼 때마다 조금씩 더 용서받고 있다. 계속하렴.",
+  "text"
+ ],
+ "You're fortunate I'm so fond of you.": [
+  "내가 널 이렇게 아끼는 걸 다행으로 알아.",
+  "text"
+ ],
  "You're getting colder dangerously fast.": [
   "위험할 정도로 빠르게 추워지고 있다.",
   "text"
@@ -53225,6 +54629,14 @@
  ],
  "You're getting paid.": [
   "돈 받잖아.",
+  "text"
+ ],
+ "You're getting stripped, slut. Stop fighting it.": [
+  "넌 지금 벗겨지는 거야, 걸레야. 그만 발버둥 쳐.",
+  "text"
+ ],
+ "You're going to think about this the next time you decide to defy me.": [
+  "다음에 내게 반항하려 들 때 이 일을 떠올리게 될 거다.",
   "text"
  ],
  "You're heating up dangerously fast.": [
@@ -53263,6 +54675,10 @@
   "더는 임신할 수 없어서 다행이네.",
   "text"
  ],
+ "You're making a complete mockery of my time with this nonsense.": [
+  "이런 헛짓거리로 내 시간을 완전히 조롱하고 있구나.",
+  "text"
+ ],
  "You're missing some feathers, but your wings feel sleek. Can glide, but flight is temporarily disabled.": [
   "깃털이 몇 개 빠졌지만 날개는 매끈하다. 활강할 수 있지만 비행은 일시적으로 불가능하다.",
   "text"
@@ -53273,6 +54689,10 @@
  ],
  "You're my perfect little companion.": [
   "넌 나의 완벽한 작은 동반자야.",
+  "text"
+ ],
+ "You're not gonna be a virgin for long.": [
+  "넌 오래 처녀로 남지 못할 거야.",
   "text"
  ],
  "You're not in charge here, slut.": [
@@ -53351,12 +54771,28 @@
   "넌 스스로를 너무 싸게 팔고 있어.",
   "text"
  ],
+ "You're so cute. You love taking our cocks.": [
+  "정말 귀엽네. 우리 자지를 받는 걸 좋아하는구나.",
+  "text"
+ ],
+ "You're so precious.": [
+  "정말 귀하네.",
+  "text"
+ ],
  "You're so tight, just relax": [
   "너무 꽉 조여, 긴장 풀어",
   "text"
  ],
  "You're so warm.": [
   "넌 참 따뜻하구나.",
+  "text"
+ ],
+ "You're starting to grate.": [
+  "슬슬 거슬리기 시작하는군.",
+  "text"
+ ],
+ "You're staying right where I want you.": [
+  "넌 내가 원하는 자리에 그대로 있는 거야.",
   "text"
  ],
  "You're still getting colder.": [
@@ -53608,6 +55044,10 @@
   "당신의 엉덩이는 ",
   "text"
  ],
+ "Your ass is mine, slut. Stop fighting it.": [
+  "네 엉덩이는 내 거야, 걸레야. 그만 발버둥 쳐.",
+  "text"
+ ],
  "Your attention returns to Gwylan.": [
   "당신의 주의가 다시 귈란에게로 돌아온다.",
   "text"
@@ -53840,6 +55280,14 @@
   "음핵이 손가락 사이에서 쓰라릴 만큼 문질러지며, 한순간도 숨 돌릴 틈을 주지 않는다.",
   "text"
  ],
+ "Your clothes belong to me now, stop struggling.": [
+  "네 옷은 이제 내 거야, 그만 버둥거려.",
+  "text"
+ ],
+ "Your collar": [
+  "당신의 목줄",
+  "term"
+ ],
  "Your combined song sends prey animals running.": [
   "두 사람의 노래에 먹잇감 동물들이 달아난다.",
   "text"
@@ -53882,6 +55330,10 @@
  ],
  "Your desires are scandalous.": [
   "당신의 욕망은 추문거리다.",
+  "text"
+ ],
+ "Your dick is mine, slut. Stop fighting it.": [
+  "네 자지는 내 거야, 걸레야. 그만 발버둥 쳐.",
   "text"
  ],
  "Your drooling is so hot.": [
@@ -53974,6 +55426,14 @@
  ],
  "Your glorious song beckons to a distant land. The trees rattle and the leaves rustle as if heeding your call.": [
   "당신의 영광스러운 노래가 먼 땅을 부른다. 나무가 흔들리고 잎이 바스락거리며 그 부름에 귀 기울이는 듯하다.",
+  "text"
+ ],
+ "Your hair is cute, but don't think I won't pull it harder.": [
+  "머리카락은 귀엽지만, 더 세게 당기지 못할 거라고 생각하진 마.",
+  "text"
+ ],
+ "Your hair makes a fine leash.": [
+  "네 머리카락은 훌륭한 목줄이 되겠군.",
   "text"
  ],
  "Your hands caress your thighs, slowly prying them apart.": [
@@ -54230,6 +55690,10 @@
  ],
  "Your purity recovers faster. Your virginity might be worth something.": [
   "순결이 더 빨리 회복된다. 당신의 처녀성은 값어치가 있을지도 모른다.",
+  "text"
+ ],
+ "Your pussy is mine, slut. Stop fighting it.": [
+  "네 보지는 내 거야, 걸레야. 그만 발버둥 쳐.",
   "text"
  ],
  "Your rear is amazing.": [
@@ -54556,6 +56020,14 @@
   "",
   "skip"
  ],
+ "].pluck()) : ": [
+  "",
+  "skip"
+ ],
+ "][random(0,1)] + ": [
+  "",
+  "skip"
+ ],
  "_actionpart + '_'": [
   "",
   "skip"
@@ -54733,6 +56205,10 @@
   "skip"
  ],
  "_item.pattern?.replace(' ','-')": [
+  "",
+  "skip"
+ ],
+ "_itemType+'-'+_item.colour.replace(/ /g, '-')": [
   "",
   "skip"
  ],
@@ -55116,6 +56592,10 @@
   "클라리넷",
   "term"
  ],
+ "a close friend": [
+  "가까운 친구",
+  "term"
+ ],
  "a clothes hanger": [
   "옷걸이",
   "term"
@@ -55146,6 +56626,10 @@
  ],
  "a covert Government monitoring station": [
   "비밀 정부 감시 기지",
+  "term"
+ ],
+ "a coy": [
+  "수줍은",
   "term"
  ],
  "a crash": [
@@ -55761,6 +57245,10 @@
  ],
  "a skilled enough thief": [
   "충분히 숙련된 도둑",
+  "term"
+ ],
+ "a sly": [
+  "교활한",
   "term"
  ],
  "a small": [
@@ -57037,6 +58525,10 @@
   "당신을 어떤 범죄와도 연결할 증거가 없다.",
   "text"
  ],
+ "and it lets you go.": [
+  "당신을 놓아준다.",
+  "text"
+ ],
  "and it twitches": [
   "그리고 그것이 꿈틀거린다",
   "text"
@@ -57568,6 +59060,10 @@
   "term",
   1
  ],
+ "anus struggles to accommodate the plant, but the pain is gone within moments.": [
+  "항문이 식물을 받아들이느라 애쓰지만, 고통은 곧 사라진다.",
+  "text"
+ ],
  "anusaction": [
   "",
   "skip",
@@ -57909,6 +59405,18 @@
   "진흙 아래에는 아무것도 입고 있지 않다",
   "text"
  ],
+ "are now available at the forest shop!": [
+  "이(가) 이제 숲속 가게에 들어왔다!",
+  "text"
+ ],
+ "are now available at the forest shop.": [
+  "이(가) 이제 숲속 가게에 들어왔다.",
+  "text"
+ ],
+ "are now available at the forest shop...": [
+  "이(가) 이제 숲속 가게에 들어왔다...",
+  "text"
+ ],
  "are on full display": [
   "그대로 드러나 있다",
   "text"
@@ -58168,6 +59676,10 @@
   "",
   "skip",
   1
+ ],
+ "asks": [
+  "묻는다",
+  "text"
  ],
  "asleep": [
   "잠든",
@@ -60132,6 +61644,10 @@
  ],
  "bit gag": [
   "재갈",
+  "term"
+ ],
+ "bit of gold": [
+  "금 조각",
   "term"
  ],
  "bitch": [
@@ -62168,6 +63684,10 @@
  ],
  "but ask Sirris to elaborate": [
   "하지만 시리스에게 더 자세히 설명해 달라고 한다",
+  "text"
+ ],
+ "but fail": [
+  "하지만 실패한다",
   "text"
  ],
  "but fails": [
@@ -65208,6 +66728,10 @@
   "불평하는",
   "text"
  ],
+ "complains": [
+  "",
+  "skip"
+ ],
  "complete": [
   "완료",
   "ui",
@@ -66595,6 +68119,10 @@
   "term",
   1
  ],
+ "cursor: pointer": [
+  "",
+  "skip"
+ ],
  "curt sigh": [
   "짧은 한숨",
   "text"
@@ -67405,6 +68933,10 @@
   "skip",
   1
  ],
+ "deceit": [
+  "기만",
+  "term"
+ ],
  "december": [
   "12월",
   "term",
@@ -67860,6 +69392,10 @@
  ],
  "desperate arousal": [
   "필사적인 흥분",
+  "term"
+ ],
+ "desperately": [
+  "필사적으로",
   "term"
  ],
  "desperately aroused": [
@@ -68683,6 +70219,10 @@
   "term",
   1
  ],
+ "domesticate": [
+  "길들이다",
+  "term"
+ ],
  "dominance": [
   "지배력",
   "term",
@@ -69441,6 +70981,10 @@
  ],
  "east": [
   "동쪽",
+  "term"
+ ],
+ "easy": [
+  "손쉬운",
   "term"
  ],
  "eat": [
@@ -72734,6 +74278,10 @@
   "skip",
   1
  ],
+ "for changes to apply.": [
+  "",
+  "skip"
+ ],
  "for pointers on how to dance like that": [
   "그렇게 춤추는 요령을 배우려고",
   "text"
@@ -72752,10 +74300,18 @@
   "term",
   1
  ],
+ "forced to sit through another boring meeting": [
+  "또 지루한 회의를 억지로 견디고 있다",
+  "text"
+ ],
  "forceddance": [
   "",
   "skip",
   1
+ ],
+ "forcefully": [
+  "강제로",
+  "term"
  ],
  "forces": [
   "강제로 밀어 넣는다",
@@ -73280,6 +74836,14 @@
   "친구",
   "term"
  ],
+ "friend's": [
+  "친구의",
+  "term"
+ ],
+ "friend's spouse": [
+  "친구의 배우자",
+  "term"
+ ],
  "friendly": [
   "친근한",
   "term",
@@ -73376,6 +74940,10 @@
   "에서",
   "ui",
   1
+ ],
+ "from decaying over time.": [
+  "시간이 지나면서 부패하는 것을 막아준다.",
+  "text"
  ],
  "front": [
   "앞",
@@ -75378,6 +76946,10 @@
   "만족스러운 소리를 낸다",
   "text"
  ],
+ "gives a satisfied smile": [
+  "만족스러운 미소를 짓는다",
+  "text"
+ ],
  "gives a wry smile": [
   "쓴웃음을 짓는다",
   "text"
@@ -76258,6 +77830,10 @@
   "비벼대며",
   "text"
  ],
+ "grinds": [
+  "문지른다",
+  "term"
+ ],
  "grinds against your face": [
   "당신의 얼굴에 몸을 문지른다",
   "text",
@@ -76600,6 +78176,10 @@
   "배",
   "term",
   1
+ ],
+ "guttersnipe": [
+  "거리의 부랑아",
+  "term"
  ],
  "guy": [
   "남자",
@@ -79692,6 +81272,10 @@
   "갇혔다",
   "text"
  ],
+ "improve": [
+  "개선하다",
+  "term"
+ ],
  "impurity": [
   "불순물",
   "term",
@@ -80282,6 +81866,14 @@
   "쿠션과 퀼트 더미 위에 포근히 자리 잡고 있다.",
   "text"
  ],
+ "is now available at the forest shop!": [
+  "이(가) 이제 숲속 가게에 들어왔다!",
+  "text"
+ ],
+ "is now available at the forest shop, whenever you need it.": [
+  "이(가) 이제 숲속 가게에 있으니, 필요할 때 언제든 구할 수 있다.",
+  "text"
+ ],
  "is obviously horny for": [
   "에게 대놓고 달아올라 있다",
   "text"
@@ -80313,6 +81905,10 @@
  "is struggling to release": [
   "풀어주느라 애쓰고 있다",
   "term"
+ ],
+ "is taken aback": [
+  "깜짝 놀란다",
+  "text"
  ],
  "is the stylish dress, which you zip up the back for.": [
   "세련된 드레스로, 당신이 뒤 지퍼를 올려 준다.",
@@ -80408,6 +82004,10 @@
   "그것은 필요로 한다",
   "text"
  ],
+ "it reminds you of Christmas": [
+  "크리스마스가 떠오른다",
+  "text"
+ ],
  "it was for the art.": [
   "예술을 위한 일이었어.",
   "text"
@@ -80456,6 +82056,10 @@
  ],
  "it's so tiny!": [
   "너무 작아!",
+  "text"
+ ],
+ "it's the perfect treat for Christmas Day": [
+  "크리스마스에 딱 어울리는 선물이다",
   "text"
  ],
  "it's tiny,": [
@@ -84932,6 +86536,10 @@
   "",
   "skip"
  ],
+ "m nearly there, don": [
+  "",
+  "skip"
+ ],
  "m not 100% that it won": [
   "",
   "skip"
@@ -85514,6 +87122,10 @@
   "시장",
   "term",
   1
+ ],
+ "markets": [
+  "시장",
+  "term"
  ],
  "maroon": [
   "적갈색",
@@ -86929,6 +88541,10 @@
   "이끼 낀",
   "term"
  ],
+ "most alluring": [
+  "가장 매혹적인",
+  "term"
+ ],
  "mother": [
   "어머니",
   "term",
@@ -87422,6 +89038,10 @@
   "내 연인",
   "term"
  ],
+ "my neighbour": [
+  "내 이웃",
+  "term"
+ ],
  "my pleasure": [
   "내가 기쁜 일이었다",
   "text"
@@ -87704,9 +89324,17 @@
   "skip",
   1
  ],
+ "need": [
+  "",
+  "skip"
+ ],
  "need to blow off some more steam": [
   "스트레스를 좀 더 풀어야 한다",
   "text"
+ ],
+ "needs": [
+  "",
+  "skip"
  ],
  "needs glasses": [
   "안경이 필요한",
@@ -87723,6 +89351,18 @@
  ],
  "negligent": [
   "태만한",
+  "term"
+ ],
+ "neighbour": [
+  "이웃",
+  "term"
+ ],
+ "neighbour's": [
+  "이웃의",
+  "term"
+ ],
+ "neighbour's spouse": [
+  "이웃의 배우자",
   "term"
  ],
  "neon blue": [
@@ -88440,6 +90080,10 @@
  ],
  "now": [
   "지금",
+  "text"
+ ],
+ "now available at the forest shop!": [
+  "이제 숲속 가게에 들어왔다!",
   "text"
  ],
  "nowhere": [
@@ -91764,6 +93408,10 @@
  ],
  "piece of fabric": [
   "천 조각",
+  "term"
+ ],
+ "piece of iron": [
+  "쇳조각",
   "term"
  ],
  "piece of naan bread": [
@@ -95386,6 +97034,10 @@
   "당신을 존경한다.",
   "text"
  ],
+ "responding": [
+  "반응하는 중",
+  "term"
+ ],
  "responsibilities here in the mansion": [
   "이 저택에서의 책임",
   "text"
@@ -95723,6 +97375,10 @@
   "능선",
   "term",
   1
+ ],
+ "ridiculous": [
+  "터무니없는",
+  "term"
  ],
  "riding": [
   "",
@@ -96950,6 +98606,10 @@
   "",
   "skip"
  ],
+ "s say you create": [
+  "",
+  "skip"
+ ],
  "s second attempt to automatically fail and giving +1 Pig": [
   "",
   "skip"
@@ -97330,6 +98990,10 @@
  ],
  "says flatly": [
   "무뚝뚝하게 말한다",
+  "text"
+ ],
+ "says in surprise": [
+  "놀라서 말한다",
   "text"
  ],
  "says sarcastically.": [
@@ -100751,6 +102415,22 @@
   "당신에게 미소 짓는다",
   "text"
  ],
+ "smiles bashfully": [
+  "수줍게 미소 짓는다",
+  "text"
+ ],
+ "smiles impishly": [
+  "짓궂게 미소 짓는다",
+  "text"
+ ],
+ "smiles playfully": [
+  "장난스럽게 미소 짓는다",
+  "text"
+ ],
+ "smiles secretively": [
+  "은밀하게 미소 짓는다",
+  "text"
+ ],
  "smiles softly, but continues staring out at the sea.": [
   "부드럽게 미소 짓지만 계속 바다만 바라본다.",
   "text"
@@ -100791,6 +102471,10 @@
   "당신 쪽을 향해 능글맞게 웃는다",
   "text",
   1
+ ],
+ "smirks lecherously": [
+  "음탕하게 웃는다",
+  "text"
  ],
  "smirks, and eyes you in a way that makes you somewhat uneasy": [
   "씩 웃으며 당신을 다소 불안하게 만드는 눈길로 바라본다",
@@ -102270,6 +103954,10 @@
   "term",
   1
  ],
+ "stammers": [
+  "더듬거린다",
+  "text"
+ ],
  "stampeding footsteps": [
   "쿵쾅대는 발소리",
   "term"
@@ -103337,6 +105025,10 @@
   "ui",
   1
  ],
+ "stuck in traffic": [
+  "교통체증에 갇혀 있다",
+  "text"
+ ],
  "stud": [
   "종마",
   "term"
@@ -103427,6 +105119,10 @@
  "sturgeon": [
   "철갑상어",
   "term"
+ ],
+ "stutters": [
+  "말을 더듬는다",
+  "text"
  ],
  "style": [
   "스타일",
@@ -103806,6 +105502,10 @@
   "term",
   1
  ],
+ "swamped with paperwork": [
+  "서류 더미에 파묻혀 있다",
+  "text"
+ ],
  "swan": [
   "백조",
   "term"
@@ -103933,6 +105633,10 @@
  ],
  "sweet, creamy": [
   "달콤하고 크리미한",
+  "term"
+ ],
+ "sweetest": [
+  "가장 달콤한",
   "term"
  ],
  "sweetheart": [
@@ -104459,6 +106163,10 @@
   "skip",
   1
  ],
+ "tags to string is not allowed": [
+  "",
+  "skip"
+ ],
  "tail": [
   "꼬리",
   "term",
@@ -104531,6 +106239,10 @@
   "skip",
   1
  ],
+ "taking it": [
+  "받아들이는 중",
+  "term"
+ ],
  "talk": [
   "대화",
   "ui",
@@ -104573,6 +106285,10 @@
  ],
  "tam o' shanter": [
   "탐오섄터 모자",
+  "term"
+ ],
+ "tame": [
+  "순화하다",
   "term"
  ],
  "tan": [
@@ -104849,6 +106565,10 @@
  ],
  "teases": [
   "놀려댄다",
+  "text"
+ ],
+ "teases you": [
+  "당신을 놀린다",
   "text"
  ],
  "teasingly": [
@@ -105333,6 +107053,10 @@
   "교실 문이 열린다.",
   "text"
  ],
+ "the clergy here": [
+  "이곳의 성직자들",
+  "term"
+ ],
  "the coffee vendor.": [
   "커피 판매원",
   "term"
@@ -105550,6 +107274,10 @@
  "the parasite": [
   "기생충",
   "term"
+ ],
+ "the parasite sends a wave of pleasure through your body": [
+  "기생체가 온몸에 쾌감의 물결을 퍼뜨린다",
+  "text"
  ],
  "the parasites": [
   "기생충들",
@@ -108486,6 +110214,10 @@
   "제멋대로 자란 초목",
   "term"
  ],
+ "unkind words": [
+  "모진 말",
+  "term"
+ ],
  "unknown": [
   "알 수 없음",
   "term",
@@ -108919,6 +110651,10 @@
   "질",
   "term",
   1
+ ],
+ "vagina struggles to accommodate the plant, but the pain is gone within moments.": [
+  "질이 식물을 받아들이느라 애쓰지만, 고통은 곧 사라진다.",
+  "text"
  ],
  "vaginaaction": [
   "",
@@ -111711,6 +113447,10 @@
   "당신이 알아보지 못하는",
   "text"
  ],
+ "you fill me with cum": [
+  "네가 내 안을 정액으로 가득 채운다",
+  "text"
+ ],
  "you got a tiny dick or what": [
   "너 그거 엄청 작은 거야, 뭐야",
   "text"
@@ -111776,6 +113516,10 @@
  "you wouldn't want to give anyone the wrong idea, would you?\"": [
   "누구에게도 오해를 사고 싶지는 않겠지?\"",
   "text"
+ ],
+ "you're": [
+  "당신은",
+  "term"
  ],
  "you're a slut": [
   "넌 창녀니까",
@@ -111950,6 +113694,10 @@
  ],
  "your next date on Saturday": [
   "토요일의 다음 데이트",
+  "term"
+ ],
+ "your no longer virgin": [
+  "더 이상 처녀가 아닌 당신의",
   "term"
  ],
  "your parasite children": [

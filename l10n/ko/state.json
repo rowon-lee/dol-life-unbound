@@ -1,5 +1,5 @@
 {
- "spentUSD": 69.763,
+ "spentUSD": 69.8716,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -340,8 +340,12 @@
    "kind": "strings",
    "requests": 8,
    "estimateUSD": 0.0952,
-   "status": "pending",
-   "created": "2026-11-21T16:27:24.212Z"
+   "status": "done",
+   "created": "2026-11-21T16:27:24.212Z",
+   "ok": 437,
+   "failed": 0,
+   "costUSD": 0.1086,
+   "failReasons": {}
   }
  ]
 }
