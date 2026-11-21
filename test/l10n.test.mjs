@@ -295,7 +295,19 @@ test('게임 안 사전과 화면 글자 바꾸기', () => {
   assert.equal(tr('  SAVES '), '  저장 ');
   assert.equal(tr('당신의 basic desk{와/과} chair가 있다.'), '당신의 기본 책상{와/과} 의자가 있다.');
   assert.equal(tr('You sit on the chair.'), 'You sit on the chair.'); // 영어 문장은 그대로
+  assert.equal(tr('basic desk chair'), '기본 책상 의자'); // 낱말이 모두 사전에 있으면 바꿈
   assert.equal(tr('armchair 옆'), 'armchair 옆'); // 낱말 일부는 안 바꿈
+  assert.equal(tr('saves'), '저장'); // 대소문자 무시
+
+  const rd2 = runtimeDict({ you: ['너', 'term'], sun: ['태양', 'term'] }, { You: ['', 'skip'], Sun: ['일', 'ui'], _note: ['x', 'skip'] });
+  assert.equal(rd2.exact.You, null);
+  assert.ok(!('_note' in rd2.exact));
+  const c2 = { window: { DolKo: { strings: JSON.parse(JSON.stringify(rd2)) } } };
+  vm.createContext(c2);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), c2);
+  assert.equal(c2.window.DolKo.translateText('You'), 'You'); // 사람이 skip으로 고침
+  assert.equal(c2.window.DolKo.translateText('Sun'), '일');
+  assert.equal(c2.window.DolKo.translateText('sun'), '태양');
 });
 
 test('skip으로 빠진 화면 글자 다시 보기 목록', () => {

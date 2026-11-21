@@ -65,7 +65,12 @@
     var d = window.DolKo && window.DolKo.strings;
     if (!d) return null;
     var lower = {};
-    for (var k in d.exact) if (Object.prototype.hasOwnProperty.call(d.exact, k)) lower[k.toLowerCase()] = d.exact[k];
+    for (var k in d.exact) {
+      if (!Object.prototype.hasOwnProperty.call(d.exact, k)) continue;
+      var lk = k.toLowerCase();
+      // 대소문자만 다른 것이 여럿이면 null(바꾸지 않음) 우선
+      if (!(lk in lower) || d.exact[k] === null) lower[lk] = d.exact[k];
+    }
     var termMap = {};
     var parts = [];
     for (var i = 0; i < d.terms.length; i++) {
@@ -89,18 +94,21 @@
     var key = t.trim();
     var ko = d.exact[key];
     if (ko === undefined) ko = d.lower[key.toLowerCase()];
+    if (ko === null) return t; // 사람이 '바꾸지 않음'으로 고친 글자
     if (ko !== undefined) {
       var lead = t.match(/^\s*/)[0];
       var trail = t.match(/\s*$/)[0];
       return lead + ko + trail;
     }
-    // 한국어 문장 속에 남은 영어 이름만 바꾼다 (영어 문장은 어순이 깨지므로 그대로 둔다)
-    if (d.termRe && HANGUL.test(t)) {
+    // 한국어 문장 속에 남은 영어 이름만 바꾼다. 영어만 있는 글자는 낱말이 모두 사전에 있을 때만
+    // ("lissome girl" → "나긋나긋한 소녀"). 영어 문장은 어순이 깨지므로 그대로 둔다.
+    if (d.termRe) {
       d.termRe.lastIndex = 0;
-      return t.replace(d.termRe, function (m, pre, w) {
+      var r = t.replace(d.termRe, function (m, pre, w) {
         var v = d.termMap[w.toLowerCase()];
         return v === undefined ? m : pre + v;
       });
+      if (HANGUL.test(t) || !LATIN.test(r)) return r;
     }
     return t;
   }

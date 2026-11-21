@@ -143,13 +143,17 @@ export function checkString(en, ko, kind) {
  * 게임 안에서 쓸 사전: { exact: {en: ko}, terms: [[en, ko], …] (긴 것부터) }
  * terms는 한국어 문장 속에 남은 영어 이름(옷, 가구 등)을 바꾸는 데 쓴다.
  */
-export function runtimeDict(strings) {
+export function runtimeDict(strings, overrides = {}) {
+  strings = { ...strings, ...overrides };
   const exact = {};
   const terms = [];
-  const STOP = new Set(['the', 'and', 'you', 'your', 'for', 'with', 'not', 'are', 'was', 'his', 'her', 'him', 'she', 'they', 'it', 'one', 'all', 'off', 'on', 'in', 'out', 'up', 'down', 'yes', 'no', 'none', 'some', 'any', 'man', 'woman']);
+  // 한국어 문장 속 낱말 바꾸기에서 뺄 흔한 영어 낱말 (영어 이름의 일부일 때 오역 방지)
+  const STOP = new Set(('the and you your for with not are was were his her him hers she they them their it its one all off on in out up down yes no none some any ' +
+    'man woman can could will would should may might must has have had but nor yet too very more most less long new old under over into onto from than then ' +
+    'this that these those what when where who why how here there just only also back away again still even ever never now soon').split(' '));
   for (const [en, v] of Object.entries(strings)) {
     const [ko, kind] = v;
-    if (kind === 'skip' || !ko) continue;
+    if (kind === 'skip' || !ko || en.startsWith('_')) continue;
     const key = en.trim();
     if (!key) continue;
     exact[key] = ko.trim();
@@ -157,6 +161,8 @@ export function runtimeDict(strings) {
       terms.push([key, ko.trim()]);
     }
   }
+  // 사람이 skip으로 고친 것은 null로 남겨서 대소문자 무시 찾기로도 바뀌지 않게 한다
+  for (const [en, v] of Object.entries(overrides)) if (v[1] === 'skip' && !en.startsWith('_')) exact[en.trim()] = null;
   terms.sort((a, b) => b[0].length - a[0].length || (a[0] < b[0] ? -1 : 1));
   return { exact, terms };
 }

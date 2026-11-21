@@ -53,7 +53,7 @@ export function translatePassages(index, tm) {
 }
 
 /** 모드 zip 파일 목록 */
-export function modFiles(entries, version, strings = {}) {
+export function modFiles(entries, version, strings = {}, overrides = {}) {
   const passages = Object.fromEntries(entries.map((e) => [e.name, e.text]));
   const boot = {
     name: 'DoL-KO',
@@ -74,7 +74,7 @@ export function modFiles(entries, version, strings = {}) {
     { name: 'ko/inject.js', data: read('inject.js') },
     { name: 'ko/screen.js', data: read('screen.js') },
     { name: 'ko/passages.json', data: Buffer.from(JSON.stringify(passages)) },
-    { name: 'ko/strings.json', data: Buffer.from(JSON.stringify(runtimeDict(strings))) },
+    { name: 'ko/strings.json', data: Buffer.from(JSON.stringify(runtimeDict(strings, overrides))) },
   ];
 }
 
@@ -112,10 +112,12 @@ function main() {
   const { entries, stats } = translatePassages(index, tm);
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   const sp = join(ROOT, 'l10n', 'ko', 'strings.json');
+  const op = join(ROOT, 'l10n', 'ko', 'strings-overrides.json');
   const strings = existsSync(sp) ? JSON.parse(readFileSync(sp, 'utf8')) : {};
-  const rd = runtimeDict(strings);
+  const overrides = existsSync(op) ? JSON.parse(readFileSync(op, 'utf8')) : {}; // 사람이 고친 것이 우선
+  const rd = runtimeDict(strings, overrides);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings)));
+  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings, overrides)));
   console.log(`화면 글자 사전 ${Object.keys(rd.exact).length}개 (낱말 ${rd.terms.length}개)`);
   const pct = ((100 * stats.unitsApplied) / Math.max(1, stats.unitsTotal)).toFixed(1);
   console.log(`만들었어요: ${out}`);
