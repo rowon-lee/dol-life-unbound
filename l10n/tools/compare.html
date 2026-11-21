@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DoL 번역 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* 교정지(proof sheet) 구성: 왼쪽 패시지 목록, 오른쪽에 원문 한 줄 + 모델별 번역 칸 */
+:root {
+  --bg: #f6f7f9; --paper: #ffffff; --ink: #1d232b; --muted: #5d6875; --line: #dde2e8;
+  --accent: #2f5fd0; --accent-soft: #e6edfb; --chip: #eef0f3; --chip-ink: #48525e;
+  --pick: #1f8a5b; --pick-soft: #e3f4eb; --warn: #b4531c; --warn-soft: #fbeee4;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161b; --paper: #1a1f26; --ink: #e4e8ee; --muted: #98a3b1; --line: #2c333d;
+  --accent: #7ea2ff; --accent-soft: #1f2a44; --chip: #262d37; --chip-ink: #b7c0cc;
+  --pick: #5fd19c; --pick-soft: #183528; --warn: #f0a070; --warn-soft: #3a2619; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12161b; --paper: #1a1f26; --ink: #e4e8ee; --muted: #98a3b1; --line: #2c333d;
+  --accent: #7ea2ff; --accent-soft: #1f2a44; --chip: #262d37; --chip-ink: #b7c0cc;
+  --pick: #5fd19c; --pick-soft: #183528; --warn: #f0a070; --warn-soft: #3a2619; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.65 var(--sans); }
+.wrap { max-width: 1500px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font: 700 1.6rem/1.3 var(--sans); margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 70ch; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.model { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; }
+.model h2 { margin: 0; font: 600 1rem var(--sans); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.model h2 .picks { font: 500 .8rem var(--sans); color: var(--pick); }
+.kv { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.kv b { color: var(--ink); font-weight: 500; }
+.tabs { display: flex; gap: 4px; margin: 18px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs button { font: 500 .95rem var(--sans); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tools { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; color: var(--muted); font-size: .9rem; }
+.tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+nav.list { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+nav.list button { display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left; background: none; border: 0; border-radius: 5px; padding: 6px 8px; font: .85rem/1.35 var(--sans); color: var(--ink); cursor: pointer; }
+nav.list button:hover { background: var(--chip); }
+nav.list button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
+nav.list .n { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+select#pick { display: none; width: 100%; font: .95rem var(--sans); padding: 8px; margin-bottom: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+.passage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.passage-head h3 { margin: 0; font: 600 1.15rem var(--sans); }
+.passage-head .nav { display: flex; gap: 6px; }
+.btn { font: 500 .85rem var(--sans); background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.row { display: grid; grid-template-columns: var(--cols); border-top: 1px solid var(--line); min-width: 0; }
+.row:first-child { border-top: 0; }
+.row.head { position: sticky; top: 0; background: var(--paper); font: 600 .78rem var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cell { padding: 10px 14px; min-width: 0; overflow-wrap: anywhere; }
+.cell + .cell { border-left: 1px solid var(--line); }
+.en { font-family: var(--serif); font-size: .98rem; color: var(--ink); }
+.ko { cursor: pointer; position: relative; }
+.ko:hover { background: var(--chip); }
+.ko.picked { background: var(--pick-soft); box-shadow: inset 3px 0 0 var(--pick); }
+.ko.missing { color: var(--warn); background: var(--warn-soft); cursor: default; font-size: .85rem; }
+.tag { display: inline-block; font: 500 .7rem var(--sans); color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+.ph { display: inline-block; font: .74rem/1.5 var(--mono); background: var(--chip); color: var(--chip-ink); border-radius: 4px; padding: 0 4px; margin: 0 1px; vertical-align: 1px; white-space: nowrap; }
+.pt { color: var(--accent); font-weight: 500; }
+.gloss { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.gloss table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.gloss th, .gloss td { text-align: left; padding: 7px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.gloss th { font: 600 .78rem var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.gloss td.en { white-space: nowrap; }
+.gloss td.note { color: var(--muted); font-size: .85rem; }
+.empty { color: var(--muted); padding: 24px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.list { display: none; }
+  select#pick { display: block; }
+  .row:not(.head) { grid-template-columns: minmax(0, 1fr) !important; }
+  .row.head { display: none; }
+  .cell + .cell { border-left: 0; border-top: 1px dashed var(--line); }
+  .cell[data-m]::before { content: attr(data-m); display: block; font: 600 .7rem var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DoL 시험 번역 비교</h1>
+  <p class="lede">시험 패시지 50개를 모델별로 번역한 결과예요. 원문 한 줄마다 모델별 번역이 옆에 있어요. 더 나은 번역 칸을 누르면 초록색으로 표시되고, 위 카드에 모델별로 몇 번 골랐는지 쌓여요. 회색 상자는 게임이 채우는 부분(이름, 대명사, 코드)이에요.</p>
+  <div class="summary" id="summary"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-text" aria-selected="true">번역 비교</button>
+    <button role="tab" id="tab-gloss" aria-selected="false">용어집</button>
+  </div>
+  <section id="view-text">
+    <div class="tools" id="tools"></div>
+    <select id="pick" aria-label="패시지 고르기"></select>
+    <div class="layout">
+      <nav class="list" id="list" aria-label="패시지 목록"></nav>
+      <div id="main"></div>
+    </div>
+  </section>
+  <section id="view-gloss" hidden>
+    <div class="gloss" id="gloss"></div>
+  </section>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const NAMES = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku', 'sonnet-v1': 'Sonnet (1차)' };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let picks = store.get('dolko-picks', {});
+let shown = store.get('dolko-shown', Object.fromEntries(DATA.models.map((m) => [m, true])));
+let cur = Math.min(store.get('dolko-cur', 0), DATA.passages.length - 1);
+
+// 원문 자리표시 ⟦n|hint⟧ → 회색 상자. 번역의 ⟦n⟧은 원문의 같은 번호 hint를 쓴다.
+function hints(en) { const h = {}; en.replace(/⟦(\d+)\|([^⟧]*)⟧/g, (_, n, t) => (h[n] = t)); return h; }
+function phHtml(t) { return `<span class="ph">${esc(t.length > 18 ? t.slice(0, 17) + '…' : t)}</span>`; }
+function renderEn(en) { return esc(en).replace(/⟦(\d+)\|([^⟧]*)⟧/g, (_, n, t) => phHtml(t)); }
+function renderKo(ko, h) {
+  return esc(ko)
+    .replace(/⟦(\d+)⟧/g, (_, n) => phHtml(h[n] || '#' + n))
+    .replace(/\{([^{}/]{1,4})\/([^{}/]{1,4})\}/g, (_, a, b) => `<span class="pt" title="받침에 따라 ${esc(a)} 또는 ${esc(b)}">${esc(a)}/${esc(b)}</span>`);
+}
+
+function tally() {
+  const t = Object.fromEntries(DATA.models.map((m) => [m, 0]));
+  for (const v of Object.values(picks)) if (t[v] != null) t[v]++;
+  return t;
+}
+function usd(x) { return '$' + (x < 1 ? x.toFixed(3) : x.toFixed(2)); }
+
+function renderSummary() {
+  const t = tally();
+  const ratio = DATA.totalChars / Math.max(1, DATA.pilotChars);
+  $('#summary').innerHTML = DATA.models.map((m) => {
+    const s = DATA.stats[m]; const c = DATA.cost[m] || 0;
+    const rate = (100 * s.ok / Math.max(1, s.ok + s.fail)).toFixed(1);
+    return `<div class="model"><h2>${NAMES[m] || m}<span class="picks">${t[m]}번 고름</span></h2>
+      <div class="kv">번역된 줄 <b>${s.ok} / ${s.ok + s.fail} (${rate}%)</b></div>
+      <div class="kv">시험 비용 <b>${usd(c)}</b></div>
+      <div class="kv">전체 번역 어림 <b>${c ? '약 ' + usd(c * ratio) : '-'}</b></div></div>`;
+  }).join('');
+}
+
+function renderTools() {
+  $('#tools').innerHTML = '보이는 모델: ' + DATA.models.map((m) =>
+    `<label><input type="checkbox" id="show-${m}" data-m="${m}" ${shown[m] !== false ? 'checked' : ''}> ${NAMES[m] || m}</label>`).join('');
+  $('#tools').querySelectorAll('input').forEach((i) => i.addEventListener('change', () => {
+    shown[i.dataset.m] = i.checked; store.set('dolko-shown', shown); renderMain();
+  }));
+}
+
+function renderList() {
+  $('#list').innerHTML = DATA.passages.map((p, i) =>
+    `<button data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}><span>${esc(p.name)}</span><span class="n">${p.rows.length}</span></button>`).join('');
+  $('#list').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => go(+b.dataset.i)));
+  $('#pick').innerHTML = DATA.passages.map((p, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${i + 1}. ${esc(p.name)}</option>`).join('');
+}
+$('#pick').addEventListener('change', (e) => go(+e.target.value));
+
+function go(i) {
+  cur = Math.max(0, Math.min(DATA.passages.length - 1, i)); store.set('dolko-cur', cur);
+  $('#list').querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', +b.dataset.i === cur));
+  $('#list').querySelectorAll('button[aria-current]').forEach((b) => b.setAttribute('aria-current', 'true'));
+  $('#pick').value = cur; renderMain(); window.scrollTo({ top: $('#view-text').offsetTop - 8 });
+}
+
+function renderMain() {
+  const p = DATA.passages[cur];
+  if (!p) { $('#main').innerHTML = '<div class="empty">아직 시험 번역 결과가 없어요.</div>'; return; }
+  const ms = DATA.models.filter((m) => shown[m] !== false);
+  const cols = `minmax(0, 1.1fr) ${ms.map(() => 'minmax(0, 1fr)').join(' ')}`;
+  const head = `<div class="row head" style="--cols:${cols}"><div class="cell">영어 원문</div>${ms.map((m) => `<div class="cell">${NAMES[m] || m}</div>`).join('')}</div>`;
+  const rows = p.rows.map((r, j) => {
+    const h = hints(r.en); const key = p.name + '\u0000' + j;
+    return `<div class="row" style="--cols:${cols}"><div class="cell en">${r.label ? '<span class="tag">선택지</span>' : ''}${renderEn(r.en)}</div>${ms.map((m) => {
+      const ko = r.ko[m];
+      if (ko == null) return `<div class="cell ko missing" data-m="${NAMES[m] || m}">번역이 검사에서 빠졌어요${r.why ? ' (' + esc(r.why) + ')' : ''}. 게임에서는 영어로 나와요.</div>`;
+      return `<div class="cell ko ${picks[key] === m ? 'picked' : ''}" data-m="${NAMES[m] || m}" data-key="${esc(key)}" data-model="${m}" tabindex="0">${renderKo(ko, h)}</div>`;
+    }).join('')}</div>`;
+  }).join('');
+  $('#main').innerHTML = `<div class="passage-head"><h3>${esc(p.name)}</h3><div class="nav">
+    <button class="btn" id="prev" ${cur === 0 ? 'disabled' : ''}>이전</button>
+    <span style="color:var(--muted);font-variant-numeric:tabular-nums">${cur + 1} / ${DATA.passages.length}</span>
+    <button class="btn" id="next" ${cur === DATA.passages.length - 1 ? 'disabled' : ''}>다음</button></div></div>
+    <div class="sheet">${head}${rows}</div>`;
+  $('#prev').addEventListener('click', () => go(cur - 1));
+  $('#next').addEventListener('click', () => go(cur + 1));
+  $('#main').querySelectorAll('.ko[data-key]').forEach((c) => {
+    const act = () => {
+      const k = c.dataset.key;
+      picks[k] = picks[k] === c.dataset.model ? undefined : c.dataset.model;
+      if (!picks[k]) delete picks[k];
+      store.set('dolko-picks', picks); renderMain(); renderSummary();
+    };
+    c.addEventListener('click', act);
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  });
+}
+
+function renderGloss() {
+  const g = DATA.glossary;
+  if (!g.length) { $('#gloss').innerHTML = '<div class="empty">아직 용어집이 없어요.</div>'; return; }
+  const KIND = { npc: '인물', place: '장소', stat: '수치', item: '물건', term: '용어', ui: '화면' };
+  $('#gloss').innerHTML = `<table><thead><tr><th>영어</th><th>한국어</th><th>종류</th><th>메모</th></tr></thead><tbody>${
+    g.map((t) => `<tr><td class="en">${esc(t.en)}</td><td>${esc(t.ko)}</td><td>${esc(KIND[t.kind] || t.kind || '')}</td><td class="note">${esc(t.note || '')}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+
+function tab(which) {
+  $('#tab-text').setAttribute('aria-selected', which === 'text');
+  $('#tab-gloss').setAttribute('aria-selected', which === 'gloss');
+  $('#view-text').hidden = which !== 'text';
+  $('#view-gloss').hidden = which !== 'gloss';
+}
+$('#tab-text').addEventListener('click', () => tab('text'));
+$('#tab-gloss').addEventListener('click', () => tab('gloss'));
+$('#tab-gloss').textContent = `용어집 (${DATA.glossary.length})`;
+
+renderSummary(); renderTools(); renderList(); renderMain(); renderGloss();
+</script>
+</body>
+</html>

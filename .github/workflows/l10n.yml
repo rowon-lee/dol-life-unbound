@@ -1,0 +1,59 @@
+# 한국어 번역 실행: l10n/ko/job.json 의 단계를 Claude 배치 API로 보내고 결과를 받아 커밋한다.
+# - job.json 을 바꿔서 push 하거나, Actions 탭에서 "Run workflow"를 누르면 돈다.
+# - 비용 상한: job.json 의 capUSD(이 작업) + state.json 의 maxTotalUSD(전체). 넘으면 보내지 않고 멈춘다.
+# - 게임 파일은 이 저장소의 임시 저장(draft) 릴리스 "game-0.5.12.13"에서 받는다 (저장소에는 커밋하지 않음).
+name: l10n
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - l10n/ko/job.json
+
+concurrency:
+  group: l10n-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Claude SDK 설치 (번역 스크립트 전용)
+        run: npm i --no-save --no-package-lock @anthropic-ai/sdk@1.6.0
+      - name: 게임 받기
+        id: game
+        run: echo "path=$(node l10n/tools/fetch-game.mjs)" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: git 사용자 설정
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 번역 보내기·받기
+        run: node l10n/tools/translate.mjs run --game "${{ steps.game.outputs.path }}" --max-wait 320
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          L10N_GIT_PUSH: '1'
+      - name: 번역 모드 만들기
+        if: always()
+        run: |
+          node l10n/tools/build-ko.mjs --game "${{ steps.game.outputs.path }}" || true
+          for f in l10n/ko/pilot/*.json; do
+            m=$(basename "$f" .json)
+            [ "$m" = passages ] && continue
+            node l10n/tools/build-ko.mjs --game "${{ steps.game.outputs.path }}" --pilot "$m" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DoL-KO-mod
+          path: dist/DoL-KO*.mod.zip
+          if-no-files-found: ignore

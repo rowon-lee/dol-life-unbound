@@ -1,0 +1,41 @@
+/* DoL 한국어 번역 모드: 패시지 본문 바꾸기.
+ * ModLoader가 모드들을 합치기 직전(beforePatchModToGame)에 원본 패시지 본문을 번역본으로 바꾼다.
+ * 그래서 시작 패시지의 pid 같은 속성은 그대로이고, 다른 모드의 패치는 번역본 위에 적용된다. */
+(function () {
+  'use strict';
+  var NAME = 'DoL-KO';
+  var mu = window.modUtils;
+  if (!mu || !mu.getAddonPluginManager) {
+    console.error('[DoL-KO] ModLoader를 찾지 못했어요');
+    return;
+  }
+  mu.getAddonPluginManager().registerAddonPlugin(NAME, 'DoLKoPassages', {
+    beforePatchModToGame: async function () {
+      var t0 = Date.now();
+      var mz = mu.getModZip(NAME);
+      var zip = mz && mz.zip && mz.zip.file ? mz.zip : mz;
+      var f = zip && zip.file && zip.file('ko/passages.json');
+      if (!f) {
+        console.error('[DoL-KO] ko/passages.json 이 모드 zip에 없어요');
+        return;
+      }
+      var data = JSON.parse(await f.async('string'));
+      var root = document.getElementsByTagName('tw-storydata')[0];
+      var nodes = root ? root.getElementsByTagName('tw-passagedata') : [];
+      var n = 0;
+      for (var i = 0; i < nodes.length; i++) {
+        var name = nodes[i].getAttribute('name');
+        if (Object.prototype.hasOwnProperty.call(data, name)) {
+          nodes[i].textContent = data[name];
+          n++;
+        }
+      }
+      if (window.modSC2DataManager && window.modSC2DataManager.flushAfterPatchCache) window.modSC2DataManager.flushAfterPatchCache();
+      var msg = '[DoL-KO] 번역된 패시지 ' + n + '개 적용 (' + (Date.now() - t0) + 'ms)';
+      console.log(msg);
+      try {
+        mu.getLogger().log(msg);
+      } catch (e) {}
+    },
+  });
+})();

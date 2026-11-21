@@ -1,0 +1,1276 @@
+[
+ {
+  "en": "High Elk",
+  "ko": "하이 엘크",
+  "kind": "creature",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Dark Elk",
+  "ko": "다크 엘크",
+  "kind": "group",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Accept",
+  "ko": "받아들인다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Agree",
+  "ko": "동의한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Allow",
+  "ko": "허락한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Apologise",
+  "ko": "사과한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Approach",
+  "ko": "다가간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Ask for work",
+  "ko": "일을 달라고 한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Attitudes",
+  "ko": "태도",
+  "kind": "link",
+  "note": "설정 메뉴",
+  "by": "opus"
+ },
+ {
+  "en": "Back",
+  "ko": "뒤로",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Comply",
+  "ko": "따른다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Continue",
+  "ko": "계속한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Decline",
+  "ko": "사양한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Defy",
+  "ko": "반항한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Do nothing",
+  "ko": "아무것도 하지 않는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Drink",
+  "ko": "마신다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Eat",
+  "ko": "먹는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Endure",
+  "ko": "견딘다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Enter",
+  "ko": "들어간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Escape",
+  "ko": "도망친다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Everything fades to black...",
+  "ko": "모든 것이 암흑으로 사라진다...",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Fight",
+  "ko": "싸운다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Flaunt",
+  "ko": "과시한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Flirt",
+  "ko": "추파를 던진다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Get angry",
+  "ko": "화낸다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Get up",
+  "ko": "몸을 일으킨다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Give in",
+  "ko": "굴복한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Go along with it",
+  "ko": "장단을 맞춘다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Go outside",
+  "ko": "밖으로 나간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Go quietly",
+  "ko": "순순히 따라간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Go to your history lesson (0:01)",
+  "ko": "역사 수업에 간다 (0:01)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Go with Avery",
+  "ko": "에이버리와 함께 간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Ignore",
+  "ko": "무시한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Intervene",
+  "ko": "끼어든다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Investigate",
+  "ko": "조사한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Just leave",
+  "ko": "그냥 떠난다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Kiss",
+  "ko": "키스한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Leave",
+  "ko": "떠난다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Leave (0:01)",
+  "ko": "떠난다 (0:01)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Leave it",
+  "ko": "그냥 둔다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Let it happen",
+  "ko": "내버려 둔다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Main hall (0:01)",
+  "ko": "본관 홀 (0:01)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Masturbate",
+  "ko": "자위한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Next",
+  "ko": "다음",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Next (0:10)",
+  "ko": "다음 (0:10)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Next (0:30)",
+  "ko": "다음 (0:30)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Next (1:00)",
+  "ko": "다음 (1:00)",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "No",
+  "ko": "아니",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Nod",
+  "ko": "고개를 끄덕인다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Obey",
+  "ko": "복종한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Pick it (0:10)",
+  "ko": "자물쇠를 딴다 (0:10)",
+  "kind": "link",
+  "note": "자물쇠 따기",
+  "by": "opus"
+ },
+ {
+  "en": "Pull away",
+  "ko": "몸을 뺀다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Push away",
+  "ko": "밀쳐낸다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Refuse",
+  "ko": "거절한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Remain silent",
+  "ko": "침묵한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Resist",
+  "ko": "저항한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Return",
+  "ko": "돌아간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Return to fishing",
+  "ko": "낚시로 돌아간다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Run",
+  "ko": "도망친다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Say goodbye",
+  "ko": "작별 인사를 한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Say nothing",
+  "ko": "아무 말 하지 않는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Scold",
+  "ko": "꾸짖는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Scream",
+  "ko": "비명을 지른다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Seduce",
+  "ko": "유혹한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Shove",
+  "ko": "떠민다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Sleep",
+  "ko": "잔다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stay",
+  "ko": "머문다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stay in the canteen",
+  "ko": "식당에 남는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stay silent",
+  "ko": "침묵한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stay still",
+  "ko": "가만히 있는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Step away",
+  "ko": "물러선다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stop",
+  "ko": "멈춘다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Strip",
+  "ko": "옷을 벗는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Struggle",
+  "ko": "저항한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Submit",
+  "ko": "순종한다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Take it",
+  "ko": "받는다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Tease",
+  "ko": "놀린다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Wait",
+  "ko": "기다린다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Wake up",
+  "ko": "일어난다",
+  "kind": "link",
+  "note": "잠에서 깸",
+  "by": "opus"
+ },
+ {
+  "en": "Walk away",
+  "ko": "걸어서 떠난다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Watch",
+  "ko": "지켜본다",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Yes",
+  "ko": "응",
+  "kind": "link",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stockholm Syndrome",
+  "ko": "스톡홀름 증후군",
+  "kind": "mechanic",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Alex",
+  "ko": "알렉스",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Avery",
+  "ko": "에이버리",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Bailey",
+  "ko": "베일리",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Black Wolf",
+  "ko": "검은 늑대",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Briar",
+  "ko": "브라이어",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Brutus",
+  "ko": "브루투스",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Captain Zephyr",
+  "ko": "제퍼 선장",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Cass",
+  "ko": "캐스",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Charlie",
+  "ko": "찰리",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Darryl",
+  "ko": "대릴",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Doren",
+  "ko": "도렌",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Eden",
+  "ko": "에덴",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Great Hawk",
+  "ko": "거대 매",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Gwylan",
+  "ko": "귈란",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Harper",
+  "ko": "하퍼",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Ivory Wraith",
+  "ko": "상아빛 망령",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Janet",
+  "ko": "재닛",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Jordan",
+  "ko": "조던",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Kylar",
+  "ko": "카일러",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Landry",
+  "ko": "랜드리",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Leighton",
+  "ko": "레이턴",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Macleary",
+  "ko": "맥클리어리",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Mason",
+  "ko": "메이슨",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Mickey",
+  "ko": "미키",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Morgan",
+  "ko": "모건",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Night Monster",
+  "ko": "밤의 괴물",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Niki",
+  "ko": "니키",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Quinn",
+  "ko": "퀸",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Raul",
+  "ko": "라울",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Remy",
+  "ko": "레미",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "River",
+  "ko": "리버",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Robin",
+  "ko": "로빈",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Sam",
+  "ko": "샘",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Sirris",
+  "ko": "시리스",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Syd",
+  "ko": "시드",
+  "kind": "npc",
+  "note": "시드니 애칭",
+  "by": "opus"
+ },
+ {
+  "en": "Sydney",
+  "ko": "시드니",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Taylor",
+  "ko": "테일러",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Virgo",
+  "ko": "비르고",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Vrelnir",
+  "ko": "브렐니르",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Whitney",
+  "ko": "휘트니",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Winter",
+  "ko": "윈터",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Wren",
+  "ko": "렌",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Zephyr",
+  "ko": "제퍼",
+  "kind": "npc",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Christmas",
+  "ko": "크리스마스",
+  "kind": "other",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Christmas Eve",
+  "ko": "크리스마스 이브",
+  "kind": "other",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Halloween",
+  "ko": "핼러윈",
+  "kind": "other",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Valentine",
+  "ko": "밸런타인",
+  "kind": "other",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Barb Street",
+  "ko": "바브 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Cliff Street",
+  "ko": "클리프 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Connudatus Street",
+  "ko": "코누다투스 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Danube Street",
+  "ko": "다뉴브 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Domus Street",
+  "ko": "도무스 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Elk Street",
+  "ko": "엘크 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Harvest Street",
+  "ko": "하베스트 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "High Street",
+  "ko": "하이 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Mer Street",
+  "ko": "메르 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Nightingale Street",
+  "ko": "나이팅게일 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Oxford Street",
+  "ko": "옥스퍼드 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Starfish Street",
+  "ko": "스타피시 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Wolf Street",
+  "ko": "울프 거리",
+  "kind": "place",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Acceptance",
+  "ko": "수용",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Allure",
+  "ko": "매력",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Arousal",
+  "ko": "흥분",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Athletics",
+  "ko": "운동",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Awareness",
+  "ko": "인식",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Beauty",
+  "ko": "미모",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Control",
+  "ko": "통제력",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Corruption",
+  "ko": "타락",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Crime",
+  "ko": "범죄",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Dancing",
+  "ko": "춤",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Delinquency",
+  "ko": "비행",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Dominance",
+  "ko": "지배",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "English",
+  "ko": "영어",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Fatigue",
+  "ko": "피로",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Hallucinations",
+  "ko": "환각",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "History",
+  "ko": "역사",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Housekeeping",
+  "ko": "집안일",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Insecurity",
+  "ko": "불안",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Jealousy",
+  "ko": "질투",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Love",
+  "ko": "사랑",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Lust",
+  "ko": "욕정",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Maths",
+  "ko": "수학",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Pain",
+  "ko": "고통",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Physique",
+  "ko": "체격",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Purity",
+  "ko": "순결",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Rage",
+  "ko": "분노",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Science",
+  "ko": "과학",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Seduction",
+  "ko": "유혹",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Skulduggery",
+  "ko": "잔꾀",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Status",
+  "ko": "평판",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Stress",
+  "ko": "스트레스",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Submissiveness",
+  "ko": "순종",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Suspicion",
+  "ko": "의심",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Swimming",
+  "ko": "수영",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Tending",
+  "ko": "돌보기",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Tiredness",
+  "ko": "피곤",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Trauma",
+  "ko": "트라우마",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Trust",
+  "ko": "신뢰",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ },
+ {
+  "en": "Willpower",
+  "ko": "의지력",
+  "kind": "stat",
+  "note": "",
+  "by": "opus"
+ }
+]

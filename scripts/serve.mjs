@@ -38,9 +38,13 @@ async function resolve(urlPath) {
 
 createServer(async (req, res) => {
   if ((req.url || '').split('?')[0] === '/modList.json') {
+    // MODS="dist/a.mod.zip,dist/b.mod.zip" 로 바꿀 수 있다. 기본: 한국어 번역 모드(있으면) + LifeUnbound
     const boot = JSON.parse(await readFile(join(ROOT, 'src', 'boot.json'), 'utf8'));
+    let list = [`dist/${boot.name}.mod.zip`];
+    if (await stat(join(ROOT, 'dist', 'DoL-KO.mod.zip')).catch(() => null)) list = ['dist/DoL-KO.mod.zip', ...list];
+    if (process.env.MODS) list = process.env.MODS.split(',').filter(Boolean);
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    return res.end(JSON.stringify([`dist/${boot.name}.mod.zip`]));
+    return res.end(JSON.stringify(list));
   }
   const file = await resolve(req.url || '/');
   if (!file) {

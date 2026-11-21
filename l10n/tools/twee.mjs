@@ -1,0 +1,417 @@
+// SugarCube 패시지 본문을 "코드 조각"과 "문장 조각"으로 나누고,
+// 번역기에 보낼 단위(unit)를 만들고, 번역을 다시 끼워 넣는다.
+//
+// 원칙: 번역기는 코드를 절대 보지 않는다.
+//  - 구조 코드(<<if>>, <<link>>, 줄바꿈, 블록 HTML …)는 단위를 끊는 경계가 된다. 순서가 그대로 남는다.
+//  - 문장 안 코드(<<He>>, $var, <span> …)는 ⟦n|힌트⟧ 자리표시로 바뀐다. 어순에 맞게 옮길 수 있다.
+//  - 모든 조각의 s를 이어 붙이면 원문과 똑같다(tokenize 불변식).
+
+/** 항상 구조(경계)로 보는 매크로 */
+const STRUCT_MACROS = new Set(
+  (
+    'if elseif else for break continue switch case default set unset run script widget silently nobr ' +
+    'capture link button linkreplace linkappend linkprepend replace append prepend remove addclass removeclass ' +
+    'toggleclass copy timed next repeat stop done goto include back return textbox textarea checkbox ' +
+    'radiobutton listbox cycle option optionsfrom numberfield type do redo audio cacheaudio createaudiogroup ' +
+    'createplaylist masteraudio playlist waitforaudio actions choice'
+  ).split(' '),
+);
+
+/** 라벨(첫 인자)을 번역하는 링크류 매크로 */
+const LINK_MACROS = new Set(['link', 'button', 'linkreplace', 'linkappend', 'linkprepend']);
+
+/** 문장 안에서 쓰여도 한국어에서 빼도 되는 대명사 위젯 */
+// 한국어에서 빼도 되는 대명사 위젯. <<He>>(대문자)는 대명사가 아니라 이름·묘사("로빈", "the doctor")를 출력하므로 뺄 수 없다.
+const DROPPABLE = /^(?:(?:nnpc_|b)(?:he|He)|(?:nnpc_|b)?(?:he|his|His|him|Him|himself|Himself|hers|Hers|hes|Hes|she|She|her|Her|pher|pHer|phim|pHim))$/;
+
+/** 문장 안 HTML로 보는 태그 (나머지는 구조) */
+const INLINE_TAGS = new Set('span b i em strong u s small big a sup sub mark font abbr'.split(' '));
+
+/** pos에서 시작하는 따옴표 문자열의 끝(닫는 따옴표 다음 위치). 못 찾으면 -1 */
+function skipQuoted(s, pos) {
+  const q = s[pos];
+  for (let j = pos + 1; j < s.length; j++) {
+    if (s[j] === '\\') {
+      j++;
+      continue;
+    }
+    if (s[j] === q) return j + 1;
+    if (q !== '`' && s[j] === '\n') return -1;
+  }
+  return -1;
+}
+
+/** pos의 '<<'에서 시작하는 매크로의 끝 위치('>>' 다음). 못 찾으면 -1 */
+function macroEnd(s, pos) {
+  for (let j = pos + 2; j < s.length; j++) {
+    const c = s[j];
+    if (c === '"' || c === "'" || c === '`') {
+      const e = skipQuoted(s, j);
+      if (e < 0) return -1;
+      j = e - 1;
+    } else if (c === '>' && s[j + 1] === '>') {
+      return j + 2;
+    } else if (c === '<' && s[j + 1] === '<') {
+      return -1; // 닫히지 않은 매크로
+    }
+  }
+  return -1;
+}
+
+/** '[[' 링크의 끝(']]' 다음). 세터 [[a|b][$x to 1]] 도 포함 */
+function linkEnd(s, pos) {
+  let depth = 0;
+  for (let j = pos; j < s.length; j++) {
+    if (s[j] === '[') depth++;
+    else if (s[j] === ']') {
+      depth--;
+      if (depth === 0) return j + 1;
+    } else if (s[j] === '\n') return -1;
+  }
+  return -1;
+}
+
+function hintOf(code) {
+  let h = code
+    .replace(/^<<\/?|>>$/g, '')
+    .replace(/^<\/?|\/?>$/g, '')
+    .replace(/["'`]/g, '')
+    .replace(/[⟦⟧|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (code.startsWith('</')) h = '/' + h.split(' ')[0];
+  else if (code.startsWith('<') && !code.startsWith('<<')) h = h.split(' ')[0];
+  return h.length > 24 ? h.slice(0, 24) : h;
+}
+
+const LETTERS = /[A-Za-z]{2,}/;
+
+/**
+ * 링크 안쪽 문자열 inner(= '[[' 와 ']]' 사이)를 라벨과 나머지로 가른다.
+ * 반환: { pre, label, post, bare } — '[[' + pre + label + post + ']]' 가 원문.
+ */
+function splitLinkInner(inner) {
+  const setter = inner.indexOf('][');
+  const main = setter >= 0 ? inner.slice(0, setter) : inner;
+  const tail = setter >= 0 ? inner.slice(setter) : '';
+  let i = main.indexOf('|');
+  if (i >= 0) return { pre: '', label: main.slice(0, i), post: main.slice(i) + tail, bare: false };
+  i = main.indexOf('->');
+  if (i >= 0) return { pre: '', label: main.slice(0, i), post: main.slice(i) + tail, bare: false };
+  i = main.lastIndexOf('<-');
+  if (i >= 0) return { pre: main.slice(0, i + 2), label: main.slice(i + 2), post: tail, bare: false };
+  return { pre: '', label: main, post: tail, bare: true };
+}
+
+function labelTranslatable(label) {
+  return LETTERS.test(label) && !/[$<>[\]]|\b_[A-Za-z]/.test(label);
+}
+
+/**
+ * 본문 → 조각 배열.
+ * 조각: { t: 'text' } | { t: 'code', k: 'struct'|'inline', hint?, drop?, html? } | { t: 'label', bare?, target? }
+ */
+export function tokenize(src, widgets = new Set()) {
+  const out = [];
+  let text = '';
+  const flush = () => {
+    if (text) out.push({ t: 'text', s: text });
+    text = '';
+  };
+  const code = (s, k, extra = {}) => {
+    flush();
+    out.push({ t: 'code', s, k, ...extra });
+  };
+  let i = 0;
+  while (i < src.length) {
+    const rest2 = src.slice(i, i + 2);
+    // 주석
+    if (rest2 === '/*' || rest2 === '/%' || src.startsWith('<!--', i)) {
+      const close = rest2 === '/*' ? '*/' : rest2 === '/%' ? '%/' : '-->';
+      const e = src.indexOf(close, i + 2);
+      const end = e < 0 ? src.length : e + close.length;
+      code(src.slice(i, end), 'struct');
+      i = end;
+      continue;
+    }
+    if (rest2 === '<<') {
+      const end = macroEnd(src, i);
+      if (end < 0) {
+        text += '<<';
+        i += 2;
+        continue;
+      }
+      const m = src.slice(i, end);
+      const name = (m.match(/^<<\s*(\/?[\w-]+|=|-)/) || [])[1] || '';
+      if (name === 'script') {
+        const e = src.indexOf('<</script>>', end);
+        const stop = e < 0 ? end : e + '<</script>>'.length;
+        code(src.slice(i, stop), 'struct');
+        i = stop;
+        continue;
+      }
+      if (LINK_MACROS.has(name)) {
+        // <<link "라벨" ...>> / <<link [[라벨|대상]]>>
+        const head = m.match(/^<<\s*[\w-]+\s+/);
+        if (head) {
+          const a = head[0].length;
+          const q = m[a];
+          if (q === '"' || q === "'") {
+            const e = skipQuoted(m, a);
+            const label = e > 0 ? m.slice(a + 1, e - 1) : '';
+            if (e > 0 && labelTranslatable(label) && !label.includes('\\')) {
+              code(m.slice(0, a + 1), 'struct');
+              out.push({ t: 'label', s: label, quote: q });
+              code(m.slice(e - 1), 'struct');
+              i = end;
+              continue;
+            }
+          } else if (m.startsWith('[[', a)) {
+            const le = linkEnd(m, a);
+            if (le > 0) {
+              const parts = splitLinkInner(m.slice(a + 2, le - 2));
+              if (labelTranslatable(parts.label)) {
+                code(m.slice(0, a + 2) + parts.pre, 'struct');
+                out.push({ t: 'label', s: parts.label, bare: parts.bare });
+                code(parts.post + m.slice(le - 2), 'struct');
+                i = end;
+                continue;
+              }
+            }
+          }
+        }
+        code(m, 'struct');
+        i = end;
+        continue;
+      }
+      const bare = name.replace(/^\//, '');
+      if (name.startsWith('/') || STRUCT_MACROS.has(bare)) {
+        code(m, 'struct');
+      } else {
+        const known = widgets.has(bare) || name === '=' || name === '-' || name === 'print';
+        code(m, 'maybe', { hint: hintOf(m), drop: DROPPABLE.test(bare), known });
+      }
+      i = end;
+      continue;
+    }
+    if (rest2 === '[[') {
+      const end = linkEnd(src, i);
+      if (end > 0) {
+        const parts = splitLinkInner(src.slice(i + 2, end - 2));
+        if (labelTranslatable(parts.label)) {
+          code('[[' + parts.pre, 'struct');
+          out.push({ t: 'label', s: parts.label, bare: parts.bare });
+          code(parts.post + ']]', 'struct');
+        } else {
+          code(src.slice(i, end), 'struct');
+        }
+        i = end;
+        continue;
+      }
+    }
+    if (src[i] === '<' && /[A-Za-z/]/.test(src[i + 1] || '')) {
+      const m = src.slice(i).match(/^<\/?([A-Za-z][\w-]*)(?:[^>"']|"[^"]*"|'[^']*')*>/);
+      if (m) {
+        const tag = m[1].toLowerCase();
+        if (INLINE_TAGS.has(tag)) code(m[0], 'inline', { hint: hintOf(m[0]), html: true });
+        else code(m[0], 'struct');
+        i += m[0].length;
+        continue;
+      }
+    }
+    if ((src[i] === '$' || src[i] === '_') && /[A-Za-z]/.test(src[i + 1] || '')) {
+      const prev = i > 0 ? src[i - 1] : ' ';
+      if (src[i] === '$' || !/\w/.test(prev)) {
+        const m = src.slice(i).match(/^[$_][A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[(?:[^\]"'\n]|"[^"\n]*"|'[^'\n]*')*\])*/);
+        code(m[0], 'inline', { hint: m[0].slice(0, 24) });
+        i += m[0].length;
+        continue;
+      }
+    }
+    if (src[i] === '\n') {
+      const m = src.slice(i).match(/^\n[\t \n]*/);
+      code(m[0], 'struct');
+      i += m[0].length;
+      continue;
+    }
+    text += src[i];
+    i++;
+  }
+  flush();
+  resolveMaybe(out);
+  return out;
+}
+
+/** 'maybe' 매크로: 같은 줄에서 문장과 붙어 있으면 문장 안(inline), 아니면 구조 */
+function resolveMaybe(pieces) {
+  const hasWords = (p) => (p.t === 'text' && /\S/.test(p.s) && LETTERS.test(p.s)) || p.t === 'label';
+  for (let i = 0; i < pieces.length; i++) {
+    const p = pieces[i];
+    if (p.t !== 'code' || p.k !== 'maybe') continue;
+    if (p.drop) {
+      p.k = 'inline';
+      continue;
+    }
+    let near = false;
+    for (const dir of [-1, 1]) {
+      for (let j = i + dir; j >= 0 && j < pieces.length; j += dir) {
+        const q = pieces[j];
+        if (q.t === 'code' && q.k === 'struct') break;
+        if (q.t === 'label') break;
+        if (hasWords(q)) {
+          near = true;
+          break;
+        }
+      }
+      if (near) break;
+    }
+    p.k = near ? 'inline' : 'struct';
+  }
+}
+
+/**
+ * 조각 → 번역 단위.
+ * 단위: { idx: [조각 번호], lead, trail, src(자리표시 문장), ph: [{code, drop, html}], label?, quote?, bare? }
+ * 문장 단위는 구조 코드 사이의 (문장 + 문장 안 코드) 묶음. 링크 라벨은 따로 한 단위.
+ */
+export function makeUnits(pieces) {
+  const units = [];
+  let cur = [];
+  const close = () => {
+    if (cur.length) units.push(buildUnit(pieces, cur));
+    cur = [];
+  };
+  pieces.forEach((p, i) => {
+    if (p.t === 'label') {
+      close();
+      units.push(buildLabelUnit(p, i));
+    } else if (p.t === 'code' && p.k === 'struct') {
+      close();
+    } else {
+      cur.push(i);
+    }
+  });
+  close();
+  return units.filter(Boolean);
+}
+
+function buildLabelUnit(p, i) {
+  const m = p.s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return { idx: [i], lead: m[1], trail: m[3], src: m[2], ph: [], label: true, quote: p.quote, bare: p.bare };
+}
+
+function buildUnit(pieces, idx) {
+  let src = '';
+  const ph = [];
+  for (const i of idx) {
+    const p = pieces[i];
+    if (p.t === 'text') src += p.s;
+    else {
+      ph.push({ code: p.s, drop: !!p.drop, html: !!p.html });
+      src += `⟦${ph.length}|${p.hint}⟧`;
+    }
+  }
+  // 문장 글자가 없으면 번역하지 않는다
+  const words = src.replace(/⟦[^⟧]*⟧/g, '');
+  if (!LETTERS.test(words)) return null;
+  // 제대로 못 읽은 코드 조각이 문장처럼 보이는 경우: 건드리지 않는다
+  if (/<<|>>|\[\[|\]\]/.test(words)) return null;
+  const m = src.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return { idx, lead: m[1], trail: m[3], src: m[2], ph };
+}
+
+const PH_RE = /⟦(\d+)(?:\|[^⟧]*)?⟧/g;
+
+/**
+ * 번역문 검사. 문제가 있으면 이유 문자열, 없으면 null.
+ */
+export function checkTranslation(unit, ko) {
+  if (typeof ko !== 'string' || !ko.trim()) return 'empty';
+  if (/<<|>>|\[\[|\]\]|(^|[^\w])\$[A-Za-z]|<\/?[A-Za-z][^>]*>/.test(ko.replace(PH_RE, ''))) return 'code-in-text';
+  if (unit.label) {
+    if (PH_RE.test(ko)) return 'placeholder-in-label';
+    PH_RE.lastIndex = 0;
+    if (/[|\]\[]|->|<-/.test(ko)) return 'link-syntax-in-label';
+    if (unit.quote && ko.includes(unit.quote)) return 'quote-in-label';
+    if (ko.includes('\\')) return 'backslash-in-label';
+    return null;
+  }
+  const seen = new Map();
+  const order = [];
+  for (const m of ko.matchAll(PH_RE)) {
+    const n = Number(m[1]);
+    if (n < 1 || n > unit.ph.length) return `unknown-placeholder-${n}`;
+    seen.set(n, (seen.get(n) || 0) + 1);
+    order.push(n);
+  }
+  for (let n = 1; n <= unit.ph.length; n++) {
+    const c = seen.get(n) || 0;
+    if (c > 1) return `duplicate-placeholder-${n}`;
+    if (c === 0 && !unit.ph[n - 1].drop) return `missing-placeholder-${n}`;
+  }
+  // 문장 안 HTML 태그는 원래 순서를 지켜야 한다 (<span>…</span> 짝)
+  const html = order.filter((n) => unit.ph[n - 1].html);
+  for (let k = 1; k < html.length; k++) if (html[k] < html[k - 1]) return 'html-order';
+  return null;
+}
+
+/** 번역문의 자리표시를 원래 코드로 되돌린다 (검사를 통과한 번역만) */
+export function restore(unit, ko) {
+  const body = unit.label ? ko : ko.replace(PH_RE, (_, n) => unit.ph[Number(n) - 1].code);
+  return unit.lead + body + unit.trail;
+}
+
+/**
+ * 번역을 끼워 넣은 새 본문. translations: Map(unit 번호 → 한국어), 없거나 검사 실패면 원문 유지.
+ * 반환: { text, applied, skipped: [{unit, reason}] }
+ */
+// 자리표시 바로 뒤에 조사를 한쪽만 쓴 경우(⟦1⟧가) 받침에 맞게 고를 수 있도록 {이/가} 형태로 바꾼다.
+const PARTICLE_PAIRS = [
+  ['이에요', '예요'], ['이었', '였'], ['이랑', '랑'], ['이나', '나'], ['이라', '라'], ['으로', '로'],
+  ['이', '가'], ['을', '를'], ['은', '는'], ['과', '와'], ['아', '야'],
+];
+const PARTICLE_FORMS = new Map();
+for (const [a, b] of PARTICLE_PAIRS) {
+  PARTICLE_FORMS.set(a, `{${a}/${b}}`);
+  PARTICLE_FORMS.set(b, `{${a}/${b}}`);
+}
+const PARTICLE_RE = new RegExp(
+  `(⟦\\d+(?:\\|[^⟧]*)?⟧)(${[...PARTICLE_FORMS.keys()].sort((x, y) => y.length - x.length).join('|')})(?=[\\s.,!?…"'”’)\\]~-]|$)`,
+  'g',
+);
+export function normalizeParticles(ko) {
+  return ko
+    .replace(/^\s*\(link\)\s*/, '') // 입력의 (link) 표시를 그대로 따라 쓴 경우
+    .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(이|을|은|과|으로|아)\((가|를|는|와|로|야)\)/g, (m, ph, a, b) => `${ph}{${a}/${b}}`) // 을(를) 형태
+    .replace(PARTICLE_RE, (m, ph, p) => ph + PARTICLE_FORMS.get(p));
+}
+
+export function applyTranslations(pieces, units, translations) {
+  const repl = new Map(); // 조각 번호 → 대체 문자열 ('' = 지움)
+  const skipped = [];
+  let applied = 0;
+  units.forEach((u, n) => {
+    let ko = translations.get(n);
+    if (ko === undefined) return;
+    ko = normalizeParticles(ko);
+    const why = checkTranslation(u, ko);
+    if (why) {
+      skipped.push({ unit: n, reason: why });
+      return;
+    }
+    applied++;
+    let out = restore(u, ko);
+    if (u.label && u.bare) out = out + '|' + pieces[u.idx[0]].s; // [[Target]] → [[번역|Target]]
+    repl.set(u.idx[0], out);
+    for (const i of u.idx.slice(1)) repl.set(i, '');
+  });
+  const text = pieces.map((p, i) => (repl.has(i) ? repl.get(i) : p.s)).join('');
+  return { text, applied, skipped };
+}
+
+/** 위젯 이름 모음 (<<widget "이름">>) */
+export function collectWidgets(passages) {
+  const set = new Set();
+  for (const p of passages) for (const m of p.text.matchAll(/<<widget\s+["']([^"']+)["']/g)) set.add(m[1]);
+  return set;
+}
