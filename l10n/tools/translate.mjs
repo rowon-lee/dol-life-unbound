@@ -10,9 +10,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { loadGame } from './game.mjs';
-import { checkTranslation } from './twee.mjs';
+import { checkTranslation, literalSafe } from './twee.mjs';
 import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
 import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
+import { collectStrings, stringsRequests, stringKey, checkString, retrySkipList, RETRY_NOTE, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KO = join(ROOT, 'l10n', 'ko');
@@ -20,6 +21,7 @@ const P = {
   job: join(KO, 'job.json'),
   state: join(KO, 'state.json'),
   glossary: join(KO, 'glossary.json'),
+  strings: join(KO, 'strings.json'),
   failures: join(KO, 'failures.json'),
   tm: join(KO, 'tm'),
   pilot: join(KO, 'pilot'),
@@ -123,6 +125,42 @@ export function planStep(step, game, index) {
     const usd = usageCost(model, { input_tokens: inTok, output_tokens: outTok });
     return [{ model, kind: 'glossary', reqs, estimate: { requests: reqs.length, inTok, outTok, usd } }];
   }
+  if (step.set === 'strings') {
+    const model = step.model || 'sonnet';
+    const have = readJson(P.strings, {});
+    const done = new Set();
+    for (const [h, f] of Object.entries(readJson(P.failures, {}))) if ((f.strings || 0) >= MAX_ATTEMPTS) done.add(h);
+    let plan;
+    if (step.retrySkip) {
+      // skip으로 표시된 것을 한 번 더 본다. 이미 다시 본 것은 retried 표시로 거른다.
+      const list = retrySkipList(have, new Set(game.passages.map((p) => p.name))).filter((x) => !have[x.s][2]);
+      plan = stringsRequests(list, { done, glossary, note: RETRY_NOTE });
+    } else {
+      for (const k of Object.keys(have)) done.add(stringKey(k));
+      plan = stringsRequests(collectStrings(game, index), { done, glossary });
+    }
+    if (step.limit != null) plan = plan.slice(0, step.limit);
+    const reqs = plan.map((r) => ({
+      cid: r.cid,
+      items: r.items,
+      retry: !!step.retrySkip,
+      params: {
+        model: MODELS[model].id,
+        max_tokens: 16000,
+        system: [{ type: 'text', text: STRINGS_SYSTEM, cache_control: { type: 'ephemeral' } }],
+        messages: [{ role: 'user', content: r.body }],
+        ...MODELS[model].params,
+        output_config: {
+          ...(MODELS[model].params.output_config || {}),
+          format: { type: 'json_schema', schema: STRINGS_SCHEMA },
+        },
+      },
+    }));
+    const inTok = plan.reduce((a, r) => a + r.body.length / 3.2, 0);
+    const outTok = plan.reduce((a, r) => a + r.items.length * 12 + r.chars / 2.5, 0) * (1 + MODELS[model].thinkingOverhead);
+    const usd = usageCost(model, { input_tokens: inTok, output_tokens: outTok, cache_read_input_tokens: (plan.length * STRINGS_SYSTEM.length) / 3.2 });
+    return [{ model, kind: 'strings', reqs, estimate: { requests: reqs.length, inTok, outTok, usd } }];
+  }
   const models = step.models || [step.model || 'sonnet'];
   let names;
   if (step.set === 'pilot') {
@@ -179,6 +217,21 @@ export function handleResult(kind, req, result, byHash) {
     out.terms = (data.terms || []).filter((t) => t.en && t.ko);
     return out;
   }
+  if (kind === 'strings') {
+    // items: [[번호, 원문 문자열]], ok: [[원문, [ko, kind]]], fail: [[키, 이유]]
+    const got = new Map((data.t || []).map((x) => [x.i, x]));
+    for (const [i, en] of req.items) {
+      const x = got.get(i);
+      if (!x) {
+        out.fail.push([stringKey(en), 'missing']);
+        continue;
+      }
+      const why = checkString(en, x.ko, x.kind);
+      if (why) out.fail.push([stringKey(en), why]);
+      else out.ok.push([en, [x.kind === 'skip' ? '' : x.ko, x.kind, ...(req.retry ? [1] : [])]]);
+    }
+    return out;
+  }
   const got = new Map((data.t || []).map((x) => [x.i, x.ko]));
   for (const [i, h] of req.items) {
     const ko = got.get(i);
@@ -187,7 +240,8 @@ export function handleResult(kind, req, result, byHash) {
       continue;
     }
     const unit = byHash.get(h);
-    const why = unit ? checkTranslation(unit, ko) : 'unknown-unit';
+    // 코드 문자열 안 문장은 넣을 때 따옴표를 바꾸므로 검사도 바꾼 글로 한다
+    const why = unit ? checkTranslation(unit, unit.lit || unit.concat ? literalSafe(ko) : ko) : 'unknown-unit';
     if (why) out.fail.push([h, why]);
     else out.ok.push([h, ko]);
   }
@@ -212,6 +266,7 @@ async function collect(api, state, index) {
     const failures = readJson(P.failures, {});
     const tmNew = [];
     const pilot = b.kind === 'pilot' ? readJson(pilotPath(b.model), {}) : null;
+    const strings = b.kind === 'strings' ? readJson(P.strings, {}) : null;
     let glossary = b.kind === 'glossary' ? readJson(P.glossary, []) : null;
     let cost = 0;
     const reasons = {};
@@ -220,11 +275,12 @@ async function collect(api, state, index) {
       if (r.result.type === 'succeeded') cost += usageCost(b.model, r.result.message.usage);
       const res = handleResult(b.kind, req, r.result, index.byHash);
       for (const [h, ko] of res.ok) {
-        if (pilot) pilot[h] = ko;
+        if (strings) strings[h] = ko;
+        else if (pilot) pilot[h] = ko;
         else tmNew.push([h, ko]);
       }
       for (const [h, why] of res.fail) {
-        const key = b.kind === 'pilot' ? b.model : 'all';
+        const key = b.kind === 'pilot' ? b.model : b.kind === 'strings' ? 'strings' : 'all';
         failures[h] = failures[h] || {};
         failures[h][key] = (failures[h][key] || 0) + 1;
         failures[h].last = why;
@@ -238,6 +294,7 @@ async function collect(api, state, index) {
       b.failed = (b.failed || 0) + res.fail.length;
     }
     if (pilot) writeJson(pilotPath(b.model), sortObj(pilot));
+    if (strings) writeJson(P.strings, sortObj(strings));
     if (tmNew.length) saveTmEntries(tmNew);
     if (glossary) writeJson(P.glossary, glossary.sort((a, c) => a.kind.localeCompare(c.kind) || a.en.localeCompare(c.en)));
     writeJson(P.failures, sortObj(failures));
@@ -261,7 +318,7 @@ async function submit(api, state, job, stepNo, parts) {
       const batch = await api.messages.batches.create({
         requests: chunk.map((r) => ({ custom_id: r.cid, params: r.params })),
       });
-      const map = Object.fromEntries(chunk.map((r) => [r.cid, { items: r.items, size: r.size }]));
+      const map = Object.fromEntries(chunk.map((r) => [r.cid, { items: r.items, size: r.size, retry: r.retry }]));
       writeJson(join(P.batches, `${batch.id}.json`), map);
       state.batches.push({
         id: batch.id,

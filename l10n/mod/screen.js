@@ -1,6 +1,10 @@
-/* DoL 한국어 번역 모드: 조사 고르기.
- * 번역문에는 이름처럼 게임 중에 정해지는 말 뒤에 {이/가}, {을/를} 같은 표시가 있다.
- * 화면에 나온 글자를 보고 앞 글자의 받침에 맞는 쪽으로 바꾼다. */
+/* DoL 한국어 번역 모드: 화면 글자 고치기.
+ * 1) 게임 코드(JS, 매크로 인자)가 만드는 영어 글자를 사전(ko/strings.json)으로 바꾼다.
+ *    게임 변수는 건드리지 않고 화면에 나온 글자만 바꾸므로 게임 동작은 그대로다.
+ *    - 글자 덩어리 전체가 사전에 있으면 통째로 (메뉴 버튼, 팁, 옷 이름)
+ *    - 한국어 문장 속에 남은 영어 이름(옷, 가구 등)은 낱말 단위로
+ * 2) 번역문에는 이름처럼 게임 중에 정해지는 말 뒤에 {이/가}, {을/를} 같은 표시가 있다.
+ *    앞 글자의 받침에 맞는 쪽으로 고른다. 그래서 1)을 먼저 한다. */
 (function () {
   'use strict';
   // {이/가} 같은 표시. 번역이 순서를 바꾸거나({와/과}) 다른 어미를 쓴 경우({이다/다})도 받는다.
@@ -54,6 +58,62 @@
     return m ? m[1] : '';
   }
 
+  // ---------- 1) 사전 ----------
+  var dict = null; // { exact: {en: ko}, lower: {en소문자: ko}, termRe: RegExp, termMap: {en소문자: ko} }
+  function loadDict() {
+    if (dict) return dict;
+    var d = window.DolKo && window.DolKo.strings;
+    if (!d) return null;
+    var lower = {};
+    for (var k in d.exact) {
+      if (!Object.prototype.hasOwnProperty.call(d.exact, k)) continue;
+      var lk = k.toLowerCase();
+      // 대소문자만 다른 것이 여럿이면 null(바꾸지 않음) 우선
+      if (!(lk in lower) || d.exact[k] === null) lower[lk] = d.exact[k];
+    }
+    var termMap = {};
+    var parts = [];
+    for (var i = 0; i < d.terms.length; i++) {
+      termMap[d.terms[i][0].toLowerCase()] = d.terms[i][1];
+      parts.push(d.terms[i][0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    }
+    dict = {
+      exact: d.exact,
+      lower: lower,
+      termMap: termMap,
+      termRe: parts.length ? new RegExp('(^|[^A-Za-z])(' + parts.join('|') + ')(?![A-Za-z])', 'gi') : null,
+    };
+    return dict;
+  }
+  var LATIN = /[A-Za-z]{2}/;
+  var HANGUL = /[\uac00-\ud7a3]/;
+  function translateText(t) {
+    if (!LATIN.test(t)) return t;
+    var d = loadDict();
+    if (!d) return t;
+    var key = t.trim();
+    var ko = d.exact[key];
+    if (ko === undefined) ko = d.lower[key.toLowerCase()];
+    if (ko === null) return t; // 사람이 '바꾸지 않음'으로 고친 글자
+    if (ko !== undefined) {
+      var lead = t.match(/^\s*/)[0];
+      var trail = t.match(/\s*$/)[0];
+      return lead + ko + trail;
+    }
+    // 한국어 문장 속에 남은 영어 이름만 바꾼다. 영어만 있는 글자는 낱말이 모두 사전에 있을 때만
+    // ("lissome girl" → "나긋나긋한 소녀"). 영어 문장은 어순이 깨지므로 그대로 둔다.
+    if (d.termRe) {
+      d.termRe.lastIndex = 0;
+      var r = t.replace(d.termRe, function (m, pre, w) {
+        var v = d.termMap[w.toLowerCase()];
+        return v === undefined ? m : pre + v;
+      });
+      if (HANGUL.test(t) || !LATIN.test(r)) return r;
+    }
+    return t;
+  }
+
+  // ---------- 2) 조사 ----------
   function fix(root) {
     if (!root || !document.createTreeWalker) return;
     // 패시지 원본(tw-storydata)과 스크립트는 건너뛴다
@@ -61,7 +121,7 @@
       acceptNode: function (node) {
         if (node.nodeType === 3) return NodeFilter.FILTER_ACCEPT;
         var t = node.tagName;
-        if (t === 'TW-STORYDATA' || t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+        if (t === 'TW-STORYDATA' || t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'INPUT') return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_SKIP;
       },
     });
@@ -69,6 +129,11 @@
     var n;
     while ((n = w.nextNode())) {
       var t = n.nodeValue;
+      var tt = translateText(t);
+      if (tt !== t) {
+        n.nodeValue = tt;
+        t = tt;
+      }
       if (t.indexOf('{') >= 0 && RE.test(t)) {
         RE.lastIndex = 0;
         var out = '';
@@ -92,6 +157,7 @@
   window.DolKo = window.DolKo || {};
   window.DolKo.fixParticles = fix;
   window.DolKo.pickParticle = pick;
+  window.DolKo.translateText = translateText;
 
   // 게임이 시작된 뒤 화면(body)의 변화를 모아서 고친다. 패시지 원본(tw-storydata)은 건너뛴다.
   var observing = false;

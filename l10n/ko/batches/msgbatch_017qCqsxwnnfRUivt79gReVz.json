@@ -1,0 +1,55 @@
+{
+ "se5e8268e73f1d47da69d": {
+  "items": [
+   [
+    1,
+    "DEBUG"
+   ],
+   [
+    2,
+    "CHARACTERISTICS"
+   ],
+   [
+    3,
+    "SOCIAL"
+   ],
+   [
+    4,
+    "TRAITS"
+   ],
+   [
+    5,
+    "JOURNAL"
+   ],
+   [
+    6,
+    "STATS"
+   ],
+   [
+    7,
+    "FEATS"
+   ],
+   [
+    8,
+    "CHEATS"
+   ],
+   [
+    9,
+    "OPTIONS"
+   ],
+   [
+    10,
+    "SAVES"
+   ],
+   [
+    11,
+    "Update"
+   ],
+   [
+    12,
+    " wants"
+   ]
+  ],
+  "retry": false
+ }
+}

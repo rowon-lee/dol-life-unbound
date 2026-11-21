@@ -50,3 +50,18 @@ export function patchPronouns(text) {
   });
   return { text: out, changed };
 }
+
+// <<possessedWord 'You'>>는 인자 글자를 그대로 출력한다(빙의 상태면 색만 바뀜). 번역문에 남은 이 위젯의 영어 인자를 바꾼다.
+const POSSESSED = { you: '당신', your: '당신의', "you're": '당신', "you've": '당신', yourself: '자신' };
+
+/** 본문의 <<possessedWord 'You' …>> 인자를 한국어로. 반환: { text, changed } */
+export function patchPossessed(text) {
+  let changed = 0;
+  const out = text.replace(/(<<possessedWord\s+)(?:"([^"\n]+)"|'([^'\n]+)')/g, (all, head, a, b) => {
+    const ko = POSSESSED[(a ?? b).toLowerCase()];
+    if (!ko) return all;
+    changed++;
+    return `${head}'${ko}'`;
+  });
+  return { text: out, changed };
+}

@@ -1,9 +1,10 @@
 {
-  "id": "full-2026-11-21",
-  "note": "본 번역: Sonnet으로 전체, 실패한 줄만 Opus로 다시. 이 작업 상한 70달러 (사용자 승인 2026-11-21).",
-  "capUSD": 70,
+  "id": "remainder2-2026-11-21",
+  "note": "남은 영어 마무리 2: HTML이 든 JS 문자열의 글자 조각(날씨 문구 등 437개), 패시지 이름 검사가 막던 전투 행동 몇 개. 상한 2달러.",
+  "capUSD": 2,
   "steps": [
     { "set": "all", "model": "sonnet" },
+    { "set": "strings", "model": "sonnet" },
     { "set": "all", "model": "opus" }
   ]
 }

@@ -1,0 +1,206 @@
+# 옷차림 설명(사이드바 "You are wearing …")을 한국어 어순으로 바꾸는 코드 패치.
+# 영어 조각을 이어 붙이는 위젯이라 문장 번역으로는 어순을 바꿀 수 없어서, 위젯 코드의 문자열만 고친다.
+# 형식: "=== passage: 이름", "=== find"(정확히 한 번 나와야 함) 또는 "=== find all"(한 번 이상),
+#        "=== replace". 찾는 글은 공백·줄바꿈 차이를 무시한다. 원본 버전이 달라 못 찾으면 그 패시지는 통째로 건너뛴다.
+# {을/를} 같은 표시는 화면에서 앞 글자 받침에 맞게 고른다(mod/screen.js).
+=== passage: Widgets Clothing caption text
+=== find
+<<set _wearing to "<<possessedWord 'You'>> are " + (_topless ? "<span class='pink'>topless</span>, " : "") + "wearing ">>
+=== replace
+<<set _wearing to "<<possessedWord '당신'>>{은/는} " + (_topless ? "<span class='pink'>상의를 벗은 채</span> " : "")>>
+=== find
+<<set _text_output += (_nothingBut ? "nothing but" : "only")>>
+=== replace
+<<set _text_output += "">>
+=== find
+<<set _text_output += formatList(_clothingCaptionItems) + _finally>>
+=== replace
+<<set _text_output += (_clothingCaptionItems.length is 0 ? "" : (_clothingCaptionItems.length gt 1 ? _clothingCaptionItems.slice(0, -1).join(", ") + "{와/과} " + _clothingCaptionItems.last() : _clothingCaptionItems[0]) + (_clothingCaptionItems.length is 1 ? "만" : "{을/를}") + " 입고 있다") + _finally>>
+=== find all
+<<print `<<possessedWord 'You'>> wear ${$_a}$worn.butt_plug.name.`>>
+=== replace
+<<print `<<possessedWord '당신'>>{은/는} $worn.butt_plug.name{을/를} 끼고 있다.`>>
+=== find
+<<set $_output to ` ${$_article} ${$_wornIntegrity} ${$_wornColour} ${$_wornItem.name}`>>
+=== replace
+<<set $_output to [$_wornIntegrity, $_wornColour, $_wornItem.name].filter(Boolean).join(" ")>>
+=== find
+<<set _finally to " <span class='purple'>with nothing beneath.</span>">>
+=== replace
+<<set _finally to ". <span class='purple'>그 안에는 아무것도 입지 않았다.</span>">>
+=== find
+<<set _finally to " <span class='purple'>and no underwear.</span>">>
+=== replace
+<<set _finally to ". <span class='purple'>속옷은 입지 않았다.</span>">>
+=== find
+<<set _wearing to "<span class='pink'><<possessedWord 'You' 'pink'>> are " + (_topless ? "topless, " : "") + "wearing ">>
+=== replace
+<<set _wearing to "<span class='pink'><<possessedWord '당신' 'pink'>>{은/는} " + (_topless ? "상의를 벗은 채 " : "")>>
+=== find
+<<set _finally to ". <span class='purple'><<possessedWord 'You' 'purple'>> are not wearing " + ($player.gender_appearance isnot "m" ? "any panties" : "undies") + ".</span>">>
+=== replace
+<<set _finally to ". <span class='purple'>" + ($player.gender_appearance isnot "m" ? "팬티는" : "속옷은") + " 입지 않았다.</span>">>
+=== find
+<<set _finally to ". <span class='purple'><<possessedWord 'You' 'purple'>> are not wearing a bra.</span>">>
+=== replace
+<<set _finally to ". <span class='purple'>브래지어는 하지 않았다.</span>">>
+=== find
+<<set $_text_output to `<<possessedWord 'You'>> are carrying ${$worn.handheld?.pattern_caption ? ($worn.handheld.pattern.match(/^[aeiou]/i) ? "an " : "a ") + $worn.handheld.pattern : "<<word 'handheld'>>"} ${$worn.handheld.name}.`>>
+=== replace
+<<set $_text_output to `<<possessedWord '당신'>>{은/는} ${$worn.handheld?.pattern_caption ? $worn.handheld.pattern + " " : ""}${$worn.handheld.name}{을/를} 들고 있다.`>>
+=== find
+<<set $_text_output to " <span class='red'><<possessedWord 'Your' 'red'>> <<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name <<if playerChastity('anus')>>with an anal shield<</if>><<if playerHasButtPlug()>> and $worn.butt_plug.name give<<else>> gives<</if>> <<possessedWord 'you' 'red'>> no comfort.</span>">>
+=== replace
+<<set $_text_output to " <span class='red'><<possessedWord '당신의' 'red'>> <<if playerChastity('anus')>>항문 보호대가 달린 <</if>><<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name<<if playerHasButtPlug()>>{와/과} $worn.butt_plug.name<</if>>{은/는} 아무런 위안이 되지 않는다.</span>">>
+=== find
+<<set $_text_output to " <<possessedWord 'You'>> wear <<genitalsword>> <<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name<<if playerChastity('anus')>> with an anal shield<</if>><<if playerHasButtPlug()>> and $worn.butt_plug.name<</if>>.">>
+=== replace
+<<set $_text_output to " <<possessedWord '당신'>>{은/는} <<if playerChastity('anus')>>항문 보호대가 달린 <</if>><<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name<<if playerHasButtPlug()>>{와/과} $worn.butt_plug.name<</if>>{을/를} 차고 있다.">>
+=== find
+<<set $_text_output to ` <<possessedWord 'You'>> wear ${$_a}$worn.butt_plug.name.`>>
+=== replace
+<<set $_text_output to ` <<possessedWord '당신'>>{은/는} $worn.butt_plug.name{을/를} 끼고 있다.`>>
+=== find
+<<possessedWord 'Your'>> identity is concealed by <<possessedWord 'your'>> <<faceintegrity>> $worn.face.name.
+=== replace
+<<faceintegrity>> $worn.face.name{이/가} <<possessedWord '당신의'>> 정체를 가리고 있다.
+=== find
+<<set $_text_output to "<<possessedWord 'Your' 'red'>> <<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name <<if playerChastity('anus')>>with an anal shield<</if>> gives <<possessedWord 'you' 'red'>> no comfort.">>
+=== replace
+<<set $_text_output to "<<possessedWord '당신의' 'red'>> <<if playerChastity('anus')>>항문 보호대가 달린 <</if>><<clothingCaptionChastityEffect>> <<genitalsintegrity>> $worn.genitals.name{은/는} 아무런 위안이 되지 않는다.">>
+=== find
+<<set $_text_output to "<<possessedWord 'You' 'red'>> are completely naked!">>
+=== replace
+<<set $_text_output to "<<possessedWord '당신' 'red'>>{은/는} 완전히 알몸이다!">>
+=== find
+<<set $_text_output to "<<possessedWord 'Your' 'red'>> bottom half is completely exposed!">>
+=== replace
+<<set $_text_output to "<<possessedWord '당신의' 'red'>> 하반신이 완전히 드러나 있다!">>
+=== find
+($_verbIsPlural ? " are drenched, " : " is drenched, ")
+=== replace
+"{은/는} 흠뻑 젖었고, "
+=== find
+($_verbIsPlural ? " have been pulled aside, " : " has been pulled aside, ")
+=== replace
+"{은/는} 옆으로 젖혀졌고, "
+=== find
+($_verbIsPlural ? " have been pulled up, " : " has been pulled up, ")
+=== replace
+"{은/는} 걷어 올려졌고, "
+=== find
+($_verbIsPlural ? " have been pulled down, " : " has been pulled down, ")
+=== replace
+"{은/는} 끌어내려졌고, "
+=== find
+($_verbIsPlural ? " have been pulled to the side, " : " has been pulled to the side, ")
+=== replace
+"{은/는} 옆으로 밀려났고, "
+=== find
+<<if _output isnot "">><<set _output += " and <<possessedWord 'your'>> ">><</if>>
+=== replace
+<<if _output isnot "">><<set _output += " ">><</if>>
+=== find
+<<set _output += formatList($_clothes[$_type]) + $_verb>>
+=== replace
+<<set _output += ($_clothes[$_type].length gt 1 ? $_clothes[$_type].slice(0, -1).join(", ") + "{와/과} " + $_clothes[$_type].last() : $_clothes[$_type][0]) + $_verb>>
+=== find
+<<possessedWord 'Your'>> _output <span @class="$_revealColour">revealing <<possessedWord 'your' $_revealColour>> $_undertext.</span>
+=== replace
+<<possessedWord '당신의'>> _output <span @class="$_revealColour"><<possessedWord '당신의' $_revealColour>> $_undertext{이/가} 드러나 있다.</span>
+=== find
+`The way <<possessedWord 'you' 'pink'>> look, people will think <<possessedWord "you're" 'pink'>> a girl!`
+=== replace
+`지금 <<possessedWord '당신의' 'pink'>> 모습이라면 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 여자로 생각할 것이다!`
+=== find
+`The way <<possessedWord 'you' 'pink'>> look, people will think <<possessedWord "you're" 'pink'>> a boy!`
+=== replace
+`지금 <<possessedWord '당신의' 'pink'>> 모습이라면 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 남자로 생각할 것이다!`
+=== find
+`<<possessedWord 'Your' 'pink'>> exposed breasts will make people think <<possessedWord "you're" 'pink'>> a girl!`
+=== replace
+`드러난 <<possessedWord '당신의' 'pink'>> 가슴 때문에 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 여자로 생각할 것이다!`
+=== find
+`<<possessedWord 'Your' 'pink'>> exposed flat chest will make people think <<possessedWord "you're" 'pink'>> a boy!`
+=== replace
+`드러난 <<possessedWord '당신의' 'pink'>> 납작한 가슴 때문에 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 남자로 생각할 것이다!`
+=== find
+`If people see <<possessedWord 'your' 'pink'>> genitals, they will think <<possessedWord "you're" 'pink'>> a boy!`
+=== replace
+`사람들이 <<possessedWord '당신의' 'pink'>> 성기를 보면 <<possessedWord '당신' 'pink'>>{을/를} 남자로 생각할 것이다!`
+=== find
+`If people see <<possessedWord 'your' 'pink'>> genitals, they will think <<possessedWord "you're" 'pink'>> a girl!`
+=== replace
+`사람들이 <<possessedWord '당신의' 'pink'>> 성기를 보면 <<possessedWord '당신' 'pink'>>{을/를} 여자로 생각할 것이다!`
+=== find
+`The way <<possessedWord "you're" 'pink'>> dressed, people will think <<possessedWord "you're" 'pink'>> a girl!`
+=== replace
+`지금 <<possessedWord '당신의' 'pink'>> 옷차림이라면 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 여자로 생각할 것이다!`
+=== find
+`The way <<possessedWord "you're" 'pink'>> dressed, people will think <<possessedWord "you're" 'pink'>> a boy!`
+=== replace
+`지금 <<possessedWord '당신의' 'pink'>> 옷차림이라면 사람들은 <<possessedWord '당신' 'pink'>>{을/를} 남자로 생각할 것이다!`
+=== find
+`<<possessedWord 'Your' $_textCol>> complete lack of clothing makes <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">> more obvious.`
+=== replace
+`옷을 하나도 입지 않아서 <<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{이/가} 더 눈에 띈다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> exposed upper body makes <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">> more obvious.`
+=== replace
+`상체가 드러나 있어서 <<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{이/가} 더 눈에 띈다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> $worn.under_upper.name does nothing to conceal <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">>.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> $worn.under_upper.name{은/는} <<bellyDescription "pc">>{을/를} 전혀 가려 주지 못한다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> $worn.upper.name shows off <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">>.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> $worn.upper.name{은/는} <<bellyDescription "pc">>{을/를} 드러내 보인다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> <<bellyDescription "pc">> is too large for <<possessedWord 'your' $_textCol>> $worn.upper.name to hide.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{은/는} 너무 커서 $worn.upper.name{으로/로} 가릴 수 없다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> <<bellyDescription "pc">> is too large for <<possessedWord 'your' $_textCol>> $worn.lower.name to hide.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{은/는} 너무 커서 $worn.lower.name{으로/로} 가릴 수 없다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> <<bellyDescription "pc">> is visible.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{이/가} 보인다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> $worn.upper.name hides <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">>.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> $worn.upper.name{이/가} <<bellyDescription "pc">>{을/를} 가리고 있다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> $worn.lower.name hides <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">>.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> $worn.lower.name{이/가} <<bellyDescription "pc">>{을/를} 가리고 있다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> $worn.over_upper.name hides <<possessedWord 'your' $_textCol>> <<bellyDescription "pc">>.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> $worn.over_upper.name{이/가} <<bellyDescription "pc">>{을/를} 가리고 있다.`
+=== find
+`<<possessedWord 'Your' $_textCol>> <<bellyDescription "pc">> is not visible.`
+=== replace
+`<<possessedWord '당신의' $_textCol>> <<bellyDescription "pc">>{은/는} 보이지 않는다.`
+=== find
+(integrityWord(V.worn.genitals, "genitals") ? "compressed," : "compressed")
+=== replace
+"조여 오는"
+=== find
+(integrityWord(V.worn.genitals, "genitals") ? "pulsating," : "pulsating")
+=== replace
+"고동치는"
+=== find
+(integrityWord(V.worn.genitals, "genitals") ? "vibrating," : "vibrating")
+=== replace
+"진동하는"
+=== find
+<<possessedWord 'You'>> carry <<= $prisoner.name>> in <<possessedWord 'your'>> arms.
+=== replace
+<<possessedWord '당신'>>{은/는} <<= $prisoner.name>>{을/를} 품에 안고 있다.
+=== find
+<<= $prisoner.name.toUpperFirst()>> stands beside <<possessedWord 'you'>>.
+=== replace
+<<= $prisoner.name.toUpperFirst()>>{이/가} <<possessedWord '당신'>> 곁에 서 있다.
