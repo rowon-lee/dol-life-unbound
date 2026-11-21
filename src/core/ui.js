@@ -1,5 +1,5 @@
 /* 화면. DoL의 DOM 구조에 기대지 않도록, 모드 전용 떠 있는 버튼·패널·요약 창을 따로 붙인다.
- * P1에서 일과 슬롯 화면이 생기면 구석 UI 안으로 옮길 수 있다. */
+ * 나중에 원본 구석 UI(사이드바) 안으로 옮길 수 있다. */
 (function (LU) {
   'use strict';
   if (typeof document === 'undefined') return; // Node 테스트에서는 건너뜀
@@ -40,7 +40,10 @@
     if (!a) return;
     const core = LU.state.core();
     if (a === 'eat') LU.survival.eat(30);
-    else if (a === 'settle') LU.settle.run({ day: core.day, days: 1 });
+    else if (a === 'settle') {
+      const cur = LU.clock.current();
+      LU.settle.run({ day: cur ? cur.gameDay : core.day, days: 1 });
+    }
     else if (a === 'close-summary') core.summary = null;
     else if (a.indexOf('lang:') === 0) core.lang = a.slice(5);
     render();
@@ -61,9 +64,9 @@
     const conds = LU.conditions.all();
     let h = '<h3>' + esc(LU.t('core.title')) + ' <small>' + esc(LU.version) + '</small></h3>';
     if (!core.clockSource) h += '<p class="lu-warn">' + esc(LU.t('core.clockMissing')) + '</p>';
-    if (cur) h += '<p>' + esc(LU.t('core.slot')) + ': <b>' + esc(LU.t('slot.' + LU.clock.slotAt(cur.minuteOfDay))) + '</b></p>';
+    if (cur) h += '<p>' + esc(LU.t('core.now', { day: cur.gameDay, time: LU.clock.hhmm(cur.minuteOfDay) })) + '</p>';
     h += bar(LU.t('survival.satiety'), s.satiety);
-    h += bar(LU.t('survival.rest'), s.rest);
+    if (cur && cur.fatigue != null) h += bar(LU.t('survival.fatigue'), cur.fatigue * 100);
     h += '<p>' + esc(LU.t('core.conditions')) + ': ';
     h += conds.length
       ? conds.map((c) => '<span class="lu-chip">' + esc(LU.t('cond.' + c.id)) + ' ' + Math.round(c.severity * 100) + '%</span>').join(' ')
@@ -83,7 +86,9 @@
     h += '<p class="lu-muted">' + esc(LU.t('core.clock')) + ': ' + esc(core.clockSource || '-') +
       ' · ' + esc(LU.t('core.settleMs')) + ': ' + core.perf.settleMs + 'ms' +
       ' · ' + esc(LU.t('core.saveSize')) + ': ' + (LU.state.size() / 1024).toFixed(1) + 'KB</p>';
-    if (LU.versionWarning) h += '<p class="lu-warn">' + esc(LU.versionWarning) + '</p>';
+    if (LU.gameVersion) {
+      h += '<p class="lu-warn">' + esc(LU.t('core.gameVersionMismatch', { target: LU.TARGET_GAME_VERSION, actual: LU.gameVersion })) + '</p>';
+    }
     panel.innerHTML = h;
   }
 

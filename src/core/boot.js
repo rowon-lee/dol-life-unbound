@@ -9,8 +9,8 @@
       const actual =
         (typeof StartConfig !== 'undefined' && StartConfig && StartConfig.version) || null;
       if (actual && actual !== LU.TARGET_GAME_VERSION) {
-        LU.versionWarning = LU.t('core.gameVersionMismatch', { target: LU.TARGET_GAME_VERSION, actual });
-        console.warn('[LU]', LU.versionWarning);
+        LU.gameVersion = actual; // 패널에서 현재 언어로 경고를 그린다
+        console.warn('[LU] target DoL ' + LU.TARGET_GAME_VERSION + ', game ' + actual);
       }
     } catch (e) {
       /* 버전을 못 읽어도 모드는 계속 동작 */

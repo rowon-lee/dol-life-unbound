@@ -1,6 +1,7 @@
 # dol-life-unbound — Claude Code 작업 규칙
 
-Degrees of Lewdity(DoL) **0.5.13.8 영문판** 위에 올리는 인생 시뮬레이션 모드다.
+Degrees of Lewdity(DoL) **0.5.12.13 영문판** 위에 올리는 인생 시뮬레이션 모드다.
+기준 빌드는 `DoL-ModLoader-2.101.1` (안의 게임이 0.5.12.13). 2026-11-21 사용자가 0.5.13.8 대신 이 빌드로 정함.
 sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한다.
 설계 문서: https://claude.ai/artifact/BBpm2VD9Ewx5pD4iv82bWd
 
@@ -19,10 +20,10 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - `src/core/` — 공통 코어. 시스템들은 이것만 쓴다.
   - `state.js` 저장 데이터 `State.variables.lu` (schema, core, sys, conds) + 마이그레이션
   - `conditions.js` 상태(Condition)와 보정치(`LU.mod.value(stat, base)`)
-  - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기 + 일과 슬롯, `settle.js` 일일 정산 파이프라인
+  - `events.js` 이벤트 버스, `clock.js` DoL 시각 읽기(고정 슬롯 없음, 행동마다 흐른 시간만큼 계산), `settle.js` 일일 정산 파이프라인
   - `i18n.js` 번역 `LU.t(key, vars)`, 조사 `{name|을/를}`
   - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 모드 전용 패널, `boot.js` 시작점
-- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(포만도·휴식)만 있다.
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(포만도)만 있다.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
 ## 규칙
@@ -37,8 +38,20 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 9. 원본 패시지를 패치할 때는 영어 문장이 아니라 위젯 호출·변수명 같은 코드 부분을 기준으로 잡는다(번역 모드와 충돌 방지).
 10. 새 로직에는 `test/`에 테스트를 추가한다.
 
-## 아직 확인 못 한 것 (0.5.13.8 원본 소스로 확인 필요)
-- 시각 변수: `clock.js`는 `$timeStamp`(초) → `$days`+`$time`(분) 순서로 시도한다.
-- 수면·식사 동작의 위젯 이름. P0는 임시 규칙(밤 3시간 이상 = 수면)과 디버그 버튼을 쓴다.
-- `StartConfig.version`으로 게임 버전을 읽는다.
+## DoL 원본에서 확인한 것 (2026-11-21, 0.5.13.8 순정 HTML 분석 + 0.5.12.13 ModLoader 빌드 헤드리스 플레이, 두 버전 동일)
+- 시각: `$startDate`(서기 1년 0시부터의 초, 기본 2022-09-04 07:00) + `$timeStamp`(시작일부터의 초). JS에서는 `Time.hour`, `Time.minute`, `Time.days`, `Time.pass(초)`.
+- 수면: `<<sleephour>>`가 한 시간 잘 때마다 `$sleepStat`(누계)과 `$sleepHoursTotal`(이번 잠)을 1씩 올린다. 코어는 `$sleepStat` 증가분을 잠으로 친다.
+- 게임 버전: user script의 `StartConfig.version` (기준 "0.5.12.13"). 다르면 패널에 경고만 띄운다.
+- 피로: 원본 `$tiredness`(0 ~ `C.tiredness.max` = 2000)를 그대로 쓴다. 모드 전용 휴식 수치는 없다(스키마 2에서 제거).
+- **시간·수면은 원본 그대로 둔다.** 모드는 원본 시각을 바꾸거나 고정 일과 슬롯을 만들지 않는다. 행동마다 원본이 흘린 시간만 읽는다.
+- 원본 소스를 보려면: 게임 HTML의 `<script id="twine-user-script">`(JS)와 `<tw-passagedata>`(패시지)를 뽑아서 읽는다. 원본 파일은 커밋하지 않는다.
+
+## 아직 확인 못 한 것
+- 식사 동작의 위젯 이름. 지금은 디버그 버튼뿐이다.
 - ModLoader `dependenceInfo`의 `GameVersion`이 4자리 버전을 받는지. 확인 전까지 비워 둔다.
+
+## ModLoader에서 확인한 것 (DoL-ModLoader-2.101.1, 안의 게임은 DoL 0.5.12.13)
+- 모드 zip이 RemoteLoader(`modList.json`)로 정상 로드되고, `scriptFileList`는 게임 스크립트에 합쳐져 `State`·`Macro`를 그대로 쓴다.
+- 0.5.12.13도 `$startDate`·`$timeStamp`·`$sleepStat`·`StartConfig.version`이 같다.
+- 타이틀 화면에서는 `$timeStamp`가 음수다. 시계는 이때 읽지 않는다.
+- 헤드리스 시험: 게임 HTML + `modList.json`을 HTTP로 띄우고 Playwright로 Start2 → Next → Next → "Wear Pyjamas and climb in bed" → "Sleep for 8 hours"를 누르면 수면·정산을 확인할 수 있다.

@@ -6,11 +6,12 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 1;
+  const SCHEMA = 2;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
-    // { to: 2, up(lu) { ... } },
+    // 2: survival.rest 제거 (원본 피로로 대체). 실제 삭제는 survival.migrate 가 한다.
+    { to: 2, up() {} },
   ];
 
   function vars() {
@@ -26,6 +27,8 @@
       rng: (Date.now() ^ 0x9e3779b9) >>> 0,
       lastStamp: null, // 마지막으로 본 게임 시각(분)
       day: null, // 마지막으로 정산한 날짜 인덱스
+      epoch: null, // 마지막으로 본 $startDate
+      lastSleepHours: null, // 마지막으로 본 DoL 수면 누계($sleepStat)
       clockSource: null,
       summary: null, // 아직 보여주지 않은 아침 요약
       history: [], // 최근 요약 (최대 HISTORY_MAX)
@@ -58,16 +61,20 @@
       console.warn('[LU] 세이브가 이 모드보다 새 버전입니다', lu.schema, '>', SCHEMA);
       return;
     }
+    const from = lu.schema || 1;
+    if (from === SCHEMA) return; // 대부분의 호출은 여기서 끝난다
     for (const m of migrations) {
       if (lu.schema < m.to) {
         m.up(lu);
         lu.schema = m.to;
       }
     }
+    // 시스템별 마이그레이션: 스키마가 올라갈 때 한 번만 (from = 이전 스키마)
     for (const id of Object.keys(LU.systems)) {
       const sys = LU.systems[id];
-      if (sys.migrate && lu.sys && lu.sys[id]) sys.migrate(lu.sys[id], lu.schema);
+      if (sys.migrate && lu.sys && lu.sys[id]) sys.migrate(lu.sys[id], from);
     }
+    lu.schema = SCHEMA;
   }
 
   LU.state = {

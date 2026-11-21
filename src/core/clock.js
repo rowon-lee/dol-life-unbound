@@ -1,52 +1,66 @@
 /* 시계. DoL 원본의 시간을 "읽기만" 하고, 흐른 시간을 각 시스템에 나눠준다.
+ * 하루를 고정 슬롯으로 나누지 않는다. 원본처럼 행동마다 걸리는 시간이 다르고,
+ * 모드는 패시지가 끝날 때마다 실제로 흐른 분만큼만 계산한다.
  *
  * DoL 내부 변수 이름은 버전마다 다를 수 있어서 어댑터가 여러 후보를 시도한다.
  * 어떤 후보를 썼는지는 디버그 패널의 "시간 출처"에 표시된다.
- * 0.5.13.8 원본 소스에서 정확한 변수/위젯을 확인하면 여기만 고치면 된다. */
+ * 원본 버전이 바뀌어 변수 이름이 달라지면 여기만 고치면 된다. */
 (function (LU) {
   'use strict';
 
-  // 일과 슬롯 (하루 기준 분). 설정 데이터라서 교대 근무 등으로 바꿀 수 있다.
-  LU.data.slots = [
-    { id: 'wake', start: 6 * 60 + 30 },
-    { id: 'morning', start: 7 * 60 },
-    { id: 'out', start: 9 * 60 },
-    { id: 'noon', start: 12 * 60 },
-    { id: 'evening', start: 18 * 60 },
-    { id: 'night', start: 23 * 60 },
-  ];
-
-  /** DoL 상태에서 시각을 읽는다. 못 찾으면 null */
+  /** DoL 상태에서 시각을 읽는다. 못 찾으면 null
+   *
+   * DoL 0.5.12.13 (기준) · 0.5.13.8 공통 (user script의 Time 객체로 확인):
+   *   $startDate  게임 시작 시각. 서기 1년 1월 1일 0시부터의 초 (기본 2022-09-04 07:00)
+   *   $timeStamp  $startDate부터 지난 초
+   *   $sleepStat  지금까지 잔 시간의 누계 (<<sleephour>>가 한 시간마다 1씩 올림)
+   *   $tiredness  피로 (0 ~ C.tiredness.max)
+   * 그래서 절대 시각 = $startDate + $timeStamp 이고, 하루 경계는 이 값의 자정이다. */
   function readGame(V) {
     if (!V) return null;
     const num = (x) => typeof x === 'number' && isFinite(x);
-    let stamp = null;
+    const sleepHours = num(V.sleepStat) ? V.sleepStat : null;
+    // 원본 피로 0~1 ($tiredness / C.tiredness.max, 두 버전 모두 최대 2000)
+    // C는 원본의 전역 상수 객체(전역 const라 globalThis에 없을 수 있음)
+    const consts = typeof C === 'object' && C ? C : null;
+    const fatigueMax = (consts && consts.tiredness && consts.tiredness.max) || 2000;
+    const fatigue = num(V.tiredness) ? Math.max(0, Math.min(1, V.tiredness / fatigueMax)) : null;
+    let abs = null; // 초
     let source = null;
-    if (num(V.timeStamp)) {
-      stamp = Math.floor(V.timeStamp / 60); // 초 → 분
+    if (num(V.timeStamp) && num(V.startDate)) {
+      // 타이틀 화면에서는 $timeStamp가 음수다. 아직 게임이 시작되지 않았으니 읽지 않는다.
+      if (V.timeStamp < 0) return null;
+      abs = V.startDate + V.timeStamp;
+      source = 'startDate+timeStamp';
+    } else if (num(V.timeStamp)) {
+      abs = V.timeStamp; // 시작일을 모르면 하루 경계가 어긋날 수 있다
       source = 'timeStamp';
     } else if (num(V.days) && num(V.time)) {
-      stamp = V.days * 1440 + V.time;
+      abs = (V.days * 1440 + V.time) * 60; // 옛 버전 DoL
       source = 'days+time';
     }
-    if (stamp == null) return null;
-    const minuteOfDay = num(V.time) ? V.time : ((stamp % 1440) + 1440) % 1440;
-    const dayIndex = num(V.days) ? V.days : Math.floor(stamp / 1440);
-    return { stamp, minuteOfDay, dayIndex, source };
+    if (abs == null) return null;
+    const stamp = Math.floor(abs / 60);
+    const minuteOfDay = ((stamp % 1440) + 1440) % 1440;
+    const dayIndex = Math.floor(stamp / 1440); // 절대 날짜. 하루 경계 판정용
+    // 화면에 보일 "며칠째": 시작일이 1일차
+    const gameDay = num(V.startDate) ? dayIndex - Math.floor(V.startDate / 86400) + 1 : dayIndex;
+    const epoch = num(V.startDate) ? V.startDate : null; // 새 게임을 시작하면 바뀐다
+    return { stamp, minuteOfDay, dayIndex, gameDay, source, sleepHours, fatigue, epoch };
   }
 
-  function slotAt(minuteOfDay) {
-    const slots = LU.data.slots;
-    let cur = slots[slots.length - 1]; // 06:30 이전은 전날 밤 슬롯
-    for (const s of slots) if (minuteOfDay >= s.start) cur = s;
-    return cur.id;
+  /** 화면용 시각 문자열 "07:05" */
+  function hhmm(minuteOfDay) {
+    const h = Math.floor(minuteOfDay / 60);
+    const m = minuteOfDay % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
 
   let last = null; // 마지막으로 읽은 값 (저장 안 함)
 
   LU.clock = {
     readGame,
-    slotAt,
+    hhmm,
     now() {
       const core = LU.state.core();
       return core.lastStamp == null ? 0 : core.lastStamp;
@@ -64,6 +78,21 @@
       }
       last = g;
       core.clockSource = g.source;
+      // 잔 시간: DoL의 수면 누계가 늘어난 만큼 (없으면 null → 시스템이 임시 규칙을 씀)
+      let sleptMinutes = null;
+      if (g.sleepHours != null) {
+        if (core.lastSleepHours != null && g.sleepHours > core.lastSleepHours) {
+          sleptMinutes = (g.sleepHours - core.lastSleepHours) * 60;
+        } else {
+          sleptMinutes = 0;
+        }
+        core.lastSleepHours = g.sleepHours;
+      }
+      if (g.epoch !== (core.epoch == null ? g.epoch : core.epoch)) {
+        // 다른 게임(시작일이 다름)으로 바뀜: 이어서 계산하지 않고 기준만 다시 잡는다
+        core.lastStamp = null;
+      }
+      core.epoch = g.epoch;
       if (core.lastStamp == null || core.day == null) {
         core.lastStamp = g.stamp;
         core.day = g.dayIndex;
@@ -83,8 +112,10 @@
           if (sys.onTick) {
             sys.onTick(minutes, {
               state: LU.state.sys(id),
-              slot: slotAt(g.minuteOfDay),
+              minuteOfDay: g.minuteOfDay, // 지금 시각(하루 기준 분)
               fromMinute: (((g.minuteOfDay - minutes) % 1440) + 1440) % 1440, // 흐르기 시작한 시각
+              sleptMinutes: sleptMinutes == null ? null : Math.min(sleptMinutes, minutes),
+              fatigue: g.fatigue, // 원본 피로 0~1 (없으면 null)
             });
           }
         }
@@ -93,7 +124,7 @@
       if (g.dayIndex > core.day) {
         days = g.dayIndex - core.day;
         core.day = g.dayIndex;
-        LU.settle.run({ day: g.dayIndex, days });
+        LU.settle.run({ day: g.gameDay, days });
       }
       return { ok: true, minutes, days };
     },

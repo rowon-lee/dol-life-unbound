@@ -5,7 +5,7 @@
   'use strict';
   const LU = root.LU || {};
   LU.version = '0.0.1';
-  LU.TARGET_GAME_VERSION = '0.5.13.8';
+  LU.TARGET_GAME_VERSION = '0.5.12.13';
   LU.data = LU.data || {}; // 정의 데이터(아이템, 상태 종류 등). 저장되지 않는다.
   LU.systems = LU.systems || {}; // 등록된 시스템
   LU.log = function (...args) {

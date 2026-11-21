@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, at } from './harness.mjs';
+import { loadMod, at, dol, START } from './harness.mjs';
 
 test('처음 로드하면 V.lu 가 스키마와 함께 생긴다', () => {
   const { State, LU } = loadMod();
@@ -26,24 +26,6 @@ test('날짜가 바뀌면 정산이 한 번 돌고 요약이 남는다', () => {
   assert.equal(sum.day, 2);
   assert.ok(sum.lines.some((l) => l.key === 'survival.dailySatiety'));
   assert.equal(LU.state.core().history.length, 1);
-});
-
-test('밤에 시작해 3시간 넘게 흐르면 잠으로 보고 휴식이 회복된다', () => {
-  const { LU } = loadMod();
-  const s = LU.state.sys('survival');
-  s.rest = 20;
-  LU.clock.tick(at(1, 23));
-  LU.clock.tick(at(2, 7)); // 23:00 → 07:00, 8시간 수면
-  assert.ok(Math.abs(s.rest - 100) < 1e-9, String(s.rest));
-});
-
-test('낮에 3시간 넘게 흘러도 잠이 아니다', () => {
-  const { LU } = loadMod();
-  const s = LU.state.sys('survival');
-  s.rest = 50;
-  LU.clock.tick(at(1, 9));
-  LU.clock.tick(at(1, 13));
-  assert.ok(s.rest < 50, String(s.rest));
 });
 
 test('여러 날을 건너뛰면 정산은 한 번, days 에 일수가 들어간다', () => {
@@ -112,4 +94,86 @@ test('timeStamp(초)가 있으면 그것을 우선 쓴다', () => {
   assert.equal(g.source, 'timeStamp');
   assert.equal(g.minuteOfDay, 540);
   assert.equal(g.dayIndex, 1);
+});
+
+test('DoL 시각: $startDate + $timeStamp 로 시각과 하루 경계를 읽는다', () => {
+  const { LU } = loadMod();
+  assert.equal(START % 86400, 25200); // 테스트 값 자체 확인: 07:00
+  const g = LU.clock.readGame(dol(0));
+  assert.equal(g.source, 'startDate+timeStamp');
+  assert.equal(g.minuteOfDay, 7 * 60);
+  const g2 = LU.clock.readGame(dol(17)); // 시작 17시간 뒤 = 다음 날 00:00
+  assert.equal(g2.minuteOfDay, 0);
+  assert.equal(g2.dayIndex, g.dayIndex + 1);
+});
+
+test('DoL 시각: 자정을 넘기면 정산이 돈다', () => {
+  const { LU } = loadMod();
+  LU.clock.tick(dol(0, 0)); // 07:00
+  assert.equal(LU.clock.tick(dol(16, 0)).days, 0); // 23:00
+  assert.equal(LU.clock.tick(dol(18, 0)).days, 1); // 다음 날 01:00
+});
+
+test('$sleepStat 이 늘어난 만큼만 잠으로 친다: 자는 동안 배고픔은 절반 속도', () => {
+  const { LU } = loadMod();
+  const s = LU.state.sys('survival');
+  LU.clock.tick(dol(0, 10)); // 07:00, 누계 10시간
+  s.satiety = 50;
+  LU.clock.tick(dol(3, 12)); // 3시간 중 2시간 잠
+  const per = 100 / 24;
+  assert.ok(Math.abs(s.satiety - (50 - per * (1 + 2 * 0.5))) < 1e-9, String(s.satiety));
+  s.satiety = 90;
+  LU.clock.tick(dol(19, 12)); // 16시간 밤샘: 잠으로 세지 않는다
+  assert.ok(Math.abs(s.satiety - (90 - per * 16)) < 1e-9, String(s.satiety));
+});
+
+test('피로는 원본 $tiredness 를 쓴다: 최대치의 85% 이상이면 탈진', () => {
+  const { LU } = loadMod();
+  const v = dol(0, 0);
+  v.tiredness = 1000;
+  LU.clock.tick(v);
+  const v2 = dol(1, 0);
+  v2.tiredness = 1000;
+  LU.clock.tick(v2);
+  assert.ok(!LU.conditions.has('exhausted'));
+  assert.equal(LU.clock.current().fatigue, 0.5);
+  const v3 = dol(2, 0);
+  v3.tiredness = 1900;
+  LU.clock.tick(v3);
+  assert.ok(LU.conditions.has('exhausted'));
+  assert.ok('rest' in LU.state.sys('survival') === false);
+});
+
+test('스키마 1 세이브를 불러오면 survival.rest 가 지워지고 스키마가 2가 된다', () => {
+  const ctx = loadMod();
+  ctx.State.variables.lu = { schema: 1, core: {}, sys: { survival: { satiety: 50, rest: 70, starvingDays: 0, sleptMinutes: 0 } }, conds: [] };
+  const lu = ctx.LU.state.ensure();
+  assert.equal(lu.schema, 2);
+  assert.equal(lu.sys.survival.rest, undefined);
+  assert.equal(lu.sys.survival.satiety, 50);
+});
+
+test('요약의 날짜는 시작일을 1일차로 센다', () => {
+  const { LU } = loadMod();
+  LU.clock.tick(dol(0, 0)); // 1일차 07:00
+  LU.clock.tick(dol(18, 0)); // 2일차 01:00
+  assert.equal(LU.state.core().summary.day, 2);
+});
+
+test('타이틀 화면($timeStamp 음수)은 건너뛰고, 새 게임 시작 때 큰 정산이 돌지 않는다', () => {
+  const { LU } = loadMod();
+  const title = dol(0, 0);
+  title.timeStamp = -2099700;
+  assert.equal(LU.clock.tick(title).ok, false);
+  const r = LU.clock.tick(dol(0, 0));
+  assert.equal(r.days, 0);
+  assert.equal(LU.state.core().summary, null);
+});
+
+test('시작일이 다른 게임으로 바뀌면 기준만 다시 잡는다', () => {
+  const { LU } = loadMod();
+  LU.clock.tick(dol(0, 0));
+  const other = dol(0, 0);
+  other.startDate += 86400 * 40;
+  assert.equal(LU.clock.tick(other).days, 0);
 });

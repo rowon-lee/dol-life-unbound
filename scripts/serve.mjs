@@ -1,6 +1,8 @@
 // 테스트용 정적 서버. game/ 의 DoL HTML과 dist/ 의 모드 zip을 같은 주소로 내보낸다.
-//   http://localhost:8080/            → game/ 안의 HTML
-//   http://localhost:8080/dist/...    → 빌드한 모드 zip
+//   http://localhost:8080/            → game/ 안의 HTML (ModLoader 포함 빌드)
+//   http://localhost:8080/modList.json → ["dist/LifeUnbound.mod.zip"]
+//     ModLoader의 RemoteLoader가 이 목록을 읽어 모드를 자동으로 로드한다.
+//     그래서 npm run build 후 새로고침만 하면 된다 (Mod 관리 화면에 zip을 올릴 필요 없음).
 // 코드스페이스에서는 "포트" 탭의 8080 주소로 사지방 브라우저에서 연다.
 import { createServer } from 'node:http';
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -22,7 +24,9 @@ async function resolve(urlPath) {
   let p = join(ROOT, 'game', clean);
   try {
     if ((await stat(p)).isDirectory()) {
-      const html = (await readdir(p)).find((f) => f.endsWith('.html'));
+      const files = (await readdir(p)).filter((f) => f.endsWith('.html'));
+      // ModLoader 빌드에는 .mod.html 과 .mod-polyfill.html 이 같이 있다. 일반판을 먼저 고른다.
+      const html = files.find((f) => f.endsWith('.mod.html')) || files.find((f) => !f.includes('polyfill')) || files[0];
       if (!html) return null;
       p = join(p, html);
     }
@@ -33,6 +37,11 @@ async function resolve(urlPath) {
 }
 
 createServer(async (req, res) => {
+  if ((req.url || '').split('?')[0] === '/modList.json') {
+    const boot = JSON.parse(await readFile(join(ROOT, 'src', 'boot.json'), 'utf8'));
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify([`dist/${boot.name}.mod.zip`]));
+  }
   const file = await resolve(req.url || '/');
   if (!file) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -40,7 +49,7 @@ createServer(async (req, res) => {
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {
     res.writeHead(404);
