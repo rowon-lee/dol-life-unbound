@@ -17,6 +17,10 @@
   "strings-2026-11-21": {
    "step": 1,
    "status": "done"
+  },
+  "strings2-2026-11-21": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -212,6 +216,17 @@
    "failReasons": {
     "empty": 1
    }
+  },
+  {
+   "id": "msgbatch_017qCqsxwnnfRUivt79gReVz",
+   "job": "strings2-2026-11-21",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "strings",
+   "requests": 1,
+   "estimateUSD": 0.0012,
+   "status": "pending",
+   "created": "2026-11-21T11:39:50.886Z"
   }
  ]
 }
