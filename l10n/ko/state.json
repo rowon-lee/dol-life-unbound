@@ -165,6 +165,17 @@
     "unknown-placeholder-7": 2,
     "unknown-placeholder-8": 1
    }
+  },
+  {
+   "id": "msgbatch_01CRd2dhsmTkhJdsLuGA3vja",
+   "job": "full-2026-11-21",
+   "step": 1,
+   "model": "opus",
+   "kind": "tm",
+   "requests": 51,
+   "estimateUSD": 2.9243,
+   "status": "pending",
+   "created": "2026-11-21T10:52:39.091Z"
   }
  ]
 }
