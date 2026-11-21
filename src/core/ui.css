@@ -14,7 +14,7 @@
 .lu-panel small { color: #8a94a6; font-weight: normal; }
 .lu-panel p { margin: 6px 0; }
 .lu-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.lu-bar > span:first-child { width: 64px; }
+.lu-bar > span:first-child { width: 96px; }
 .lu-bar-track { flex: 1; height: 8px; background: #2a3140; border-radius: 4px; overflow: hidden; }
 .lu-bar-fill { display: block; height: 100%; background: #5f9e6e; }
 .lu-bar b { width: 28px; text-align: right; }
@@ -36,3 +36,10 @@
   padding: 16px; width: 420px; max-width: calc(100vw - 32px);
 }
 .lu-card ul { margin: 0 0 12px; padding-left: 20px; }
+
+.lu-bar-fill.lu-mid { background: #c9a24a; }
+.lu-bar-fill.lu-bad { background: #c0574f; }
+.lu-bar-note { margin: -2px 0 6px 104px; font-size: 12px; color: #a8b2c2; }
+/* 원본 패시지 아래에 붙는 동작 링크 */
+.lu-actions { margin: 12px 0; padding: 8px 10px; border-left: 3px solid #4f7cc0; }
+.lu-actions-msg { color: #8fd0a0; }

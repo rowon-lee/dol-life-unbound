@@ -5,16 +5,21 @@ import { loadMod, at, dol, START } from './harness.mjs';
 test('처음 로드하면 V.lu 가 스키마와 함께 생긴다', () => {
   const { State, LU } = loadMod();
   assert.equal(State.variables.lu.schema, LU.state.SCHEMA);
-  assert.equal(typeof State.variables.lu.sys.survival.satiety, 'number');
+  assert.equal(State.variables.lu.sys.survival.satiety, undefined);
+  assert.equal(State.variables.lu.sys.survival.starvingDays, 0);
 });
 
-test('시간이 흐르면 포만도가 줄고, 첫 틱은 기준만 잡는다', () => {
+test('시간이 흐르면 원본 $hunger·$thirst·$hygiene 이 오르고, 첫 틱은 기준만 잡는다', () => {
   const { LU } = loadMod();
-  const s = LU.state.sys('survival');
-  LU.clock.tick(at(1, 8));
-  assert.equal(s.satiety, 80);
-  LU.clock.tick(at(1, 14)); // 6시간
-  assert.ok(Math.abs(s.satiety - (80 - 25)) < 1e-9, String(s.satiety));
+  const v = at(1, 8);
+  LU.clock.tick(v);
+  assert.equal(v.hunger, undefined);
+  const v2 = at(1, 14); // 6시간
+  LU.clock.tick(v2);
+  const R = LU.survival._sys.RATE.perHour;
+  assert.equal(v2.hunger, R.hunger * 6);
+  assert.equal(v2.thirst, R.thirst * 6);
+  assert.equal(v2.hygiene, R.hygiene * 6);
 });
 
 test('날짜가 바뀌면 정산이 한 번 돌고 요약이 남는다', () => {
@@ -24,7 +29,7 @@ test('날짜가 바뀌면 정산이 한 번 돌고 요약이 남는다', () => {
   assert.equal(r.days, 1);
   const sum = LU.state.core().summary;
   assert.equal(sum.day, 2);
-  assert.ok(sum.lines.some((l) => l.key === 'survival.dailySatiety'));
+  assert.ok(sum.lines.some((l) => l.key === 'survival.dailySleep'));
   assert.equal(LU.state.core().history.length, 1);
 });
 
@@ -47,14 +52,23 @@ test('보정치는 상태의 심각도에 비례하고 출처를 남긴다', () 
   assert.equal(LU.mod.value('body.moveEfficiency', 1), 1);
 });
 
-test('굶으면 hungry → starving 상태로 바뀐다', () => {
-  const { LU } = loadMod();
-  LU.clock.tick(at(1, 8));
-  LU.clock.tick(at(1, 20)); // 80 - 50 = 30
-  LU.clock.tick(at(1, 22)); // 약 21.7
+test('굶으면 hungry → starving 상태로 바뀌고, 먹으면 풀린다', () => {
+  const { LU, State } = loadMod();
+  const V = State.variables;
+  V.days = 1; V.time = 8 * 60;
+  LU.clock.tick(V);
+  V.time = 20 * 60; // 12시간: 960
+  LU.clock.tick(V);
   assert.ok(LU.conditions.has('hungry'));
-  LU.survival.eat(100);
-  assert.ok(!LU.conditions.has('hungry'));
+  assert.ok(!LU.conditions.has('starving'));
+  V.days = 2; V.time = 6 * 60; // 10시간 더: 1760 → 굶주림 직전
+  V.time = 12 * 60; // 16시간: 2240 → 2000에서 멈춤
+  LU.clock.tick(V);
+  assert.equal(V.hunger, 2000);
+  assert.ok(LU.conditions.has('starving'));
+  LU.survival.eat(1500);
+  assert.equal(V.hunger, 500);
+  assert.ok(!LU.conditions.has('starving') && !LU.conditions.has('hungry'));
 });
 
 test('시드 난수는 같은 상태에서 같은 값을 낸다', () => {
@@ -75,7 +89,7 @@ test('정산 단계 하나가 실패해도 나머지는 돈다', () => {
   try {
     const sum = LU.settle.run({ day: 1, days: 1 });
     assert.ok(sum.lines.some((l) => l.key === 'core.settleError'));
-    assert.ok(sum.lines.some((l) => l.key === 'survival.dailySatiety'));
+    assert.ok(sum.lines.some((l) => l.key === 'survival.dailySleep'));
   } finally {
     console.error = orig;
   }
@@ -116,15 +130,16 @@ test('DoL 시각: 자정을 넘기면 정산이 돈다', () => {
 
 test('$sleepStat 이 늘어난 만큼만 잠으로 친다: 자는 동안 배고픔은 절반 속도', () => {
   const { LU } = loadMod();
-  const s = LU.state.sys('survival');
+  const per = LU.survival._sys.RATE.perHour.hunger;
   LU.clock.tick(dol(0, 10)); // 07:00, 누계 10시간
-  s.satiety = 50;
-  LU.clock.tick(dol(3, 12)); // 3시간 중 2시간 잠
-  const per = 100 / 24;
-  assert.ok(Math.abs(s.satiety - (50 - per * (1 + 2 * 0.5))) < 1e-9, String(s.satiety));
-  s.satiety = 90;
-  LU.clock.tick(dol(19, 12)); // 16시간 밤샘: 잠으로 세지 않는다
-  assert.ok(Math.abs(s.satiety - (90 - per * 16)) < 1e-9, String(s.satiety));
+  const v = dol(3, 12); // 3시간 중 2시간 잠
+  v.hunger = 0;
+  LU.clock.tick(v);
+  assert.ok(Math.abs(v.hunger - per * (1 + 2 * 0.5)) < 1e-9, String(v.hunger));
+  const v2 = dol(10, 12); // 7시간 밤샘: 잠으로 세지 않는다
+  v2.hunger = 0;
+  LU.clock.tick(v2);
+  assert.ok(Math.abs(v2.hunger - per * 7) < 1e-9, String(v2.hunger));
 });
 
 test('피로는 원본 $tiredness 를 쓴다: 최대치의 85% 이상이면 탈진', () => {
@@ -144,13 +159,15 @@ test('피로는 원본 $tiredness 를 쓴다: 최대치의 85% 이상이면 탈�
   assert.ok('rest' in LU.state.sys('survival') === false);
 });
 
-test('스키마 1 세이브를 불러오면 survival.rest 가 지워지고 스키마가 2가 된다', () => {
+test('옛 세이브(스키마 1)를 불러오면 rest 는 지우고 포만도는 원본 $hunger 로 옮긴다', () => {
   const ctx = loadMod();
   ctx.State.variables.lu = { schema: 1, core: {}, sys: { survival: { satiety: 50, rest: 70, starvingDays: 0, sleptMinutes: 0 } }, conds: [] };
   const lu = ctx.LU.state.ensure();
-  assert.equal(lu.schema, 2);
+  assert.equal(lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(lu.sys.survival.rest, undefined);
-  assert.equal(lu.sys.survival.satiety, 50);
+  assert.equal(lu.sys.survival.satiety, undefined);
+  assert.equal(ctx.State.variables.hunger, 1000);
+  assert.equal(lu.sys.survival.dehydratedDays, 0);
 });
 
 test('요약의 날짜는 시작일을 1일차로 센다', () => {

@@ -112,6 +112,7 @@
           if (sys.onTick) {
             sys.onTick(minutes, {
               state: LU.state.sys(id),
+              vars: V, // 원본 변수. 쓰기는 LU.game 어댑터로만
               minuteOfDay: g.minuteOfDay, // 지금 시각(하루 기준 분)
               fromMinute: (((g.minuteOfDay - minutes) % 1440) + 1440) % 1440, // 흐르기 시작한 시각
               sleptMinutes: sleptMinutes == null ? null : Math.min(sleptMinutes, minutes),

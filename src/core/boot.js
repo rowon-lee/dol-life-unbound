@@ -27,7 +27,7 @@
     }
   }
 
-  // 패시지 안에서 번역 문자열 쓰기: <<lu_t "survival.satiety">>
+  // 패시지 안에서 번역 문자열 쓰기: <<lu_t "survival.hunger">>
   if (typeof Macro !== 'undefined' && Macro.add && !Macro.has('lu_t')) {
     Macro.add('lu_t', {
       handler() {

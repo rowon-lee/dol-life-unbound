@@ -6,12 +6,21 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 2;
+  const SCHEMA = 4;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
     // 2: survival.rest 제거 (원본 피로로 대체). 실제 삭제는 survival.migrate 가 한다.
     { to: 2, up() {} },
+    // 3: survival.satiety 제거 (원본 $hunger로 대체). 값 옮기기는 survival.migrate 가 한다.
+    { to: 3, up() {} },
+    // 4: 기본 언어를 한국어로. 패널에서 직접 고른 적이 없는 세이브는 한국어로 바꾼다.
+    {
+      to: 4,
+      up(lu) {
+        if (lu.core && !lu.core.langChosen) lu.core.lang = 'ko';
+      },
+    },
   ];
 
   function vars() {
@@ -23,7 +32,8 @@
 
   function freshCore() {
     return {
-      lang: 'en',
+      lang: 'ko', // 기본 한국어. 패널에서 바꿀 수 있다
+      langChosen: false, // 사용자가 패널에서 직접 골랐는지
       rng: (Date.now() ^ 0x9e3779b9) >>> 0,
       lastStamp: null, // 마지막으로 본 게임 시각(분)
       day: null, // 마지막으로 정산한 날짜 인덱스

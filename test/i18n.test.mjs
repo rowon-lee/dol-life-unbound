@@ -11,9 +11,10 @@ test('영어·한국어 키가 서로 같다', () => {
 
 test('언어를 바꾸면 번역이 바뀌고, 없는 키는 영어로 대체된다', () => {
   const { LU } = loadMod();
-  assert.equal(LU.t('survival.satiety'), 'Satiety');
+  LU.state.core().lang = 'en';
+  assert.equal(LU.t('survival.hunger'), 'Hunger');
   LU.state.core().lang = 'ko';
-  assert.equal(LU.t('survival.satiety'), '포만도');
+  assert.equal(LU.t('survival.hunger'), '배고픔');
   LU.i18n.register('en', { 'only.en': 'English only' });
   assert.equal(LU.t('only.en'), 'English only');
   assert.equal(LU.t('no.such.key'), 'no.such.key');
@@ -26,4 +27,13 @@ test('조사 자동 선택', () => {
   LU.i18n.register('ko', { 'x.ate': '{food|을/를} 먹었어요.' });
   LU.state.core().lang = 'ko';
   assert.equal(LU.t('x.ate', { food: '빵' }), '빵을 먹었어요.');
+});
+
+test('기본 언어는 한국어, 패널에서 고른 적 없는 옛 세이브도 한국어로 바뀐다', () => {
+  const ctx = loadMod();
+  assert.equal(ctx.LU.t('survival.hunger'), '배고픔');
+  ctx.State.variables.lu = { schema: 3, core: { lang: 'en' }, sys: {}, conds: [] };
+  assert.equal(ctx.LU.state.ensure().core.lang, 'ko');
+  ctx.State.variables.lu = { schema: 3, core: { lang: 'en', langChosen: true }, sys: {}, conds: [] };
+  assert.equal(ctx.LU.state.ensure().core.lang, 'en');
 });

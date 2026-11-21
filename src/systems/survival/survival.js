@@ -1,24 +1,66 @@
-/* 생존 욕구 (P0 최소판): 포만도.
- * P1에서 영양소·수분·체온·위생으로 넓힌다.
+/* 생활·생존 (P1 첫 단계): 배고픔, 목마름, 위생, 그리고 이것들이 피로·스트레스에 주는 영향.
  *
- * 시간과 수면은 DoL 원본 그대로 쓴다. 모드는 원본 시각을 바꾸지 않고, 흐른 시간만 읽는다.
- *   - 잔 시간: 원본 수면 누계($sleepStat) 증가분 (ctx.sleptMinutes)
- *   - 피로: 원본 $tiredness 를 그대로 쓴다 (모드 전용 "휴식" 수치는 두지 않음)
- * 음식은 아직 디버그 버튼과 LU.survival.eat 뿐이다. */
+ * 수치는 모두 원본 변수를 그대로 쓴다(0~2000, 클수록 나쁨). 모드 전용 포만도는 스키마 3에서 없앴다.
+ *   배고픔 $hunger, 목마름 $thirst, 위생 $hygiene, 피로 $tiredness, 스트레스 $stress
+ * 원본은 시간이 흘러도 배고픔·목마름·위생을 올리지 않는다. 모드는 흐른 시간만큼 올리는 일만 한다.
+ * 목욕·샤워(원본이 $hygiene을 0으로), 병원(셋 다 0), 장면 속 먹기(<<hunger -N>>)는 원본 그대로 동작한다.
+ *
+ * 시간과 수면은 원본 그대로다. 행동마다 원본이 흘린 시간(minutes)과 그중 잔 시간(ctx.sleptMinutes)만 읽는다.
+ * 먹고 마시는 동작은 actions.js 가 원본 부엌·화장실 패시지 아래에 링크로 붙인다. */
 (function (LU) {
   'use strict';
+
+  // 원본 위젯(hunger_description, thirst, hygiene)과 같은 경계. 단계 0~6
+  const LEVELS = [1, 400, 800, 1200, 1600, 2000];
+  const level = (v) => LEVELS.filter((t) => v >= t).length;
+
   const RATE = {
-    satietyPerHour: 100 / 24, // 하루 꼬박 굶으면 0
-    sleepSatietyFactor: 0.5, // 자는 동안 배고픔은 절반 속도
-    exhaustedAt: 0.85, // 원본 피로가 최대치의 85% 이상이면 탈진 상태
+    // 깨어 있을 때 한 시간에 오르는 양
+    perHour: { hunger: 80, thirst: 110, hygiene: 12 },
+    // 자는 동안은 이만큼만 (배고픔 절반, 목마름 60%, 위생 절반)
+    sleepFactor: { hunger: 0.5, thirst: 0.6, hygiene: 0.5 },
+    exhaustedAt: 0.85, // 원본 피로가 최대치의 85% 이상이면 탈진
   };
 
-  LU.conditions.define({ id: 'hungry', effects: [{ stat: 'mind.focus', mul: 0.85 }] });
+  // 상태와 보정치. 한 시간당 피로·스트레스 증가량은 보정치 합으로 계산한다(출처가 남는다).
+  LU.conditions.define({
+    id: 'hungry',
+    effects: [
+      { stat: 'mind.focus', mul: 0.85 },
+      { stat: 'body.tirednessPerHour', add: 10 },
+    ],
+  });
   LU.conditions.define({
     id: 'starving',
     effects: [
       { stat: 'body.moveEfficiency', mul: 0.7 },
       { stat: 'mind.focus', mul: 0.7 },
+      { stat: 'body.tirednessPerHour', add: 40 },
+      { stat: 'mind.stressPerHour', add: 30 },
+    ],
+  });
+  LU.conditions.define({
+    id: 'thirsty',
+    effects: [
+      { stat: 'mind.focus', mul: 0.85 },
+      { stat: 'body.tirednessPerHour', add: 15 },
+    ],
+  });
+  LU.conditions.define({
+    id: 'dehydrated',
+    effects: [
+      { stat: 'body.moveEfficiency', mul: 0.6 },
+      { stat: 'mind.focus', mul: 0.6 },
+      { stat: 'body.tirednessPerHour', add: 60 },
+      { stat: 'mind.stressPerHour', add: 40 },
+    ],
+  });
+  LU.conditions.define({ id: 'smelly', effects: [{ stat: 'social.impression', mul: 0.9 }] });
+  LU.conditions.define({
+    id: 'filthy',
+    effects: [
+      { stat: 'social.impression', mul: 0.7 },
+      { stat: 'mind.stressPerHour', add: 10 },
     ],
   });
   LU.conditions.define({
@@ -29,59 +71,111 @@
     ],
   });
 
-  const clamp = (x) => Math.max(0, Math.min(100, x));
+  function sync(id, active, severity) {
+    if (active) LU.conditions.apply(id, { severity: Math.max(0.2, Math.min(1, severity)), src: 'survival' });
+    else if (LU.conditions.has(id)) LU.conditions.remove(id);
+  }
 
-  function refreshConditions(s, fatigue) {
-    sync('hungry', s.satiety < 30 && s.satiety >= 5, (30 - s.satiety) / 25);
-    sync('starving', s.satiety < 5, 1);
-    if (fatigue != null) {
+  /** 원본 수치에서 상태를 다시 맞춘다. 먹거나 씻은 직후에도 부른다. */
+  function refresh(V) {
+    const hunger = LU.game.get('hunger', V);
+    const thirst = LU.game.get('thirst', V);
+    const hygiene = LU.game.get('hygiene', V);
+    sync('hungry', hunger >= 800 && hunger < 2000, (hunger - 800) / 1200);
+    sync('starving', hunger >= 2000, 1);
+    sync('thirsty', thirst >= 1200 && thirst < 2000, (thirst - 1200) / 800);
+    sync('dehydrated', thirst >= 2000, 1);
+    sync('smelly', hygiene >= 1200 && hygiene < 2000, (hygiene - 1200) / 800);
+    sync('filthy', hygiene >= 2000, 1);
+    if (V.tiredness != null) {
+      const fatigue = LU.game.get('tiredness', V) / LU.game.max('tiredness', V);
       const f = RATE.exhaustedAt;
       sync('exhausted', fatigue >= f, (fatigue - f) / (1 - f));
     }
-  }
-  function sync(id, active, severity) {
-    if (active) LU.conditions.apply(id, { severity: Math.max(0.2, severity), src: 'survival' });
-    else if (LU.conditions.has(id)) LU.conditions.remove(id);
   }
 
   const sys = LU.registerSystem({
     id: 'survival',
     RATE,
     init() {
-      return { satiety: 80, starvingDays: 0, sleptMinutes: 0 };
+      return { starvingDays: 0, dehydratedDays: 0, sleptMinutes: 0, meal: null, snacks: null };
     },
     migrate(s, from) {
       if (from < 2) delete s.rest; // 스키마 2: 모드 전용 휴식 수치를 원본 피로로 대체
+      if (from < 3) {
+        // 스키마 3: 모드 전용 포만도(0~100, 클수록 배부름)를 원본 $hunger(0~2000, 클수록 배고픔)로 옮긴다
+        if (typeof s.satiety === 'number') {
+          const V = typeof State !== 'undefined' && State.variables;
+          if (V && !(V.hunger > 0)) V.hunger = Math.round((100 - s.satiety) * 20);
+          delete s.satiety;
+        }
+        if (s.dehydratedDays == null) s.dehydratedDays = 0;
+        if (s.meal === undefined) s.meal = null;
+        if (s.snacks === undefined) s.snacks = null;
+      }
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
-      const sleep = ctx.sleptMinutes || 0;
+      const V = ctx.vars;
+      const sleep = Math.min(minutes, ctx.sleptMinutes || 0);
       const awakeH = (minutes - sleep) / 60;
       const sleepH = sleep / 60;
-      s.satiety = clamp(s.satiety - RATE.satietyPerHour * (awakeH + sleepH * RATE.sleepSatietyFactor));
+      for (const k of ['hunger', 'thirst', 'hygiene']) {
+        LU.game.add(k, RATE.perHour[k] * (awakeH + sleepH * RATE.sleepFactor[k]), V);
+      }
       s.sleptMinutes += sleep;
-      refreshConditions(s, ctx.fatigue);
+      refresh(V);
+      // 굶주림·탈수·불결의 영향: 깨어 있는 동안만 피로와 스트레스가 더 쌓인다
+      const tired = LU.mod.value('body.tirednessPerHour', 0) * awakeH;
+      const stress = LU.mod.value('mind.stressPerHour', 0) * awakeH;
+      if (tired > 0) LU.game.add('tiredness', tired, V);
+      if (stress > 0) LU.game.add('stress', stress, V);
+      if (tired > 0) refresh(V); // 탈진 여부 갱신
     },
   });
 
   LU.settle.on('body', (ctx) => {
     const s = LU.state.sys('survival');
-    s.starvingDays = s.satiety < 5 ? s.starvingDays + ctx.days : 0;
-    ctx.report('survival.dailySatiety', { value: Math.round(s.satiety) });
+    const V = typeof State !== 'undefined' ? State.variables : null;
+    s.starvingDays = LU.conditions.has('starving') ? s.starvingDays + ctx.days : 0;
+    s.dehydratedDays = LU.conditions.has('dehydrated') ? s.dehydratedDays + ctx.days : 0;
+    if (V) {
+      // 하루 끝 몸 상태: 배고픔·목마름은 '배고프다' 이상, 위생은 '냄새' 이상일 때만 적는다
+      const lh = level(LU.game.get('hunger', V));
+      const lt = level(LU.game.get('thirst', V));
+      const lg = level(LU.game.get('hygiene', V));
+      if (lh >= 3) ctx.report('need.hunger.' + lh, null, lh >= 5 ? 'warn' : 'info');
+      if (lt >= 3) ctx.report('need.thirst.' + lt, null, lt >= 5 ? 'warn' : 'info');
+      if (lg >= 4) ctx.report('need.hygiene.' + lg, null, lg >= 5 ? 'warn' : 'info');
+    }
     ctx.report('survival.dailySleep', { hours: Math.round((s.sleptMinutes / 60) * 10) / 10 });
     if (s.starvingDays > 0) ctx.report('survival.starvingDays', { days: s.starvingDays }, 'warn');
+    if (s.dehydratedDays > 0) ctx.report('survival.dehydratedDays', { days: s.dehydratedDays }, 'warn');
     if (LU.conditions.has('exhausted')) ctx.report('survival.exhausted', null, 'warn');
     s.sleptMinutes = 0;
   });
 
   LU.survival = {
-    /** 먹기. 나중에 DoL 음식 동작과 아이템 시스템이 이걸 부른다 */
-    eat(amount) {
-      const s = LU.state.sys('survival');
-      s.satiety = clamp(s.satiety + amount);
-      const cur = LU.clock.current();
-      refreshConditions(s, cur ? cur.fatigue : null);
+    LEVELS,
+    level,
+    refresh,
+    /** 먹기: 배고픔을 amount만큼 줄인다 */
+    eat(amount, V) {
+      LU.game.add('hunger', -amount, V);
+      refresh(V || State.variables);
       LU.events.emit('survival:ate', { amount });
+    },
+    /** 마시기: 목마름을 amount만큼 줄인다 */
+    drink(amount, V) {
+      LU.game.add('thirst', -amount, V);
+      refresh(V || State.variables);
+      LU.events.emit('survival:drank', { amount });
+    },
+    /** 씻기: 위생 수치를 amount만큼 줄인다 */
+    clean(amount, V) {
+      LU.game.add('hygiene', -amount, V);
+      refresh(V || State.variables);
+      LU.events.emit('survival:washed', { amount });
     },
     _sys: sys,
   };

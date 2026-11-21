@@ -1,16 +1,17 @@
-/* 번역. 짧은 문자열은 키로 쓴다: LU.t('survival.satiety')
+/* 번역. 짧은 문자열은 키로 쓴다: LU.t('survival.hunger')
  * 문자열 표는 빌드 때 src/i18n/*.json 에서 i18n/strings.js 로 만들어진다.
  * 한국어에 키가 없으면 영어로, 영어에도 없으면 키 자체를 보여준다. */
 (function (LU) {
   'use strict';
   const tables = {};
-  const FALLBACK = 'en';
+  const FALLBACK = 'en'; // 키가 없을 때 쓰는 언어
+  const DEFAULT = 'ko'; // 처음 보여줄 언어
 
   function lang() {
     try {
-      return (LU.state && LU.state.core().lang) || FALLBACK;
+      return (LU.state && LU.state.core().lang) || DEFAULT;
     } catch (e) {
-      return FALLBACK;
+      return DEFAULT;
     }
   }
 
