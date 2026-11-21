@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { tokenize, makeUnits, checkTranslation, applyTranslations, normalizeParticles } from '../l10n/tools/twee.mjs';
 import { patchPronouns } from '../l10n/tools/pronouns.mjs';
-import { maybeText, stringsRequests, runtimeDict, checkString, stringKey } from '../l10n/tools/strings.mjs';
+import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
 import { planRequests, usageCost, unitHash, userMessage } from '../l10n/tools/plan.mjs';
 import { handleResult } from '../l10n/tools/translate.mjs';
 import { modFiles } from '../l10n/tools/build-ko.mjs';
@@ -296,4 +296,17 @@ test('게임 안 사전과 화면 글자 바꾸기', () => {
   assert.equal(tr('당신의 basic desk{와/과} chair가 있다.'), '당신의 기본 책상{와/과} 의자가 있다.');
   assert.equal(tr('You sit on the chair.'), 'You sit on the chair.'); // 영어 문장은 그대로
   assert.equal(tr('armchair 옆'), 'armchair 옆'); // 낱말 일부는 안 바꿈
+});
+
+test('skip으로 빠진 화면 글자 다시 보기 목록', () => {
+  const strings = {
+    chair: ['', 'skip'],
+    'tube top': ['', 'skip'],
+    'Bully Strip Flaunt': ['', 'skip'], // 이벤트 이름 모양
+    Bedroom: ['', 'skip'], // 패시지 이름
+    actionCarry: ['', 'skip'],
+    green: ['', 'skip', 1], // 이미 다시 봄 (목록에는 있고, 실행기에서 거른다)
+    SAVES: ['저장', 'ui'],
+  };
+  assert.deepEqual(retrySkipList(strings, new Set(['Bedroom'])).map((x) => x.s), ['chair', 'tube top', 'green']);
 });

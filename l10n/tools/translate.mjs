@@ -13,7 +13,7 @@ import { loadGame } from './game.mjs';
 import { checkTranslation } from './twee.mjs';
 import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
 import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
-import { collectStrings, stringsRequests, stringKey, checkString, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
+import { collectStrings, stringsRequests, stringKey, checkString, retrySkipList, RETRY_NOTE, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KO = join(ROOT, 'l10n', 'ko');
@@ -127,13 +127,23 @@ export function planStep(step, game, index) {
   }
   if (step.set === 'strings') {
     const model = step.model || 'sonnet';
-    const done = new Set(Object.keys(readJson(P.strings, {})).map(stringKey));
+    const have = readJson(P.strings, {});
+    const done = new Set();
     for (const [h, f] of Object.entries(readJson(P.failures, {}))) if ((f.strings || 0) >= MAX_ATTEMPTS) done.add(h);
-    let plan = stringsRequests(collectStrings(game, index), { done, glossary });
+    let plan;
+    if (step.retrySkip) {
+      // skip으로 표시된 것을 한 번 더 본다. 이미 다시 본 것은 retried 표시로 거른다.
+      const list = retrySkipList(have, new Set(game.passages.map((p) => p.name))).filter((x) => !have[x.s][2]);
+      plan = stringsRequests(list, { done, glossary, note: RETRY_NOTE });
+    } else {
+      for (const k of Object.keys(have)) done.add(stringKey(k));
+      plan = stringsRequests(collectStrings(game, index), { done, glossary });
+    }
     if (step.limit != null) plan = plan.slice(0, step.limit);
     const reqs = plan.map((r) => ({
       cid: r.cid,
       items: r.items,
+      retry: !!step.retrySkip,
       params: {
         model: MODELS[model].id,
         max_tokens: 16000,
@@ -218,7 +228,7 @@ export function handleResult(kind, req, result, byHash) {
       }
       const why = checkString(en, x.ko, x.kind);
       if (why) out.fail.push([stringKey(en), why]);
-      else out.ok.push([en, [x.kind === 'skip' ? '' : x.ko, x.kind]]);
+      else out.ok.push([en, [x.kind === 'skip' ? '' : x.ko, x.kind, ...(req.retry ? [1] : [])]]);
     }
     return out;
   }
@@ -307,7 +317,7 @@ async function submit(api, state, job, stepNo, parts) {
       const batch = await api.messages.batches.create({
         requests: chunk.map((r) => ({ custom_id: r.cid, params: r.params })),
       });
-      const map = Object.fromEntries(chunk.map((r) => [r.cid, { items: r.items, size: r.size }]));
+      const map = Object.fromEntries(chunk.map((r) => [r.cid, { items: r.items, size: r.size, retry: r.retry }]));
       writeJson(join(P.batches, `${batch.id}.json`), map);
       state.batches.push({
         id: batch.id,

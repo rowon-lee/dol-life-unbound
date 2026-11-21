@@ -1,8 +1,9 @@
 {
-  "id": "strings-2026-11-21",
-  "note": "게임 코드가 만드는 화면 글자(메뉴, 옷·가구 이름, 팁 등) 번역. 상한 6달러 (사용자 승인 2026-11-21).",
-  "capUSD": 6,
+  "id": "strings2-2026-11-21",
+  "note": "화면 글자 2차: 따옴표 없는 버튼 글자(CHARACTERISTICS 등) 추가, skip으로 빠진 옷·색깔·가구 이름 다시 보기. 상한 2달러.",
+  "capUSD": 2,
   "steps": [
-    { "set": "strings", "model": "sonnet" }
+    { "set": "strings", "model": "sonnet" },
+    { "set": "strings", "model": "sonnet", "retrySkip": true }
   ]
 }

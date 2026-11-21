@@ -33,6 +33,9 @@ export function collectStrings(game, index) {
     for (const pc of p.pieces) {
       if (pc.t !== 'code') continue;
       for (const m of pc.s.matchAll(LIT)) add(m[1] ?? m[2] ?? m[3], p.name);
+      // 따옴표 없는 버튼 글자: <<button CHARACTERISTICS>>
+      const b = pc.s.match(/^<<(?:button|link)\s+([A-Za-z][A-Za-z' ]*?)\s*>>$/);
+      if (b) add(b[1], p.name);
     }
   }
   return [...seen.entries()].map(([s, src]) => ({ s, src }));
@@ -79,15 +82,31 @@ export const STRINGS_SCHEMA = {
   additionalProperties: false,
 };
 
+export const RETRY_NOTE = `Second look: the strings below were marked "skip" before, but many of them are shown to players: clothing, colour, hair, furniture, body-part, place, animal, food or item names, adjectives used in descriptions, and short labels. Translate those. Use "skip" only for clear internal values: words glued together without spaces (actioncarry, plainpanties), variable or key names, event or passage names used as ids, CSS/HTML words, and developer or debug text.
+
+`;
+
+/** 예전에 skip으로 표시된 것 중 화면 글자일 수 있는 것 (다시 보내기) */
+export function retrySkipList(strings, passageNames) {
+  const out = [];
+  for (const [en, [, kind]] of Object.entries(strings)) {
+    if (kind !== 'skip' || passageNames.has(en)) continue;
+    if (!/^[A-Za-z][A-Za-z '\-]*[A-Za-z]$/.test(en) || en.split(' ').length > 4 || /[a-z][A-Z]/.test(en)) continue;
+    if (/^[A-Z][a-z]+( [A-Z][a-z']+)+$/.test(en)) continue; // 이벤트 이름 모양 (Bully Strip Flaunt)
+    out.push({ s: en, src: 'js' });
+  }
+  return out;
+}
+
 /** 요청 묶기: 출처가 같은 문자열끼리, 요청당 약 maxChars 글자 */
-export function stringsRequests(list, { done = new Set(), maxChars = 4000, glossary = [] } = {}) {
+export function stringsRequests(list, { done = new Set(), maxChars = 4000, glossary = [], note = '' } = {}) {
   const todo = list.filter((x) => !done.has(stringKey(x.s)));
   const reqs = [];
   let cur = [];
   let size = 0;
   const flush = () => {
     if (!cur.length) return;
-    let body = '';
+    let body = note;
     const terms = glossary.filter((g) => cur.some((x) => x.s.includes(g.en)));
     if (terms.length) body += 'Glossary:\n' + terms.map((g) => `${g.en} = ${g.ko}`).join('\n') + '\n\n';
     let src = null;
@@ -99,7 +118,7 @@ export function stringsRequests(list, { done = new Set(), maxChars = 4000, gloss
       body += `[${n + 1}] ${JSON.stringify(x.s)}\n`;
     });
     const items = cur.map((x, n) => [n + 1, x.s]);
-    reqs.push({ cid: 's' + sha(cur.map((x) => x.s).join('\u0000'), 20), body, items, chars: size });
+    reqs.push({ cid: 's' + sha(note + cur.map((x) => x.s).join('\u0000'), 20), body, items, chars: size });
     cur = [];
     size = 0;
   };
