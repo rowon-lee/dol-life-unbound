@@ -45,8 +45,6 @@ test('넘침: 끝 단계에서 쌓임이 선(완성 + 20)을 넘은 만큼만. �
   assert.equal(LU.undying.overflow({ wolfgirl: 5, wolfbuild: 100 }).length, 0);
   // 천사는 50에서 끝이라 선이 70
   assert.equal(LU.undying.overflow({ angel: 6, angelbuild: 85 })[0].over, 0.5);
-  // 타락천사는 4가 끝
-  assert.equal(LU.undying.overflow({ fallenangel: 4, fallenbuild: 100 })[0].id, 'fallen');
   // 둘이 겹치면 합 × 1.5
   const one = LU.undying.driftRate(wolf(100));
   const two = LU.undying.driftRate(Object.assign(wolf(100), { demon: 6, demonbuild: 100 }));
@@ -242,6 +240,30 @@ test('병원 기록이 쌓이면 신문에 난다', () => {
   assert.ok(seen.indexOf('news.undying.hospital') >= 0);
 });
 
+test('타락천사는 원본이 끝 단계(4)에서 쌓임을 멈추므로, 끝 단계로 지낸 날수로 넘침을 센다', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  const fallen = { fallenangel: 4, fallenbuild: 30 };
+  game(ctx, at(1, 10), fresh, 'Bedroom');
+  assert.equal(LU.undying.overflow(fallen).length, 0);
+  // 20일까지는 넘침이 없다
+  days(ctx, 1, 20, fallen);
+  assert.equal(U(ctx).fallenDays, 20);
+  assert.equal(U(ctx).drift, 0);
+  // 그 뒤 50일에 걸쳐 넘침이 1까지 오른다
+  days(ctx, 21, 25, fallen);
+  assert.equal(LU.undying.overflow(fallen)[0].over, 0.5);
+  assert.ok(U(ctx).drift > 5, String(U(ctx).drift));
+  days(ctx, 46, 25, fallen);
+  assert.equal(LU.undying.overflow(fallen)[0].over, 1);
+  // 결국 죽지 않는 몸에 닿는다
+  days(ctx, 71, 60, fallen);
+  assert.ok(U(ctx).undying, String(U(ctx).drift));
+  // 악마로 추락하면(원본 fallenDescend: 타락천사 1) 날수가 처음부터
+  game(ctx, at(132, 10), Object.assign({}, fresh, { fallenangel: 1 }), 'Bedroom');
+  assert.equal(U(ctx).fallenDays, 0);
+});
+
 test('예전 세이브(스키마 11)에도 죽지 않는 몸 칸이 생긴다', () => {
   const ctx = loadMod();
   const { LU, State } = ctx;
@@ -249,7 +271,8 @@ test('예전 세이브(스키마 11)에도 죽지 않는 몸 칸이 생긴다', 
   lu.schema = 11;
   delete lu.sys.undying;
   LU.state.ensure();
-  assert.equal(lu.schema, 12);
+  assert.equal(lu.schema, LU.state.SCHEMA);
+  assert.equal(lu.sys.undying.fallenDays, 0);
   assert.equal(lu.sys.undying.drift, 0);
   assert.equal(lu.sys.undying.undying, false);
 });
