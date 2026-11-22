@@ -39,6 +39,8 @@
     "systems/social/social.js",
     "systems/social/npc.js",
     "systems/social/actions.js",
+    "systems/housing/homes.js",
+    "systems/housing/housing.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

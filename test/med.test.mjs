@@ -284,7 +284,7 @@ test('예전 세이브(스키마 7)에도 의료·사람 칸이 생긴다', () =
   delete lu.sys.med;
   delete lu.sys.social;
   LU.state.ensure();
-  assert.equal(lu.schema, 8);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   same(lu.sys.med.bills, []);
   same(lu.sys.social.people, []);
 });
