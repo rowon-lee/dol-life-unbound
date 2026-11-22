@@ -637,6 +637,7 @@
   /* ---------- 생활 창 ---------- */
   LU.panel.add({
     id: 'housing',
+    icon: 'house',
     order: 21,
     html(V, esc) {
       const s = st();
@@ -662,6 +663,7 @@
   // 사이드바 줄: 월세가 밀렸거나 나가라는 통보를 받았을 때만
   LU.panel.row({
     id: 'housing',
+    icon: 'house',
     order: 25,
     get() {
       const s = st();

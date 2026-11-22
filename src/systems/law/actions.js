@@ -268,6 +268,7 @@
 
   LU.panel.row({
     id: 'law',
+    icon: 'cuffs',
     order: 40,
     get() {
       const r = rowState();
@@ -278,6 +279,7 @@
 
   LU.panel.add({
     id: 'law',
+    icon: 'cuffs',
     order: 16,
     html(V, esc) {
       const s = st();

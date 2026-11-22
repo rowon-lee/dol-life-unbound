@@ -394,6 +394,7 @@
 
   LU.panel.row({
     id: 'social',
+    icon: 'people',
     order: 30,
     get(V) {
       const b = lonelyBand(loneliness(V));
@@ -420,6 +421,7 @@
 
   LU.panel.add({
     id: 'social',
+    icon: 'people',
     order: 14,
     html(V, esc) {
       const s = st();

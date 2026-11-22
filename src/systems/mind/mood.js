@@ -233,6 +233,7 @@
   // 사이드바 줄: 기분
   LU.panel.row({
     id: 'mood',
+    icon: 'mood',
     order: 10,
     get() {
       const s = st();
@@ -244,6 +245,7 @@
   // 생활 창: 마음 칸
   LU.panel.add({
     id: 'mind',
+    icon: 'mood',
     order: 12,
     html(V, esc) {
       const s = st();

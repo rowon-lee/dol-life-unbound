@@ -38,10 +38,12 @@ async function resolve(urlPath) {
 
 createServer(async (req, res) => {
   if ((req.url || '').split('?')[0] === '/modList.json') {
-    // MODS="dist/a.mod.zip,dist/b.mod.zip" 로 바꿀 수 있다. 기본: 한국어 번역 모드(있으면) + LifeUnbound
+    // MODS="dist/a.mod.zip,dist/b.mod.zip" 로 바꿀 수 있다. 기본: 한국어 번역 모드(있으면) + LifeUnbound + 그림 모드(있으면)
     const boot = JSON.parse(await readFile(join(ROOT, 'src', 'boot.json'), 'utf8'));
     let list = [`dist/${boot.name}.mod.zip`];
     if (await stat(join(ROOT, 'dist', 'DoL-KO.mod.zip')).catch(() => null)) list = ['dist/DoL-KO.mod.zip', ...list];
+    // 그림 모드(Actions art 워크플로가 만든 것)를 dist/ 에 넣어 두면 같이 로드한다
+    if (await stat(join(ROOT, 'dist', 'LifeUnbound-Art.mod.zip')).catch(() => null)) list = [...list, 'dist/LifeUnbound-Art.mod.zip'];
     if (process.env.MODS) list = process.env.MODS.split(',').filter(Boolean);
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(list));

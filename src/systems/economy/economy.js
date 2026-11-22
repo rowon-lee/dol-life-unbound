@@ -210,6 +210,7 @@
   // 생활 창: 돈 칸
   LU.panel.add({
     id: 'money',
+    icon: 'coin',
     order: 20,
     html(V, esc) {
       const s = st();

@@ -30,3 +30,53 @@ test('날씨 이름: 눈이 오면 비 대신 눈, 번역 키가 모두 있다',
     }
   }
 });
+
+test('모바일 얼굴: 그림 모드(Goose 얼굴 초상)가 있으면 초상 쪽을 자르고, 없으면 원본 머리 쪽을 자른다', () => {
+  const { LU } = loadMod();
+  assert.deepEqual(LU.mobile.faceCrop([]), LU.mobile.CROPS.vanilla);
+  assert.deepEqual(LU.mobile.faceCrop(['LifeUnbound', 'DoL-KO']), LU.mobile.CROPS.vanilla);
+  assert.deepEqual(LU.mobile.faceCrop(['LifeUnbound', 'LifeUnbound-Art']), LU.mobile.CROPS.closeup);
+  for (const r of Object.values(LU.mobile.CROPS)) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.size <= 256 && r.y + r.size <= 256);
+});
+
+test('모드 그림: 아이콘은 12×12 격자이고, 탭·상태 줄이 쓰는 이름이 다 있다', () => {
+  const { LU } = loadMod();
+  for (const [name, rows] of Object.entries(LU.art._grid)) {
+    assert.equal(rows.length, 12, name);
+    for (const r of rows) assert.match(r, /^[#.]{12}$/, name);
+  }
+  for (const n of ['heart', 'person', 'star', 'people', 'save', 'more', 'bowl', 'drop', 'soap', 'mood', 'bone', 'thermo', 'cross', 'coin', 'case', 'book', 'bill', 'hourglass']) {
+    assert.match(LU.art.icon(n), /^<svg class="lu-i"/, n);
+  }
+  assert.equal(LU.art.icon('없는이름'), '');
+});
+
+test('계급장: 육군은 이병 막대 1개 ~ 병장 4개, 하사 갈매기, 준위 고리, 소위 다이아, 소령 무궁화, 대장 별 4개', () => {
+  const { LU } = loadMod();
+  const s = (r) => LU.art.insigniaShape('army', r, 19);
+  same([s(0).mark, s(0).count], ['bar', 1]);
+  same([s(3).mark, s(3).count], ['bar', 4]);
+  same([s(4).mark, s(4).count], ['chevron', 1]);
+  same([s(8).mark, s(8).count], ['ring', 1]);
+  same([s(9).mark, s(9).count], ['diamond', 1]);
+  same([s(12).mark, s(12).count], ['flower', 1]);
+  same([s(18).mark, s(18).count, s(18).tier], ['star', 4, 4]);
+});
+
+test('계급장: 제복 직업은 맨 아래 막대 1개에서 맨 위 별 4개까지, 나머지 직업은 칸 막대', () => {
+  const { LU } = loadMod();
+  const top = LU.art.insigniaShape('police', 10, 11);
+  same([top.mark, top.count], ['star', 4]);
+  const low = LU.art.insigniaShape('fire', 0, 11);
+  same([low.mark, low.count], ['bar', 1]);
+  same(LU.art.insigniaShape('corp', 0, 13), { meter: 1, of: 5 });
+  same(LU.art.insigniaShape('corp', 12, 13), { meter: 5, of: 5 });
+  assert.match(LU.art.insignia('army', 5, 19), /^<svg class="lu-ins lu-ins-t1"/);
+});
+
+test('장소 머리 그림: 모드 장소 패시지에만 있다', () => {
+  const { LU } = loadMod();
+  for (const p of ['LU Bank', 'LU Jobs', 'LU Training', 'LU Base', 'LU Fire Station', 'LU School Office', 'LU Court']) assert.match(LU.art.banner(p), /^<svg class="lu-banner"/, p);
+  assert.equal(LU.art.banner('Bedroom'), '');
+  assert.equal(LU.art.banner('LU Scene'), '');
+});

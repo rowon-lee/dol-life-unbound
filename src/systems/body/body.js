@@ -389,6 +389,7 @@
   // 사이드바 줄: 몸
   LU.panel.row({
     id: 'body',
+    icon: 'bone',
     order: 20,
     get() {
       const s = st();
@@ -409,6 +410,7 @@
   // 생활 창: 몸 칸
   LU.panel.add({
     id: 'body',
+    icon: 'bone',
     order: 10,
     html(V, esc) {
       const s = st();

@@ -20,6 +20,7 @@
     "core/settle.js",
     "core/pay.js",
     "core/panel.js",
+    "core/art.js",
     "core/actions.js",
     "systems/survival/survival.js",
     "systems/survival/actions.js",

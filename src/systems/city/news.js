@@ -91,6 +91,7 @@
 
   LU.panel.add({
     id: 'news',
+    icon: 'news',
     order: 62,
     html(V, esc) {
       const N = st();

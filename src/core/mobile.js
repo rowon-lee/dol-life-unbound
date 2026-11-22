@@ -20,12 +20,29 @@
   function chipsFrom(rows) {
     return rows
       .filter((r) => r.label && r.color && !OK.includes(r.color))
-      .map((r) => ({ label: LU.theme ? LU.theme._shortName(r.label) : r.label, full: r.label + ': ' + r.desc, color: r.color }))
+      .map((r) => ({ label: LU.theme ? LU.theme._shortName(r.label) : r.label, full: r.label + ': ' + r.desc, color: r.color, icon: r.icon || null }))
       .sort((a, b) => COLORS.indexOf(b.color) - COLORS.indexOf(a.color));
   }
 
+  /** 상태바 얼굴로 자를 곳(사이드바 그림 256×256 안). 얼굴 초상이 있는 그림 모드면 초상을 자른다 */
+  const CROPS = { vanilla: { x: 84, y: 22, size: 72 }, closeup: { x: 152, y: 28, size: 80 } };
+  const CLOSEUP_MODS = ['LifeUnbound-Art'];
+  function faceCrop(mods) {
+    return (mods || []).some((m) => CLOSEUP_MODS.includes(m)) ? CROPS.closeup : CROPS.vanilla;
+  }
+  let modNames = null;
+  function artMods() {
+    if (modNames) return modNames;
+    try {
+      modNames = typeof modUtils !== 'undefined' && modUtils.getModListName ? modUtils.getModListName() : [];
+    } catch (e) {
+      modNames = [];
+    }
+    return modNames;
+  }
+
   if (typeof document === 'undefined') {
-    LU.mobile = { weatherKey, chipsFrom, apply() {} };
+    LU.mobile = { weatherKey, chipsFrom, faceCrop, CROPS, apply() {} };
     return;
   }
 
@@ -71,6 +88,7 @@
         label: i > 0 ? text.slice(0, i).trim() : '',
         desc: span ? span.textContent.trim() : '',
         color: span ? COLORS.find((c) => span.classList.contains(c)) || null : null,
+        icon: (r.dataset && r.dataset.luIcon) || null,
       };
     });
   }
@@ -97,7 +115,7 @@
     if (V && typeof V.money === 'number') top += '<span class="gold">' + esc(LU.game.money(V.money)) + '</span>';
     const chips = chipsFrom(readRows());
     const list = chips.length
-      ? chips.map((c) => '<span class="lu-chip-s ' + c.color + '" title="' + esc(c.full) + '"><i></i>' + esc(c.label) + '</span>').join('')
+      ? chips.map((c) => '<span class="lu-chip-s ' + c.color + '" title="' + esc(c.full) + '">' + ((c.icon && LU.art && LU.art.icon(c.icon)) || '<i></i>') + esc(c.label) + '</span>').join('')
       : '<span class="lu-chip-s green"><i></i>' + esc(LU.t('mobile.allOk')) + '</span>';
     const html = '<div class="lu-hud-top">' + top + '</div><div class="lu-chips" data-lu-m="drawer">' + list + '</div>';
     if (!hudBody) {
@@ -120,8 +138,9 @@
   }
 
   /* 상태바 얼굴: 원본 사이드바 캐릭터 그림(256×256)의 머리 부분을 잘라 그린다.
+   * 그림 모드(LifeUnbound-Art, Goose)가 있으면 오른쪽 위 얼굴 초상을 자른다.
    * 원본 그림은 그림 파일을 다 읽은 뒤에 그려지므로 조금 뒤에 한 번 더 그린다. */
-  const FACE = { x: 84, y: 22, size: 72 };
+  const FACE = { size: 72 };
   let face, hudBody, faceTimer;
   function drawFace() {
     if (!face) return;
@@ -130,9 +149,10 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, FACE.size, FACE.size);
     if (src && src.width) {
+      const r = faceCrop(artMods());
       ctx.imageSmoothingEnabled = false;
       try {
-        ctx.drawImage(src, FACE.x, FACE.y, FACE.size, FACE.size, 0, 0, FACE.size, FACE.size);
+        ctx.drawImage(src, r.x, r.y, r.size, r.size, 0, 0, FACE.size, FACE.size);
       } catch (e) {
         /* 그림을 못 읽으면 빈칸 */
       }
@@ -171,12 +191,12 @@
   }
 
   const TABS = [
-    { id: 'life', icon: '♥', key: 'core.lifeButton' },
-    { id: 'drawer', icon: '☰', key: 'mobile.character' },
-    { id: 'btn:0', icon: '✦', orig: 0 },
-    { id: 'btn:1', icon: '☺', orig: 1 },
-    { id: 'save', icon: '⎙', key: 'mobile.save' },
-    { id: 'more', icon: '⋯', key: 'mobile.more' },
+    { id: 'life', icon: 'heart', key: 'core.lifeButton' },
+    { id: 'drawer', icon: 'person', key: 'mobile.character' },
+    { id: 'btn:0', icon: 'star', orig: 0 },
+    { id: 'btn:1', icon: 'people', orig: 1 },
+    { id: 'save', icon: 'save', key: 'mobile.save' },
+    { id: 'more', icon: 'more', key: 'mobile.more' },
   ];
 
   function renderNav() {
@@ -185,7 +205,7 @@
     const html = TABS.map((t) => {
       const label = t.key ? LU.t(t.key) : btns[t.orig] ? btns[t.orig].textContent.trim() : '';
       const on = (t.id === 'life' && panelOn) || (t.id === 'drawer' && drawerOpen()) || (t.id === 'more' && sheetOpen);
-      return '<button type="button" data-lu-m="' + t.id + '"' + (on ? ' class="lu-on"' : '') + '><b>' + t.icon + '</b>' + esc(label) + '</button>';
+      return '<button type="button" data-lu-m="' + t.id + '"' + (on ? ' class="lu-on"' : '') + '><b>' + LU.art.icon(t.icon) + '</b>' + esc(label) + '</button>';
     }).join('');
     if (nav._luHtml !== html) {
       nav.innerHTML = html;
@@ -334,5 +354,5 @@
     }
   });
 
-  LU.mobile = { weatherKey, chipsFrom, apply, closeAll };
+  LU.mobile = { weatherKey, chipsFrom, faceCrop, CROPS, apply, closeAll };
 })(globalThis.LU);

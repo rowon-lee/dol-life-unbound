@@ -529,6 +529,7 @@
 
   LU.panel.row({
     id: 'med',
+    icon: 'thermo',
     order: 22,
     get() {
       const s = st();
@@ -555,6 +556,7 @@
 
   LU.panel.add({
     id: 'med',
+    icon: 'cross',
     order: 11,
     html(V, esc) {
       const s = st();
@@ -570,13 +572,16 @@
       }
       if (s.pk.dep >= RULE.depAt) lines.push('<li><span class="lu-cond">' + esc(LU.t('cond.dependence')) + '</span> <span class="lu-muted">' + esc(LU.t(LU.conditions.has('withdrawal') ? 'med.depWithdrawal' : 'med.depOk')) + '</span></li>');
       else if (s.pk.load > RULE.pkSafe) lines.push('<li><span class="lu-muted">' + esc(LU.t('med.tolerance')) + '</span></li>');
-      for (const b of s.bills) {
+      // 청구서는 종이 쪽지 모양(lu-doc). 연체·추심이면 도장이 찍힌다
+      const slips = s.bills.map((b) => {
         const late = today() > b.due;
-        lines.push('<li><span class="lu-cond' + (late ? ' red' : '') + '">' + esc(LU.t('med.billLine', { n: b.n, amount: LU.game.money(b.amount), why: LU.t('med.why.' + b.why) })) + '</span> <span class="lu-muted">' +
-          esc(b.collected ? LU.t('med.billCollected') : late ? LU.t('med.billLate', { days: today() - b.due }) : LU.t('med.billDue', { days: b.due - today() })) + '</span></li>');
-      }
-      if (!lines.length) return '';
-      return '<h4>' + esc(LU.t('med.title')) + '</h4><ul class="lu-conds">' + lines.join('') + '</ul>';
+        const stamp = b.collected ? LU.t('med.billCollected') : late ? LU.t('med.billLate', { days: today() - b.due }) : '';
+        return '<div class="lu-doc' + (late || b.collected ? ' lu-doc-late' : '') + '">' + LU.art.icon('bill') +
+          '<span class="lu-cond' + (late ? ' red' : '') + '">' + esc(LU.t('med.billLine', { n: b.n, amount: LU.game.money(b.amount), why: LU.t('med.why.' + b.why) })) + '</span>' +
+          (stamp ? '<b class="lu-stamp">' + esc(stamp) + '</b>' : '<span class="lu-muted">' + esc(LU.t('med.billDue', { days: b.due - today() })) + '</span>') + '</div>';
+      });
+      if (!lines.length && !slips.length) return '';
+      return '<h4>' + esc(LU.t('med.title')) + '</h4>' + (lines.length ? '<ul class="lu-conds">' + lines.join('') + '</ul>' : '') + slips.join('');
     },
   });
 

@@ -29,13 +29,14 @@
   }
 
   /* ---------- 1) 사이드바 상태 줄 ---------- */
+  const NEED_ICON = { hunger: 'bowl', thirst: 'drop', hygiene: 'soap' };
   function needRow(key, V) {
     const val = LU.game.get(key, V);
     const lv = LU.survival.level(val);
     const c = COLORS[lv];
     const w = Math.max(0, Math.min(100, Math.round((val / 2000) * 100)));
     return (
-      '<div id="lu-' + key + 'caption" title="' + esc(LU.t('survival.' + key)) + ': ' + Math.round(val) + '">' +
+      '<div id="lu-' + key + 'caption" data-lu-icon="' + NEED_ICON[key] + '" title="' + esc(LU.t('survival.' + key)) + ': ' + Math.round(val) + '">' +
       '<div>' + esc(LU.t('survival.' + key)) + ': <span class="' + c + '">' + esc(LU.t('need.' + key + '.' + lv)) + '</span></div>' +
       '<div class="meter">' + (w > 0 ? '<div class="' + c + 'bar" style="width:' + w + '%"></div>' : '') + '</div></div>'
     );
@@ -46,7 +47,7 @@
     const c = COLORS[Math.max(0, Math.min(6, r.level | 0))];
     const w = Math.max(0, Math.min(100, Math.round((r.fill || 0) * 100)));
     return (
-      '<div id="lu-' + esc(r.id) + 'caption" title="' + esc(r.title || r.label + ': ' + r.desc) + '">' +
+      '<div id="lu-' + esc(r.id) + 'caption"' + (r.icon ? ' data-lu-icon="' + esc(r.icon) + '"' : '') + ' title="' + esc(r.title || r.label + ': ' + r.desc) + '">' +
       '<div>' + esc(r.label) + ': <span class="' + c + '">' + esc(r.desc) + '</span></div>' +
       '<div class="meter">' + (w > 0 ? '<div class="' + c + 'bar" style="width:' + w + '%"></div>' : '') + '</div></div>'
     );

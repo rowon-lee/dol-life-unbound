@@ -138,6 +138,7 @@
   // 생활 창: 나이 칸 (맨 위)
   LU.panel.add({
     id: 'life',
+    icon: 'hourglass',
     order: 5,
     html(V, esc) {
       const s = st();

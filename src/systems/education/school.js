@@ -174,6 +174,7 @@
   // 생활 창: 고등학교 칸 (학업 칸 바로 위)
   LU.panel.add({
     id: 'school',
+    icon: 'book',
     order: 39,
     html(V, esc) {
       const S = school();
