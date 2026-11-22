@@ -21,6 +21,13 @@ export function loadMod() {
   return ctx;
 }
 
+/** 도시의 경기 변화·사건(정리해고, 비리 소식 등)을 끈다. 다른 시스템만 보는 시험에서 쓴다 */
+export function quietCity(ctx) {
+  ctx.LU.city.RULE.eventsPerDay = 0;
+  for (const p of Object.values(ctx.LU.city.PHASES)) p.next = {};
+  return ctx;
+}
+
 /** DoL 시각 흉내: days일 + time분 */
 export function at(days, hh, mm = 0) {
   return { days, time: hh * 60 + mm };

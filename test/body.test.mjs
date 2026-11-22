@@ -216,13 +216,13 @@ test('약국: 진통제는 6시간에 한 번, 감기약은 감기일 때만', (
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, 0, { money: 5000, pain: 50 });
-  let ids = LU.actions.available('Pharmacy', V).map((a) => a.id);
+  let ids = LU.actions.available('Pharmacy', V).map((a) => a.id).filter((id) => !/^law/.test(id || ''));
   same(ids, ['painkiller']);
   assert.equal(LU.actions.run('painkiller', null, V).key, 'act.done.painkiller');
   assert.equal(V.pain, 20);
-  assert.equal(LU.actions.available('Pharmacy', V)[0].disabled, 'body.painkillerActive');
+  assert.equal(LU.actions.available('Pharmacy', V).find((a) => a.id === 'painkiller').disabled, 'body.painkillerActive');
   LU.body.catchFlu(4);
-  ids = LU.actions.available('Pharmacy', V).map((a) => a.id);
+  ids = LU.actions.available('Pharmacy', V).map((a) => a.id).filter((id) => !/^law/.test(id || ''));
   same(ids, ['painkiller', 'coldMeds']);
   // 약사가 내쫓은 날(원본 $daily.pharm.closed)은 없음
   V.daily = { pharm: { closed: true } };
