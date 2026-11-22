@@ -36,6 +36,13 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 직업·학업 연결: 학업이 `cert`(part=과목)·`credential`(part=학과, 심각도=딴 비율) 상태를 두고, 직업이 그것만 읽는다. 직업은 직위 상태 `pos_<직업>`(숨김, 심각도=직급/맨 위 직급)로 권한 보정치를 건다: `econ.priceMul`(모드 가게 값, `LU.pay.price`가 읽음), `econ.creditBonus`(은행 `effScore`), `social.impression`, `edu.studyGain`. 근무지 권한 동작(직원 식사·휴게실·커피 등), 부하에게 근무 맡기기(관리자), 집에서 근무(사무·IT)는 직업 시스템 안에 있다. 그 밖에 직업이 읽는 보정치: `career.wage.<분야>`, `career.hire`, `mind.focus`, `life.age`(나이. 정년 `career/jobs.js`의 `RETIRE`: 기본 60, 직업별·군 계급별 실제 정년, 정년이 되면 물러나고 그 나이부터는 입사·진급 못 함).
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
+## 그림 모드 (`art/`, 별도 모드 LifeUnbound-Art)
+- 캐릭터·옷·전투 그림은 기존 리텍스쳐를 쓴다(사용자 선택: Goose 얼굴 초상 + mysterious 전투 미화). 모드 아이콘·UI 그림은 직접 그린다.
+- 그림 파일은 저장소에 넣지 않는다. GitHub Actions `art` 워크플로가 `art/packs.json`의 팩을 DoL Plus 저장소(gitgud)에서 받아 순서대로 겹치고(뒤가 이김), 원본 img에 없는 경로와 원본과 똑같은 그림은 빼서 `LifeUnbound-Art.mod.zip`을 만든 뒤 draft 릴리스(`packs.json`의 `release`)에만 올린다. 출처·라이선스 파일은 zip 안 `credits/`, 요약은 `art-report.md`.
+- 묶는 로직은 `scripts/art.mjs`(순수, 테스트 `test/art.test.mjs`)와 `scripts/build-art.mjs`. boot.json은 BeautySelectorAddon 모드 1(`params.type` + `imgFileList`).
+- ModLoader 2.101.1 빌드에는 ImageLoaderHook 2.101.0·BeautySelectorAddon 2.9.0 등 23개 애드온이 내장돼 있다(HTML의 `modDataValueZipList`). `npm run serve`는 `dist/LifeUnbound-Art.mod.zip`이 있으면 같이 로드한다.
+- mysterious는 원본 옵션 > 성능의 "플레이어·NPC 피부색 시각 표현"을 꺼야 제대로 보인다.
+
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
 - 원본 영어를 Claude 배치 API로 번역하는 도구. 설명은 `l10n/README.md`. 테스트는 `test/l10n.test.mjs`.
 - 실행은 GitHub Actions `l10n` 워크플로(`l10n/ko/job.json` push 또는 수동). 키는 시크릿 `ANTHROPIC_API_KEY`, 게임은 draft 릴리스 `game-0.5.12.13`.

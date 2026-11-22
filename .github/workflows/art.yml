@@ -1,0 +1,93 @@
+# 그림 모드 만들기: art/packs.json 의 그림 팩을 받아 겹쳐서 LifeUnbound-Art.mod.zip 을 만든다.
+# - 그림 파일은 저장소에 커밋하지 않는다. 결과는 임시 저장(draft) 릴리스(packs.json 의 release)에만 올린다.
+# - 원본 img 목록은 draft 릴리스 "game-0.5.12.13"의 게임 zip에서 읽는다(원본에 없는 경로는 빼고, 원본과 같은 그림도 뺀다).
+# - API 비용은 없다. Actions 탭에서 "Run workflow"를 누르거나 art/ 를 바꿔서 push 하면 돈다.
+name: art
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - art/**
+      - scripts/art.mjs
+      - scripts/build-art.mjs
+      - .github/workflows/art.yml
+
+concurrency:
+  group: art
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 게임 받기 (원본 img)
+        run: |
+          set -euo pipefail
+          GAME=$(node l10n/tools/fetch-game.mjs)
+          mkdir -p work/game
+          unzip -q "$GAME" 'img/*' -d work/game
+          echo "원본 img: $(find work/game/img -type f | wc -l)개"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 그림 팩 받기
+        run: |
+          set -euo pipefail
+          SRC=$(node -p "require('./art/packs.json').source")
+          mkdir -p work/packs/_notes
+          for id in $(node -p "require('./art/packs.json').layers.map(l => l.id + ':' + l.path).join(' ')"); do
+            name=${id%%:*}; path=${id#*:}
+            echo "::group::$name ($path)"
+            curl -fsSL --retry 4 --retry-delay 5 -A "Mozilla/5.0 (X11; Linux x86_64)" -o work/$name.tar.gz "$SRC$path"
+            mkdir -p work/packs/$name
+            tar xzf work/$name.tar.gz --strip-components 3 -C work/packs/$name
+            echo "$(find work/packs/$name -type f | wc -l)개, $(du -sh work/packs/$name | cut -f1)"
+            find work/packs/$name -maxdepth 2 | head -30
+            echo "::endgroup::"
+          done
+          # 출처 저장소의 안내·라이선스 파일 (없으면 넘어감)
+          for f in README.md LICENSE LICENSE.md license.txt; do
+            curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64)" -o "work/packs/_notes/dolp-$f" \
+              "https://gitgud.io/Frostberg/degrees-of-lewdity-plus/-/raw/master/$f" || rm -f "work/packs/_notes/dolp-$f"
+          done
+          for f in README.md LICENSE; do
+            curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64)" -o "work/packs/_notes/goose-$f" \
+              "https://gitgud.io/goose/createshit/-/raw/master/$f" || rm -f "work/packs/_notes/goose-$f"
+            for b in main master; do
+              curl -fsSL -o "work/packs/_notes/mysterious-$f" \
+                "https://raw.githubusercontent.com/site098/mysterious/$b/$f" && break || rm -f "work/packs/_notes/mysterious-$f"
+            done
+          done
+          curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64)" -o work/packs/_notes/dolp-imagepacks-tree.json \
+            "https://gitgud.io/api/v4/projects/Frostberg%2Fdegrees-of-lewdity-plus/repository/tree?path=imagepacks&per_page=100" \
+            || rm -f work/packs/_notes/dolp-imagepacks-tree.json
+          ls -la work/packs/_notes
+      - name: 그림 모드 묶기
+        run: node scripts/build-art.mjs --vanilla work/game/img --packs work/packs --out dist
+      - name: 요약
+        run: cat dist/art-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: draft 릴리스에 올리기
+        run: |
+          set -euo pipefail
+          TAG=$(node -p "require('./art/packs.json').release")
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "그림 모드: Goose + mysterious (비공개)" \
+              --notes "Actions(art)가 만든 그림 모드. 외부 그림 팩을 묶은 것이라 공개하지 않는다. 출처는 zip 안 credits/."
+          fi
+          gh release upload "$TAG" dist/*.mod.zip dist/art-report.md --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-report
+          path: dist/art-report.md
+          if-no-files-found: ignore

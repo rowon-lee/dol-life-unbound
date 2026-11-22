@@ -1,0 +1,41 @@
+{
+  "_설명": "그림 모드(LifeUnbound-Art)를 만들 때 겹쳐 쓸 그림 팩. 위에서 아래 순서로 덮어쓴다(아래가 이김). 그림 파일은 저장소에 넣지 않고 Actions가 받아서 묶는다. layers[].remove는 그 팩 안의 경로(대소문자 그대로)를 빼는 것(DoL-Lyra와 같음).",
+  "name": "LifeUnbound-Art",
+  "nickName": "Life Unbound 그림 (Goose + mysterious)",
+  "version": "0.1.0",
+  "type": "LifeUnbound-Goose-Mysterious",
+  "release": "art-goose-mysterious",
+  "source": "https://gitgud.io/Frostberg/degrees-of-lewdity-plus/-/archive/master/degrees-of-lewdity-plus-master.tar.gz?path=imagepacks/",
+  "layers": [
+    {
+      "id": "dolp",
+      "path": "dolp",
+      "note": "DoL Plus 기본 그림 (Goose 바탕)"
+    },
+    {
+      "id": "goosefem",
+      "path": "goosefem",
+      "note": "Goose 얼굴 초상 (사이드바)"
+    },
+    {
+      "id": "goosefemsubs",
+      "path": "goosefemsubs",
+      "note": "Goose 보충"
+    },
+    {
+      "id": "mysterious",
+      "path": "mysterious",
+      "note": "mysterious = 전투 미화(UCB). 옵션 > 성능의 피부색 시각 표현을 꺼야 함",
+      "remove": [
+        "sex/missionary/active/virginkiller/chest.png",
+        "sex/missionary/active/virginkiller/waist.png"
+      ]
+    }
+  ],
+  "credits": [
+    "DoL Plus imagepacks: Frostberg 외 (https://gitgud.io/Frostberg/degrees-of-lewdity-plus)",
+    "Goose: https://gitgud.io/goose/createshit",
+    "mysterious (Universal Combat Beautification): https://github.com/site098/mysterious",
+    "조합 순서는 DoL-Lyra 빌드 스크립트를 따름 (https://github.com/DoL-Lyra/Lyra)"
+  ]
+}
