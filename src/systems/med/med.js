@@ -462,6 +462,26 @@
     sync();
   });
 
+  // 판결로 압류한 돈이 병원 청구서로 들어온다(법률 시스템). 오래된 청구서부터, 실제로 갚은 만큼 e.applied에 더한다
+  LU.events.on('law:paid', (e) => {
+    try {
+      if (!e || e.creditor !== 'med') return;
+      const s = st();
+      let left = Math.round(e.amount || 0);
+      for (const b of s.bills.slice()) {
+        if (left <= 0) break;
+        const n = Math.min(left, b.amount);
+        b.amount -= n;
+        left -= n;
+        e.applied = (e.applied || 0) + n;
+        if (b.amount <= 0) s.bills.splice(s.bills.indexOf(b), 1);
+      }
+      sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
   /* ---------- 원본 병원 침대: 기절해서 실려 오면 응급 청구서 ---------- */
   function onPassage(V, passage) {
     const s = st();

@@ -30,7 +30,7 @@ function calm(ctx) {
 }
 const med = (ctx) => ctx.LU.state.sys('med');
 const body = (ctx) => ctx.LU.state.sys('body');
-const ids = (acts) => acts.map((a) => a.id);
+const ids = (acts) => acts.map((a) => a.id).filter((id) => !/^law/.test(id || ''));
 const lines = (LU) => LU.state.core().summary.lines.map((l) => l.key);
 
 test('진료비 견적: 접수비 + 부상마다 정해진 값 + 감기. 내면 몸이 치료 상태를 바꾼다', () => {
@@ -267,7 +267,7 @@ test('약국: 진통제는 6시간에 한 번, 감기약은 감기일 때만, �
   same(ids(LU.actions.available('Pharmacy', V)), ['painkiller']);
   assert.equal(LU.actions.run('painkiller', null, V).key, 'act.done.painkiller');
   assert.equal(V.pain, 20);
-  assert.equal(LU.actions.available('Pharmacy', V)[0].disabled, 'body.painkillerActive');
+  assert.equal(LU.actions.available('Pharmacy', V).find((a) => a.id === 'painkiller').disabled, 'body.painkillerActive');
   LU.body.catchFlu(4);
   same(ids(LU.actions.available('Pharmacy', V)), ['painkiller', 'coldMeds']);
   assert.equal(LU.actions.run('coldMeds', null, V).key, 'act.done.coldMeds');
@@ -284,7 +284,7 @@ test('예전 세이브(스키마 7)에도 의료·사람 칸이 생긴다', () =
   delete lu.sys.med;
   delete lu.sys.social;
   LU.state.ensure();
-  assert.equal(lu.schema, 8);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   same(lu.sys.med.bills, []);
   same(lu.sys.social.people, []);
 });

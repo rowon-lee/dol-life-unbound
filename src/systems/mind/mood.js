@@ -58,6 +58,18 @@
     'med:diagnosed': { add: -6, days: 2 },
     'med:hospitalized': { add: -10, days: 3 },
     'med:therapy': { add: 6, days: 2 },
+    // 법률·도시 (P4)
+    'law:fined': { add: -10, days: 3 },
+    'law:warrant': { add: -18, days: 5 },
+    'law:charged': { add: -15, days: 5 },
+    'law:convicted': { add: -25, days: 10 },
+    'law:jailed': { add: -40, days: 21 },
+    'law:acquitted': { add: 15, days: 4 },
+    'law:sued': { add: -12, days: 4 },
+    'law:judgment': { add: -20, days: 7 },
+    'law:released': { add: 4, days: 2 },
+    'city:mugged': { add: -22, days: 5 },
+    'city:laidOff': { add: -10, days: 3 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

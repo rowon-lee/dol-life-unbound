@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMod, dol } from './harness.mjs';
 // 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
-const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^soc/.test(x.id || ''));
+const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|law)/.test(x.id || ''));
 
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 
@@ -41,6 +41,9 @@ test('물가는 시드 난수로 오르고, 같은 시드면 같은 결과, 1년
   const run = () => {
     const ctx = loadMod();
     ctx.LU.state.core().rng = 42;
+    // 도시의 경기·사건은 끈다(물가 자체의 흔들림만 본다)
+    ctx.LU.city.RULE.eventsPerDay = 0;
+    for (const p of Object.values(ctx.LU.city.PHASES)) p.next = {};
     let V = game(ctx, 0);
     ctx.LU.clock.tick(V);
     V = game(ctx, 24 * 365);

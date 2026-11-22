@@ -129,9 +129,18 @@
   }
   const qualsOf = (f, r) => (JOBS[f].quals && JOBS[f].quals[r]) || [];
 
+  /** 전과 결격: 전과 상태(record, 법률 시스템)가 이 직업의 결격 기준(CLEAN) 이상인지 */
+  function barred(f) {
+    const lim = DATA.CLEAN && DATA.CLEAN[f];
+    if (lim == null) return false;
+    const r = LU.conditions.get('record');
+    return !!r && r.severity >= lim - 1e-9;
+  }
+
   /** 입사 조건. 안 되면 이유 { key, vars } */
   function blocker(f, V) {
     const e = JOBS[f].entry;
+    if (barred(f)) return { key: 'job.barred' };
     if (pastRetire(f, startRank(f))) return { key: 'job.tooOld', vars: { age: DATA.retireAge(f, startRank(f)) } };
     if (e.cert && !LU.conditions.has('cert', e.cert)) return { key: 'job.needCert', vars: { cert: LU.t('edu.course.' + e.cert) } };
     if (e.diploma && !hasDiploma(e.diploma)) return { key: 'job.needQual', vars: { req: qualText({ diploma: e.diploma }) } };
@@ -337,7 +346,10 @@
   LU.settle.on('work', (ctx) => {
     const s = st();
     const J = s.job;
-    if (!J) return;
+    if (!J) {
+      s.layoff = null;
+      return;
+    }
     if (!JOBS[J.field]) {
       // 없어진 직업(개발 중 세이브): 조용히 정리
       s.job = null;
@@ -348,6 +360,23 @@
     const d = today();
     const F = JOBS[J.field];
     if (!J.period) J.period = freshPeriod();
+    // 전과 결격: 금고 이상 형(직업마다 기준)이 확정되면 당연퇴직
+    if (barred(J.field)) {
+      fire(J, V, ctx, 'job.firedRecord');
+      return;
+    }
+    // 정리해고(도시: 경기가 나쁠 때 그 분야 공장·회사가 사람을 자른다). 수습 중이거나 직급이 낮을수록 먼저
+    if (s.layoff && s.layoff.sector === F.sector) {
+      const L = s.layoff;
+      s.layoff = null;
+      const p = L.share * (d < J.probation ? 2 : 1) * (1.3 - 0.6 * (top(J.field) ? J.rank / top(J.field) : 0));
+      if (F.place !== HOME && LU.rng.random() < p) {
+        fire(J, V, ctx, 'job.laidOff');
+        LU.events.emit('city:laidOff', { field: J.field });
+        return;
+      }
+    }
+    s.layoff = null;
     // 정년: 그 직급 정년 나이가 되면 물러난다(쌓인 급여는 그때 준다)
     if (pastRetire(J.field, J.rank)) {
       const name = jobName(J.field, J.rank);
@@ -400,6 +429,15 @@
         const how = LU.pay.income(pay, V, 'wage');
         ctx.report(how === 'account' ? 'job.paidAccount' : 'job.paidCash', { amount: LU.game.money(pay) });
       }
+    }
+  });
+
+  // 도시의 정리해고 소식: 다음 정산(work 단계)에서 그 분야면 잘릴 수 있다
+  LU.events.on('city:layoffs', (e) => {
+    try {
+      if (e && e.sector) st().layoff = { sector: e.sector, share: Math.max(0, Math.min(1, e.share || 0.2)) };
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
 
@@ -671,5 +709,5 @@
     },
   });
 
-  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, countDays, shiftNow, nextShift, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
+  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, barred, countDays, shiftNow, nextShift, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
 })(globalThis.LU);

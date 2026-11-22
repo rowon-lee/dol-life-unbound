@@ -325,6 +325,15 @@
     }
   });
   LU.events.on('job:worked', (p) => rollFromWork(p));
+  // 거리에서 맞았다(도시: 강도). kinds = 부상 종류 가중치
+  LU.events.on('city:assaulted', (p) => {
+    try {
+      const type = p && p.kinds ? pickWeighted(p.kinds) : null;
+      if (type) injure(type, null, { src: 'assault' });
+    } catch (e) {
+      console.error('[LU] 폭행 부상 실패', e);
+    }
+  });
 
   /** 병원 진료(의료 시스템이 보낸다): 부상은 진료·깁스, 감기는 약 */
   function treat(p) {
