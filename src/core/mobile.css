@@ -45,6 +45,7 @@ html.lu-mobile .lu-hud { display: flex; align-items: center; }
   font-size: 0.8em; background: var(--800, #222); border: 1px solid var(--700, #3a3a3a); cursor: pointer;
 }
 .lu-chip-s i { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 0; background: currentColor; }
+.lu-chip-s .lu-i { width: 0.95em; height: 0.95em; }
 
 /* 아래 탭 */
 html.lu-mobile .lu-nav {
@@ -57,6 +58,7 @@ html.lu-mobile .lu-nav {
   font-size: 0.85em; line-height: 1.2; cursor: pointer;
 }
 .lu-nav button b { display: block; font-size: 1.35em; line-height: 1.1; }
+.lu-nav button b .lu-i { display: block; margin: 0 auto 0.2em; }
 .lu-nav button.lu-on { color: var(--gold, #ec0); }
 .lu-nav button:active, .lu-sheet button.lu-menu-item:active, .lu-chip-s:active { opacity: 0.7; }
 

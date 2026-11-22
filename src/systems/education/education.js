@@ -341,6 +341,7 @@
   // 생활 창: 학업 칸
   LU.panel.add({
     id: 'education',
+    icon: 'book',
     order: 40,
     html(V, esc) {
       const s = fill(st());

@@ -632,6 +632,7 @@
   // 생활 창: 일 칸
   LU.panel.add({
     id: 'career',
+    icon: 'case',
     order: 30,
     html(V, esc) {
       const s = st();
@@ -641,7 +642,7 @@
       const J = s.job;
       const F = JOBS[J.field];
       const d = now ? now.dayIndex : today();
-      h += '<p>' + esc(LU.t('field.' + J.field)) + ' · <span class="gold">' + esc(jobName(J.field, J.rank)) + '</span> (' + (J.rank + 1) + '/' + ranksOf(J.field) + ') · ' +
+      h += '<p>' + esc(LU.t('field.' + J.field)) + ' · ' + LU.art.insignia(J.field, J.rank, ranksOf(J.field)) + ' <span class="gold">' + esc(jobName(J.field, J.rank)) + '</span> (' + (J.rank + 1) + '/' + ranksOf(J.field) + ') · ' +
         esc(LU.t('job.hourly', { wage: LU.game.money(payRate(J, d)) })) + '</p>';
       if (d < J.probation) h += '<p class="lu-warn">' + esc(LU.t('job.probation', { days: J.probation - d })) + '</p>';
       h += '<p class="lu-muted">' + esc(LU.t('place.' + J.field)) + ' · ' + esc(hoursText(F)) + '</p>';
