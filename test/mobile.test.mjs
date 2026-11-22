@@ -76,6 +76,7 @@ test('계급장: 제복 직업은 맨 아래 막대 1개에서 맨 위 별 4개�
 
 test('장소 머리 그림: 모드 장소 패시지에만 있다', () => {
   const { LU } = loadMod();
-  for (const p of ['LU Bank', 'LU Jobs', 'LU Training', 'LU Base', 'LU Fire Station', 'LU School Office']) assert.match(LU.art.banner(p), /^<svg class="lu-banner"/, p);
+  for (const p of ['LU Bank', 'LU Jobs', 'LU Training', 'LU Base', 'LU Fire Station', 'LU School Office', 'LU Court']) assert.match(LU.art.banner(p), /^<svg class="lu-banner"/, p);
   assert.equal(LU.art.banner('Bedroom'), '');
+  assert.equal(LU.art.banner('LU Scene'), '');
 });

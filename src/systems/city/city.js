@@ -309,6 +309,7 @@
   /* ---------- 화면 ---------- */
   LU.panel.row({
     id: 'city',
+    icon: 'bank',
     order: 45,
     get(V) {
       if (!V || !V.outside) return null;
@@ -332,6 +333,7 @@
 
   LU.panel.add({
     id: 'city',
+    icon: 'bank',
     order: 60,
     html(V, esc) {
       const s = st();
