@@ -28,6 +28,12 @@ export function quietCity(ctx) {
   return ctx;
 }
 
+/** 가면이 무너지지 않게 한다(오래 굶고 지나가는 시험에서 인사평가 면담이 무너지지 않게). 가면 시험은 따로 본다 */
+export function quietMask(ctx) {
+  ctx.LU.mask.RULE.breakAt = [];
+  return ctx;
+}
+
 /** DoL 시각 흉내: days일 + time분 */
 export function at(days, hh, mm = 0) {
   return { days, time: hh * 60 + mm };

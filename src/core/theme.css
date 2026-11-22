@@ -27,6 +27,7 @@ html.lu-theme a.lu-choice:hover, html.lu-theme a.lu-choice:focus-visible {
 html.lu-theme .lu-time {
   display: inline-block; margin-left: 0.4em; padding: 0 0.35em; border-radius: 0;
   font-size: 0.8em; line-height: 1.5; color: var(--300, #bbb); background: var(--700, #3a3a3a); vertical-align: 0.1em;
+  white-space: nowrap; /* 긴 선택지에서 "0:10"이 둘로 쪼개지지 않게 */
 }
 @media (max-width: 800px) {
   html.lu-theme a.lu-choice { padding: 0.2em 0.6em; margin: 0.15em 0; line-height: 1.45; }

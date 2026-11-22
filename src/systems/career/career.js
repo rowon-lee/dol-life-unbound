@@ -273,7 +273,8 @@
   /** 기간 점수 → 등급 */
   function gradeOf(P) {
     const avg = P.n ? P.score / P.n : 0;
-    const v = avg - 10 * P.missed - 3 * P.late;
+    // career.review: 평판·낙인(가면 시스템)이 거는 점수
+    const v = avg - 10 * P.missed - 3 * P.late + LU.mod.value('career.review', 0);
     for (const g of ['S', 'A', 'B', 'C']) if (v >= RULE.gradeAt[g]) return g;
     return 'D';
   }
@@ -286,6 +287,12 @@
 
   /** 인사평가 한 번 (지난 평가 뒤로 쌓인 기간 전체). 해고되면 true */
   function review(J, d, V, ctx) {
+    // 면담 자리: 가면 시스템이 그 자리에서 무너졌다고 알려 오면(e.collapse) 평가는 볼 것도 없다
+    const ev = { field: J.field, rank: J.rank, top: top(J.field), collapse: false, hard: false, lines: [] };
+    LU.events.emit('job:review', ev);
+    // 그 자리에서 있었던 일(가면 시스템이 적은 문장)을 평가 결과보다 먼저
+    for (const l of ev.lines) ctx.report(l.key, l.vars || null, l.level || 'info');
+    if (ev.collapse) return collapsed(J, d, V, ctx, ev.hard);
     const g = gradeOf(J.period);
     J.grade = g;
     J.period = freshPeriod();
@@ -342,6 +349,25 @@
     return false;
   }
 
+  /** 인사평가 면담에서 무너졌다: D, 강등(평판이 높았거나 직위가 높으면 두 단계), 맨 아래·수습이면 해고 */
+  function collapsed(J, d, V, ctx, hard) {
+    J.period = freshPeriod();
+    J.grade = 'D';
+    J.dRun = 0;
+    J.waited = 0;
+    if (J.rank === 0 || d < J.probation) {
+      fire(J, V, ctx, 'job.firedCollapse');
+      return true;
+    }
+    J.rank = Math.max(0, J.rank - (hard && J.rank >= 2 ? 2 : 1));
+    J.rankSince = d;
+    J.rankShifts = 0;
+    J.step = 0;
+    setPosition(J);
+    ctx.report('job.collapseDemoted', { job: jobName(J.field, J.rank) }, 'warn');
+    return false;
+  }
+
   /* ---------- 정산 (work 단계) ---------- */
   LU.settle.on('work', (ctx) => {
     const s = st();
@@ -360,6 +386,12 @@
     const d = today();
     const F = JOBS[J.field];
     if (!J.period) J.period = freshPeriod();
+    // 일터·회식에서 무너진 뒤 경고가 꽉 찼다
+    if (J.fireNext) {
+      delete J.fireNext;
+      fire(J, V, ctx, 'job.firedCollapse');
+      return;
+    }
     // 전과 결격: 금고 이상 형(직업마다 기준)이 확정되면 당연퇴직
     if (barred(J.field)) {
       fire(J, V, ctx, 'job.firedRecord');
@@ -429,6 +461,22 @@
         const how = LU.pay.income(pay, V, 'wage');
         ctx.report(how === 'account' ? 'job.paidAccount' : 'job.paidCash', { amount: LU.game.money(pay) });
       }
+    }
+  });
+
+  // 일터·회식에서 무너졌다(가면 시스템): 경고, 그 기간 평가 점수 깎임. 경고가 꽉 차면 다음 정산에서 해고
+  LU.events.on('mask:collapse', (e) => {
+    try {
+      const J = st().job;
+      if (!e || !J || (e.where !== 'work' && e.where !== 'hoesik')) return;
+      if (!J.period) J.period = freshPeriod();
+      J.warnings += e.where === 'hoesik' ? 2 : 1;
+      J.streak = 0;
+      J.period.score = Math.max(0, J.period.score - 40);
+      J.perf = Math.max(0, J.perf - 20);
+      if (J.warnings >= RULE.fireAt) J.fireNext = true;
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
 
