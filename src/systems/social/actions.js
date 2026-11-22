@@ -97,7 +97,7 @@
       const s = st();
       const out = [];
       if (!s || !LU.actions.decent(V)) return out;
-      if (passage === 'Bedroom') {
+      if (LU.actions.isHome(passage)) {
         const list = phoneList();
         if (list.length) {
           out.push({ id: 'socPhone', minutes: 0, label: 'act.socPhone', vars: { open: browse.phone ? '▾' : '▸' } });

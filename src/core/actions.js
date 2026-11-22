@@ -83,6 +83,9 @@
 
   let flash = null; // 다음 화면에 한 번 보여줄 결과 문장
 
+  // "집" 패시지: 고아원 방과 모드 집(주거 시스템이 더한다). 원격 근무·연락 같은 집에서 하는 일이 읽는다
+  const homes = ['Bedroom'];
+
   /** 지금 화면 아래에 알림 줄을 바로 붙인다(:passageend 뒤에 생긴 일: 부상, 응급 청구서 등). DOM이 없으면 아무것도 안 한다 */
   function noteNow(lines, cls) {
     if (typeof document === 'undefined' || !lines || !lines.length) return false;
@@ -114,6 +117,14 @@
     nowInfo,
     decent,
     noteNow,
+    /** 집 패시지 더하기 */
+    addHome(passage) {
+      if (homes.indexOf(passage) < 0) homes.push(passage);
+    },
+    /** 이 패시지가 집인지(고아원 방 또는 모드 집) */
+    isHome(passage) {
+      return homes.indexOf(passage) >= 0;
+    },
     /** 지금 패시지 이름(SugarCube State.passage). 없으면 null */
     passage() {
       try {

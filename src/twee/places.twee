@@ -55,3 +55,46 @@
 <br><br>
 <<print LU.law.sceneText()>>
 <br>
+
+:: LU Realty [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "housing.realtyPlace">></span>
+<br><br>
+<<lu_t "housing.realtyDesc">>
+<br>
+
+:: LU Home [lu exitCheckBypass]
+/* 모드 집(주거 시스템). $location이 "home"이 아니라서 고아원 밤 사건(로빈·베일리)이 일어나지 않는다.
+ * 잠은 원본 위젯 그대로(generateSleepLinks → <<sleep>>). 씻기·먹기·나가기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<set $location to "lu_home">><<effects>>
+<span class="lu-place"><<print LU.housing.placeName()>></span>
+<br><br>
+<<print LU.housing.describe()>>
+<br>
+
+:: LU Home Bed [lu exitCheckBypass]
+<<set $outside to 0>><<set $location to "lu_home">><<effects>>
+<<print LU.housing.bedText()>>
+<br><br>
+<<generateSleepLinks "LU Home Sleep">>
+<<link `LU.t("housing.getUp")` "LU Home">><</link>>
+<br>
+
+:: LU Home Sleep [lu exitCheckBypass]
+<<set _autosavehere to true>>
+<<sleep>>
+<<if _dreaming>>
+	/* 원본 귀 슬라임 선택 같은 위젯이 돌고 있다 */
+<<else>>
+	<<effects>>
+	<<wakingEffects $sleepHoursTotal>>
+	<<if $nightmares gte 1 and $controlled is 0>>
+		<<nightmareWake>>
+	<<elseif !_wakingEffect>>
+		<<print LU.housing.wakeText()>>
+		<br><br>
+	<</if>>
+	<<sleepeffects>>
+	<<link `LU.t("housing.getUp")` "LU Home">><</link>>
+	<br>
+<</if>>
