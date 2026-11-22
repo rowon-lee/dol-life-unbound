@@ -37,3 +37,11 @@ test('기본 언어는 한국어, 패널에서 고른 적 없는 옛 세이브�
   ctx.State.variables.lu = { schema: 3, core: { lang: 'en', langChosen: true }, sys: {}, conds: [] };
   assert.equal(ctx.LU.state.ensure().core.lang, 'en');
 });
+
+test('조사 자리표시 앞에 같은 이름을 또 쓰지 않는다 ({job}{job|으로/로} → 인턴인턴으로)', () => {
+  const { langs } = buildStrings();
+  const dup = Object.entries(langs.ko).filter(([, v]) => /\{(\w+)\}\{\1\|/.test(v)).map(([k]) => k);
+  assert.deepEqual(dup, []);
+  const { LU } = loadMod();
+  assert.equal(LU.t('job.needQual', { req: '회계 기초 자격증' }), '회계 기초 자격증이 필요하다');
+});
