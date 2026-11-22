@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 6;
+  const SCHEMA = 7;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -25,6 +25,8 @@
     { to: 5, up() {} },
     // 6: 몸(부위 부상·감기)과 마음(기분) 시스템 추가. 빈 칸은 각 시스템 init이 채운다.
     { to: 6, up() {} },
+    // 7: 나이(인생 시스템 life)와 고등학교 학적(education.school) 추가. 빈 칸은 life.init·education.fill이 채운다.
+    { to: 7, up() {} },
   ];
 
   function vars() {

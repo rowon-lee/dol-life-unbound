@@ -121,5 +121,31 @@
     tattoo: { rate: 0.002, kinds: { cut: 1 } },
   };
 
-  LU.careerData = { SECTORS, EXITS, MOD_PLACES, JOBS, RISK };
+  // 정년(나이, 만). 고용상 연령차별금지법의 60세가 기본이고, 직업마다 실제 정년이 다르면 따로 적는다.
+  // null = 정년 없음(개업·프리랜서·선출직). 정년이 되면 그 직업에서 물러나고, 그 나이부터는 새로 들어갈 수 없다.
+  const RETIRE = {
+    sector: 60,
+    job: {
+      judge: 65, // 법관 (대법관 70)
+      prosecutor: 63, // 검사 (검찰총장 65)
+      teacher: 62, // 교육공무원
+      doctor: 65, // 병원 봉직의
+      lawyer: null, realtor: null, politician: null, writer: null, streamer: null,
+      translator: null, musician: null, gamer: null, tattoo: null,
+    },
+    // 군인 연령정년(군인사법): 하사 40, 중사 45, 상사 53, 원사·준위 55, 위관 43, 소령 45, 중령 53, 대령 56,
+    // 준장 58, 소장 59, 중장 61, 대장 63. 병사(이병~병장)는 의무 복무라 연령정년이 없다.
+    rank: {
+      army: [null, null, null, null, 40, 45, 53, 55, 55, 43, 43, 43, 45, 53, 56, 58, 59, 61, 63],
+    },
+  };
+
+  /** 직업 f의 직급 rank 정년(나이). 없으면 null */
+  function retireAge(f, rank) {
+    const r = RETIRE.rank[f];
+    if (r) return r[Math.max(0, Math.min(r.length - 1, rank || 0))];
+    return f in RETIRE.job ? RETIRE.job[f] : RETIRE.sector;
+  }
+
+  LU.careerData = { SECTORS, EXITS, MOD_PLACES, JOBS, RISK, RETIRE, retireAge };
 })(globalThis.LU);

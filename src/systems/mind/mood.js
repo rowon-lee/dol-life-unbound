@@ -32,6 +32,11 @@
     'body:healed': { add: 5, days: 1 },
     'body:recovered': { add: 6, days: 1 },
     'pay:income': { add: 5, days: 1 },
+    'edu:schoolGraduated': { add: 25, days: 7 },
+    'edu:retained': { add: -15, days: 4 },
+    'edu:dropout': { add: -5, days: 2 },
+    'life:birthday': { add: 10, days: 1 },
+    'job:retired': { add: 6, days: 5 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

@@ -137,11 +137,11 @@ test('학적부: 원본이 센 빠진 수업을 4주마다 성적표로 알리�
   assert.ok(!LU.conditions.has('truant'));
 });
 
-test('생활 창 칸: 몸, 마음, 돈, 일, 학업 순서', () => {
+test('생활 창 칸: 나이, 몸, 마음, 돈, 일, 고등학교, 학업 순서', () => {
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10), { money: 1234 });
-  same(LU.panel.ids(), ['body', 'mind', 'money', 'career', 'education']);
+  same(LU.panel.ids(), ['life', 'body', 'mind', 'money', 'career', 'school', 'education']);
   const h = LU.panel.html(V);
   assert.ok(h.indexOf('£12.34') > 0);
   assert.ok(h.indexOf(LU.t('job.none')) > 0);

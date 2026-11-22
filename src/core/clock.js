@@ -56,6 +56,34 @@
     return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
 
+  /* 달력. 원본 DateTime과 같은 그레고리력(서기 1년 1월 1일 = 날짜 인덱스 0)이다.
+   * 날짜 인덱스(dayIndex)는 절대 시각(초) / 86400 의 내림. 생일·학년 말 같은 날짜 계산에 쓴다. */
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const isLeap = (y) => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const yearStart = (y) => (y - 1) * 365 + Math.floor((y - 1) / 4) - Math.floor((y - 1) / 100) + Math.floor((y - 1) / 400);
+  const monthDays = (y, m) => (m === 2 && isLeap(y) ? 29 : MONTH_DAYS[m - 1]);
+
+  /** 연·월·일 → 날짜 인덱스. 일이 그 달보다 크면 말일로 (2월 29일 생일 → 평년 2월 28일) */
+  function dayOf(y, m, d) {
+    let n = yearStart(y);
+    for (let i = 1; i < m; i++) n += monthDays(y, i);
+    return n + Math.min(d, monthDays(y, m)) - 1;
+  }
+
+  /** 날짜 인덱스 → { year, month, day } */
+  function date(dayIndex) {
+    let y = Math.floor(dayIndex / 365.2425) + 1;
+    while (yearStart(y) > dayIndex) y--;
+    while (yearStart(y + 1) <= dayIndex) y++;
+    let rest = dayIndex - yearStart(y);
+    let m = 1;
+    while (rest >= monthDays(y, m)) {
+      rest -= monthDays(y, m);
+      m++;
+    }
+    return { year: y, month: m, day: rest + 1 };
+  }
+
   let last = null; // 마지막으로 읽은 값 (저장 안 함)
   let wdOffset = null; // 원본 Time.weekDay와 절대 날짜의 차이 (저장 안 함, 틱마다 다시 잼)
 
@@ -81,6 +109,20 @@
     readGame,
     hhmm,
     weekDay,
+    dayOf,
+    date,
+    isLeap,
+    monthDays,
+    /** 화면용 날짜 "2023년 7월 7일" */
+    dateText(dayIndex) {
+      const t = date(dayIndex);
+      return LU.t('date.full', { y: t.year, m: t.month, d: t.day, mon: LU.t('month.' + t.month) });
+    },
+    /** 그 달의 첫 번째 요일 wd(1~7 = 일~토)의 날짜 인덱스. 원본 getFirstWeekdayOfMonth와 같다 */
+    firstWeekday(y, m, wd) {
+      const first = dayOf(y, m, 1);
+      return first + ((wd - weekDay(first) + 7) % 7);
+    },
     /** 원본 Time.weekDay로 요일 기준을 맞춘다. g는 지금 원본 변수로 읽은 값이어야 한다 */
     syncWeekDay,
     /** 테스트용: 요일 기준 바꾸기 (null이면 계산값) */
