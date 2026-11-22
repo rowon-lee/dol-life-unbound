@@ -209,7 +209,7 @@ test('예전 세이브(스키마 6)에도 나이·고등학교 칸이 생긴다'
   delete lu.sys.life;
   delete lu.sys.education.school;
   LU.state.ensure();
-  assert.equal(lu.schema, 7);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   assert.equal(lu.sys.life.age, 18);
   assert.equal(LU.education.fill(lu.sys.education).school.status, 'enrolled');
 });

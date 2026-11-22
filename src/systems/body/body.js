@@ -16,7 +16,9 @@
  *   body.workPerf   일 솜씨(근무 점수)        mind.focus  집중력        mind.mood  기분 목표
  *   need.hungerRate·need.thirstRate·need.hygieneRate  생존 수치 오르는 속도(체온)
  *   body.injuryRisk 다칠 확률 배수(탈진이 올린다)   body.illness 감기 걸릴 확률 배수(추위·젖음·불결·탈진)
- * 이벤트: job:worked({ risk, kinds, hours })를 받아 근무 중 부상을 굴린다. body:injured / body:healed / body:sick / body:recovered를 보낸다. */
+ * 이벤트: job:worked({ risk, kinds, hours })를 받아 근무 중 부상을 굴린다. body:injured / body:healed { type, part, care } / body:sick / body:recovered를 보낸다.
+ *        med:treat { injuries?, flu? }(의료 시스템의 진료)를 받아 치료 상태를 바꾼다. 상태 인스턴스에 care를 적어 둔다.
+ *   body.painFloor  다른 시스템이 거는 고통 바닥(의료: 감염·만성 통증·금단) */
 (function (LU) {
   'use strict';
 
@@ -136,12 +138,15 @@
     }
     for (const k of Object.keys(want)) {
       const [id, part] = k.split('|');
-      LU.conditions.apply(id, { part, severity: Math.max(0.05, want[k]), src: 'body' });
+      const c = LU.conditions.apply(id, { part, severity: Math.max(0.05, want[k]), src: 'body' });
+      // 치료 상태를 상태 인스턴스에도 적어 둔다(의료 시스템이 진료비를 셈할 때 읽는다)
+      const inj = s.injuries.find((i) => i.t + '_' + PARTS[i.p] === id && i.p === part);
+      c.care = inj ? inj.care : 'none';
     }
     const bleed = s.injuries.reduce((m, i) => Math.max(m, i.bleed || 0), 0);
     if (bleed > 0) LU.conditions.apply('bleeding', { severity: Math.max(0.3, bleed / INJURY.cut.bleed), src: 'body' });
     else if (LU.conditions.has('bleeding')) LU.conditions.remove('bleeding');
-    if (s.flu) LU.conditions.apply('flu', { severity: Math.max(0.3, s.flu.left / s.flu.total), src: 'body' });
+    if (s.flu) LU.conditions.apply('flu', { severity: Math.max(0.3, s.flu.left / s.flu.total), src: 'body' }).care = s.flu.care;
     else if (LU.conditions.has('flu')) LU.conditions.remove('flu');
   }
 
@@ -233,7 +238,8 @@
     const s = st();
     let f = 0;
     for (const inj of s.injuries) f += INJURY[inj.t].pain * sevOf(inj) * (inj.care === 'clinic' || inj.care === 'cast' ? RULE.treatedPain : 1);
-    f = Math.min(RULE.painCap, f);
+    // 의료 시스템의 병(감염·만성 통증·금단)이 거는 고통 바닥(보정치 body.painFloor)
+    f = Math.min(RULE.painCap, f + LU.mod.value('body.painFloor', 0));
     if (LU.conditions.has('painkiller')) f *= RULE.painkillerMul;
     return Math.round(f);
   }
@@ -287,7 +293,7 @@
         if (inj.left <= 0) {
           s.injuries.splice(i, 1);
           s.log.healed.push({ t: inj.t, p: inj.p });
-          LU.events.emit('body:healed', { type: inj.t, part: inj.p });
+          LU.events.emit('body:healed', { type: inj.t, part: inj.p, care: inj.care });
         } else inj.left = Math.round(inj.left);
       }
       const now = nowStamp();
@@ -319,6 +325,26 @@
     }
   });
   LU.events.on('job:worked', (p) => rollFromWork(p));
+
+  /** 병원 진료(의료 시스템이 보낸다): 부상은 진료·깁스, 감기는 약 */
+  function treat(p) {
+    const s = st();
+    if (p && p.injuries) {
+      for (const inj of s.injuries) {
+        inj.care = inj.t === 'fracture' ? 'cast' : 'clinic';
+        delete inj.bleed;
+      }
+    }
+    if (p && p.flu && s.flu) s.flu.care = 'meds';
+    syncConditions();
+  }
+  LU.events.on('med:treat', (p) => {
+    try {
+      treat(p);
+    } catch (e) {
+      console.error('[LU] 진료 반영 실패', e);
+    }
+  });
 
   /** 화면용: "왼다리 골절" */
   function injuryName(inj) {
@@ -402,5 +428,5 @@
     },
   });
 
-  LU.body = { PARTS, INJURY, EFFECTS, RULE, CARE, injure, rollFromPain, rollFromWork, catchFlu, painFloor, syncConditions, syncWeather, onPassage, injuryName, daysLeft, speedOf, sevOf, _sys: sys };
+  LU.body = { PARTS, INJURY, EFFECTS, RULE, CARE, treat, injure, rollFromPain, rollFromWork, catchFlu, painFloor, syncConditions, syncWeather, onPassage, injuryName, daysLeft, speedOf, sevOf, _sys: sys };
 })(globalThis.LU);

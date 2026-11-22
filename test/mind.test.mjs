@@ -60,12 +60,17 @@ test('일이 남긴 기억: 해고는 며칠 동안 목표를 깎고, 기간이 
   const ctx = loadMod();
   const { LU } = ctx;
   ctx.LU.systems.survival.onTick = () => {};
+  LU.body.RULE.fluPerHour = 0; // 그동안 감기에 걸리면 목표가 또 내려간다
   let V = game(ctx, 0, { stress: 0, stressmax: 10000 });
   LU.events.emit('job:fired', {});
   assert.equal(LU.mind.target(V).value, 15 - 25);
   V = game(ctx, 3 * 24);
   assert.ok(mind(ctx).mood < 0);
   V = game(ctx, 7 * 24);
+  // 일주일 동안 아무와도 이야기하지 않아서 생긴 외로움은 빼고 본다(인간관계 시험에서 따로 본다)
+  LU.social.contact(null);
+  LU.state.sys('social').start = LU.clock.now();
+  LU.social.sync(V);
   assert.equal(LU.mind.target(V).value, 15);
   same(mind(ctx).memories, []);
 });

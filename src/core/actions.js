@@ -83,6 +83,24 @@
 
   let flash = null; // 다음 화면에 한 번 보여줄 결과 문장
 
+  /** 지금 화면 아래에 알림 줄을 바로 붙인다(:passageend 뒤에 생긴 일: 부상, 응급 청구서 등). DOM이 없으면 아무것도 안 한다 */
+  function noteNow(lines, cls) {
+    if (typeof document === 'undefined' || !lines || !lines.length) return false;
+    const box = document.querySelector('#passages .passage');
+    if (!box) return false;
+    const d = document.createElement('div');
+    d.className = 'lu-actions lu-body-note';
+    for (const t of lines) {
+      const span = document.createElement('span');
+      span.className = 'lu-actions-msg' + (cls ? ' ' + cls : '');
+      span.textContent = t;
+      d.appendChild(span);
+      d.appendChild(document.createElement('br'));
+    }
+    box.appendChild(d);
+    return true;
+  }
+
   LU.actions = {
     register(p) {
       for (const id of p.ids) {
@@ -95,6 +113,7 @@
     run,
     nowInfo,
     decent,
+    noteNow,
     /** 지금 패시지 이름(SugarCube State.passage). 없으면 null */
     passage() {
       try {

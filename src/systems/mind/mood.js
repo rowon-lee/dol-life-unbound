@@ -37,6 +37,27 @@
     'edu:dropout': { add: -5, days: 2 },
     'life:birthday': { add: 10, days: 1 },
     'job:retired': { add: 6, days: 5 },
+    // 사람 (P3)
+    'social:met': { add: 3, days: 1 },
+    'social:partner': { add: 20, days: 5 },
+    'social:married': { add: 25, days: 10 },
+    'social:rejected': { add: -12, days: 3 },
+    'social:breakup': { add: -15, days: 5 },
+    'social:dumped': { add: -30, days: 10 },
+    'social:betrayed': { add: -25, days: 7 },
+    'social:divorced': { add: -35, days: 14 },
+    'social:grief': { add: -35, days: 21 },
+    'social:moved': { add: -6, days: 2 },
+    'social:abandoned': { add: -10, days: 3 },
+    'social:refused': { add: -20, days: 10 },
+    'social:orphaned': { add: -10, days: 5 },
+    'social:parentFound': { add: -8, days: 5 },
+    // 의료 (P3)
+    'med:billed': { add: -8, days: 2 },
+    'med:collections': { add: -15, days: 5 },
+    'med:diagnosed': { add: -6, days: 2 },
+    'med:hospitalized': { add: -10, days: 3 },
+    'med:therapy': { add: 6, days: 2 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
@@ -96,7 +117,7 @@
   function target(V) {
     V = vars(V) || {};
     const parts = [];
-    for (const m of LU.mod.list('mind.mood')) if (m.add) parts.push({ cond: m.src, v: m.add });
+    for (const m of LU.mod.list('mind.mood')) if (m.add) parts.push({ cond: m.src, label: m.label, v: m.add });
     const w = LU.game.weather(V);
     if (w && WEATHER[w.name] != null) {
       const v = WEATHER[w.name] * (w.outside ? 1 : 0.5);
@@ -184,7 +205,7 @@
   });
 
   function whyText(p) {
-    const name = p.cond ? LU.t('cond.' + p.cond.split(':')[0]) : LU.t(p.key);
+    const name = p.label ? LU.t(p.label) : p.cond ? LU.t('cond.' + p.cond.split(':')[0]) : LU.t(p.key);
     return name + ' ' + (p.v > 0 ? '+' : '') + Math.round(p.v);
   }
 
