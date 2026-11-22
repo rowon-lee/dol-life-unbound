@@ -74,7 +74,7 @@ test('수업은 하루 한 번, 진도가 차면 시험, 붙으면 자격증 상
   assert.equal(Math.round(LU.conditions.get('credential', 'business').severity * 3), 1);
   assert.equal(Math.round(LU.conditions.get('credential', 'it').severity * 3), 1);
   // 직업: 이제 자격증 조건은 통과
-  assert.equal(LU.career.blocker('office', V), null);
+  assert.equal(LU.career.blocker('corp', V), null);
 });
 
 test('학과 과목을 다 따면 졸업장, 학과를 그만둬도 자격증은 남는다', () => {
@@ -90,7 +90,7 @@ test('학과 과목을 다 따면 졸업장, 학과를 그만둬도 자격증은
   assert.equal(LU.actions.run('eduExam', 'menuPlanning', V).key, 'edu.done.graduated');
   same(S.diplomas, ['culinary']);
   assert.equal(LU.conditions.get('credential', 'culinary').severity, 1);
-  assert.equal(LU.career.startRank('food'), 1);
+  assert.equal(LU.career.startRank('chef'), 2); // 면허직: 조리 자격이 있으면 커미로 바로
   assert.equal(LU.actions.run('eduDrop', null, V).key, 'edu.done.drop');
   assert.equal(S.dept, null);
   assert.equal(S.certs.length, 3);
@@ -109,10 +109,10 @@ test('배고프면 진도가 덜 나가고, 교육 분야 직위는 진도를 �
   LU.actions.run('eduAdmit', 'business', V);
   LU.actions.run('eduEnroll', 'computer', V);
   LU.actions.run('eduEnroll', 'bookkeeping', V);
-  LU.conditions.apply('pos_edu', { severity: 1 });
+  LU.conditions.apply('pos_teacher', { severity: 1 });
   LU.actions.run('eduStudy', 'computer', V);
-  assert.equal(LU.state.sys('education').courses.computer.progress, Math.round(20 * 1.3));
-  LU.conditions.remove('pos_edu');
+  assert.equal(LU.state.sys('education').courses.computer.progress, Math.round(20 * 1.4));
+  LU.conditions.remove('pos_teacher');
   LU.conditions.apply('starving', { severity: 1 });
   LU.actions.run('eduStudy', 'bookkeeping', V);
   assert.ok(LU.state.sys('education').courses.bookkeeping.progress < 100 / 6);

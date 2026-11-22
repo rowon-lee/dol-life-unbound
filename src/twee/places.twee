@@ -20,3 +20,17 @@
 <br><br>
 <<lu_t "edu.placeDesc">>
 <br>
+
+:: LU Base [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "base.place">></span>
+<br><br>
+<<lu_t "base.placeDesc">>
+<br>
+
+:: LU Fire Station [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "fire.place">></span>
+<br><br>
+<<lu_t "fire.placeDesc">>
+<br>

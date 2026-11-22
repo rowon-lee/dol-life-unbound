@@ -47,6 +47,15 @@
     localHistory: { fee: 3500, sessions: 5 },
     archiving: { fee: 4500, sessions: 5 },
     curation: { fee: 6000, sessions: 6 },
+    photography: { fee: 4500, sessions: 5 },
+    writing: { fee: 3500, sessions: 5 },
+    broadcasting: { fee: 5500, sessions: 6 },
+    animalCare: { fee: 3000, sessions: 4 },
+    vetNursing: { fee: 6500, sessions: 7 },
+    riding: { fee: 6000, sessions: 6 },
+    coaching: { fee: 3500, sessions: 5 },
+    dance: { fee: 4500, sessions: 6 },
+    fitness: { fee: 4000, sessions: 5 },
   };
 
   // 학과: 과목 목록, 입학 조건(원본 과목 등급: -1 F … 4 A*), 입학금
@@ -60,6 +69,9 @@
     education: { courses: ['pedagogy', 'tutoring', 'counseling'], req: { english: 1 }, fee: 3000 },
     logistics: { courses: ['safety', 'forklift', 'logisticsMgmt'], req: {}, fee: 2000 },
     humanities: { courses: ['localHistory', 'archiving', 'curation'], req: { history: 0 }, fee: 2000 },
+    media: { courses: ['writing', 'photography', 'broadcasting'], req: { english: 0 }, fee: 2500 },
+    animal: { courses: ['animalCare', 'riding', 'vetNursing'], req: { science: 0 }, fee: 2500 },
+    sports: { courses: ['fitness', 'coaching', 'dance'], req: {}, fee: 2000 },
   };
 
   const LESSON_MIN = 120;

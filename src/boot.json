@@ -26,6 +26,7 @@
     "systems/economy/economy.js",
     "systems/economy/bank.js",
     "systems/education/education.js",
+    "systems/career/jobs.js",
     "systems/career/career.js",
     "core/theme.js",
     "core/mobile.js",
