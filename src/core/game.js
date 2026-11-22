@@ -163,8 +163,26 @@
     return -d;
   }
 
+  // 원본 변신 단계·쌓임 변수(읽기만). 단계 0~6(타락천사 0~4), 쌓임 0~100(원본 <<transform>>이 자른다)
+  const TRANSFORMS = {
+    wolf: ['wolfgirl', 'wolfbuild'], cat: ['cat', 'catbuild'], cow: ['cow', 'cowbuild'], harpy: ['harpy', 'birdbuild'],
+    fox: ['fox', 'foxbuild'], angel: ['angel', 'angelbuild'], fallen: ['fallenangel', 'fallenbuild'], demon: ['demon', 'demonbuild'],
+  };
+
+  /** 원본 변신 { 변신: { level, build } }. 원본 값이 없으면 0 */
+  function transforms(V) {
+    V = vars(V);
+    const out = {};
+    for (const k of Object.keys(TRANSFORMS)) {
+      const [lv, b] = TRANSFORMS[k];
+      out[k] = { level: Math.max(0, num(V[lv])), build: Math.max(0, Math.min(100, num(V[b]))) };
+    }
+    return out;
+  }
+
   LU.game = {
     money,
+    transforms,
     CRIMES,
     crimes,
     crime,

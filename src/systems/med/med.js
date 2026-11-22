@@ -518,6 +518,14 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 죽지 않는 몸이 패혈증 끝에서 다시 깨어났다(영생 시스템): 피가 한 번 멎고 나니 균도 같이 죽었다
+  LU.events.on('undying:revived', (e) => {
+    try {
+      if (e && e.cause === 'sepsis' && illOf('sepsis')) cure('sepsis', true);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 깁스 없이 붙은 골절은 만성 통증이 된다
   LU.events.on('body:healed', (p) => {
     try {

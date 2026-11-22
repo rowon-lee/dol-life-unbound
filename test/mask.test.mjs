@@ -354,6 +354,6 @@ test('예전 세이브(스키마 10)에도 가면 칸이 생긴다', () => {
   lu.schema = 10;
   delete lu.sys.mask;
   LU.state.ensure();
-  assert.equal(lu.schema, 11);
+  assert.equal(lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(lu.sys.mask.stock, 80);
 });

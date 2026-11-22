@@ -83,6 +83,10 @@
     'mask:collapse': { add: -35, days: 14 },
     'mask:held': { add: 4, days: 1 },
     'mask:missed': { add: -5, days: 2 },
+    // 죽지 않는 몸
+    'undying:drift': { add: -10, days: 4 },
+    'undying:gained': { add: -30, days: 14 },
+    'undying:revived': { add: -22, days: 6 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
