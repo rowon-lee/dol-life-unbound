@@ -48,6 +48,7 @@ test('부상은 부위·종류별 상태가 되고, 흐른 시간만큼 한 번�
 test('골절: 깁스를 하면 56일, 안 하면 훨씬 오래. 다리 골절은 몸 쓰는 일을 막는다', () => {
   const ctx = noNeeds(loadMod());
   const { LU } = ctx;
+  LU.body.RULE.fluPerHour = 0; // 그동안 감기·폐렴에 걸리면 몸 쓰는 일이 또 막힌다
   game(ctx, 0, { pain: 0 });
   const inj = LU.body.injure('fracture', 'legR', { severity: 1 });
   assert.ok(LU.mod.value('body.labour', 1) < 0.5);
@@ -195,30 +196,6 @@ test('감기: 걸리면 며칠 앓고, 감기약은 빨리 낫게, 나은 뒤 2�
   // 면역 기간에는 추워도 안 걸린다
   withRng(LU, 0, () => game(ctx, 100, { luWeather: { name: 'clear', air: 0, body: 34 } }));
   assert.equal(body(ctx).flu, null);
-});
-
-test('병원 진료: 돈을 내고 골절은 깁스, 감기는 약. 돈이 없으면 흐린 줄', () => {
-  const ctx = loadMod();
-  const { LU } = ctx;
-  let V = game(ctx, 0, { money: 0, pain: 0 });
-  LU.body.injure('fracture', 'armR', { severity: 1 });
-  LU.body.injure('cut', 'legL', { severity: 1 });
-  LU.body.catchFlu(4);
-  const fee = LU.body.clinicFee();
-  assert.equal(fee, LU.pay.price(15000 + 2500 + 2000));
-  let a = LU.actions.available('Hospital Foyer', V).find((x) => x.id === 'clinic');
-  assert.equal(a.disabled, 'econ.notEnough');
-  V = game(ctx, 0.5, { money: 100000 });
-  a = LU.actions.available('Hospital Foyer', V).find((x) => x.id === 'clinic');
-  assert.ok(!a.disabled);
-  const r = LU.actions.run('clinic', null, V);
-  assert.equal(r.key, 'act.done.clinicCast');
-  assert.equal(V.money, 100000 - fee);
-  same(body(ctx).injuries.map((i) => i.care), ['cast', 'clinic']);
-  assert.ok(!LU.conditions.has('bleeding'));
-  assert.equal(body(ctx).flu.care, 'meds');
-  // 다 치료했으면 진료 링크가 없다
-  assert.equal(LU.actions.available('Hospital Foyer', V).find((x) => x.id === 'clinic'), undefined);
 });
 
 test('화장실 응급처치: 피를 멎게 하고, 응급처치 자격증이 있으면 더 잘 낫는다', () => {

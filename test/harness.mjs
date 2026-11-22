@@ -16,7 +16,8 @@ export function loadMod() {
     const code = rel === 'i18n/strings.js' ? buildStrings().js : readFileSync(join(SRC, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
   }
-  ctx.LU.state.ensure();
+  // 난수 씨앗을 고정해 시험 결과가 늘 같게 한다(LU_SEED로 바꿔 여러 씨앗을 돌려 볼 수 있다)
+  ctx.LU.state.ensure().core.rng = Number(process.env.LU_SEED || 20261122) >>> 0;
   return ctx;
 }
 

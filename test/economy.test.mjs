@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMod, dol } from './harness.mjs';
+// 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
+const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^soc/.test(x.id || ''));
 
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 
@@ -67,7 +69,7 @@ test('카페: 영업 시간에만, 돈이 모자라면 링크 대신 안내, 사
   const { LU } = ctx;
   let V = game(ctx, 5, { money: 1000, hunger: 1500, thirst: 800, tiredness: 500 }); // 12:00
   LU.clock.tick(V);
-  let acts = LU.actions.available('Ocean Breeze', V);
+  let acts = modActs(LU, 'Ocean Breeze', V);
   same(acts.map((a) => a.id), ['cafeMeal', 'cafeCoffee', 'cafeBun']);
   assert.ok(acts.every((a) => !a.disabled));
   const r = LU.actions.run('cafeMeal', null, V);
@@ -75,7 +77,7 @@ test('카페: 영업 시간에만, 돈이 모자라면 링크 대신 안내, 사
   assert.equal(V.money, 100);
   assert.equal(V.hunger, 200);
   assert.equal(V.thirst, 400);
-  acts = LU.actions.available('Ocean Breeze', V);
+  acts = modActs(LU, 'Ocean Breeze', V);
   assert.ok(acts.every((a) => a.disabled === 'econ.notEnough'));
   assert.equal(LU.actions.run('cafeCoffee', null, V), null);
   assert.equal(V.money, 100);
@@ -94,7 +96,7 @@ test('카페: 밤에는 문을 닫는다', () => {
   const { LU } = ctx;
   const V = game(ctx, 14, { money: 5000 }); // 21:00
   LU.clock.tick(V);
-  same(LU.actions.available('Ocean Breeze', V), []);
+  same(modActs(LU, 'Ocean Breeze', V), []);
   assert.equal(LU.actions.run('cafeBun', null, V), null);
 });
 

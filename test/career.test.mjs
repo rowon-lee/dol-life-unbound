@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMod, dol } from './harness.mjs';
+// 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
+const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^soc/.test(x.id || ''));
 
 // 시작일은 토요일. at(일, 시) = 시작일부터 며칠째 몇 시
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;
@@ -60,25 +62,25 @@ test('구인 게시판: 분야 → 직업 → 근무지·조건·직급표와 �
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10));
-  let acts = LU.actions.available('LU Jobs', V);
+  let acts = modActs(LU, 'LU Jobs', V);
   assert.equal(acts.filter((a) => a.id === 'jobSector').length, 8);
   assert.equal(acts.filter((a) => a.id === 'jobField').length, 0);
   assert.equal(acts[acts.length - 1].to, 'Office Lobby');
   LU.actions.run('jobSector', 'public', V);
-  acts = LU.actions.available('LU Jobs', V);
+  acts = modActs(LU, 'LU Jobs', V);
   same(acts.filter((a) => a.id === 'jobField').map((a) => a.arg).slice(0, 6), ['army', 'police', 'fire', 'civil', 'judge', 'prosecutor']);
   LU.actions.run('jobField', 'army', V);
-  acts = LU.actions.available('LU Jobs', V);
+  acts = modActs(LU, 'LU Jobs', V);
   const ladder = acts.filter((a) => /^job\.ladder/.test(a.label));
   assert.equal(ladder.length, 19);
   assert.equal(ladder[9].label, 'job.ladderRowReqHire'); // 소위: 졸업장이 있으면 바로 임관
   assert.equal(acts.find((a) => a.id === 'jobApply').disabled, undefined);
   LU.actions.run('jobField', 'judge', V);
-  const apply = LU.actions.available('LU Jobs', V).find((a) => a.id === 'jobApply');
+  const apply = modActs(LU, 'LU Jobs', V).find((a) => a.id === 'jobApply');
   same([apply.arg, apply.disabled], ['judge', 'job.needQual']);
   // 다시 누르면 접힌다
   LU.actions.run('jobSector', 'public', V);
-  assert.equal(LU.actions.available('LU Jobs', V).filter((a) => a.id === 'jobField').length, 0);
+  assert.equal(modActs(LU, 'LU Jobs', V).filter((a) => a.id === 'jobField').length, 0);
 });
 
 test('입사 조건: 자격증, 졸업장, 과목 등급, 평균 성적', () => {
@@ -109,9 +111,9 @@ test('면접: 떨어지면 그 직업은 7일 동안 다시 못 내고, 위생�
   assert.equal(LU.actions.run('jobApply', 'retail', V).key, 'job.done.rejected');
   LU.actions.run('jobSector', 'shop', V);
   LU.actions.run('jobField', 'retail', V);
-  assert.equal(LU.actions.available('LU Jobs', V).find((a) => a.id === 'jobApply').disabled, 'job.retryLater');
+  assert.equal(modActs(LU, 'LU Jobs', V).find((a) => a.id === 'jobApply').disabled, 'job.retryLater');
   LU.actions.run('jobField', 'hair', V);
-  assert.equal(LU.actions.available('LU Jobs', V).find((a) => a.id === 'jobApply').disabled, undefined);
+  assert.equal(modActs(LU, 'LU Jobs', V).find((a) => a.id === 'jobApply').disabled, undefined);
 });
 
 test('면허직·학사장교: 자격이 있으면 그 직급으로 바로 들어간다', () => {
@@ -135,9 +137,9 @@ test('근무: 근무 시간 창에서만 링크가 뜨고, 끝날 때까지 시�
   const { LU } = ctx;
   let V = hire(ctx);
   V = game(ctx, at(TUE, 15));
-  assert.equal(LU.actions.available('Supermarket', V).length, 0);
+  assert.equal(modActs(LU, 'Supermarket', V).length, 0);
   V = game(ctx, at(TUE, 15, 45));
-  const w = LU.actions.available('Supermarket', V)[0];
+  const w = modActs(LU, 'Supermarket', V)[0];
   same([w.id, w.minutes, w.label], ['jobWork', 255, 'job.work']); // 15:45~20:00
   assert.equal(LU.actions.run('jobWork', null, V).key, 'job.done.work');
   const J = job(ctx);
@@ -146,11 +148,11 @@ test('근무: 근무 시간 창에서만 링크가 뜨고, 끝날 때까지 시�
   assert.equal(J.owed, 4 * rate);
   assert.ok(V.tiredness > 0 && V.stress > 0);
   assert.equal(J.period.n, 1);
-  assert.equal(LU.actions.available('Supermarket', V).length, 0); // 같은 날 두 번은 안 된다
+  assert.equal(modActs(LU, 'Supermarket', V).length, 0); // 같은 날 두 번은 안 된다
   V = game(ctx, at(WED, 16, 30));
-  assert.equal(LU.actions.available('Supermarket', V).length, 0);
+  assert.equal(modActs(LU, 'Supermarket', V).length, 0);
   V = game(ctx, at(THU, 17));
-  assert.equal(LU.actions.available('Supermarket', V)[0].label, 'job.workLate');
+  assert.equal(modActs(LU, 'Supermarket', V)[0].label, 'job.workLate');
   const owed = J.owed;
   LU.actions.run('jobWork', null, V);
   assert.equal(J.owed, owed + 3 * LU.career.payRate(J, LU.state.core().day));
@@ -307,14 +309,14 @@ test('가운데 직급부터는 부하에게 근무를 맡기고 수당만 받�
   settled(ctx);
   const J = job(ctx);
   const V = game(ctx, at(TUE, 16));
-  assert.ok(!LU.actions.available('Supermarket', V).some((a) => a.id === 'jobDelegate'));
+  assert.ok(!modActs(LU, 'Supermarket', V).some((a) => a.id === 'jobDelegate'));
   J.rank = 4; // 매니저 (9단계 중 가운데)
-  assert.equal(LU.actions.available('Supermarket', V).find((a) => a.id === 'jobDelegate').minutes, 15);
+  assert.equal(modActs(LU, 'Supermarket', V).find((a) => a.id === 'jobDelegate').minutes, 15);
   const tired = V.tiredness;
   assert.equal(LU.actions.run('jobDelegate', null, V).key, 'job.done.delegate');
   assert.equal(J.owed, Math.round(4 * LU.career.payRate(J, 0) * 0.6));
   assert.equal(V.tiredness, tired);
-  assert.ok(!LU.actions.available('Supermarket', V).some((a) => a.id === 'jobWork'));
+  assert.ok(!modActs(LU, 'Supermarket', V).some((a) => a.id === 'jobWork'));
 });
 
 test('근무지 권한 동작은 직급이 되면 하루 한 번', () => {
@@ -324,9 +326,9 @@ test('근무지 권한 동작은 직급이 되면 하루 한 번', () => {
   const J = job(ctx);
   J.rank = 0;
   const V = game(ctx, at(MON, 12), { hygiene: 1500 });
-  assert.ok(!LU.actions.available('Hairdressers', V).some((a) => a.id === 'jobPerk'));
+  assert.ok(!modActs(LU, 'Hairdressers', V).some((a) => a.id === 'jobPerk'));
   J.rank = 1;
-  assert.equal(LU.actions.available('Hairdressers', V).find((a) => a.id === 'jobPerk').arg, 'shampoo');
+  assert.equal(modActs(LU, 'Hairdressers', V).find((a) => a.id === 'jobPerk').arg, 'shampoo');
   const dirty = V.hygiene;
   assert.equal(LU.actions.run('jobPerk', 'shampoo', V).key, 'perk.done.shampoo');
   assert.equal(V.hygiene, dirty - 1000);
@@ -341,10 +343,10 @@ test('재택: IT 개발자(직급 3)부터 집(Bedroom)에서도 근무', () => 
   settled(ctx);
   const J = job(ctx);
   const V = game(ctx, at(TUE, 16));
-  assert.ok(!LU.actions.available('Bedroom', V).some((a) => a.id === 'jobWork'));
-  assert.ok(LU.actions.available('Office Lobby', V).some((a) => a.id === 'jobWork'));
+  assert.ok(!modActs(LU, 'Bedroom', V).some((a) => a.id === 'jobWork'));
+  assert.ok(modActs(LU, 'Office Lobby', V).some((a) => a.id === 'jobWork'));
   J.rank = 2;
-  assert.equal(LU.actions.available('Bedroom', V).find((a) => a.id === 'jobWork').label, 'job.workHome');
+  assert.equal(modActs(LU, 'Bedroom', V).find((a) => a.id === 'jobWork').label, 'job.workHome');
   LU.actions.run('jobWork', null, V);
   assert.equal(J.owed, 4 * LU.career.payRate(J, 0));
 });
@@ -355,12 +357,12 @@ test('모드 근무지: 부두에서 해군 기지로, 바브 스트리트에서
   hire(ctx, MON, 'army');
   settled(ctx);
   let V = game(ctx, at(SAT, 9));
-  const enter = LU.actions.available('Docks', V).find((a) => a.label === 'job.enter.Base');
+  const enter = modActs(LU, 'Docks', V).find((a) => a.label === 'job.enter.Base');
   assert.equal(enter.to, 'LU Base');
-  const acts = LU.actions.available('LU Base', V);
+  const acts = modActs(LU, 'LU Base', V);
   same([acts[0].id, acts[0].label], ['jobWork', 'job.workLate']);
   same([acts[acts.length - 1].label, acts[acts.length - 1].to], ['job.leavePlace', 'Docks']);
-  assert.equal(LU.actions.available('Barb Street', V).find((a) => a.label === 'job.enter.FireStation').to, 'LU Fire Station');
+  assert.equal(modActs(LU, 'Barb Street', V).find((a) => a.label === 'job.enter.FireStation').to, 'LU Fire Station');
 });
 
 test('집에서 하는 일(작가·스트리머·번역가)은 침실에서 근무한다', () => {
@@ -369,7 +371,7 @@ test('집에서 하는 일(작가·스트리머·번역가)은 침실에서 근�
   hire(ctx, MON, 'streamer');
   settled(ctx);
   const V = game(ctx, at(TUE, 20));
-  const w = LU.actions.available('Bedroom', V).find((a) => a.id === 'jobWork');
+  const w = modActs(LU, 'Bedroom', V).find((a) => a.id === 'jobWork');
   same([w.label, w.minutes], ['job.work', 180]);
   same([LU.t('job.streamer.0'), LU.t('job.streamer.5')], ['무명 스트리머', '구독자 1000만 (다이아 버튼)']);
 });

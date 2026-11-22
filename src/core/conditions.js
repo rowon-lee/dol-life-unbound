@@ -1,7 +1,7 @@
 /* 상태(Condition)와 보정치(Modifier).
  * 부상, 질병, 중독, 굶주림, 실업까지 전부 같은 형태의 상태로 표현한다.
  *   정의: LU.conditions.define({ id, effects: [{ stat, mul?, add? }], decay? })
- *   인스턴스(저장됨): { id, part?, severity(0~1), since(분), until?(분), src? }
+ *   인스턴스(저장됨): { id, part?, severity(0~1), since(분), until?(분), src?, label?(화면 이름 키), care?(몸: 치료 상태) }
  * 보정치는 저장하지 않고, 활성 상태에서 매번 계산한다. 그래서 세이브가 작고
  * "왜 이 수치인지"를 출처와 함께 보여줄 수 있다. */
 (function (LU) {
@@ -81,6 +81,7 @@
         const s = c.severity == null ? 1 : c.severity;
         out.push({
           src: c.id + (c.part ? ':' + c.part : ''),
+          label: c.label || null, // 화면에 보일 이름 키(없으면 cond.<id>). 진단 전의 병은 증상 이름
           mul: e.mul != null ? 1 + (e.mul - 1) * s : 1,
           add: e.add != null ? e.add * s : 0,
         });

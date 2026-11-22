@@ -10,6 +10,8 @@
  *          4번 연속 못 내면 추심: 지갑에서 그 주 납부금만큼 가져간다.
  *   신용점수 300~850, 처음 600. 제때 내면 오르고, 연체하면 크게 떨어진다. 급여가 들어올 때마다 1점.
  *
+ *   추심    진료비 추심(med:collections)은 신용점수 −60. 이혼(social:divorced { share })은 지갑·계좌의 그 몫이 넘어간다.
+ *
  * 정산은 경과 일수로 한 번에 계산한다. 주마다 돌아오는 납부일만 그 수만큼 처리한다(대출 기간이 상한). */
 (function (LU) {
   'use strict';
@@ -25,7 +27,7 @@
     minScore: 450,
     offers: [10000, 30000, 100000, 200000], // 빌릴 수 있는 돈(펜스)
     collectAfter: 4, // 연속 연체 이 횟수부터 추심
-    score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15 },
+    score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15, collections: -60 },
   };
 
   LU.conditions.define({
@@ -323,6 +325,38 @@
     }
     return h;
   }
+
+  /* ---------- 다른 시스템의 일 (이벤트로만) ---------- */
+  // 진료비 추심: 신용점수가 크게 깎인다
+  LU.events.on('med:collections', () => {
+    try {
+      const s = st();
+      s.credit.score = clampScore(s.credit.score + BANK.score.collections);
+      s.credit.missed++;
+    } catch (e) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 이혼: 지갑과 계좌의 몫(share)이 재산 분할로 넘어간다
+  LU.events.on('social:divorced', (e) => {
+    try {
+      const s = st();
+      const V = typeof State !== 'undefined' ? State.variables : null;
+      const share = Math.max(0, Math.min(1, (e && e.share) || 0));
+      if (!share) return;
+      if (V) {
+        const cut = Math.floor(LU.game.get('money', V) * share);
+        if (cut > 0) LU.economy.cash(-cut, V);
+      }
+      if (s.bank && s.bank.balance > 0) {
+        const cut = Math.floor(s.bank.balance * share);
+        s.bank.balance -= cut;
+        s.today.out += cut;
+      }
+    } catch (err) {
+      console.error('[LU] 재산 분할 실패', err);
+    }
+  });
 
   Object.assign(LU.economy, { BANK, isOpen, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
 })(globalThis.LU);
