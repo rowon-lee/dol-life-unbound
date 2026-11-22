@@ -2222,5 +2222,18 @@
   "undying.fixText.mech.hand": "Wire joints sit in every finger. You can grip a pen, but the hand is always cold and hard, and whoever shakes it lets go first.",
   "undying.fixText.mech.nerve": "Electrodes run along the nerves. The tremor is held down, but when one sparks your fingers fold on their own, and long sleeves hide the wire marks.",
   "undying.fixText.mech.ear": "A hearing unit sits inside the ear. Its hum comes in with every voice, and in a quiet room you cannot fall asleep.",
-  "undying.fixText.mech.eye": "One eye is a camera lens. You can see, but it flickers like a screen, and in light the pupil flashes like glass, so the sunglasses stay on outdoors."
+  "undying.fixText.mech.eye": "One eye is a camera lens. You can see, but it flickers like a screen, and in light the pupil flashes like glass, so the sunglasses stay on outdoors.",
+  "mood.why.housing.moved": "Moving",
+  "mood.why.housing.evicted": "Evicted",
+  "mood.why.housing.fraud": "Deposit fraud",
+  "mood.why.housing.robbed": "Burgled",
+  "mood.why.housing.flooded": "Flooded home",
+  "mood.why.housing.fire": "House fire",
+  "mood.why.housing.rentLate": "Rent overdue",
+  "mood.why.housing.intrusion": "Landlord walked in",
+  "mood.why.undying.drift": "A body that won't revert",
+  "mood.why.undying.gained": "A body that can't die",
+  "mood.why.undying.revived": "Died and woke",
+  "mood.why.undying.graftFailed": "Transplant rotted",
+  "mood.why.undying.mechBroke": "Part snapped"
 }

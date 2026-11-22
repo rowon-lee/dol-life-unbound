@@ -221,3 +221,12 @@ test('예전 세이브(스키마 13)에 이식·대기 칸이 생긴다', () => 
   assert.deepEqual(JSON.parse(JSON.stringify(lu.sys.undying.wait)), {});
   assert.equal(lu.sys.undying.supp, null);
 });
+
+test('기분 기억마다 "까닭" 이름이 두 언어 모두 있다', () => {
+  const { LU } = loadMod();
+  for (const lang of ['ko', 'en']) {
+    LU.state.core().lang = lang;
+    const miss = Object.keys(LU.mind.MEMORY).map((k) => 'mood.why.' + k.replace(':', '.')).filter((k) => LU.t(k) === k);
+    assert.deepEqual(miss, [], lang);
+  }
+});

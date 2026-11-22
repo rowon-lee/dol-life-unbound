@@ -2222,5 +2222,18 @@
   "undying.fixText.mech.hand": "손가락 마디마다 철사 관절이 들어 있다. 펜은 쥐어지지만 손이 늘 차갑고 딱딱해서, 악수한 사람은 먼저 손을 뺀다.",
   "undying.fixText.mech.nerve": "팔다리 신경을 따라 전극이 심겨 있다. 떨림은 잡혔지만 전극이 튈 때마다 손가락이 제멋대로 접혀서, 긴 소매로 전선 자국을 가리고 다닌다.",
   "undying.fixText.mech.ear": "귓속에 보청 장치가 들어 있다. 말소리와 함께 장치가 웅웅거리는 소리도 들려서, 조용한 방에서는 잠이 들지 않는다.",
-  "undying.fixText.mech.eye": "한쪽 눈이 카메라 렌즈다. 앞은 보이지만 화면처럼 깜빡이고, 빛을 받으면 눈동자가 유리처럼 번쩍여서 밖에서는 선글라스를 벗지 못한다."
+  "undying.fixText.mech.eye": "한쪽 눈이 카메라 렌즈다. 앞은 보이지만 화면처럼 깜빡이고, 빛을 받으면 눈동자가 유리처럼 번쩍여서 밖에서는 선글라스를 벗지 못한다.",
+  "mood.why.housing.moved": "이사",
+  "mood.why.housing.evicted": "쫓겨남",
+  "mood.why.housing.fraud": "전세 사기",
+  "mood.why.housing.robbed": "집에 도둑",
+  "mood.why.housing.flooded": "집이 물에 잠김",
+  "mood.why.housing.fire": "집에 불",
+  "mood.why.housing.rentLate": "밀린 월세",
+  "mood.why.housing.intrusion": "집주인이 들어옴",
+  "mood.why.undying.drift": "돌아오지 않는 몸",
+  "mood.why.undying.gained": "죽지 않게 된 몸",
+  "mood.why.undying.revived": "죽었다가 깸",
+  "mood.why.undying.graftFailed": "이식 장기가 썩음",
+  "mood.why.undying.mechBroke": "부품이 부러짐"
 }
