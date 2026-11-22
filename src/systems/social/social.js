@@ -348,6 +348,22 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 가면이 무너졌다(가면 시스템): 그 자리에 있던 사람들은 그렇게 기억한다. 동료는 크게, 나머지는 소문으로
+  LU.events.on('mask:collapse', (e) => {
+    try {
+      const s = st();
+      const atWork = e.where === 'work' || e.where === 'hoesik' || e.where === 'review';
+      for (const p of s.people) {
+        if (!alive(p) || p.rel === 'parent') continue;
+        if (p.src === 'work' && p.job === e.field) shift(p, atWork ? -25 : -12);
+        else shift(p, e.where === 'party' ? -12 : -5);
+      }
+      LU.conditions.apply('rumor', { severity: 1, until: now() + 21 * DAY, src: 'social' });
+      s.log.push({ key: 'soc.report.collapse.' + e.where, level: 'warn' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 기절해서 실려 가면 누가 와 주는지
   LU.events.on('med:hospitalized', () => {
     try {

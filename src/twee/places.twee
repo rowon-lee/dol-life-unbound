@@ -98,3 +98,17 @@
 	<<link `LU.t("housing.getUp")` "LU Home">><</link>>
 	<br>
 <</if>>
+
+:: LU Clinic [lu exitCheckBypass]
+/* 가면 시스템: 비급여 처방 클리닉(사무실 건물 로비에서). 약 사기·나가기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "mask.clinicPlace">></span>
+<br><br>
+
+:: LU Mask Scene [lu exitCheckBypass]
+/* 가면 시스템: 회식·파티 한 화면. 본문은 LU.mask.sceneText() */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<print LU.mask.sceneTitle()>></span>
+<br><br>
+<<print LU.mask.sceneText()>>
+<br>

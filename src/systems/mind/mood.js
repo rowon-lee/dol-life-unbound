@@ -79,6 +79,10 @@
     'housing:fire': { add: -30, days: 10 },
     'housing:rentLate': { add: -8, days: 2 },
     'housing:intrusion': { add: -10, days: 3 },
+    // 가면
+    'mask:collapse': { add: -35, days: 14 },
+    'mask:held': { add: 4, days: 1 },
+    'mask:missed': { add: -5, days: 2 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
