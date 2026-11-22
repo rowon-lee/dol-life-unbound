@@ -25,6 +25,7 @@
     },
     money: () => [0, Infinity], // 펜스 단위 (£1 = 100)
     stress: (V) => [0, typeof V.stressmax === 'number' && V.stressmax > 0 ? V.stressmax : 10000],
+    pain: () => [0, 200], // 원본 painClamp와 같은 범위
   };
 
   function vars(V) {
@@ -75,8 +76,32 @@
     return n;
   }
 
+  // 원본 날씨 이름(Weather.name): clear, lightClouds, heavyClouds, lightPrecipitation, heavyPrecipitation, storm, thunderstorm
+  /** 원본 날씨·기온·체온을 읽는다(읽기만). 원본 Weather가 없으면(Node 테스트) V.luWeather 흉내값을 쓴다.
+   *  { name, snow, air(지금 있는 곳 기온), outside, body(체온 °C), wet(0~1) } 또는 null */
+  function weather(V) {
+    V = vars(V);
+    if (V.luWeather && typeof V.luWeather === 'object') return Object.assign({ outside: true, wet: 0, snow: false }, V.luWeather);
+    try {
+      if (typeof Weather === 'undefined' || !Weather) return null;
+      const outside = !!V.outside;
+      const body = V.player && typeof V.player.bodyTemperature === 'number' && isFinite(V.player.bodyTemperature) ? V.player.bodyTemperature : 37;
+      return {
+        name: Weather.name,
+        snow: !!Weather.isSnow,
+        air: outside ? Weather.apparentTemperature : Weather.insideTemperature,
+        outside,
+        body,
+        wet: Math.max(0, Math.min(1, Number(Weather.wetness) || 0)),
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
   LU.game = {
     money,
+    weather,
     SUBJECTS,
     grades,
     lessonsMissed,

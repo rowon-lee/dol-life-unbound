@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 5;
+  const SCHEMA = 6;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -23,6 +23,8 @@
     },
     // 5: 경제에 계좌·카드·대출·신용점수, 직업·학업 시스템 추가. 경제 칸 채우기는 economy.migrate 가 한다.
     { to: 5, up() {} },
+    // 6: 몸(부위 부상·감기)과 마음(기분) 시스템 추가. 빈 칸은 각 시스템 init이 채운다.
+    { to: 6, up() {} },
   ];
 
   function vars() {

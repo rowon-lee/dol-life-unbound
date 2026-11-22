@@ -30,7 +30,10 @@
 
   LU.conditions.define({
     id: 'debtOverdue',
-    effects: [{ stat: 'mind.stressPerHour', add: 8 }],
+    effects: [
+      { stat: 'mind.stressPerHour', add: 8 },
+      { stat: 'mind.mood', add: -10 },
+    ],
   });
 
   const st = () => LU.state.sys('economy');

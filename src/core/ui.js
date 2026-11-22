@@ -41,6 +41,17 @@
     );
   }
 
+  /** 시스템이 등록한 상태 줄(기분·몸 등): { id, label, desc, level, fill, title? } */
+  function extraRow(r) {
+    const c = COLORS[Math.max(0, Math.min(6, r.level | 0))];
+    const w = Math.max(0, Math.min(100, Math.round((r.fill || 0) * 100)));
+    return (
+      '<div id="lu-' + esc(r.id) + 'caption" title="' + esc(r.title || r.label + ': ' + r.desc) + '">' +
+      '<div>' + esc(r.label) + ': <span class="' + c + '">' + esc(r.desc) + '</span></div>' +
+      '<div class="meter">' + (w > 0 ? '<div class="' + c + 'bar" style="width:' + w + '%"></div>' : '') + '</div></div>'
+    );
+  }
+
   function renderSidebar() {
     const V = vars();
     const meters = document.getElementById('statmeters');
@@ -51,7 +62,8 @@
       box.id = 'lu-needs';
       meters.appendChild(box);
     }
-    const html = needRow('hunger', V) + needRow('thirst', V) + needRow('hygiene', V);
+    let html = needRow('hunger', V) + needRow('thirst', V) + needRow('hygiene', V);
+    for (const r of LU.panel.rows(V)) html += extraRow(r);
     // 브라우저가 innerHTML을 다르게 직렬화할 수 있어서, 마지막으로 넣은 글을 따로 기억해 비교한다
     if (box._luHtml !== html) {
       box.innerHTML = html;
@@ -114,7 +126,7 @@
     h += '<h4>' + esc(LU.t('core.conditions')) + '</h4>';
     if (conds.length) {
       h += '<ul class="lu-conds">' + conds.map((c) =>
-        '<li><span class="lu-cond">' + esc(LU.t('cond.' + c.id)) + '</span> <span class="lu-muted">' + esc(effectText(c)) + '</span></li>').join('') + '</ul>';
+        '<li><span class="lu-cond">' + esc(LU.t('cond.' + c.id) + (c.part ? ' (' + LU.t('part.' + c.part) + ')' : '')) + '</span> <span class="lu-muted">' + esc(effectText(c)) + '</span></li>').join('') + '</ul>';
     } else {
       h += '<p class="lu-muted">' + esc(LU.t('core.none')) + '</p>';
     }

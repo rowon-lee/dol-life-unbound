@@ -1,0 +1,213 @@
+/* 정신·심리 (P1 나머지): 기분.
+ *
+ * 기분은 -100(절망) ~ 100(아주 좋음). 원본에는 없는 모드 수치라 lu.sys.mind에 둔다.
+ * 기분은 "목표"를 향해 천천히(시간 상수 4시간) 움직인다. 흐른 시간만큼 한 번에 계산한다(규칙 5).
+ *   목표 = 기본 15
+ *        + 보정치 mind.mood 합 (배고픔·탈수·불결·탈진·부상·감기·추위·더위·연체 등 각 상태가 건다)
+ *        + 날씨 (바깥이면 그대로, 실내면 절반)
+ *        − 원본 스트레스 비율 × 35 − 원본 트라우마 비율 × 30
+ *        + 기억 (승진·해고·졸업 같은 일이 며칠 동안 남긴다)
+ * 밥을 먹거나 씻거나 돈을 받으면 기분이 바로 조금 오른다(목표는 그대로라 몇 시간 뒤 돌아간다).
+ * 기분이 다른 시스템에 주는 영향은 상태로만:
+ *   cheerful  (40 이상)  집중력·인상·학습 ↑, 스트레스가 조금씩 풀린다
+ *   gloomy    (-30 이하) 집중력·학습·인상 ↓
+ *   depressed (-60 이하) 크게 ↓, 스트레스·피로가 더 쌓인다
+ * 집중력(mind.focus)은 직업 근무 점수와 학업 진도가 읽는다. */
+(function (LU) {
+  'use strict';
+
+  const MOOD = { base: 15, tau: 240, min: -100, max: 100, stressW: 35, traumaW: 30 };
+  // 원본 날씨 이름 → 기분 (바깥 기준)
+  const WEATHER = { clear: 6, lightClouds: 2, heavyClouds: -2, lightPrecipitation: -4, heavyPrecipitation: -6, storm: -8, thunderstorm: -8 };
+  // 일이 남기는 기억: 며칠 동안 목표에 더해진다. 같은 일이 또 생기면 기간만 새로
+  const MEMORY = {
+    'job:hired': { add: 12, days: 3 },
+    'job:promoted': { add: 20, days: 5 },
+    'job:fired': { add: -25, days: 6 },
+    'job:quit': { add: -4, days: 2 },
+    'edu:certified': { add: 8, days: 2 },
+    'edu:graduated': { add: 20, days: 7 },
+    'bank:loanPaid': { add: 10, days: 3 },
+    'body:injured': { add: -6, days: 1 },
+    'body:healed': { add: 5, days: 1 },
+    'body:recovered': { add: 6, days: 1 },
+    'pay:income': { add: 5, days: 1 },
+  };
+  // 바로 오르는 기분
+  const BUMP = { ate: 2, meal: 5, washed: 3 };
+
+  // 기분 구간(위에서부터): 상태 줄 이름과 원본 색 단계
+  const BANDS = [
+    { min: 60, key: 'great', level: 0 },
+    { min: 20, key: 'good', level: 0 },
+    { min: -10, key: 'okay', level: 1 },
+    { min: -30, key: 'low', level: 3 },
+    { min: -60, key: 'gloomy', level: 4 },
+    { min: -80, key: 'depressed', level: 5 },
+    { min: -Infinity, key: 'despair', level: 6 },
+  ];
+
+  LU.conditions.define({
+    id: 'cheerful',
+    effects: [
+      { stat: 'mind.focus', mul: 1.1 },
+      { stat: 'social.impression', mul: 1.08 },
+      { stat: 'edu.studyGain', mul: 1.1 },
+      { stat: 'mind.stressPerHour', add: -12 },
+    ],
+  });
+  LU.conditions.define({
+    id: 'gloomy',
+    effects: [
+      { stat: 'mind.focus', mul: 0.9 },
+      { stat: 'edu.studyGain', mul: 0.85 },
+      { stat: 'social.impression', mul: 0.95 },
+    ],
+  });
+  LU.conditions.define({
+    id: 'depressed',
+    effects: [
+      { stat: 'mind.focus', mul: 0.75 },
+      { stat: 'edu.studyGain', mul: 0.7 },
+      { stat: 'social.impression', mul: 0.85 },
+      { stat: 'mind.stressPerHour', add: 10 },
+      { stat: 'body.tirednessPerHour', add: 5 },
+    ],
+  });
+
+  const st = () => LU.state.sys('mind');
+  const clamp = (x) => Math.max(MOOD.min, Math.min(MOOD.max, x));
+  const ratio = (a, b) => (typeof a === 'number' && typeof b === 'number' && b > 0 ? Math.max(0, Math.min(1, a / b)) : 0);
+
+  function vars(V) {
+    return V || (typeof State !== 'undefined' ? State.variables : null);
+  }
+
+  function band(m) {
+    return BANDS.find((b) => m >= b.min);
+  }
+
+  /** 기분 목표와 그 이유 [{ key, vars?, v }] */
+  function target(V) {
+    V = vars(V) || {};
+    const parts = [];
+    for (const m of LU.mod.list('mind.mood')) if (m.add) parts.push({ cond: m.src, v: m.add });
+    const w = LU.game.weather(V);
+    if (w && WEATHER[w.name] != null) {
+      const v = WEATHER[w.name] * (w.outside ? 1 : 0.5);
+      if (v) parts.push({ key: 'mood.why.weather', v });
+    }
+    const stress = -MOOD.stressW * ratio(V.stress, V.stressmax);
+    if (stress <= -1) parts.push({ key: 'mood.why.stress', v: stress });
+    const trauma = -MOOD.traumaW * ratio(V.trauma, V.traumamax);
+    if (trauma <= -1) parts.push({ key: 'mood.why.trauma', v: trauma });
+    const s = st();
+    const now = LU.clock.now();
+    for (const m of s.memories) if (m.until > now) parts.push({ key: 'mood.why.' + m.k.replace(':', '.'), v: m.add });
+    let t = MOOD.base;
+    for (const p of parts) t += p.v;
+    return { value: clamp(t), parts };
+  }
+
+  function sync(id, active, severity) {
+    if (active) LU.conditions.apply(id, { severity: Math.max(0.2, Math.min(1, severity)), src: 'mind' });
+    else if (LU.conditions.has(id)) LU.conditions.remove(id);
+  }
+
+  function refresh() {
+    const m = st().mood;
+    sync('cheerful', m >= 40, (m - 40) / 60);
+    sync('gloomy', m <= -30 && m > -60, (-30 - m) / 30);
+    sync('depressed', m <= -60, (-60 - m) / 40);
+  }
+
+  /** 기분을 바로 바꾼다(목표는 그대로) */
+  function bump(v) {
+    const s = st();
+    s.mood = clamp(s.mood + v);
+    refresh();
+  }
+
+  /** 며칠 남는 기억 */
+  function remember(k, add, days) {
+    const s = st();
+    const until = LU.clock.now() + days * 1440;
+    const old = s.memories.find((m) => m.k === k);
+    if (old) {
+      old.until = Math.max(old.until, until);
+      old.add = Math.abs(add) > Math.abs(old.add) ? add : old.add;
+    } else s.memories.push({ k, add, until });
+  }
+
+  const sys = LU.registerSystem({
+    id: 'mind',
+    MOOD,
+    init() {
+      return { mood: MOOD.base, memories: [], low: 0 };
+    },
+    onTick(minutes, ctx) {
+      const s = ctx.state;
+      const now = LU.clock.now();
+      s.memories = s.memories.filter((m) => m.until > now);
+      const t = target(ctx.vars).value;
+      s.mood = Math.round((t + (s.mood - t) * Math.exp(-minutes / MOOD.tau)) * 10) / 10;
+      refresh();
+    },
+  });
+
+  for (const k of Object.keys(MEMORY)) {
+    LU.events.on(k, () => {
+      try {
+        LU.state.ensure();
+        remember(k, MEMORY[k].add, MEMORY[k].days);
+      } catch (e) {
+        /* 상태가 아직 없음 */
+      }
+    });
+  }
+  LU.events.on('survival:ate', (p) => bump(p && p.amount >= 900 ? BUMP.meal : BUMP.ate));
+  LU.events.on('survival:washed', () => bump(BUMP.washed));
+
+  LU.settle.on('body', (ctx) => {
+    const s = LU.state.sys('mind');
+    const b = band(s.mood);
+    // 우울한 날이 며칠째인지
+    s.low = s.mood <= -30 ? s.low + ctx.days : 0;
+    if (b.key === 'great') ctx.report('mood.report.great');
+    else if (s.mood <= -30) ctx.report('mood.report.low', { mood: LU.t('mood.band.' + b.key) }, s.mood <= -60 ? 'warn' : 'info');
+    if (s.low >= 3) ctx.report('mood.report.lowDays', { days: s.low }, 'warn');
+  });
+
+  function whyText(p) {
+    const name = p.cond ? LU.t('cond.' + p.cond.split(':')[0]) : LU.t(p.key);
+    return name + ' ' + (p.v > 0 ? '+' : '') + Math.round(p.v);
+  }
+
+  // 사이드바 줄: 기분
+  LU.panel.row({
+    id: 'mood',
+    order: 10,
+    get() {
+      const s = st();
+      const b = band(s.mood);
+      return { label: LU.t('mood.label'), desc: LU.t('mood.band.' + b.key), level: b.level, fill: (s.mood + 100) / 200, title: LU.t('mood.label') + ': ' + Math.round(s.mood) };
+    },
+  });
+
+  // 생활 창: 마음 칸
+  LU.panel.add({
+    id: 'mind',
+    order: 12,
+    html(V, esc) {
+      const s = st();
+      const t = target(V);
+      let h = '<h4>' + esc(LU.t('mood.title')) + '</h4>';
+      h += '<p>' + esc(LU.t('mood.line', { band: LU.t('mood.band.' + band(s.mood).key), mood: Math.round(s.mood), target: Math.round(t.value) })) + '</p>';
+      const why = t.parts.filter((p) => Math.abs(p.v) >= 1).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 6);
+      if (why.length) h += '<p class="lu-muted">' + esc(LU.t('mood.why') + ': ' + why.map(whyText).join(', ')) + '</p>';
+      return h;
+    },
+  });
+
+  LU.mind = { MOOD, WEATHER, MEMORY, BANDS, band, target, bump, remember, refresh, _sys: sys };
+})(globalThis.LU);

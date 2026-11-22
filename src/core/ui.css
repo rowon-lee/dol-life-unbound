@@ -45,6 +45,7 @@
 /* 원본 패시지 아래에 붙는 동작 링크: 원본 링크와 같은 모양으로, 위에 한 줄 띄움 */
 .lu-actions { margin: 1em 0 0; }
 .lu-actions-msg { color: var(--green, #3c3); }
+.lu-body-note .lu-actions-msg { color: var(--red, #e33); }
 .lu-actions-off { color: var(--400, #999); }
 /* 모드 장소 패시지(은행, 구인 게시판, 직업훈련원) 제목과 안내 줄 */
 .lu-place { color: var(--gold, #ec0); font-weight: bold; }

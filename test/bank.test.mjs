@@ -157,7 +157,7 @@ test('예전 세이브(스키마 4)에도 계좌·신용 칸이 생긴다', () =
   delete lu.sys.economy.loan;
   delete lu.sys.economy.wages;
   LU.state.ensure();
-  assert.equal(lu.schema, 5);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   assert.equal(lu.sys.economy.credit.score, 600);
   assert.deepEqual(JSON.parse(JSON.stringify(lu.sys.economy.wages)), []);
 });

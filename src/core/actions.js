@@ -95,6 +95,14 @@
     run,
     nowInfo,
     decent,
+    /** 지금 패시지 이름(SugarCube State.passage). 없으면 null */
+    passage() {
+      try {
+        return (typeof State !== 'undefined' && State && State.passage) || null;
+      } catch (e) {
+        return null;
+      }
+    },
     /** 링크에서 부른다 */
     click(id, arg) {
       flash = run(id, arg);
