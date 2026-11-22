@@ -56,7 +56,9 @@
   /** 연이율: 점수 300 → 35%, 850 → 10% */
   function loanAPR(score) {
     const t = (clampScore(score) - BANK.score.min) / (BANK.score.max - BANK.score.min);
-    return Math.round((0.35 - 0.25 * t) * 1000) / 1000;
+    // 기준금리(도시: 금리 인상·경제 위기가 보정치 econ.loanRate로 더한다)
+    const extra = Math.max(-0.05, Math.min(0.2, LU.mod.value('econ.loanRate', 0)));
+    return Math.round((0.35 - 0.25 * t + extra) * 1000) / 1000;
   }
 
   /** 매주 낼 돈 (원리금 균등, 펜스 올림) */
@@ -208,6 +210,8 @@
           missed += 1;
           s.credit.missed += 1;
           s.credit.score = clampScore(s.credit.score + BANK.score.missed);
+          // 추심으로 넘어간 첫 주: 은행이 법원에 지급명령을 낸다(법률 시스템)
+          if (L.run === BANK.collectAfter) LU.events.emit('bank:collections', { amount: L.owed });
           if (L.run >= BANK.collectAfter && V) {
             // 추심: 지갑에서 그 주 납부금만큼
             const take = Math.min(LU.game.get('money', V), Math.min(L.weekly, L.owed));
@@ -334,6 +338,20 @@
       s.credit.score = clampScore(s.credit.score + BANK.score.collections);
       s.credit.missed++;
     } catch (e) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 판결로 압류한 돈이 은행 대출로 들어온다(법률 시스템). 실제로 갚은 만큼 e.applied에 더한다
+  LU.events.on('law:paid', (e) => {
+    try {
+      const s = st();
+      if (!e || e.creditor !== 'bank' || !s.loan) return;
+      const n = Math.min(Math.round(e.amount || 0), s.loan.owed);
+      if (n <= 0) return;
+      s.loan.owed -= n;
+      e.applied = (e.applied || 0) + n;
+      if (s.loan.owed <= 0) closeLoan(s, null);
+    } catch (err) {
       /* 상태가 아직 없음 */
     }
   });

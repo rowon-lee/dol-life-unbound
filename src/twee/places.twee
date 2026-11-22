@@ -41,3 +41,17 @@
 <br><br>
 <<lu_t "school.placeDesc">>
 <br>
+
+:: LU Court [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "court.place">></span>
+<br><br>
+<<lu_t "court.placeDesc">>
+<br>
+
+:: LU Scene [lu exitCheckBypass]
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<print LU.law.sceneTitle()>></span>
+<br><br>
+<<print LU.law.sceneText()>>
+<br>

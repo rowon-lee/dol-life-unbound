@@ -61,6 +61,8 @@ test('일이 남긴 기억: 해고는 며칠 동안 목표를 깎고, 기간이 
   const { LU } = ctx;
   ctx.LU.systems.survival.onTick = () => {};
   LU.body.RULE.fluPerHour = 0; // 그동안 감기에 걸리면 목표가 또 내려간다
+  LU.city.RULE.eventsPerDay = 0; // 도시 사건(비리·살인 소식)도 기분을 깎는다
+  for (const p of Object.values(LU.city.PHASES)) p.next = {};
   let V = game(ctx, 0, { stress: 0, stressmax: 10000 });
   LU.events.emit('job:fired', {});
   assert.equal(LU.mind.target(V).value, 15 - 25);

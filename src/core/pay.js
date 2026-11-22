@@ -5,7 +5,8 @@
  *   LU.pay.price(base)              물가와 보정치 econ.priceMul(직원 할인 등)을 곱한 값, 10펜스 단위
  *   LU.pay.canPay(amount, V)        낼 수 있는지
  *   LU.pay.charge(amount, V, why)   내기 → 'cash' | 'card' | null(못 냄)
- *   LU.pay.income(amount, V, why)   받기 → 'account' | 'cash'  (급여 등) */
+ *   LU.pay.income(amount, V, why)   받기 → 'account' | 'cash'  (급여 등)
+ *   LU.pay.lose(amount, V, why)     지갑에서 잃기(강도·소매치기). 카드·계좌는 건드리지 않는다 → 실제로 잃은 돈 */
 (function (LU) {
   'use strict';
   let provider = null;
@@ -21,6 +22,11 @@
     income(amount, V) {
       LU.game.add('money', amount, V);
       return 'cash';
+    },
+    lose(amount, V) {
+      const take = Math.min(amount, LU.game.get('money', V));
+      if (take > 0) LU.game.add('money', -take, V);
+      return take;
     },
   };
 
@@ -47,6 +53,13 @@
       const how = cur().charge(Math.round(amount), vars(V), why || '');
       if (how) LU.events.emit('pay:charged', { amount: Math.round(amount), how, why: why || '' });
       return how;
+    },
+    lose(amount, V, why) {
+      if (!(amount > 0)) return 0;
+      const p = cur().lose ? cur() : wallet;
+      const n = Math.max(0, Math.round(p.lose(Math.round(amount), vars(V), why || '') || 0));
+      if (n) LU.events.emit('pay:lost', { amount: n, why: why || '' });
+      return n;
     },
     income(amount, V, why) {
       if (!(amount > 0)) return null;
