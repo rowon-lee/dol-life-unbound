@@ -87,6 +87,8 @@
     'undying:drift': { add: -10, days: 4 },
     'undying:gained': { add: -30, days: 14 },
     'undying:revived': { add: -22, days: 6 },
+    'undying:graftFailed': { add: -18, days: 5 },
+    'undying:mechBroke': { add: -14, days: 4 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

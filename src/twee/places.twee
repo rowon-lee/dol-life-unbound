@@ -112,3 +112,9 @@
 <br><br>
 <<print LU.mask.sceneText()>>
 <br>
+
+:: LU Backroom [lu exitCheckBypass]
+/* 영생 시스템: 부두 뒷골목 무허가 시술소(머 스트리트에서, 밤에만). 이식·기계 부품·정비·약 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "undying.backroomPlace">></span>
+<br><br>
