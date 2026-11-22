@@ -34,3 +34,10 @@
 <br><br>
 <<lu_t "fire.placeDesc">>
 <br>
+
+:: LU School Office [lu exitCheckBypass]
+<<set $outside to 0>><<set $location to "school">><<effects>>
+<span class="lu-place"><<lu_t "school.place">></span>
+<br><br>
+<<lu_t "school.placeDesc">>
+<br>

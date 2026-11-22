@@ -274,7 +274,7 @@ test('예전 세이브(스키마 5)도 몸·마음 칸이 생긴다', () => {
   delete lu.sys.body;
   delete lu.sys.mind;
   LU.state.ensure();
-  assert.equal(lu.schema, 6);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   same(lu.sys.body.injuries, []);
   assert.equal(lu.sys.mind.mood, 15);
 });

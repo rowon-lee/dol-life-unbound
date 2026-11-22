@@ -79,6 +79,13 @@
     return s;
   };
   const today = () => LU.state.core().day;
+  // 나이: 인생 시스템이 보정치 life.age로 건다(학생인 동안은 18에 멈춤). 없으면 0
+  const age = () => Math.round(LU.mod.value('life.age', 0));
+  /** 정년이 지났는지 (직업 f, 직급 rank) */
+  const pastRetire = (f, rank) => {
+    const r = DATA.retireAge(f, rank);
+    return r != null && age() >= r;
+  };
   const jobName = (f, r) => LU.t('job.' + f + '.' + r);
   const gradeIdx = (g) => GRADES.indexOf(g);
 
@@ -125,6 +132,7 @@
   /** 입사 조건. 안 되면 이유 { key, vars } */
   function blocker(f, V) {
     const e = JOBS[f].entry;
+    if (pastRetire(f, startRank(f))) return { key: 'job.tooOld', vars: { age: DATA.retireAge(f, startRank(f)) } };
     if (e.cert && !LU.conditions.has('cert', e.cert)) return { key: 'job.needCert', vars: { cert: LU.t('edu.course.' + e.cert) } };
     if (e.diploma && !hasDiploma(e.diploma)) return { key: 'job.needQual', vars: { req: qualText({ diploma: e.diploma }) } };
     const g = LU.game.grades(V);
@@ -162,7 +170,7 @@
     return { days, shifts, grade };
   }
 
-  /** 다음 직급 요건과 지금 모자란 것 ('days' | 'shifts' | 'grade' | 'qual') */
+  /** 다음 직급 요건과 지금 모자란 것 ('days' | 'shifts' | 'grade' | 'qual' | 'age') */
   function promotion(J, day) {
     if (J.rank >= top(J.field)) return null;
     const to = J.rank + 1;
@@ -174,6 +182,7 @@
     if (J.rankShifts < need.shifts) miss.push('shifts');
     if (!J.grade || gradeIdx(J.grade) < gradeIdx(need.grade)) miss.push('grade');
     if (!req.every(hasQual)) miss.push('qual');
+    if (pastRetire(J.field, to)) miss.push('age'); // 그 직급 정년이 이미 지났다(예: 41살 병장은 하사가 못 된다)
     return { to, need, req, days, miss };
   }
 
@@ -248,7 +257,7 @@
     if (s.history.length > 10) s.history.length = 10;
     s.job = null;
     setPosition(null);
-    LU.events.emit(why === 'fired' ? 'job:fired' : 'job:quit', { field: J.field });
+    LU.events.emit(why === 'fired' ? 'job:fired' : why === 'retired' ? 'job:retired' : 'job:quit', { field: J.field });
     return pay;
   }
 
@@ -339,6 +348,14 @@
     const d = today();
     const F = JOBS[J.field];
     if (!J.period) J.period = freshPeriod();
+    // 정년: 그 직급 정년 나이가 되면 물러난다(쌓인 급여는 그때 준다)
+    if (pastRetire(J.field, J.rank)) {
+      const name = jobName(J.field, J.rank);
+      const years = Math.floor((d - J.since) / 365.2425);
+      const pay = leave('retired', V);
+      ctx.report('job.retired', { job: name, age: DATA.retireAge(J.field, J.rank), years, pay: LU.game.money(pay) });
+      return;
+    }
     // 어제까지의 근무일 중 빠진 날
     const from = J.checked + 1;
     const to = d - 1;
@@ -645,6 +662,8 @@
       } else {
         h += '<p class="lu-muted">' + esc(LU.t('job.topRank')) + '</p>';
       }
+      const ra = DATA.retireAge(J.field, J.rank);
+      if (ra != null) h += '<p class="lu-muted">' + esc(LU.t('job.retireInfo', { age: ra, left: Math.max(0, ra - age()) })) + '</p>';
       const pw = powers(J);
       h += '<p>' + esc(LU.t('job.powers')) + ': ' + esc(pw.length ? pw.join(', ') : LU.t('core.none')) + '</p>';
       return h;

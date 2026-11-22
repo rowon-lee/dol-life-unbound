@@ -93,7 +93,15 @@
   }
 
   function fresh() {
-    return { dept: null, courses: {}, certs: [], diplomas: [], record: { lastMissed: null, missed: 0, period: null, cards: [] } };
+    return {
+      dept: null,
+      courses: {},
+      certs: [],
+      diplomas: [],
+      record: { lastMissed: null, missed: 0, period: null, cards: [] },
+      // 고등학교(원본 학교) 학적: enrolled 재학, graduated 졸업, dropout 자퇴. 학년 말·유급·자퇴는 school.js
+      school: { status: 'enrolled', gradYear: null, yearMissed: 0, retained: 0, doneDay: null },
+    };
   }
 
   const sys = LU.registerSystem({
@@ -104,6 +112,7 @@
   function fill(s) {
     const d = fresh();
     for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k];
+    for (const k of Object.keys(d.school)) if (s.school[k] === undefined) s.school[k] = d.school[k];
     return s;
   }
 
@@ -159,7 +168,17 @@
     if (!V) return;
     const n = LU.game.lessonsMissed(V);
     if (n == null) return; // 원본에 학교 기록이 없음
-    if (R.lastMissed != null && n > R.lastMissed) R.missed += n - R.lastMissed;
+    if (s.school.status !== 'enrolled') {
+      // 졸업·자퇴 뒤에는 원본이 세는 결석을 학적부에 넣지 않는다(기준만 따라간다)
+      R.lastMissed = n;
+      R.missed = 0;
+      if (LU.conditions.has('truant')) LU.conditions.remove('truant');
+      return;
+    }
+    if (R.lastMissed != null && n > R.lastMissed) {
+      R.missed += n - R.lastMissed;
+      s.school.yearMissed += n - R.lastMissed;
+    }
     R.lastMissed = n;
     if (R.missed >= TRUANT_AT) LU.conditions.apply('truant', { severity: 1, src: 'education' });
     const period = Math.floor(LU.state.core().day / PERIOD);
@@ -329,7 +348,7 @@
       let h = '<h4>' + esc(LU.t('edu.title')) + '</h4>';
       if (LU.game.lessonsMissed(V) != null) {
         h += '<p>' + esc(gradeText(LU.game.grades(V))) + '</p>';
-        h += '<p class="lu-muted' + (s.record.missed >= TRUANT_AT ? ' lu-warn' : '') + '">' + esc(LU.t('edu.missedPeriod', { n: s.record.missed })) + '</p>';
+        if (s.school.status === 'enrolled') h += '<p class="lu-muted' + (s.record.missed >= TRUANT_AT ? ' lu-warn' : '') + '">' + esc(LU.t('edu.missedPeriod', { n: s.record.missed })) + '</p>';
       }
       if (s.dept) h += '<p>' + esc(LU.t('edu.myDept', { dept: LU.t('edu.dept.' + s.dept) })) + '</p>';
       if (s.diplomas.length) h += '<p class="lu-muted">' + esc(LU.t('edu.diplomas')) + ': ' + esc(s.diplomas.map((d) => LU.t('edu.dept.' + d)).join(', ')) + '</p>';
@@ -342,5 +361,5 @@
     },
   });
 
-  LU.education = { COURSES, DEPTS, PERIOD, TRUANT_AT, isOpen, syncCreds, _sys: sys };
+  LU.education = { COURSES, DEPTS, PERIOD, TRUANT_AT, isOpen, syncCreds, fill, gradeText, _sys: sys };
 })(globalThis.LU);

@@ -26,6 +26,10 @@
     money: () => [0, Infinity], // 펜스 단위 (£1 = 100)
     stress: (V) => [0, typeof V.stressmax === 'number' && V.stressmax > 0 ? V.stressmax : 10000],
     pain: () => [0, 200], // 원본 painClamp와 같은 범위
+    // 학교를 떠난 뒤(졸업·자퇴) 원본 결석 벌점($lessonmissed 50 이상이면 비행·평판 감점)과
+    // "어제 수업 N개를 빠졌다" 줄이 생기지 않게 비우는 데만 쓴다(학업 시스템)
+    lessonmissed: () => [0, 75],
+    lessonmissedtext: () => [0, 5],
   };
 
   function vars(V) {
@@ -76,6 +80,19 @@
     return n;
   }
 
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+  /** 원본 생일($birthmonth "september", $birthday 3). 원본 기본값도 9월 3일이다 */
+  function birthday(V) {
+    V = vars(V);
+    let m = MONTHS.indexOf(String(V.birthmonth || '').toLowerCase()) + 1;
+    if (!m && typeof V.birthmonth === 'number' && V.birthmonth >= 1 && V.birthmonth <= 12) m = Math.floor(V.birthmonth);
+    let d = typeof V.birthday === 'number' && isFinite(V.birthday) ? Math.floor(V.birthday) : 0;
+    if (!m) m = 9;
+    if (d < 1 || d > 31) d = 3;
+    return { month: m, day: d };
+  }
+
   // 원본 날씨 이름(Weather.name): clear, lightClouds, heavyClouds, lightPrecipitation, heavyPrecipitation, storm, thunderstorm
   /** 원본 날씨·기온·체온을 읽는다(읽기만). 원본 Weather가 없으면(Node 테스트) V.luWeather 흉내값을 쓴다.
    *  { name, snow, air(지금 있는 곳 기온), outside, body(체온 °C), wet(0~1) } 또는 null */
@@ -105,6 +122,7 @@
     SUBJECTS,
     grades,
     lessonsMissed,
+    birthday,
     /** 등급 숫자 → 글자 (원본 표기) */
     gradeLetter(t) {
       return GRADE[Math.max(-1, Math.min(4, Math.round(t)))];
