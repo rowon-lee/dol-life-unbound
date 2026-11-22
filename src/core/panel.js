@@ -5,6 +5,7 @@
 (function (LU) {
   'use strict';
   const sections = [];
+  const rows = [];
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   LU.panel = {
@@ -27,5 +28,25 @@
       return h;
     },
     ids: () => sections.map((s) => s.id),
+    /** 사이드바 상태 줄(배고픔·목마름·위생 아래). 원본 줄과 같은 모양으로 그린다.
+     *   LU.panel.row({ id, order, get(V) → { label, desc, level(0~6, 원본 색 단계), fill(0~1), title? } | null }) */
+    row(r) {
+      if (!r || !r.id) throw new Error('[LU] row id가 필요합니다');
+      rows.push(Object.assign({ order: 50 }, r));
+      rows.sort((a, b) => a.order - b.order);
+    },
+    /** 지금 그릴 줄 목록 */
+    rows(V) {
+      const out = [];
+      for (const r of rows) {
+        try {
+          const x = r.get(V);
+          if (x) out.push(Object.assign({ id: r.id }, x));
+        } catch (e) {
+          console.error('[LU] 상태 줄 읽기 실패', r.id, e);
+        }
+      }
+      return out;
+    },
   };
 })(globalThis.LU);

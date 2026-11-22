@@ -89,5 +89,37 @@
     shelter: {"sector": "labor", "place": "Pound", "dept": "animal", "hours": {"1": [9, 14], "5": [16, 19]}, "entry": {}, "pay": [683, 2600], "days": [90, 365, 1095, 1825], "quals": {"2": [{"cert": "animalCare"}], "4": [{"diploma": "animal"}]}, "hire": [2], "power": [{"stat": "social.impression", "mul": 1.1}], "perks": []}, // 봉사자 → 보호소 직원 → 동물 관리사 → 보호소 팀장 → 보호소장
   };
 
-  LU.careerData = { SECTORS, EXITS, MOD_PLACES, JOBS };
+  // 몸 쓰는 일: 근무 한 시간마다 다칠 확률과 잘 나는 부상 종류(몸 시스템이 job:worked 이벤트로 받는다).
+  // 여기 있는 직업은 팔다리를 크게 다치면(보정치 body.labour < 0.5) 근무할 수 없다.
+  const RISK = {
+    army: { rate: 0.012, kinds: { bruise: 3, sprain: 2, cut: 1, fracture: 0.3 } },
+    police: { rate: 0.008, kinds: { bruise: 3, cut: 1, sprain: 1, fracture: 0.15 } },
+    fire: { rate: 0.012, kinds: { burn: 3, bruise: 2, cut: 1, sprain: 1, fracture: 0.2 } },
+    coastguard: { rate: 0.008, kinds: { bruise: 2, cut: 1, sprain: 1, fracture: 0.1 } },
+    docks: { rate: 0.012, kinds: { bruise: 3, sprain: 2, cut: 1, fracture: 0.3 } },
+    farmcoop: { rate: 0.008, kinds: { bruise: 2, cut: 2, sprain: 1, fracture: 0.1 } },
+    fisher: { rate: 0.01, kinds: { cut: 3, bruise: 2, sprain: 1, fracture: 0.1 } },
+    riding: { rate: 0.01, kinds: { bruise: 3, sprain: 2, fracture: 0.3, concussion: 0.2 } },
+    lifeguard: { rate: 0.005, kinds: { bruise: 2, cut: 1, sprain: 1 } },
+    dance: { rate: 0.006, kinds: { sprain: 3, bruise: 2 } },
+    trainer: { rate: 0.005, kinds: { sprain: 3, bruise: 1 } },
+    chef: { rate: 0.01, kinds: { cut: 3, burn: 3 } },
+    baker: { rate: 0.008, kinds: { burn: 3, cut: 1 } },
+    bartender: { rate: 0.004, kinds: { cut: 2, bruise: 1 } },
+    barista: { rate: 0.004, kinds: { burn: 3, cut: 1 } },
+    courier: { rate: 0.006, kinds: { bruise: 2, sprain: 2, fracture: 0.1 } },
+    security: { rate: 0.005, kinds: { bruise: 3, cut: 1 } },
+    cleaner: { rate: 0.004, kinds: { bruise: 1, sprain: 1, cut: 1 } },
+    parkkeeper: { rate: 0.004, kinds: { cut: 2, bruise: 1, sprain: 1 } },
+    shelter: { rate: 0.005, kinds: { cut: 2, bruise: 2 } },
+    pet: { rate: 0.003, kinds: { cut: 2, bruise: 1 } },
+    paramedic: { rate: 0.004, kinds: { bruise: 2, sprain: 1 } },
+    caregiver: { rate: 0.003, kinds: { sprain: 2, bruise: 1 } },
+    nurse: { rate: 0.002, kinds: { sprain: 1, cut: 1 } },
+    spa: { rate: 0.002, kinds: { sprain: 1 } },
+    hair: { rate: 0.002, kinds: { cut: 2 } },
+    tattoo: { rate: 0.002, kinds: { cut: 1 } },
+  };
+
+  LU.careerData = { SECTORS, EXITS, MOD_PLACES, JOBS, RISK };
 })(globalThis.LU);

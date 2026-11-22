@@ -28,6 +28,7 @@
     effects: [
       { stat: 'mind.focus', mul: 0.85 },
       { stat: 'body.tirednessPerHour', add: 10 },
+      { stat: 'mind.mood', add: -8 },
     ],
   });
   LU.conditions.define({
@@ -37,6 +38,8 @@
       { stat: 'mind.focus', mul: 0.7 },
       { stat: 'body.tirednessPerHour', add: 40 },
       { stat: 'mind.stressPerHour', add: 30 },
+      { stat: 'body.healRate', mul: 0.5 },
+      { stat: 'mind.mood', add: -25 },
     ],
   });
   LU.conditions.define({
@@ -44,6 +47,7 @@
     effects: [
       { stat: 'mind.focus', mul: 0.85 },
       { stat: 'body.tirednessPerHour', add: 15 },
+      { stat: 'mind.mood', add: -8 },
     ],
   });
   LU.conditions.define({
@@ -53,14 +57,24 @@
       { stat: 'mind.focus', mul: 0.6 },
       { stat: 'body.tirednessPerHour', add: 60 },
       { stat: 'mind.stressPerHour', add: 40 },
+      { stat: 'body.healRate', mul: 0.5 },
+      { stat: 'mind.mood', add: -25 },
     ],
   });
-  LU.conditions.define({ id: 'smelly', effects: [{ stat: 'social.impression', mul: 0.9 }] });
+  LU.conditions.define({
+    id: 'smelly',
+    effects: [
+      { stat: 'social.impression', mul: 0.9 },
+      { stat: 'mind.mood', add: -4 },
+    ],
+  });
   LU.conditions.define({
     id: 'filthy',
     effects: [
       { stat: 'social.impression', mul: 0.7 },
       { stat: 'mind.stressPerHour', add: 10 },
+      { stat: 'body.illness', mul: 1.3 },
+      { stat: 'mind.mood', add: -12 },
     ],
   });
   LU.conditions.define({
@@ -68,6 +82,9 @@
     effects: [
       { stat: 'body.moveEfficiency', mul: 0.8 },
       { stat: 'mind.focus', mul: 0.6 },
+      { stat: 'body.injuryRisk', mul: 2 },
+      { stat: 'body.illness', mul: 1.5 },
+      { stat: 'mind.mood', add: -12 },
     ],
   });
 
@@ -120,16 +137,19 @@
       const sleep = Math.min(minutes, ctx.sleptMinutes || 0);
       const awakeH = (minutes - sleep) / 60;
       const sleepH = sleep / 60;
+      // 오르는 속도 보정치: 체온(추우면 배고픔, 더우면 목마름·땀) 등. need.hungerRate·need.thirstRate·need.hygieneRate
       for (const k of ['hunger', 'thirst', 'hygiene']) {
-        LU.game.add(k, RATE.perHour[k] * (awakeH + sleepH * RATE.sleepFactor[k]), V);
+        const rate = LU.mod.value('need.' + k + 'Rate', 1);
+        LU.game.add(k, RATE.perHour[k] * rate * (awakeH + sleepH * RATE.sleepFactor[k]), V);
       }
       s.sleptMinutes += sleep;
       refresh(V);
       // 굶주림·탈수·불결의 영향: 깨어 있는 동안만 피로와 스트레스가 더 쌓인다
       const tired = LU.mod.value('body.tirednessPerHour', 0) * awakeH;
       const stress = LU.mod.value('mind.stressPerHour', 0) * awakeH;
+      // 스트레스는 기분이 좋으면 줄 수도 있다(보정치 합이 음수)
       if (tired > 0) LU.game.add('tiredness', tired, V);
-      if (stress > 0) LU.game.add('stress', stress, V);
+      if (stress) LU.game.add('stress', stress, V);
       if (tired > 0) refresh(V); // 탈진 여부 갱신
     },
   });

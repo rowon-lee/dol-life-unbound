@@ -62,6 +62,9 @@
     stressPerHour: 30,
   };
 
+  /** 몸 쓰는 직업인데 팔다리를 크게 다쳤는지 (보정치 body.labour: 골절·염좌가 깎는다) */
+  const injured = (f) => !!DATA.RISK[f] && LU.mod.value('body.labour', 1) < 0.5;
+
   const ranksOf = (f) => JOBS[f].days.length + 1;
   const top = (f) => ranksOf(f) - 1;
 
@@ -510,7 +513,9 @@
           const sh = shiftNow(F, now);
           if (sh && J.worked.indexOf(now.dayIndex) < 0) {
             const vars = { job: jobName(J.field, J.rank) };
-            out.push({ id: 'jobWork', minutes: sh.minutes, label: atHome ? 'job.workHome' : sh.late ? 'job.workLate' : 'job.work', vars });
+            const w = { id: 'jobWork', minutes: sh.minutes, label: atHome ? 'job.workHome' : sh.late ? 'job.workLate' : 'job.work', vars };
+            if (!atHome && injured(J.field)) w.disabled = 'job.injured';
+            out.push(w);
             if (atWork && J.rank >= delegateRank(F, J.field)) out.push({ id: 'jobDelegate', minutes: 15, label: 'job.delegate', vars });
           }
           if (atWork && J.perkDay !== now.dayIndex) {
@@ -575,6 +580,8 @@
         return { key: 'job.done.delegate', vars: { pay: LU.game.money(pay), owed: LU.game.money(J.owed) } };
       }
       if (id === 'jobWork') {
+        const home = LU.actions.passage() === HOME && JOBS[J.field].place !== HOME && F.remote != null && J.rank >= F.remote;
+        if (!home && injured(J.field)) return null;
         const hours = sh.work / 60;
         const pay = Math.round(hours * payRate(J, now.dayIndex));
         J.owed += pay;
@@ -582,7 +589,8 @@
         J.shifts += 1;
         J.rankShifts += 1;
         // 근무 점수: 집중력(배고픔·목마름·탈진이 깎는다), 지각, 그날 운
-        const focus = LU.mod.value('mind.focus', 1);
+        // 다친 곳·감기는 body.workPerf로 일 솜씨를 깎는다
+        const focus = LU.mod.value('mind.focus', 1) * LU.mod.value('body.workPerf', 1);
         const luck = (LU.rng.random() - 0.5) * 12;
         const score = Math.max(0, Math.min(100, 100 * focus - (sh.late ? 30 : 0) + luck));
         J.perf = Math.round(J.perf * 0.75 + score * 0.25);
@@ -595,7 +603,9 @@
         } else if (++J.streak % RULE.forgiveEvery === 0 && J.warnings > 0) J.warnings -= 1;
         LU.game.add('tiredness', RULE.tiredPerHour * hours, V);
         LU.game.add('stress', RULE.stressPerHour * hours, V);
-        LU.events.emit('job:worked', { field: J.field, hours });
+        // 몸 쓰는 일이면 다칠 확률과 부상 종류를 같이 보낸다(몸 시스템이 받는다). 재택은 안전
+        const risk = !home && DATA.RISK[J.field];
+        LU.events.emit('job:worked', { field: J.field, hours, risk: risk ? risk.rate : 0, kinds: risk ? risk.kinds : null });
         return { key: sh.late ? 'job.done.workLate' : 'job.done.work', vars: { job: jobName(J.field, J.rank), pay: LU.game.money(pay), owed: LU.game.money(J.owed) } };
       }
       return null;
