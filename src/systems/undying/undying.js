@@ -37,7 +37,8 @@
     harpy: { level: 'harpy', build: 'birdbuild', max: 6, full: 30 },
     fox: { level: 'fox', build: 'foxbuild', max: 6, full: 30 },
     angel: { level: 'angel', build: 'angelbuild', max: 6, full: 50 },
-    fallen: { level: 'fallenangel', build: 'fallenbuild', max: 4, full: 30 },
+    // 타락천사는 원본이 끝 단계(4)부터 쌓임을 더 올리지 않는다(30쯤에서 멈춤). 그래서 끝 단계로 지낸 날수로 넘침을 센다(byDays)
+    fallen: { level: 'fallenangel', build: 'fallenbuild', max: 4, full: 30, byDays: true },
     demon: { level: 'demon', build: 'demonbuild', max: 6, full: 30 },
   };
 
@@ -80,6 +81,10 @@
 
   const RULE = {
     lineOver: 20, // 끝 단계 완성 문턱 + 이만큼이 "선". 쌓임이 선을 넘은 비율이 넘침(0~1)
+    // 날수로 세는 변신(타락천사): 끝 단계로 daysGrace일을 지나면 넘침이 생기고, daysRamp일 뒤 1.
+    // 다른 변신이 완성 뒤 하루 +1씩 쌓여 선(+20)을 넘고 100에 닿는 속도와 같게 맞춘 값
+    daysGrace: 20,
+    daysRamp: 50,
     driftPerDay: 1.5, // 넘침 1이면 하루에 쌓이는 변이
     stackBonus: 0.5, // 끝을 넘은 변신이 하나 더 있을 때마다 배수 +
     driftTau: 40, // 넘침이 없을 때 변이가 빠지는 시간 상수(일), 선 아래에서만
@@ -122,8 +127,12 @@
       const d = TF[id];
       const x = T[id];
       if (!x || x.level < d.max) continue;
-      const line = d.full + RULE.lineOver;
-      const over = clamp01((x.build - line) / (100 - line));
+      let over;
+      if (d.byDays) over = clamp01(((st().fallenDays || 0) - RULE.daysGrace) / RULE.daysRamp);
+      else {
+        const line = d.full + RULE.lineOver;
+        over = clamp01((x.build - line) / (100 - line));
+      }
       if (over > 0) out.push({ id, over: r3(over) });
     }
     return out;
@@ -278,8 +287,12 @@
     init() {
       return {
         drift: 0, locked: false, undying: false, since: null, deaths: 0, records: 0,
-        dmg: {}, starveH: 0, coldMin: 0, lastRevive: {}, fresh: [], log: [],
+        dmg: {}, starveH: 0, coldMin: 0, lastRevive: {}, fresh: [], log: [], fallenDays: 0,
       };
+    },
+    migrate(s, from) {
+      // 13: 타락천사 끝 단계로 지낸 날수
+      if (from < 13 && s.fallenDays == null) s.fallenDays = 0;
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
@@ -328,6 +341,9 @@
     const s = st();
     const V = vars();
     if (V && V.statFreeze === true) return;
+    // 타락천사 끝 단계로 지낸 날수(죽지 않는 몸이 된 뒤에도 센다)
+    const T = LU.game.transforms(V || {});
+    s.fallenDays = T.fallen.level >= TF.fallen.max ? (s.fallenDays || 0) + ctx.days : 0;
     if (!s.undying) {
       const rate = driftRate(V);
       if (rate > 0) addDrift(rate * ctx.days, ctx.report);
