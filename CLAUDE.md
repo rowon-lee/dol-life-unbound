@@ -26,8 +26,12 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
   - `rng.js` 시드 난수 `LU.rng` (Math.random 금지), `ui.js`/`ui.css` 화면(원본 사이드바 `#statmeters`에 배고픔·목마름·위생 줄, `#overlayButtons`에 "생활" 버튼과 생활 창, 밤사이 요약. 원본 색 클래스·CSS 변수를 따르고, 사이드바가 다시 그려지면 MutationObserver로 다시 붙인다), `boot.js` 시작점
 - `src/core/theme.js`/`theme.css` — 원본 화면 다듬기(`html.lu-theme`): 한국어 낱말 단위 줄바꿈, 줄 첫머리 링크를 선택지 버튼으로(`a.lu-choice`, 시간은 배지), 모바일 상태 줄 두 글자 이름, 사이드바 상태 줄 접기. 켜고 끄기는 기기별 `localStorage`.
 - `src/core/mobile.js`/`mobile.css` — 모바일 화면 틀(`html.lu-mobile`, 다듬기가 켜져 있고 폭 800px 이하): 위 상태바(시각·요일·날씨·돈, 나쁜 상태 칩), 아래 탭(생활·캐릭터·특성·사회·저장·더보기). 캐릭터 탭은 원본 사이드바를 서랍으로 열고(`UIBar.unstow`), 특성·사회·저장·더보기는 원본 사이드바 버튼을 순서대로 대신 누른다(0 특성, 1 사회, 마지막 저장). 원본 오버레이(z 1000) 아래, 서랍(z 50) 아래에 둔다(상태바·탭 z 40). 전투(`#listContainer`가 있으면 `html.lu-combat`)에서는 탭을 숨기고 원본 "다음"(`#next`)·"전투 메뉴"(`#cbtToggleMenu`)를 바닥에 두며, 행동 라디오는 " | " 글자만 지우고 CSS로 칩 모양으로 바꾼다. 원본 창(`#customOverlay`)은 화면 전체로. 상태바 얼굴은 원본 `#img canvas.mainCanvas`(256×256)의 머리 부분을 잘라 그리고, 선택지 앞 원본 아이콘은 버튼 안(`.lu-ico`)으로 옮긴다.
-- `src/core/actions.js` — 원본 패시지 아래에 붙는 동작 링크의 공통 틀. 시스템은 `LU.actions.register({ ids, available, run })`로 동작을 등록한다.
-- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작)과 `economy`(지갑·장부·물가, 카페)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다.
+- `src/core/actions.js` — 원본 패시지 아래에 붙는 동작 링크의 공통 틀. 시스템은 `LU.actions.register({ ids, requires?, available, run })`로 동작을 등록한다. `requires: { 패시지: 원본 링크 대상 }`이면 그 원본 링크(평소 갈래의 나가는 길)가 그려졌을 때만 붙인다(이벤트·기절·노출 갈래 피하기). 동작은 `to`(다른 패시지로), `last`(맨 아래), `note`(안내 줄), `disabled`(흐린 줄 + 이유)를 쓸 수 있다. 시각(`now`)은 원본 변수를 바로 읽는다(:passagerender가 모드 틱보다 먼저라서). `LU.actions.decent(V)` = 노출·기절이 아님.
+- `src/core/pay.js` — 결제 창구 `LU.pay`(level/price/canPay/charge/income). 시스템은 돈을 이걸로만 주고받는다. 경제가 창구를 맡아 지갑 → 체크카드 순으로 내고, 받는 돈(급여)은 계좌가 있으면 계좌로.
+- `src/core/panel.js` — 생활 창 칸 등록 `LU.panel.add({ id, order, html(V, esc) })`. `ui.js`가 순서대로 그린다.
+- `src/twee/places.twee` — 모드 장소 패시지(`LU Bank`, `LU Jobs`, `LU Training` = 시립 전문학교, `LU Base` = 해군 기지, `LU Fire Station` = 소방서). 링크는 actions가 붙이므로 원본 "링크 없음" 검사를 피하려고 `exitCheckBypass` 태그를 단다. 새 패시지는 이렇게 몇 개만(수천 개 대체는 금지, 번역 모드 쪽 이유).
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작), `economy`(지갑·장부·물가, 카페 / `bank.js` 계좌·체크카드·대출·신용점수, 사무실 건물 로비 은행), `career`(직업 68개(직급 454개), 직업마다 실제 직급표(군인 이병~대장 19단계, 회사원 인턴~회장 13단계, 경찰 순경~치안총감 등). 정의 데이터는 `career/jobs.js`(`LU.careerData`), 직급 이름은 i18n `job.<직업>.<직급>`. 근무지는 원본 장소(EXITS)와 모드 패시지 `LU Base`(부두에서)·`LU Fire Station`(바브 스트리트에서)·`LU Bank`. 수습 14일, 4주마다 인사평가(S~D, 호봉), 진급 심사(직급별 실제 근속 연한·근무 수·평가·자격, 위로 갈수록 자리가 적음), D 두 번이면 강등·해고, 직위 권한), `education`(원본 성적·결석을 4주 성적표로, 무단결석 상태, 시립 전문학교 학과 12개 × 과목 3개, 과목 자격증·졸업장)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다.
+- 직업·학업 연결: 학업이 `cert`(part=과목)·`credential`(part=학과, 심각도=딴 비율) 상태를 두고, 직업이 그것만 읽는다. 직업은 직위 상태 `pos_<직업>`(숨김, 심각도=직급/맨 위 직급)로 권한 보정치를 건다: `econ.priceMul`(모드 가게 값, `LU.pay.price`가 읽음), `econ.creditBonus`(은행 `effScore`), `social.impression`, `edu.studyGain`. 근무지 권한 동작(직원 식사·휴게실·커피 등), 부하에게 근무 맡기기(관리자), 집에서 근무(사무·IT)는 직업 시스템 안에 있다. 그 밖에 직업이 읽는 보정치: `career.wage.<분야>`, `career.hire`, `mind.focus`.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
@@ -59,6 +63,9 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 배고픔·목마름·위생: 원본에 `$hunger`·`$thirst`·`$hygiene`(0~2000, 클수록 나쁨, 단계 경계 1/400/800/1200/1600/2000)이 있지만 시간이 흘러도 오르지 않는다. 모드가 시간에 따라 올리고(스키마 3, 모드 전용 포만도 제거), 원본 목욕·샤워(`$hygiene` 0)·병원(셋 다 0)·장면 속 `<<hunger -N>>`은 그대로 둔다. `<<drench>>`는 `$hygiene`을 3000으로 둔다.
 - 원본에는 주인공이 평소에 밥을 먹는 동작이 없다. 요리(`$foodstuff[key].amount`, `setup.foodstuff[key].category === "dish"`)는 만들기만 한다. 모드가 `:passagerender` 때 `Kitchen`·`Bathroom` 패시지 아래에 링크를 붙인다(패시지 이름 기준이라 번역 모드와 안 부딪힘).
 - `$statFreeze`가 켜져 있으면 모드도 원본 수치를 바꾸지 않는다.
+- 요일: 원본 `Time.weekDay`(1~7 = 일~토, 세이브마다 `$weekDayOffset`이 다를 수 있음). 코어는 `LU.clock.weekDay(dayIndex)`로 원본에 맞춘다(원본이 없으면 서기 1년 1월 1일 = 월요일).
+- 학교: 과목 등급 `$sciencetrait`·`$mathstrait`·`$englishtrait`·`$historytrait`(-1 F, 0 D, 1 C, 2 B, 3 A, 4 A*). 빠진 수업은 원본이 자정마다 `$schoolLessonsMissed.<과목>`에 더한다(누계). 원본 일자리 돈은 `<<money N "출처">>`로 들어오고 `$moneyStats[출처]`에 쌓인다.
+- 패시지 끝 "링크 없음" 검사(StoryCaption의 `_link`)는 :passagerender 전에 돈다. 링크를 모드가 붙이는 새 패시지에는 `exitCheckBypass` 태그를 단다.
 - 돈: `$money`(펜스, £1 = 100). 원본 `formatMoney()`는 임시 변수 `_printmoney`를 건드려서 모드는 `LU.game.money()`를 쓴다. 집세는 원본 Bailey(`$rentmoney`, 주마다)가 이미 받는다. 카페 `Ocean Breeze` 영업은 `Time.openingHours()` = 7~20시. 원본에는 은행이 없다.
 
 ## 아직 확인 못 한 것
@@ -69,3 +76,6 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 0.5.12.13도 `$startDate`·`$timeStamp`·`$sleepStat`·`StartConfig.version`이 같다.
 - 타이틀 화면에서는 `$timeStamp`가 음수다. 시계는 이때 읽지 않는다.
 - 헤드리스 시험: 게임 HTML + `modList.json`을 HTTP로 띄우고 Playwright로 Start2 → Next → Next → "Wear Pyjamas and climb in bed" → "Sleep for 8 hours"를 누르면 수면·정산을 확인할 수 있다.
+  - 나이 확인 창은 `localStorage.verifiedAge = 'true'`로 넘기고, 첫 화면은 "게임 시작" 버튼(`<a>`가 아님)을 누른다. 장소 시험은 `Time.pass(초)` 뒤 `SugarCube.Engine.play('Office Lobby')`. 시간을 크게 건너뛰면 굶주림·스트레스가 쌓여 기절 갈래가 그려지니 값을 낮춰 두고 본다.
+- `tweeFileList`에 새 패시지 몇 개(모드 장소)를 넣어도 로딩·시작 패시지는 괜찮다(2026-11-22 확인).
+- 근무지 평소 갈래 나가는 길(동작 틀 `requires`)은 `career/jobs.js`의 `EXITS`에 있다. 2026-11-22 실제 게임에서 원본 근무지 29곳과 모드 근무지 3곳, 집(Bedroom) 모두 근무 링크가 붙는 것 확인. Riding School·Farmers Centre는 첫 방문 때 소개 갈래(다음 링크만)라 링크가 안 붙고, 두 번째부터 붙는다. Photo(사진관)는 원본 이야기(`$photo`, 낮에만)로 열려서 근무지로 쓰지 않는다. Town Hall은 Cliff Street에 있다.

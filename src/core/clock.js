@@ -57,10 +57,36 @@
   }
 
   let last = null; // 마지막으로 읽은 값 (저장 안 함)
+  let wdOffset = null; // 원본 Time.weekDay와 절대 날짜의 차이 (저장 안 함, 틱마다 다시 잼)
+
+  /** 요일 1~7 (일~토, 원본 Time.weekDay와 같음).
+   * 원본은 세이브마다 $weekDayOffset이 다를 수 있어서, 게임 안에서는 원본 Time.weekDay로 맞춘다.
+   * 원본이 없으면(Node 테스트) 서기 1년 1월 1일 = 월요일로 계산한다. */
+  function weekDay(dayIndex) {
+    const off = wdOffset == null ? 1 : wdOffset;
+    return ((((dayIndex + off) % 7) + 7) % 7) + 1;
+  }
+
+  function syncWeekDay(g) {
+    try {
+      if (typeof Time !== 'undefined' && Time && typeof Time.weekDay === 'number') {
+        wdOffset = (((Time.weekDay - 1 - g.dayIndex) % 7) + 7) % 7;
+      }
+    } catch (e) {
+      /* 원본 Time을 못 읽으면 계산값 */
+    }
+  }
 
   LU.clock = {
     readGame,
     hhmm,
+    weekDay,
+    /** 원본 Time.weekDay로 요일 기준을 맞춘다. g는 지금 원본 변수로 읽은 값이어야 한다 */
+    syncWeekDay,
+    /** 테스트용: 요일 기준 바꾸기 (null이면 계산값) */
+    _setWeekOffset(o) {
+      wdOffset = o;
+    },
     now() {
       const core = LU.state.core();
       return core.lastStamp == null ? 0 : core.lastStamp;
@@ -77,6 +103,7 @@
         return { ok: false };
       }
       last = g;
+      syncWeekDay(g);
       core.clockSource = g.source;
       // 잔 시간: DoL의 수면 누계가 늘어난 만큼 (없으면 null → 시스템이 임시 규칙을 씀)
       let sleptMinutes = null;

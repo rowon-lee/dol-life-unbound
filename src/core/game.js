@@ -47,8 +47,43 @@
     return sign + '£' + pounds.toLocaleString('en-GB') + (pence && pounds <= 9999 ? '.' + String(pence).padStart(2, '0') : '');
   }
 
+  // 원본 과목 등급($sciencetrait 등): -1 F, 0 D, 1 C, 2 B, 3 A, 4 A* (원본 <<historyrequired>> 표기)
+  const SUBJECTS = ['science', 'maths', 'english', 'history'];
+  const GRADE = { '-1': 'F', 0: 'D', 1: 'C', 2: 'B', 3: 'A', 4: 'A*' };
+
+  /** 원본 과목 등급. { science, maths, english, history, avg } (avg는 소수 한 자리) */
+  function grades(V) {
+    V = vars(V);
+    const out = {};
+    let sum = 0;
+    for (const k of SUBJECTS) {
+      const t = V[k + 'trait'];
+      out[k] = typeof t === 'number' && isFinite(t) ? Math.max(-1, Math.min(4, Math.round(t))) : 0;
+      sum += out[k];
+    }
+    out.avg = Math.round((sum / SUBJECTS.length) * 10) / 10;
+    return out;
+  }
+
+  /** 원본이 센 빠진 수업 수 합계($schoolLessonsMissed). 없으면 null */
+  function lessonsMissed(V) {
+    V = vars(V);
+    const m = V.schoolLessonsMissed;
+    if (!m || typeof m !== 'object') return typeof V.lessonmissed === 'number' ? V.lessonmissed : null;
+    let n = 0;
+    for (const k of Object.keys(m)) if (typeof m[k] === 'number' && m[k] > 0) n += m[k];
+    return n;
+  }
+
   LU.game = {
     money,
+    SUBJECTS,
+    grades,
+    lessonsMissed,
+    /** 등급 숫자 → 글자 (원본 표기) */
+    gradeLetter(t) {
+      return GRADE[Math.max(-1, Math.min(4, Math.round(t)))];
+    },
     LIMITS,
     get(name, V) {
       return num(vars(V)[name]);

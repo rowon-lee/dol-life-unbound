@@ -1,9 +1,11 @@
-/* 경제 (P2 첫 단계): 지갑, 하루 수입·지출 장부, 물가, 카페에서 사 먹기.
+/* 경제 (P2): 지갑, 하루 수입·지출 장부, 물가, 카페에서 사 먹기, 그리고 결제 창구(LU.pay).
+ * 계좌·카드·대출·신용점수는 bank.js (같은 경제 시스템).
  *
  * 돈은 원본 $money(펜스, £1 = 100)를 그대로 쓴다. 원본 일자리·집세·쇼핑이 바꾼 돈도
  * 시간이 흐를 때마다 늘고 준 만큼 장부에 적는다(원본을 고치지 않고 읽기만 한다).
  * 모드가 파는 물건의 값은 물가 지수(cpi)를 곱해 정한다. 물가는 하루 정산 때 오른다.
- * 계좌·카드·대출은 다음 단계. */
+ * 다른 시스템(직업·학업)은 LU.pay로 돈을 내고 받는다. 그러면 지갑이 모자랄 때 카드로 내고,
+ * 급여는 계좌가 있으면 계좌로 들어간다. */
 (function (LU) {
   'use strict';
 
@@ -28,16 +30,37 @@
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
+  function st() {
+    return LU.state.sys('economy');
+  }
+
+  /** 모드 가게 값: 물가 × 보정치(직원 할인 등), 10펜스 단위 */
   function price(base) {
-    const s = LU.state.sys('economy');
-    return Math.round((base * s.cpi) / 10) * 10; // 10펜스 단위
+    return LU.pay.price(base);
+  }
+
+  function fresh() {
+    return {
+      cpi: 1,
+      cpiReported: 1,
+      lastMoney: null,
+      today: { in: 0, out: 0 },
+      bank: null, // 계좌: { balance, card, opened, interest } (bank.js)
+      credit: { score: 600, paid: 0, missed: 0 },
+      loan: null,
+      wages: [], // 최근 28일 급여 [{ day, amount }] (대출 한도 계산)
+    };
   }
 
   const sys = LU.registerSystem({
     id: 'economy',
     ECON,
-    init() {
-      return { cpi: 1, cpiReported: 1, lastMoney: null, today: { in: 0, out: 0 } };
+    init: fresh,
+    migrate(s, from) {
+      if (from < 5) {
+        const d = fresh();
+        for (const k of ['bank', 'credit', 'loan', 'wages']) if (s[k] === undefined) s[k] = d[k];
+      }
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
@@ -52,20 +75,69 @@
     },
   });
 
-  /** 모드가 돈을 쓸 때: 지갑에서 빼고 장부에도 바로 적는다(다음 틱에 두 번 세지 않게 기준도 옮긴다) */
+  /** 지갑 돈을 옮긴다. ledger가 false면 장부에 적지 않는다(계좌로 옮기기 등) */
+  function cash(delta, V, ledger) {
+    const s = st();
+    const before = LU.game.get('money', V);
+    const after = LU.game.add('money', delta, V);
+    const d = after - before;
+    if (s.lastMoney != null) s.lastMoney += d; // 다음 틱에 두 번 세지 않게 기준도 옮긴다
+    if (ledger !== false) {
+      if (d > 0) s.today.in += d;
+      else s.today.out -= d;
+    }
+    return d;
+  }
+
+  function cardBalance() {
+    const b = st().bank;
+    return b && b.card ? b.balance : 0;
+  }
+
+  // 결제 창구: 지갑 먼저, 모자라면 체크카드(계좌). 받는 돈은 계좌가 있으면 계좌로.
+  LU.pay.use({
+    level: () => st().cpi,
+    canPay: (amount, V) => LU.game.get('money', V) >= amount || cardBalance() >= amount,
+    charge(amount, V) {
+      const s = st();
+      if (LU.game.get('money', V) >= amount) {
+        cash(-amount, V);
+        return 'cash';
+      }
+      if (cardBalance() >= amount) {
+        s.bank.balance -= amount;
+        s.today.out += amount;
+        return 'card';
+      }
+      return null;
+    },
+    income(amount, V, why) {
+      const s = st();
+      if (why === 'wage') {
+        s.wages.push({ day: LU.state.core().day, amount });
+        // 꾸준한 소득은 신용점수에 조금씩 도움이 된다
+        s.credit.score = Math.min(850, s.credit.score + 1);
+      }
+      if (s.bank) {
+        s.bank.balance += amount;
+        s.today.in += amount;
+        return 'account';
+      }
+      cash(amount, V);
+      return 'cash';
+    },
+  });
+
+  /** 모드가 돈을 쓸 때 (카페 등). 지갑이 모자라면 카드. 성공하면 'cash' | 'card' */
   function spend(amount, V) {
     V = V || State.variables;
-    if (!(LU.game.get('money', V) >= amount)) return false;
-    const s = LU.state.sys('economy');
-    LU.game.add('money', -amount, V);
-    s.today.out += amount;
-    if (s.lastMoney != null) s.lastMoney -= amount;
-    LU.events.emit('economy:spent', { amount });
-    return true;
+    const how = LU.pay.charge(amount, V, 'shop');
+    if (how) LU.events.emit('economy:spent', { amount, how });
+    return how;
   }
 
   LU.settle.on('economy', (ctx) => {
-    const s = LU.state.sys('economy');
+    const s = st();
     // 어제 장부
     if (s.today.in || s.today.out) {
       ctx.report('econ.ledger', { in: LU.game.money(s.today.in), out: LU.game.money(s.today.out) });
@@ -80,6 +152,9 @@
       ctx.report(change > 0 ? 'econ.pricesUp' : 'econ.pricesDown', { pct: Math.abs(Math.round(change * 1000) / 10) });
       s.cpiReported = s.cpi;
     }
+    // 오래된 급여 기록은 버린다
+    const day = LU.state.core().day;
+    s.wages = s.wages.filter((w) => day - w.day < 28);
   });
 
   LU.actions.register({
@@ -87,11 +162,10 @@
     available(passage, V, now) {
       if (passage !== 'Ocean Breeze') return [];
       if (now.hour < CAFE_OPEN[0] || now.hour >= CAFE_OPEN[1]) return [];
-      const money = LU.game.get('money', V);
       return Object.keys(MENU).map((id) => {
         const p = price(MENU[id].price);
         const a = { id, minutes: MENU[id].minutes, label: 'act.' + id, vars: { price: LU.game.money(p) } };
-        if (money < p) a.disabled = 'econ.notEnough';
+        if (!LU.pay.canPay(p, V)) a.disabled = 'econ.notEnough';
         return a;
       });
     },
@@ -99,11 +173,29 @@
       const item = MENU[id];
       if (!item || now.hour < CAFE_OPEN[0] || now.hour >= CAFE_OPEN[1]) return null;
       const p = price(item.price);
-      if (!spend(p, V)) return null;
+      const how = spend(p, V);
+      if (!how) return null;
       LU.events.emit('food:consumed', Object.assign({ V }, item.food));
-      return { key: 'act.done.' + id, vars: { price: LU.game.money(p) } };
+      return { key: 'act.done.' + id + (how === 'card' ? '.card' : ''), vars: { price: LU.game.money(p) } };
     },
   });
 
-  LU.economy = { MENU, price, spend, _sys: sys };
+  // 생활 창: 돈 칸
+  LU.panel.add({
+    id: 'money',
+    order: 20,
+    html(V, esc) {
+      const s = st();
+      if (!V || typeof V.money !== 'number' || !s) return '';
+      let h = '<h4>' + esc(LU.t('econ.money')) + '</h4>';
+      h += '<p>' + esc(LU.t('econ.wallet')) + ' <span class="gold">' + esc(LU.game.money(V.money)) + '</span>';
+      if (s.bank) h += ' · ' + esc(LU.t('bank.account')) + ' <span class="gold">' + esc(LU.game.money(s.bank.balance)) + '</span>';
+      h += ' · ' + esc(LU.t('econ.cpi')) + ' ' + (s.cpi * 100).toFixed(1) + '</p>';
+      h += '<p class="lu-muted">' + esc(LU.t('econ.today', { in: LU.game.money(s.today.in), out: LU.game.money(s.today.out) })) + '</p>';
+      if (LU.economy && LU.economy.bankPanel) h += LU.economy.bankPanel(esc);
+      return h;
+    },
+  });
+
+  LU.economy = { MENU, ECON, price, spend, cash, _sys: sys };
 })(globalThis.LU);

@@ -87,7 +87,12 @@
       .map((e) => {
         const name = LU.t('stat.' + e.stat);
         if (e.mul != null) return name + ' ×' + (1 + (e.mul - 1) * c.severity).toFixed(2);
-        if (e.add != null) return name + ' +' + Math.round(e.add * c.severity);
+        if (e.add != null) {
+          const v = e.add * c.severity;
+          // 1보다 작은 값(확률 등)은 퍼센트로
+          const txt = Math.abs(e.add) < 1 ? Math.round(v * 100) + '%' : String(Math.round(v));
+          return name + ' ' + (v > 0 ? '+' : '') + txt;
+        }
         return '';
       })
       .filter(Boolean)
@@ -98,7 +103,8 @@
     const core = LU.state.core();
     const V = vars();
     const cur = LU.clock.current();
-    const conds = LU.conditions.all();
+    // 자격증·직위 같은 숨김 상태는 몸 상태 목록에 넣지 않는다(각 시스템 칸에서 보여 준다)
+    const conds = LU.conditions.all().filter((c) => !(LU.conditions.def(c.id) || {}).hidden);
     let h = '<div class="lu-head"><h3>' + esc(LU.t('core.lifeTitle')) + '</h3>' +
       '<button type="button" class="lu-x" data-lu="close-panel" aria-label="' + esc(LU.t('core.close')) + '">×</button></div>';
     if (!core.clockSource) h += '<p class="lu-warn">' + esc(LU.t('core.clockMissing')) + '</p>';
@@ -113,13 +119,8 @@
       h += '<p class="lu-muted">' + esc(LU.t('core.none')) + '</p>';
     }
 
-    // 돈
-    const eco = LU.state.sys('economy');
-    if (V && typeof V.money === 'number' && eco) {
-      h += '<h4>' + esc(LU.t('econ.money')) + '</h4>';
-      h += '<p><span class="gold">' + esc(LU.game.money(V.money)) + '</span> · ' + esc(LU.t('econ.cpi')) + ' ' + (eco.cpi * 100).toFixed(1) + '</p>';
-      h += '<p class="lu-muted">' + esc(LU.t('econ.today', { in: LU.game.money(eco.today.in), out: LU.game.money(eco.today.out) })) + '</p>';
-    }
+    // 시스템 칸 (돈, 일, 학업 …): LU.panel
+    h += LU.panel.html(V);
 
     // 최근 요약
     if (core.history.length) {
