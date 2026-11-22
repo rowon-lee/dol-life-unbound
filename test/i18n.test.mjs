@@ -43,5 +43,5 @@ test('조사 자리표시 앞에 같은 이름을 또 쓰지 않는다 ({job}{jo
   const dup = Object.entries(langs.ko).filter(([, v]) => /\{(\w+)\}\{\1\|/.test(v)).map(([k]) => k);
   assert.deepEqual(dup, []);
   const { LU } = loadMod();
-  assert.equal(LU.t('job.needQual', { req: '회계 기초 자격증' }), '회계 기초 자격증이 필요해요');
+  assert.equal(LU.t('job.needQual', { req: '회계 기초 자격증' }), '회계 기초 자격증이 필요하다');
 });
