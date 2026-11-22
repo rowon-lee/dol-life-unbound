@@ -377,6 +377,21 @@
       '############',
       '............',
     ],
+    // 가면: 눈구멍 둘, 오른쪽 뺨에서 턱까지 금
+    mask: [
+      '..########..',
+      '.##########.',
+      '############',
+      '##...##...##',
+      '##...##...##',
+      '############',
+      '#######.####',
+      '.######.###.',
+      '.####.#.###.',
+      '..####..##..',
+      '...###.##...',
+      '....##.#....',
+    ],
     hourglass: [
       '############',
       '.#........#.',
@@ -481,6 +496,7 @@
     'LU School Office': 'school',
     'LU Court': 'court',
     'LU Realty': 'office',
+    'LU Clinic': 'clinic',
   };
   function rect(x, y, w, h, fill, extra) {
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>';
@@ -531,6 +547,14 @@
       s += '<path d="M48 30H120L114 36H54z" fill="var(--lu-b2)"/>' + rect(64, 22, 30, 8, 'var(--lu-b1)') + rect(72, 14, 10, 8, 'var(--lu-b1)');
       s += rect(76, 8, 2, 6, 'var(--lu-b2)') + windows(67, 24, 5, 1, [1]);
       s += rect(126, 4, 3, 30, 'var(--lu-b2)') + rect(110, 4, 30, 2, 'var(--lu-b2)') + rect(112, 6, 1, 10, 'var(--lu-b2)');
+      return s;
+    },
+    clinic() {
+      // 좁은 상가 건물 3층, 창 하나에만 불이 켜진 간판과 십자
+      let s = rect(64, 4, 32, 36, 'var(--lu-b1)') + windows(67, 8, 5, 2, []);
+      s += rect(66, 21, 28, 6, 'var(--lu-b2)') + rect(78, 22, 4, 4, 'var(--lu-red)') + rect(79, 21, 2, 6, 'var(--lu-red)') + rect(77, 23, 6, 2, 'var(--lu-red)');
+      s += rect(68, 23, 6, 2, 'var(--lu-lit)') + rect(86, 23, 6, 2, 'var(--lu-lit)');
+      s += rect(76, 32, 8, 8, 'var(--lu-win)');
       return s;
     },
     fire() {

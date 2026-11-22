@@ -46,6 +46,8 @@
     "systems/law/actions.js",
     "systems/housing/homes.js",
     "systems/housing/housing.js",
+    "systems/mask/mask.js",
+    "systems/mask/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

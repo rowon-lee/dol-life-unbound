@@ -75,6 +75,7 @@
     intensive: 90000, // 집중 치료(수액·주사 항생제)
     therapy: 7000, // 상담 치료 한 번
     emergency: 45000, // 기절해서 실려 와 하룻밤 입원
+    seizure: 25000, // 사람들 앞에서 발작해 구급차로 응급실, 검사 몇 개
   };
   const OTC = { painkiller: 400, coldMeds: 600 };
   const INJURY_RE = /^(bruise|cut|burn|sprain|concussion|fracture)_/;
@@ -507,6 +508,14 @@
       }
     } catch (e) {
       console.error('[LU] 의료 상태 갱신 실패', e);
+    }
+  });
+  // 사람들 앞에서 발작했다(가면 시스템): 누군가 구급차를 불렀고, 청구서는 본인에게 온다
+  LU.events.on('mask:collapse', (e) => {
+    try {
+      if (e && e.kind === 'seizure') bill(LU.pay.price(FEE.seizure), 'seizure');
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
   // 깁스 없이 붙은 골절은 만성 통증이 된다

@@ -250,6 +250,6 @@ test('예전 세이브(스키마 9)에도 주거 칸이 생긴다', () => {
   lu.schema = 9;
   delete lu.sys.housing;
   LU.state.ensure();
-  assert.equal(lu.schema, 10);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   assert.equal(lu.sys.housing.home, null);
 });
