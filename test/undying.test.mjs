@@ -117,6 +117,11 @@ test('기절해 병원에 실려 오면 죽었다 깬 것으로 친다: 심장·
   assert.ok(hurt.length >= 1 && hurt.every((p) => ['heart', 'brain', 'lung'].indexOf(p) >= 0), hurt.join());
   for (const p of hurt) assert.ok(LU.conditions.has('scar_' + p));
   assert.ok(s.fresh.some((n) => n.key === 'undying.revive.hospital'));
+  // 요약 줄은 상한 부위 이름을 직접 적는다
+  const line = s.log.find((x) => x.key === 'undying.report.revived.hospital');
+  assert.equal(line.vars.parts, hurt.map((p) => LU.t('undying.part.' + p)).join('·'));
+  const h = s.fresh.find((n) => /^undying\.hurt\./.test(n.key));
+  assert.equal(h.vars.pct, Math.round((1 - s.dmg[hurt[0]]) * 100));
   assert.ok(LU.state.sys('mind').memories.length > 0);
   // 손상은 저절로 낫지 않는다
   const before = JSON.stringify(s.dmg);

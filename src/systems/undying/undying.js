@@ -231,8 +231,8 @@
     const parts = damage(C.parts, C.hit, LU.rng.random() < RULE.twoParts ? 2 : 1);
     if (cause === 'hospital') s.records += 1;
     s.fresh.push({ key: 'undying.revive.' + cause });
-    for (const x of parts) s.fresh.push({ key: 'undying.hurt.' + level(s.dmg[x.part]), vars: { part: LU.t('undying.part.' + x.part) } });
-    s.log.push({ key: 'undying.report.revived.' + cause, vars: { n: s.deaths }, level: 'warn' });
+    for (const x of parts) s.fresh.push({ key: 'undying.hurt.' + level(s.dmg[x.part]), vars: { part: LU.t('undying.part.' + x.part), pct: left(x.part) } });
+    s.log.push({ key: 'undying.report.revived.' + cause, vars: { n: s.deaths, parts: partNames(parts) }, level: 'warn' });
     LU.events.emit('undying:revived', { cause, deaths: s.deaths, parts: parts.map((x) => x.part) });
     if (cause === 'hospital' && s.records >= RULE.newsRecords) LU.events.emit('news:item', { key: 'news.undying.hospital', vars: {}, w: 1 + Math.min(2, s.records / 5) });
     return { cause, deaths: s.deaths, parts };
@@ -249,9 +249,21 @@
     const hit = why === 'bone' && opts.care === 'cast' ? [W.hit[0] / 2, W.hit[1] / 2] : W.hit;
     const parts = damage(cands, hit, opts.n || 1);
     if (!parts.length) return null;
-    if (why !== 'wear') for (const x of parts) s.fresh.push({ key: 'undying.wound.' + why, vars: { part: LU.t('undying.part.' + x.part) } });
+    if (why !== 'wear') for (const x of parts) s.fresh.push({ key: 'undying.wound.' + why, vars: { part: LU.t('undying.part.' + x.part), pct: left(x.part) } });
     LU.events.emit('undying:wounded', { why, parts: parts.map((x) => x.part) });
     return parts;
+  }
+
+  /** 부위에 남은 기능(%) */
+  function left(p) {
+    return Math.max(0, Math.round((1 - (st().dmg[p] || 0)) * 100));
+  }
+
+  /** 상한 부위 이름을 "심장·폐"처럼(겹치면 한 번) */
+  function partNames(parts) {
+    const ids = [];
+    for (const x of parts) if (ids.indexOf(x.part) < 0) ids.push(x.part);
+    return ids.map((p) => LU.t('undying.part.' + p)).join('·');
   }
 
   /** 손상 합(0~부위 수) */
@@ -332,8 +344,9 @@
       const want = (RULE.wearPerYear * ctx.days) / 365;
       let n = Math.floor(want);
       if (LU.rng.random() < want - n) n += 1;
-      for (let i = 0; i < n; i++) wound('wear');
-      if (n > 0 && total() > 0) ctx.report('undying.report.wear', null, 'warn');
+      const worn = [];
+      for (let i = 0; i < n; i++) worn.push(...(wound('wear') || []));
+      if (worn.length) ctx.report('undying.report.wear', { parts: partNames(worn) }, 'warn');
     }
     for (const x of s.log) ctx.report(x.key, x.vars || null, x.level || 'info');
     s.log = [];
@@ -399,7 +412,7 @@
         for (const g of GROUPS) {
           for (const p of hurt.filter((q) => PART[q].group === g).sort((a, b) => s.dmg[b] - s.dmg[a])) {
             const lv = level(s.dmg[p]);
-            h += '<li><span class="lu-cond' + (lv >= 2 ? ' red' : '') + '">' + esc(LU.t('undying.part.' + p)) + ' · ' + esc(LU.t('undying.lv.' + lv)) + '</span> <span class="lu-muted">' + esc(LU.t('undying.partText.' + p)) + '</span></li>';
+            h += '<li><span class="lu-cond' + (lv >= 2 ? ' red' : '') + '">' + esc(LU.t('undying.part.' + p)) + ' · ' + esc(LU.t('undying.lvPct', { lv: LU.t('undying.lv.' + lv), pct: left(p) })) + '</span> <span class="lu-muted">' + esc(LU.t('undying.partText.' + p)) + '</span></li>';
           }
         }
         h += '</ul>';
