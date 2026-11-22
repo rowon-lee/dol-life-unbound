@@ -273,7 +273,7 @@
 
   /* ---------- 정산: 월세와 계약 (economy 단계) ---------- */
   function payCycle(h, V, ctx) {
-    if (h.arrears > 0) h.arrears += Math.round(h.arrears * RULE.lateFee);
+    if (h.arrears > 0) h.arrears += Math.max(100, Math.round((h.arrears * RULE.lateFee) / 100) * 100);
     const amount = h.rent + h.fee;
     if (amount <= 0) return;
     if (LU.pay.charge(amount, V, 'rent')) {
@@ -407,7 +407,7 @@
       if (!LU.conditions.has('flooded') && LU.rng.random() < (storm ? q : chance(q, days))) {
         LU.conditions.apply('flooded', { severity: 1, src: 'housing', until: now + RULE.floodDays * 1440 });
         h.mold = Math.min(1, h.mold + 0.3);
-        const bill = r10(RULE.floodRepair * LU.pay.level());
+        const bill = nice(RULE.floodRepair * LU.pay.level());
         const paid = !!LU.pay.charge(bill, V, 'housing');
         if (!paid) h.arrears += bill;
         LU.events.emit('housing:flooded', {});

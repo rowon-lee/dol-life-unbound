@@ -34,6 +34,13 @@
     renttime: () => [-1000, 7],
   };
 
+  // 원본 범죄 수치 $crime[종류].current (0~C.crime.max = 10000, 종류는 setup.crimeNames).
+  // 원본 <<crimeUp>>·<<crimeDown>>처럼 current·history·daily·count를 함께 바꾼다(법률 시스템만 쓴다):
+  //   올리기: 모드가 잡은 범죄(약국 절도 등), 벌금 미납 수배(obstruction), 법정 구속(원본 감옥 형기 = 합계 / 250일)
+  //   내리기: 수배를 걸었던 벌금을 낸 뒤, 모드가 올린 몫만큼만
+  const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];
+  const CRIME_MAX = 10000;
+
   function vars(V) {
     if (V) return V;
     if (typeof State === 'undefined' || !State.variables) throw new Error('[LU] SugarCube State가 아직 없습니다');
@@ -118,8 +125,49 @@
     }
   }
 
+  /** 원본 범죄 수치 { total, types: { 종류: current } }. 원본 값이 없으면 0 */
+  function crimes(V) {
+    V = vars(V);
+    const out = { total: 0, types: {} };
+    const c = V.crime && typeof V.crime === 'object' ? V.crime : null;
+    for (const k of CRIMES) {
+      const x = c && c[k] && typeof c[k].current === 'number' && isFinite(c[k].current) ? c[k].current : 0;
+      out.types[k] = x;
+      out.total += x;
+    }
+    return out;
+  }
+
+  /** 원본 범죄 수치를 올리거나(delta > 0) 내린다. 실제로 바뀐 양을 돌려준다 */
+  function crime(type, delta, V) {
+    V = vars(V);
+    if (V.statFreeze === true || !delta || CRIMES.indexOf(type) < 0) return 0;
+    const c = V.crime && V.crime[type];
+    if (!c || typeof c.current !== 'number') return 0;
+    const n = (k) => (typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : 0);
+    if (delta > 0) {
+      const d = Math.min(Math.round(delta), CRIME_MAX - c.current);
+      if (d <= 0) return 0;
+      c.current += d;
+      c.history = n('history') + d;
+      c.daily = n('daily') + d;
+      c.count = n('count') + 1;
+      c.countHistory = n('countHistory') + 1;
+      return d;
+    }
+    const d = Math.min(Math.round(-delta), c.current);
+    if (d <= 0) return 0;
+    c.current -= d;
+    c.daily = Math.max(0, n('daily') - d);
+    if (c.current === 0) c.count = 0;
+    return -d;
+  }
+
   LU.game = {
     money,
+    CRIMES,
+    crimes,
+    crime,
     weather,
     SUBJECTS,
     grades,

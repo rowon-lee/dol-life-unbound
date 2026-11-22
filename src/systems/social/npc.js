@@ -88,7 +88,8 @@
   /** 1년 사망 확률 (나이, 성격). 곰퍼츠 근사: 20살 0.05%, 50살 0.6%, 80살 8% */
   function deathPerYear(p) {
     const a = S.age(p);
-    return 0.0005 * Math.exp(0.085 * (a - 20)) * S.trait(p).death * (p.sick ? 3 : 1);
+    // 도시(약물 과다복용 증가 등)가 보정치 npc.death로 곱한다
+    return 0.0005 * Math.exp(0.085 * (a - 20)) * S.trait(p).death * (p.sick ? 3 : 1) * LU.mod.value('npc.death', 1);
   }
 
   function pickJob() {
@@ -110,6 +111,8 @@
       if (R.random() < chance(deathPerYear(p) / 365, days)) {
         p.gone = 'dead';
         p.goneDay = d;
+        // 아는 사람의 죽음은 신문 부고란에도 실린다(도시: 뉴스)
+        if (S.age(p) >= 15) LU.events.emit('news:item', { key: 'news.obit', vars: { name: S.name(p), age: S.age(p) }, w: tell ? 3 : 1 });
         if (tell) {
           s.log.push({ key: 'soc.report.died', who: p.id, level: 'warn' });
           if (p.rel || p.bond >= 30) LU.events.emit('social:grief', {});
@@ -140,10 +143,11 @@
       }
       // 일자리 (고아원 아이는 아직 학생)
       if (p.src !== 'orphanage' || S.age(p) >= 19) {
-        if (p.job && p.src !== 'work' && R.random() < chance(LIFE.jobLoss, days)) {
+        // 경기(도시)가 보정치 npc.jobLoss·npc.jobFind로 곱한다
+        if (p.job && p.src !== 'work' && R.random() < chance(LU.mod.value('npc.jobLoss', LIFE.jobLoss), days)) {
           p.job = null;
           if (tell) s.log.push({ key: 'soc.report.jobLost', who: p.id });
-        } else if (!p.job && p.rel !== 'parent' && R.random() < chance(LIFE.jobFind, days)) p.job = pickJob();
+        } else if (!p.job && p.rel !== 'parent' && R.random() < chance(LU.mod.value('npc.jobFind', LIFE.jobFind), days)) p.job = pickJob();
       }
       // 돈 부탁: 가까워지면 손을 벌린다
       if (!p.ask && p.bond >= 25 && R.random() < chance(LIFE.ask * T.ask * (p.job ? 1 : 2.5), days)) {

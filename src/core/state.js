@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 9;
+  const SCHEMA = 10;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -29,8 +29,10 @@
     { to: 7, up() {} },
     // 8: 의료(med: 병·청구서·처방약)와 인간관계(social: 사람·관계·외로움) 추가. 빈 칸은 각 init이 채운다.
     { to: 8, up() {} },
-    // 9: 주거(housing: 집·월세·전세·집주인) 추가. 빈 칸은 housing.init이 채운다.
+    // 9: 법률(law: 전과·벌금·재판·판결 채무)과 도시(city: 구역 범죄율·경기·사건·신문) 추가. 빈 칸은 각 init이 채운다.
     { to: 9, up() {} },
+    // 10: 주거(housing: 집·월세·전세·집주인) 추가. 빈 칸은 housing.init이 채운다.
+    { to: 10, up() {} },
   ];
 
   function vars() {

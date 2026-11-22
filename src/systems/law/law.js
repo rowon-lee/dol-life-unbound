@@ -1,0 +1,581 @@
+/* 법률·범죄 (P4). 원본 DoL의 범죄 수치·체포·형벌(칼 씌우기·사회봉사·감옥)은 그대로 두고,
+ * 그 위에 실제 사법 절차가 남기는 것들을 얹는다. 분위기대로 한 번 걸리면 오래 따라다닌다.
+ *
+ *   전과   원본이 형을 내리면(Police Community Start·Police Pillory Start·Police Prison Intro 패시지) 기록이 남는다.
+ *          모드 법원 판결도 같다. 형의 실효(실제 법): 벌금 2년, 사회봉사 3년, 집행유예 유예기간 + 2년, 칼 씌우기 5년, 실형 10년.
+ *          전과 상태(record, 심각도 = 가장 무거운 기록)가 채용(career.hire)·인상·신용을 깎고,
+ *          직업 시스템이 결격 기준(career/jobs.js CLEAN)으로 입사를 막거나 당연퇴직시킨다.
+ *   벌금   원본 사회봉사·칼 씌우기에는 약식명령 벌금이 같이 나온다(형사 비용, 범죄 합계 × 5펜스, 물가).
+ *          30일 안에 경찰서·법원에서 낸다. 7일 안에는 법원에 정식재판을 청구할 수 있다.
+ *          기한을 넘기면 노역장 유치 수배: 원본 범죄 수치(obstruction)가 오르고 수배 상태(wanted)가 된다.
+ *          원본 경찰이 잡아 형을 내리면 그 벌금은 몸으로 치른 것으로 친다. 늦게라도 내면 모드가 올린 몫을 되돌린다.
+ *   재판   모드 법원(LU Court, 클리프 거리 시청 옆). 사건: 정식재판(벌금 다툼), 형사(모드에서 잡힌 범죄 전과자),
+ *          민사(병원·은행 추심이 내는 지급명령). 재판일(평일) 10~16시에 출석한다. 변호사(사선·국선)와
+ *          법 지식(보정치 law.defense: 변호사·법관·검사 직위, 법학과)이 결과를 돕는다.
+ *          안 나가면: 정식재판은 취하, 형사는 구인장(수배), 민사는 의제자백으로 진다.
+ *          민사에서 지면 판결 채무: 계좌 압류(law:seize), 급여 압류(보정치 econ.garnish), 압류한 돈은 채권자에게(law:paid).
+ *          형사 실형이면 법정 구속: 원본 범죄 수치를 형기(합계 / 250일)만큼 올리고 원본 감옥으로 보낸다.
+ *   피해   거리에서 강도를 당하면(city:mugged) 경찰서에 신고할 수 있다. 잡히는 일은 거의 없다.
+ * 정산은 social 단계(관계·사건). 다른 시스템과는 상태·보정치·이벤트·결제 창구로만 이어진다. */
+(function (LU) {
+  'use strict';
+
+  const DAY = 1440;
+  const LAW = {
+    // 원본 형벌 패시지 → 기록 종류
+    sentence: { 'Police Community Start': 'community', 'Police Pillory Start': 'pillory', 'Police Prison Intro': 'prison' },
+    cell: 'Police Cell', // 원본 판결실. 여기서 범죄 수치를 미리 적어 둔다(형벌 패시지에서 지워질 수 있어서)
+    // 기록 종류: 무게(전과 상태 심각도), 실효 기간(일)
+    kinds: {
+      deferred: { w: 0.1, days: 730 }, // 선고유예
+      fine: { w: 0.3, days: 730 },
+      community: { w: 0.4, days: 1095 },
+      suspended: { w: 0.6, days: 730 }, // 집행유예: 유예기간 + 2년(공무원 결격 기준). 유예기간은 판결 때 더한다
+      pillory: { w: 0.6, days: 1825 },
+      prison: { w: 1, days: 3650 },
+    },
+    fineRate: 5, // 약식명령 벌금 = 원본 범죄 합계 × 5펜스
+    fineMin: 3000,
+    fineMax: 60000,
+    fineDue: 30,
+    contestDays: 7, // 정식재판 청구 기한
+    warrantBase: 400, // 미납 수배 때 올리는 원본 범죄 수치(+ 벌금 £1당 2)
+    hearing: { contest: [14, 28], criminal: [14, 28], civil: [21, 35] },
+    hearingHours: [10, 16], // 출석 가능 시각(시작)
+    open: [9, 18], // 법원 문 여는 시각(평일)
+    fee: { private: { criminal: 150000, civil: 80000, contest: 40000 }, poor: 50000 }, // 수임료(펜스), 국선 기준(가진 돈)
+    lawyer: { private: 0.25, public: 0.08 },
+    costs: 0.12, // 민사 패소 소송비용
+    interest: 0.12, // 소송촉진법 지연이자(연)
+    garnish: { full: 0.5, part: 0.25 }, // 급여 압류 몫(전부 인용·분할)
+    seizeEvery: 28,
+    victimSolve: 0.004, // 신고한 강도가 잡힐 확률(하루)
+    victimClose: 90,
+    victimReport: 14, // 이 날 안에만 신고를 받는다
+    jail: [30, 90], // 실형 일수
+  };
+
+  LU.conditions.define({
+    id: 'record',
+    effects: [
+      { stat: 'career.hire', add: -0.3 },
+      { stat: 'social.impression', mul: 0.85 },
+      { stat: 'econ.creditBonus', add: -50 },
+      { stat: 'mind.mood', add: -6 },
+    ],
+  });
+  LU.conditions.define({ id: 'wanted', effects: [{ stat: 'mind.mood', add: -10 }, { stat: 'mind.stressPerHour', add: 8 }] });
+  LU.conditions.define({ id: 'probation', effects: [{ stat: 'mind.stressPerHour', add: 3 }, { stat: 'career.hire', add: -0.1 }] });
+  LU.conditions.define({ id: 'onTrial', effects: [{ stat: 'mind.mood', add: -8 }, { stat: 'mind.stressPerHour', add: 6 }] });
+  LU.conditions.define({ id: 'garnish', effects: [{ stat: 'econ.garnish', add: 0.5 }, { stat: 'mind.mood', add: -8 }, { stat: 'econ.creditBonus', add: -40 }] });
+  LU.conditions.define({ id: 'fineOverdue', effects: [{ stat: 'mind.mood', add: -5 }, { stat: 'mind.stressPerHour', add: 4 }] });
+
+  const st = () => LU.state.sys('law');
+  const today = () => LU.state.core().day;
+  const now = () => LU.clock.now();
+  const money = (p) => LU.game.money(p);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const randInt = (a, b) => a + Math.floor(LU.rng.random() * (b - a + 1));
+  const round10 = (p) => Math.round(p / 1000) * 1000; // £10 단위
+
+  function vars(V) {
+    return V || (typeof State !== 'undefined' && State.variables ? State.variables : null);
+  }
+
+  const sys = LU.registerSystem({
+    id: 'law',
+    LAW,
+    init() {
+      return { next: 1, record: [], fines: [], cases: [], judgments: [], victims: [], scene: null, pend: null, last: null, added: 0, probation: null, caught: 0, log: [] };
+    },
+  });
+
+  /* ---------- 전과 ---------- */
+  const active = (r, d) => r.until > (d == null ? today() : d);
+
+  function recordSev(d) {
+    let sev = 0;
+    for (const r of st().record) if (active(r, d)) sev = Math.max(sev, (LAW.kinds[r.kind] || LAW.kinds.fine).w);
+    return sev;
+  }
+
+  /** 기록을 남긴다. opts: { crimes, days(실효 기간 덮어쓰기), src } */
+  function addRecord(kind, opts) {
+    opts = opts || {};
+    const s = st();
+    const K = LAW.kinds[kind] || LAW.kinds.fine;
+    const d = today();
+    const r = { n: s.next++, day: d, kind, until: d + (opts.days != null ? opts.days : K.days), src: opts.src || 'dol' };
+    if (opts.crimes && opts.crimes.length) r.crimes = opts.crimes.slice(0, 3);
+    s.record.unshift(r);
+    if (s.record.length > 20) s.record.length = 20;
+    sync();
+    if (kind === 'fine' || kind === 'deferred') LU.events.emit('law:fined', { kind });
+    else LU.events.emit('law:convicted', { kind, sev: K.w });
+    if (kind === 'prison') LU.events.emit('law:jailed', {});
+    // 무거운 형은 지역 신문에 실린다(이름은 빼고). 칼 씌우기는 다들 봤다
+    if (K.w >= 0.6) {
+      LU.events.emit('news:item', { key: 'news.you.' + kind, w: 4 });
+      if (LU.conditions.def('rumor')) LU.conditions.apply('rumor', { severity: 1, until: now() + 14 * DAY, src: 'law' });
+    }
+    return r;
+  }
+
+  /** 범죄 수치가 큰 종류부터 */
+  function topCrimes(types) {
+    return Object.keys(types || {})
+      .filter((k) => types[k] > 0)
+      .sort((a, b) => types[b] - types[a]);
+  }
+
+  /* ---------- 벌금 ---------- */
+  function issueFine(amount, why, opts) {
+    opts = opts || {};
+    const s = st();
+    const d = today();
+    const f = { n: s.next++, amount: Math.round(amount), why, day: d, due: d + LAW.fineDue, contest: null, warrant: 0 };
+    s.fines.push(f);
+    s.log.push({ key: 'law.report.fined', vars: { n: f.n, amount: money(f.amount), why: LU.t('law.why.' + why), days: LAW.fineDue }, level: 'warn' });
+    sync();
+    return f;
+  }
+
+  function fineOf(n) {
+    return st().fines.find((f) => f.n === n);
+  }
+
+  /** 수배를 걸며 올린 원본 범죄 수치를 되돌린다(늦게라도 냈을 때) */
+  function liftWarrant(pts, V) {
+    const s = st();
+    const back = Math.min(pts, s.added);
+    if (back > 0) {
+      LU.game.crime('obstruction', -back, V);
+      s.added -= back;
+    }
+  }
+
+  function payFine(n, V) {
+    V = vars(V);
+    const f = fineOf(n);
+    if (!f || f.contest) return null;
+    const how = LU.pay.charge(f.amount, V, 'fine');
+    if (!how) return null;
+    const s = st();
+    s.fines.splice(s.fines.indexOf(f), 1);
+    if (f.warrant) liftWarrant(f.warrant, V);
+    sync();
+    return f;
+  }
+
+  /* ---------- 사건 ---------- */
+  function weekdayOnOrAfter(d) {
+    for (let i = 0; i < 7; i++) {
+      const wd = LU.clock.weekDay(d + i);
+      if (wd >= 2 && wd <= 6) return d + i;
+    }
+    return d;
+  }
+
+  function newCase(type, extra) {
+    const s = st();
+    const [a, b] = LAW.hearing[type];
+    const c = Object.assign({ n: s.next++, type, filed: today(), hearing: weekdayOnOrAfter(today() + randInt(a, b)), lawyer: null, missed: 0, warrant: 0 }, extra || {});
+    s.cases.push(c);
+    sync();
+    return c;
+  }
+
+  const caseOf = (n) => st().cases.find((c) => c.n === n);
+
+  /** 정식재판 청구: 벌금 n번을 다툰다 */
+  function contest(n) {
+    const f = fineOf(n);
+    if (!f || f.contest || f.warrant || today() - f.day > LAW.contestDays) return null;
+    const c = newCase('contest', { fine: n });
+    f.contest = c.n;
+    return c;
+  }
+
+  /** 민사: 채권자(med | bank)가 지급명령을 낸다. 같은 채권자 사건·판결이 이미 있으면 그대로 */
+  function sue(creditor, amount) {
+    const s = st();
+    if (!(amount > 0)) return null;
+    if (s.cases.some((c) => c.type === 'civil' && c.creditor === creditor) || s.judgments.some((j) => j.creditor === creditor)) return null;
+    const c = newCase('civil', { creditor, claim: Math.round(amount) });
+    s.log.push({ key: 'law.report.sued', vars: { who: LU.t('law.creditor.' + creditor), amount: money(c.claim), days: c.hearing - today() }, level: 'warn' });
+    LU.events.emit('law:sued', { creditor });
+    return c;
+  }
+
+  /** 형사 기소 */
+  function charge(why) {
+    const c = newCase('criminal', { why });
+    st().log.push({ key: 'law.report.charged', vars: { why: LU.t('law.why.' + why), days: c.hearing - today() }, level: 'warn' });
+    LU.events.emit('law:charged', {});
+    return c;
+  }
+
+  /** 법 지식·변호사 */
+  function defense(c) {
+    const cred = (LU.conditions.get('credential', 'law') || {}).severity || 0;
+    let d = LU.mod.value('law.defense', 0) + 0.15 * cred;
+    if (c && c.lawyer) d += LAW.lawyer[c.lawyer] || 0;
+    return clamp(d, 0, 0.8);
+  }
+
+  function lawyerFee(c, kind) {
+    if (kind === 'public') return 0;
+    return round10(LU.pay.price(LAW.fee.private[c.type] || LAW.fee.private.civil));
+  }
+
+  /** 국선변호인: 형사 사건이고 가진 돈이 기준보다 적을 때 */
+  function publicOk(c, V) {
+    return c.type === 'criminal' && !LU.pay.canPay(LU.pay.price(LAW.fee.poor), vars(V));
+  }
+
+  function hire(n, kind, V) {
+    const c = caseOf(n);
+    if (!c || c.lawyer) return null;
+    if (kind === 'public') {
+      if (!publicOk(c, V)) return null;
+      c.lawyer = 'public';
+      return { fee: 0 };
+    }
+    const fee = lawyerFee(c, 'private');
+    if (!LU.pay.charge(fee, vars(V), 'lawyer')) return null;
+    c.lawyer = 'private';
+    return { fee };
+  }
+
+  /* ---------- 판결 ---------- */
+  function closeCase(c) {
+    const s = st();
+    const i = s.cases.indexOf(c);
+    if (i >= 0) s.cases.splice(i, 1);
+  }
+
+  /** 정식재판: 무죄·감액·유지·증액(형종상향은 안 되고 액수는 오를 수 있다) */
+  function verdictContest(c) {
+    const f = fineOf(c.fine);
+    closeCase(c);
+    if (!f) return { key: 'law.verdict.contest.gone' };
+    f.contest = null;
+    f.due = Math.max(f.due, today() + 14);
+    const r = LU.rng.random() - defense(c) * 0.5;
+    if (r < 0.1) {
+      const s = st();
+      s.fines.splice(s.fines.indexOf(f), 1);
+      // 그 벌금과 같은 날의 원본 기록 하나를 지운다(무죄)
+      const rec = s.record.find((x) => x.day === f.day && x.kind !== 'prison');
+      if (rec) s.record.splice(s.record.indexOf(rec), 1);
+      LU.events.emit('law:acquitted', {});
+      sync();
+      return { key: 'law.verdict.contest.acquit' };
+    }
+    if (r < 0.4) {
+      f.amount = round10(f.amount / 2);
+      return { key: 'law.verdict.contest.cut', vars: { amount: money(f.amount) } };
+    }
+    if (r < 0.85) return { key: 'law.verdict.contest.same', vars: { amount: money(f.amount) } };
+    f.amount = round10(f.amount * 1.3);
+    return { key: 'law.verdict.contest.up', vars: { amount: money(f.amount) } };
+  }
+
+  /** 실형: 원본 범죄 수치를 형기만큼 올린다(원본 감옥 형기 = 합계 / 250일). 큰 종류부터 채운다 */
+  function jailCrime(days, V) {
+    const need = days * 250 - LU.game.crimes(V).total;
+    let left = Math.max(0, need);
+    for (const k of ['thievery', 'petty', 'obstruction', 'trespassing', 'destruction', 'resisting', 'assault']) {
+      if (left <= 0) break;
+      left -= LU.game.crime(k, left, V);
+    }
+    return Math.max(0, need) - left;
+  }
+
+  /** 형사: 전과·집행유예가 무겁게 친다 */
+  function verdictCriminal(c, V) {
+    const s = st();
+    closeCase(c);
+    const priors = s.record.filter((r) => active(r) && r.kind !== 'deferred').length;
+    const onProbation = s.probation != null && today() < s.probation;
+    const score = LU.rng.random() * 0.6 + 0.22 * priors + (onProbation ? 0.5 : 0) - defense(c) * 0.6 + (c.missed ? 0.15 : 0);
+    if (score < 0.12) {
+      addRecord('deferred', { src: 'court', crimes: [c.why] });
+      return { key: 'law.verdict.criminal.deferred' };
+    }
+    if (score < 0.45) {
+      const amount = round10(LU.pay.price(randInt(30, 80) * 1000));
+      addRecord('fine', { src: 'court', crimes: [c.why] });
+      issueFine(amount, 'court');
+      return { key: 'law.verdict.criminal.fine', vars: { amount: money(amount) } };
+    }
+    if (score < 0.8 && !onProbation) {
+      const months = randInt(4, 10);
+      const years = randInt(1, 2);
+      s.probation = today() + years * 365;
+      addRecord('suspended', { src: 'court', crimes: [c.why], days: LAW.kinds.suspended.days + years * 365 });
+      return { key: 'law.verdict.criminal.suspended', vars: { months, years } };
+    }
+    const days = randInt(LAW.jail[0], LAW.jail[1]);
+    jailCrime(days, V);
+    s.probation = null;
+    addRecord('prison', { src: 'court', crimes: [c.why] });
+    return { key: onProbation ? 'law.verdict.criminal.revoked' : 'law.verdict.criminal.prison', vars: { days }, jail: days };
+  }
+
+  /** 판결 채무를 만든다: 계좌를 바로 압류하고 급여를 압류한다 */
+  function judgment(creditor, claim, rate, V, filed) {
+    const s = st();
+    const years = Math.max(0, (today() - (filed != null ? filed : today())) / 365);
+    const owed = Math.round(claim * (1 + LAW.interest * years));
+    const j = { n: s.next++, creditor, owed, costs: Math.round(claim * LAW.costs), rate, day: today(), seized: today() };
+    s.judgments.push(j);
+    LU.events.emit('law:judgment', { creditor });
+    seize(j, V);
+    sync();
+    return j;
+  }
+
+  function seize(j, V) {
+    const e = { amount: j.owed + j.costs, taken: 0 };
+    LU.events.emit('law:seize', e);
+    j.seized = today();
+    if (e.taken > 0) {
+      applyPaid(e.taken, V, j);
+      st().log.push({ key: 'law.report.seized', vars: { amount: money(e.taken), who: LU.t('law.creditor.' + j.creditor) }, level: 'warn' });
+    }
+    return e.taken;
+  }
+
+  /** 압류한 돈을 판결 채무에: 소송비용 먼저, 나머지는 채권자에게. 채권자 빚이 이미 없으면 판결도 끝 */
+  function applyPaid(amount, V, only) {
+    const s = st();
+    let left = Math.round(amount);
+    for (const j of s.judgments.slice()) {
+      if (left <= 0) break;
+      if (only && j !== only) continue;
+      const c = Math.min(left, j.costs);
+      j.costs -= c;
+      left -= c;
+      if (left > 0 && j.owed > 0) {
+        const want = Math.min(left, j.owed);
+        const e = { creditor: j.creditor, amount: want, applied: 0 };
+        LU.events.emit('law:paid', e);
+        const got = Math.min(want, e.applied || 0);
+        j.owed -= got;
+        left -= got;
+        if (got < want) j.owed = 0; // 채권자 쪽 빚이 다 갚아졌다
+      }
+      if (j.owed <= 0 && j.costs <= 0) {
+        s.judgments.splice(s.judgments.indexOf(j), 1);
+        s.log.push({ key: 'law.report.judgmentDone', vars: { who: LU.t('law.creditor.' + j.creditor) } });
+      }
+    }
+    if (left > 0) LU.pay.income(left, vars(V), 'refund'); // 더 가져간 돈은 돌려준다
+    sync();
+    return amount - left;
+  }
+
+  /** 민사: 기각은 드물고, 대개 진다. 출석하고 변호사가 있으면 분할로 */
+  function verdictCivil(c, V) {
+    closeCase(c);
+    const r = LU.rng.random() - defense(c) * 0.5;
+    if (r < 0.06) return { key: 'law.verdict.civil.dismissed' };
+    const part = r < 0.5;
+    const j = judgment(c.creditor, c.claim, part ? LAW.garnish.part : LAW.garnish.full, V, c.filed);
+    return { key: part ? 'law.verdict.civil.part' : 'law.verdict.civil.full', vars: { amount: money(j.owed + j.costs) } };
+  }
+
+  /** 재판에 나간다 → 판결 { key, vars, jail? } */
+  function attend(n, V) {
+    const c = caseOf(n);
+    if (!c || c.hearing !== today()) return null;
+    if (c.type === 'contest') return verdictContest(c);
+    if (c.type === 'civil') return verdictCivil(c, V);
+    if (c.warrant) {
+      liftWarrant(c.warrant, V);
+      c.warrant = 0;
+    }
+    return verdictCriminal(c, V);
+  }
+
+  /* ---------- 원본 형벌 ---------- */
+  function onPassage(V, passage) {
+    const s = st();
+    if (passage === LAW.cell) {
+      s.pend = { day: today(), crimes: LU.game.crimes(V) };
+      return;
+    }
+    const kind = LAW.sentence[passage];
+    if (!kind) return;
+    if (s.last && s.last.p === passage && now() - s.last.t < 6 * 60) return; // 새로고침·되돌아오기
+    s.last = { p: passage, t: now() };
+    const snap = s.pend && today() - s.pend.day <= 1 ? s.pend.crimes : LU.game.crimes(V);
+    s.pend = null;
+    const crimes = topCrimes(snap.types);
+    addRecord(kind, { crimes, src: 'dol' });
+    // 벌금을 몸으로 치렀다(노역장 유치): 수배 걸린 벌금은 없어진다
+    const served = s.fines.filter((f) => f.warrant);
+    for (const f of served) s.fines.splice(s.fines.indexOf(f), 1);
+    if (served.length) s.log.push({ key: 'law.report.served', vars: { n: served.length } });
+    s.added = 0;
+    for (const c of s.cases) c.warrant = 0;
+    if (kind === 'prison') s.probation = null; // 집행유예도 끝(실효)
+    else {
+      const amount = clamp(round10(snap.total * LAW.fineRate), LAW.fineMin, LAW.fineMax);
+      issueFine(round10(LU.pay.price(amount)), 'summary');
+    }
+    sync();
+  }
+
+  /* ---------- 상태 맞추기 ---------- */
+  function sync() {
+    const s = st();
+    const d = today();
+    if (d == null) return;
+    const sev = recordSev(d);
+    if (sev > 0) LU.conditions.apply('record', { severity: sev, src: 'law' });
+    else if (LU.conditions.has('record')) LU.conditions.remove('record');
+    const wanted = s.fines.some((f) => f.warrant) || s.cases.some((c) => c.warrant);
+    if (wanted) LU.conditions.apply('wanted', { severity: 1, src: 'law' });
+    else if (LU.conditions.has('wanted')) LU.conditions.remove('wanted');
+    const over = s.fines.some((f) => !f.contest && d > f.due);
+    if (over || s.fines.length) LU.conditions.apply('fineOverdue', { severity: over ? 1 : 0.3, src: 'law' });
+    else if (LU.conditions.has('fineOverdue')) LU.conditions.remove('fineOverdue');
+    if (s.probation != null && d < s.probation) LU.conditions.apply('probation', { severity: 1, src: 'law' });
+    else {
+      if (s.probation != null) s.probation = null;
+      if (LU.conditions.has('probation')) LU.conditions.remove('probation');
+    }
+    const trial = s.cases.some((c) => c.type === 'criminal');
+    if (trial) LU.conditions.apply('onTrial', { severity: 1, src: 'law' });
+    else if (LU.conditions.has('onTrial')) LU.conditions.remove('onTrial');
+    const rate = s.judgments.reduce((a, j) => Math.max(a, j.rate), 0);
+    if (rate > 0) LU.conditions.apply('garnish', { severity: rate / 0.5, src: 'law' });
+    else if (LU.conditions.has('garnish')) LU.conditions.remove('garnish');
+  }
+
+  /* ---------- 정산 (social 단계) ---------- */
+  LU.settle.on('social', (ctx) => {
+    const s = st();
+    const d = today();
+    const V = vars();
+    // 벌금 기한: 넘기면 노역장 유치 수배
+    for (const f of s.fines) {
+      if (f.contest || f.warrant || d <= f.due) continue;
+      const pts = LAW.warrantBase + Math.floor(f.amount / 100) * 2;
+      const got = LU.game.crime('obstruction', pts, V);
+      f.warrant = Math.max(1, got);
+      s.added += got;
+      ctx.report('law.report.warrant', { n: f.n, amount: money(f.amount) }, 'warn');
+      LU.events.emit('law:warrant', {});
+    }
+    // 재판일을 넘긴 사건
+    for (const c of s.cases.slice()) {
+      if (d <= c.hearing) continue;
+      if (V && V.location === 'prison') {
+        c.hearing = weekdayOnOrAfter(d + 14); // 갇혀 있으면 미뤄진다
+        continue;
+      }
+      if (c.type === 'contest') {
+        closeCase(c);
+        const f = fineOf(c.fine);
+        if (f) {
+          f.contest = null;
+          f.due = Math.max(f.due, d + 7);
+        }
+        ctx.report('law.report.contestDropped', { n: c.fine }, 'warn');
+      } else if (c.type === 'civil') {
+        const j = judgment(c.creditor, c.claim, LAW.garnish.full, V, c.filed);
+        closeCase(c);
+        ctx.report('law.report.default', { who: LU.t('law.creditor.' + c.creditor), amount: money(j.owed + j.costs) }, 'warn');
+      } else {
+        c.missed += 1;
+        c.hearing = weekdayOnOrAfter(d + randInt(10, 20));
+        if (!c.warrant) {
+          const got = LU.game.crime('obstruction', LAW.warrantBase + 200, V);
+          c.warrant = Math.max(1, got);
+          s.added += got;
+          LU.events.emit('law:warrant', {});
+        }
+        ctx.report('law.report.noShow', { days: c.hearing - d }, 'warn');
+      }
+    }
+    // 판결 채무: 주기마다 계좌를 다시 압류
+    for (const j of s.judgments.slice()) if (d - j.seized >= LAW.seizeEvery) seize(j, V);
+    // 피해 신고
+    for (const v of s.victims.slice()) {
+      if (v.status !== 'open') continue;
+      if (v.reported && LU.rng.random() < 1 - Math.pow(1 - LAW.victimSolve, ctx.days)) {
+        v.status = 'solved';
+        const back = Math.floor(v.amount / 2);
+        if (back > 0) LU.pay.income(back, V, 'recovered');
+        ctx.report('law.report.solved', { amount: money(back) });
+      } else if (d - v.day > LAW.victimClose) {
+        v.status = 'closed';
+        if (v.reported) ctx.report('law.report.unsolved');
+      }
+    }
+    s.victims = s.victims.filter((v) => v.status === 'open' || d - v.day <= LAW.victimClose + 30).slice(0, 8);
+    // 집행유예가 끝났다
+    if (s.probation != null && d >= s.probation) {
+      s.probation = null;
+      ctx.report('law.report.probationEnd');
+    }
+    // 재판이 코앞
+    for (const c of s.cases) {
+      const left = c.hearing - d;
+      if (left >= 0 && left <= 2) ctx.report(left === 0 ? 'law.report.hearingToday' : 'law.report.hearingSoon', { days: left, what: LU.t('law.case.' + c.type) }, 'warn');
+    }
+    for (const x of s.log) ctx.report(x.key, x.vars || null, x.level || 'info');
+    s.log = [];
+    sync();
+  });
+
+  /* ---------- 다른 시스템의 일 ---------- */
+  LU.events.on('med:collections', (e) => {
+    try {
+      sue('med', e && e.amount);
+    } catch (err) {
+      console.error('[LU] 병원 소송 실패', err);
+    }
+  });
+  LU.events.on('bank:collections', (e) => {
+    try {
+      sue('bank', e && e.amount);
+    } catch (err) {
+      console.error('[LU] 은행 소송 실패', err);
+    }
+  });
+  LU.events.on('pay:garnished', (e) => {
+    try {
+      if (e && e.amount > 0) applyPaid(e.amount);
+    } catch (err) {
+      console.error('[LU] 급여 압류 실패', err);
+    }
+  });
+  LU.events.on('city:mugged', (e) => {
+    try {
+      const s = st();
+      s.victims.unshift({ n: s.next++, day: today(), amount: Math.round((e && e.amount) || 0), reported: false, status: 'open' });
+      if (s.victims.length > 8) s.victims.length = 8;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('passage:end', (V) => {
+    try {
+      if (LU.state.core().lastStamp == null) return;
+      onPassage(V, LU.actions.passage());
+      sync();
+    } catch (e) {
+      console.error('[LU] 법률 갱신 실패', e);
+    }
+  });
+
+  LU.law = {
+    LAW, recordSev, addRecord, issueFine, payFine, fineOf, contest, sue, charge, defense, lawyerFee, publicOk, hire,
+    attend, judgment, applyPaid, seize, jailCrime, onPassage, sync, caseOf, weekdayOnOrAfter, active,
+    _sys: sys,
+  };
+})(globalThis.LU);

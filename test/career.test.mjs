@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, dol } from './harness.mjs';
+import { loadMod as load, dol, quietCity } from './harness.mjs';
+// 도시의 정리해고가 평가·진급 시험에 끼어들지 않게
+const loadMod = () => quietCity(load());
 // 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
-const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^soc/.test(x.id || ''));
+const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|law)/.test(x.id || ''));
 
 // 시작일은 토요일. at(일, 시) = 시작일부터 며칠째 몇 시
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;

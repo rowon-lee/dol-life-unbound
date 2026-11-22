@@ -139,4 +139,17 @@
       return null;
     },
   });
+
+  // 훔친 진통제(법률 시스템의 약국 절도): 산 것과 똑같이 듣는다
+  LU.events.on('law:stolen', (e) => {
+    try {
+      if (!e || e.item !== 'painkiller') return;
+      const V = typeof State !== 'undefined' ? State.variables : null;
+      LU.conditions.apply('painkiller', { severity: 1, until: LU.clock.now() + M.RULE.painkillerMinutes, src: 'med' });
+      if (V) LU.game.add('pain', -30, V);
+      M.dose();
+    } catch (err) {
+      console.error('[LU] 훔친 진통제 처리 실패', err);
+    }
+  });
 })(globalThis.LU);

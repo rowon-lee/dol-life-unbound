@@ -242,3 +242,14 @@ test('반지하: 큰비가 오면 잠기고 곰팡이가 피어 감기에 잘 �
   LU.actions.run('houseMold', null, V);
   assert.ok(s.home.mold < m);
 });
+
+test('예전 세이브(스키마 9)에도 주거 칸이 생긴다', () => {
+  const ctx = loadMod();
+  const { LU, State } = ctx;
+  const lu = State.variables.lu;
+  lu.schema = 9;
+  delete lu.sys.housing;
+  LU.state.ensure();
+  assert.equal(lu.schema, 10);
+  assert.equal(lu.sys.housing.home, null);
+});

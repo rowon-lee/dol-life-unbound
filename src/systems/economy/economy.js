@@ -111,12 +111,23 @@
       }
       return null;
     },
+    lose(amount, V) {
+      const take = Math.min(amount, LU.game.get('money', V));
+      return take > 0 ? -cash(-take, V) : 0;
+    },
     income(amount, V, why) {
       const s = st();
       if (why === 'wage') {
         s.wages.push({ day: LU.state.core().day, amount });
         // 꾸준한 소득은 신용점수에 조금씩 도움이 된다
         s.credit.score = Math.min(850, s.credit.score + 1);
+        // 급여 압류(법원 판결, 보정치 econ.garnish 0~0.5): 그 몫은 받기 전에 떼어 간다
+        const g = Math.max(0, Math.min(0.5, LU.mod.value('econ.garnish', 0)));
+        const cut = Math.floor(amount * g);
+        if (cut > 0) {
+          amount -= cut;
+          LU.events.emit('pay:garnished', { amount: cut });
+        }
       }
       if (s.bank) {
         s.bank.balance += amount;
@@ -143,8 +154,9 @@
       ctx.report('econ.ledger', { in: LU.game.money(s.today.in), out: LU.game.money(s.today.out) });
     }
     s.today = { in: 0, out: 0 };
-    // 물가: 지난 일수만큼 한 번에 (로그 정규 랜덤워크, 평균 연 3%)
-    const drift = Math.log(1 + ECON.inflationPerYear) / 365;
+    // 물가: 지난 일수만큼 한 번에 (로그 정규 랜덤워크, 평균 연 3%). 경기·사건이 보정치 econ.inflation으로 바꾼다
+    const infl = Math.max(-0.5, LU.mod.value('econ.inflation', ECON.inflationPerYear));
+    const drift = Math.log(1 + infl) / 365;
     const step = drift * ctx.days + ECON.noisePerDay * Math.sqrt(ctx.days) * gauss();
     s.cpi = Math.max(0.2, s.cpi * Math.exp(step));
     const change = s.cpi / s.cpiReported - 1;
@@ -155,6 +167,21 @@
     // 오래된 급여 기록은 버린다
     const day = LU.state.core().day;
     s.wages = s.wages.filter((w) => day - w.day < 28);
+  });
+
+  // 계좌 압류(법원 판결): 계좌에 있는 만큼 가져간다. 가져간 돈은 e.taken에 적는다
+  LU.events.on('law:seize', (e) => {
+    try {
+      const s = st();
+      if (!e || !s.bank || !(s.bank.balance > 0)) return;
+      const n = Math.min(Math.round(e.amount || 0), s.bank.balance);
+      if (n <= 0) return;
+      s.bank.balance -= n;
+      s.today.out += n;
+      e.taken = (e.taken || 0) + n;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
   });
 
   LU.actions.register({
