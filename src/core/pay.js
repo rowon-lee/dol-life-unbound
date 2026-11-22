@@ -2,7 +2,7 @@
  * 경제 시스템이 창구를 맡으면(LU.pay.use) 카드·계좌·장부·물가가 반영되고,
  * 없으면 원본 지갑($money)만 쓴다.
  *   LU.pay.level()                  물가 지수 (없으면 1)
- *   LU.pay.price(base)              물가를 곱한 값, 10펜스 단위
+ *   LU.pay.price(base)              물가와 보정치 econ.priceMul(직원 할인 등)을 곱한 값, 10펜스 단위
  *   LU.pay.canPay(amount, V)        낼 수 있는지
  *   LU.pay.charge(amount, V, why)   내기 → 'cash' | 'card' | null(못 냄)
  *   LU.pay.income(amount, V, why)   받기 → 'account' | 'cash'  (급여 등) */
@@ -36,7 +36,8 @@
       return typeof l === 'number' && l > 0 ? l : 1;
     },
     price(base) {
-      return Math.round((base * LU.pay.level()) / 10) * 10;
+      const v = LU.mod ? LU.mod.value('econ.priceMul', base * LU.pay.level()) : base * LU.pay.level();
+      return Math.round(v / 10) * 10;
     },
     canPay(amount, V) {
       return amount <= 0 || !!cur().canPay(amount, vars(V));

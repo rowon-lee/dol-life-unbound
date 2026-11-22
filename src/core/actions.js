@@ -11,7 +11,8 @@
  *     run(id, arg, V, now) → { key, vars? } | null,   // 결과 문장 키, 실패면 null
  *   })
  *   to: 다른 패시지로 가는 링크(기본은 같은 패시지를 다시 그림). last: 맨 아래(나가기 등).
- *   note: 링크 대신 안내 한 줄(라벨 키). disabled: 링크 대신 흐린 글 + 이유 키.
+ *   note: 링크 대신 안내 한 줄(라벨 키). disabled: 링크 대신 흐린 글 + 이유 키(disabledVars: 이유 글의 값).
+ *   minutes 0이고 id가 있으면 시간 없이 같은 패시지를 다시 그린다(목록 펼치기 등).
  * requires는 원본 패시지가 이벤트·기절·노출 같은 다른 갈래로 그려졌을 때 링크를 붙이지 않으려는 것이다.
  * 평소 갈래에만 있는 원본 링크(나가는 길)의 대상 패시지 이름으로 확인한다.
  * now = { day(게임 일차), dayIndex, hour, minuteOfDay, weekDay(1~7 = 일~토) }.
@@ -121,7 +122,7 @@
           return;
         }
         if (a.disabled) {
-          w += '<span class="lu-actions-off"><<print _luActs[' + i + '].text>> · <<print LU.t(' + JSON.stringify(a.disabled) + ')>></span><br>';
+          w += '<span class="lu-actions-off"><<print _luActs[' + i + '].text>> · <<print LU.t(' + JSON.stringify(a.disabled) + ', ' + JSON.stringify(a.disabledVars || {}) + ')>></span><br>';
           return;
         }
         const click = a.id ? '<<run LU.actions.click(' + JSON.stringify(a.id) + ', ' + JSON.stringify(a.arg == null ? null : a.arg) + ')>>' : '';

@@ -43,6 +43,11 @@
     return false;
   }
 
+  /** 대출 심사에 쓰는 점수: 신용점수 + 보정치 econ.creditBonus(직위 신용 보증 등) */
+  function effScore(s) {
+    return clampScore(LU.mod.value('econ.creditBonus', s.credit.score));
+  }
+
   /** 연이율: 점수 300 → 35%, 850 → 10% */
   function loanAPR(score) {
     const t = (clampScore(score) - BANK.score.min) / (BANK.score.max - BANK.score.min);
@@ -58,8 +63,9 @@
 
   /** 빌릴 수 있는 최대 금액 (펜스). 점수와 최근 4주 급여로 정한다 */
   function loanLimit(s) {
-    if (!s.bank || s.credit.score < BANK.minScore) return 0;
-    const byScore = ((s.credit.score - BANK.minScore) / (BANK.score.max - BANK.minScore)) * 100000;
+    const score = effScore(s);
+    if (!s.bank || score < BANK.minScore) return 0;
+    const byScore = ((score - BANK.minScore) / (BANK.score.max - BANK.minScore)) * 100000;
     const wages = s.wages.reduce((a, w) => a + w.amount, 0);
     return Math.min(300000, Math.round(byScore + wages * 2));
   }
@@ -112,7 +118,7 @@
   function borrow(amount, V) {
     const s = st();
     if (!s.bank || s.loan || offers(s).indexOf(amount) < 0) return null;
-    const apr = loanAPR(s.credit.score);
+    const apr = loanAPR(effScore(s));
     s.loan = {
       principal: amount,
       owed: amount,
@@ -259,8 +265,8 @@
         }
       } else {
         const list = offers(s);
-        const apr = loanAPR(s.credit.score);
-        if (!list.length) out.push({ label: 'bank.loan', disabled: s.credit.score < BANK.minScore ? 'bank.loanLowScore' : 'bank.loanNoIncome', minutes: 0 });
+        const apr = loanAPR(effScore(s));
+        if (!list.length) out.push({ label: 'bank.loan', disabled: effScore(s) < BANK.minScore ? 'bank.loanLowScore' : 'bank.loanNoIncome', minutes: 0 });
         for (const o of list) {
           out.push({
             id: 'bankBorrow',
@@ -315,5 +321,5 @@
     return h;
   }
 
-  Object.assign(LU.economy, { BANK, isOpen, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
+  Object.assign(LU.economy, { BANK, isOpen, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
 })(globalThis.LU);

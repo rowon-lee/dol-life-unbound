@@ -34,8 +34,9 @@
     return LU.state.sys('economy');
   }
 
+  /** 모드 가게 값: 물가 × 보정치(직원 할인 등), 10펜스 단위 */
   function price(base) {
-    return Math.round((base * st().cpi) / 10) * 10; // 10펜스 단위
+    return LU.pay.price(base);
   }
 
   function fresh() {

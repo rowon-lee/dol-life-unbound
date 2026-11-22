@@ -29,8 +29,9 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - `src/core/actions.js` — 원본 패시지 아래에 붙는 동작 링크의 공통 틀. 시스템은 `LU.actions.register({ ids, requires?, available, run })`로 동작을 등록한다. `requires: { 패시지: 원본 링크 대상 }`이면 그 원본 링크(평소 갈래의 나가는 길)가 그려졌을 때만 붙인다(이벤트·기절·노출 갈래 피하기). 동작은 `to`(다른 패시지로), `last`(맨 아래), `note`(안내 줄), `disabled`(흐린 줄 + 이유)를 쓸 수 있다. 시각(`now`)은 원본 변수를 바로 읽는다(:passagerender가 모드 틱보다 먼저라서). `LU.actions.decent(V)` = 노출·기절이 아님.
 - `src/core/pay.js` — 결제 창구 `LU.pay`(level/price/canPay/charge/income). 시스템은 돈을 이걸로만 주고받는다. 경제가 창구를 맡아 지갑 → 체크카드 순으로 내고, 받는 돈(급여)은 계좌가 있으면 계좌로.
 - `src/core/panel.js` — 생활 창 칸 등록 `LU.panel.add({ id, order, html(V, esc) })`. `ui.js`가 순서대로 그린다.
-- `src/twee/places.twee` — 모드 장소 패시지(`LU Bank`, `LU Jobs`, `LU Training`). 링크는 actions가 붙이므로 원본 "링크 없음" 검사를 피하려고 `exitCheckBypass` 태그를 단다. 새 패시지는 이렇게 몇 개만(수천 개 대체는 금지, 번역 모드 쪽 이유).
-- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작), `economy`(지갑·장부·물가, 카페 / `bank.js` 계좌·체크카드·대출·신용점수, 사무실 건물 로비 은행), `career`(모드 일자리: 슈퍼마켓 진열·사무 보조, 근무표·지각·경고·해고·금요일 급여·승진, 로비 구인 게시판), `education`(원본 성적·결석을 4주 성적표로, 무단결석 상태, 직업훈련원 강좌·자격증 상태)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다. 직업은 자격증(condition)과 보정치(`career.wage.<job>`, `career.hire`, `social.impression`, `mind.focus`)로만 다른 시스템을 읽는다.
+- `src/twee/places.twee` — 모드 장소 패시지(`LU Bank`, `LU Jobs`, `LU Training` = 시립 전문학교). 링크는 actions가 붙이므로 원본 "링크 없음" 검사를 피하려고 `exitCheckBypass` 태그를 단다. 새 패시지는 이렇게 몇 개만(수천 개 대체는 금지, 번역 모드 쪽 이유).
+- `src/systems/<id>/` — 12개 시스템. 지금은 `survival`(배고픔·목마름·위생, 부엌·화장실 동작), `economy`(지갑·장부·물가, 카페 / `bank.js` 계좌·체크카드·대출·신용점수, 사무실 건물 로비 은행), `career`(분야 10개 × 직급 5단계: 유통·사무·요식·의료·문화·물류·법·미용·IT·교육. 근무지는 원본 장소 8곳(Supermarket, Office Lobby, Ocean Breeze, Hospital Foyer, Museum, Docks, Police Station, Hairdressers). 근무표·지각·경고·해고·금요일 급여, 승진(근무 수·평가·분야 학과 자격증 비율·평균 성적)과 강등, 직위 권한), `education`(원본 성적·결석을 4주 성적표로, 무단결석 상태, 시립 전문학교 학과 9개 × 과목 3개, 과목 자격증·졸업장)가 있다. 음식을 주는 시스템은 `food:consumed` 이벤트를 보낸다.
+- 직업·학업 연결: 학업이 `cert`(part=과목)·`credential`(part=학과, 심각도=딴 비율) 상태를 두고, 직업이 그것만 읽는다. 직업은 직위 상태 `pos_<분야>`(숨김, 심각도=직급/4)로 권한 보정치를 건다: `econ.priceMul`(모드 가게 값, `LU.pay.price`가 읽음), `econ.creditBonus`(은행 `effScore`), `social.impression`, `edu.studyGain`. 근무지 권한 동작(직원 식사·휴게실·커피 등), 부하에게 근무 맡기기(관리자), 집에서 근무(사무·IT)는 직업 시스템 안에 있다. 그 밖에 직업이 읽는 보정치: `career.wage.<분야>`, `career.hire`, `mind.focus`.
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
 
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
@@ -77,3 +78,4 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 헤드리스 시험: 게임 HTML + `modList.json`을 HTTP로 띄우고 Playwright로 Start2 → Next → Next → "Wear Pyjamas and climb in bed" → "Sleep for 8 hours"를 누르면 수면·정산을 확인할 수 있다.
   - 나이 확인 창은 `localStorage.verifiedAge = 'true'`로 넘기고, 첫 화면은 "게임 시작" 버튼(`<a>`가 아님)을 누른다. 장소 시험은 `Time.pass(초)` 뒤 `SugarCube.Engine.play('Office Lobby')`. 시간을 크게 건너뛰면 굶주림·스트레스가 쌓여 기절 갈래가 그려지니 값을 낮춰 두고 본다.
 - `tweeFileList`에 새 패시지 몇 개(모드 장소)를 넣어도 로딩·시작 패시지는 괜찮다(2026-11-22 확인).
+- 근무지 8곳의 평소 갈래 나가는 길(동작 틀 `requires`): Supermarket·Hairdressers → Shopping Centre, Office Lobby → High Street, Ocean Breeze → Cliff Street, Hospital Foyer → Hospital front, Museum → Oxford Street, Docks → Mer Street, Police Station → Barb Street. 2026-11-22 실제 게임에서 8곳 모두 근무 링크가 붙는 것 확인.

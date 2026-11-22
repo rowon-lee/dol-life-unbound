@@ -21,23 +21,37 @@ function rested(ctx, hours) {
   return V;
 }
 
-test('직업훈련원: 평일 저녁·토요일 낮에만 열고, 수강료를 내고 등록한다', () => {
+test('시립 전문학교: 평일 저녁·토요일 낮에만 열고, 학과에 입학해야 과목을 듣는다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
-  let V = game(ctx, at(MON, 12), { money: 10000 });
+  let V = game(ctx, at(MON, 12), { money: 20000, sciencetrait: 0, mathstrait: 0, englishtrait: 0, historytrait: 0 });
   assert.equal(LU.actions.available('Office Lobby', V).find((a) => a.label === 'edu.enter').disabled, 'edu.closed');
   V = game(ctx, at(MON, 18));
   assert.equal(LU.actions.available('Office Lobby', V).find((a) => a.label === 'edu.enter').to, 'LU Training');
-  const acts = LU.actions.available('LU Training', V);
-  same(acts.filter((a) => a.id === 'eduEnroll').map((a) => [a.arg, a.disabled || null]), [['computer', null], ['bookkeeping', 'edu.needMaths']]);
+  let acts = LU.actions.available('LU Training', V);
+  same(acts.filter((a) => a.id === 'eduBrowse').map((a) => a.arg), Object.keys(LU.education.DEPTS));
+  assert.equal(acts.filter((a) => a.id === 'eduEnroll').length, 0);
+  // 정보통신과는 수학 C 이상
+  LU.actions.run('eduBrowse', 'it', V);
+  assert.equal(LU.actions.available('LU Training', V).find((a) => a.id === 'eduAdmit').disabled, 'edu.needGrade');
+  LU.actions.run('eduBrowse', 'business', V);
+  const admit = LU.actions.available('LU Training', V).find((a) => a.id === 'eduAdmit');
+  same([admit.arg, admit.label, admit.disabled || null], ['business', 'edu.admit', null]);
+  assert.equal(LU.actions.run('eduAdmit', 'business', V).key, 'edu.done.admit');
+  assert.equal(V.money, 18000);
+  acts = LU.actions.available('LU Training', V);
+  same(acts.filter((a) => a.id === 'eduEnroll').map((a) => a.arg), ['computer', 'bookkeeping', 'marketing']);
   assert.equal(LU.actions.run('eduEnroll', 'computer', V).key, 'edu.done.enroll');
-  assert.equal(V.money, 7000);
+  assert.equal(V.money, 15000);
+  // 다른 학과 과목은 못 듣는다
+  assert.equal(LU.actions.run('eduEnroll', 'firstAid', V), null);
 });
 
-test('수업은 하루 한 번, 진도가 차면 시험, 붙으면 자격증 상태가 생긴다', () => {
+test('수업은 하루 한 번, 진도가 차면 시험, 붙으면 자격증 상태와 학과 학력 비율이 생긴다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
-  let V = game(ctx, at(MON, 18), { money: 10000, tiredness: 0 });
+  let V = game(ctx, at(MON, 18), { money: 20000, tiredness: 0 });
+  LU.actions.run('eduAdmit', 'business', V);
   LU.actions.run('eduEnroll', 'computer', V);
   for (let d = 0; d < 5; d++) {
     V = rested(ctx, at(MON + d, 18)); // 월~금
@@ -54,20 +68,54 @@ test('수업은 하루 한 번, 진도가 차면 시험, 붙으면 자격증 상
   LU.actions.run('eduStudy', 'computer', V);
   LU.rng.random = () => 0.01;
   assert.equal(LU.actions.run('eduExam', 'computer', V).key, 'edu.done.passed');
-  assert.ok(LU.conditions.has('certComputer'));
+  assert.ok(LU.conditions.has('cert', 'computer'));
   same(LU.state.sys('education').certs, ['computer']);
+  // 컴퓨터 활용은 경영·회계과와 정보통신과 둘 다에 든다
+  assert.equal(Math.round(LU.conditions.get('credential', 'business').severity * 3), 1);
+  assert.equal(Math.round(LU.conditions.get('credential', 'it').severity * 3), 1);
   // 직업: 이제 자격증 조건은 통과
-  assert.notEqual(LU.career.blocker('office', V), 'job.needCert.certComputer');
+  assert.equal(LU.career.blocker('office', V), null);
 });
 
-test('배고프면 진도가 덜 나간다 (집중력 보정치)', () => {
+test('학과 과목을 다 따면 졸업장, 학과를 그만둬도 자격증은 남는다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
-  const V = game(ctx, at(MON, 18), { money: 10000 });
+  let V = game(ctx, at(MON, 18), { money: 50000 });
+  LU.actions.run('eduAdmit', 'culinary', V);
+  const S = LU.state.sys('education');
+  S.certs.push('foodHygiene', 'cooking');
+  LU.actions.run('eduEnroll', 'menuPlanning', V);
+  S.courses.menuPlanning.progress = 100;
+  LU.rng.random = () => 0.01;
+  assert.equal(LU.actions.run('eduExam', 'menuPlanning', V).key, 'edu.done.graduated');
+  same(S.diplomas, ['culinary']);
+  assert.equal(LU.conditions.get('credential', 'culinary').severity, 1);
+  assert.equal(LU.career.startRank('food'), 1);
+  assert.equal(LU.actions.run('eduDrop', null, V).key, 'edu.done.drop');
+  assert.equal(S.dept, null);
+  assert.equal(S.certs.length, 3);
+  // 졸업한 학과는 안내에 (졸업)으로 나오고 다시 입학할 수 없다
+  LU.actions.run('eduBrowse', 'culinary', V);
+  const acts = LU.actions.available('LU Training', V);
+  assert.equal(acts.find((a) => a.arg === 'culinary' && a.id === 'eduBrowse').label, 'edu.deptRowDone');
+  assert.ok(!acts.some((a) => a.id === 'eduAdmit'));
+});
+
+test('배고프면 진도가 덜 나가고, 교육 분야 직위는 진도를 올린다 (보정치)', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  let V = rested(ctx, at(MON, 18));
+  V.money = 20000;
+  LU.actions.run('eduAdmit', 'business', V);
   LU.actions.run('eduEnroll', 'computer', V);
-  LU.conditions.apply('starving', { severity: 1 });
+  LU.actions.run('eduEnroll', 'bookkeeping', V);
+  LU.conditions.apply('pos_edu', { severity: 1 });
   LU.actions.run('eduStudy', 'computer', V);
-  assert.ok(LU.state.sys('education').courses.computer.progress < 20);
+  assert.equal(LU.state.sys('education').courses.computer.progress, Math.round(20 * 1.3));
+  LU.conditions.remove('pos_edu');
+  LU.conditions.apply('starving', { severity: 1 });
+  LU.actions.run('eduStudy', 'bookkeeping', V);
+  assert.ok(LU.state.sys('education').courses.bookkeeping.progress < 100 / 6);
 });
 
 test('학적부: 원본이 센 빠진 수업을 4주마다 성적표로 알리고, 많이 빠지면 무단결석', () => {
@@ -80,7 +128,7 @@ test('학적부: 원본이 센 빠진 수업을 4주마다 성적표로 알리�
   V = game(ctx, at(MON + 2, 1));
   assert.equal(LU.state.sys('education').record.missed, 12);
   assert.ok(LU.conditions.has('truant'));
-  assert.ok(LU.career.hireChance('supermarket', V) < 0.6);
+  assert.ok(LU.career.hireChance('retail', V) < 0.6);
   V = game(ctx, at(MON + 40, 1)); // 4주 주기가 바뀜
   const line = LU.state.core().summary.lines.find((l) => l.key === 'edu.reportCard');
   same(line.vars, { grades: '과학 B · 수학 C · 영어 D · 역사 F', missed: 12 });

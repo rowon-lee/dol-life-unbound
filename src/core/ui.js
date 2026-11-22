@@ -103,7 +103,8 @@
     const core = LU.state.core();
     const V = vars();
     const cur = LU.clock.current();
-    const conds = LU.conditions.all();
+    // 자격증·직위 같은 숨김 상태는 몸 상태 목록에 넣지 않는다(각 시스템 칸에서 보여 준다)
+    const conds = LU.conditions.all().filter((c) => !(LU.conditions.def(c.id) || {}).hidden);
     let h = '<div class="lu-head"><h3>' + esc(LU.t('core.lifeTitle')) + '</h3>' +
       '<button type="button" class="lu-x" data-lu="close-panel" aria-label="' + esc(LU.t('core.close')) + '">×</button></div>';
     if (!core.clockSource) h += '<p class="lu-warn">' + esc(LU.t('core.clockMissing')) + '</p>';
