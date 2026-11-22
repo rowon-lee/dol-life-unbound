@@ -372,7 +372,7 @@ test('예전 세이브(스키마 8)에도 법·도시 칸이 생긴다', () => {
   delete lu.sys.law;
   delete lu.sys.city;
   LU.state.ensure();
-  assert.equal(lu.schema, 9);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   same(lu.sys.law.record, []);
   assert.equal(lu.sys.city.phase, 'normal');
 });

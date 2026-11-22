@@ -562,8 +562,8 @@
       const J = s.job;
       if (J && decent && JOBS[J.field]) {
         const F = JOBS[J.field];
-        const atWork = F.place === passage;
-        const atHome = passage === HOME && F.remote != null && J.rank >= F.remote;
+        const atWork = F.place === passage || (F.place === HOME && LU.actions.isHome(passage));
+        const atHome = LU.actions.isHome(passage) && F.place !== HOME && F.remote != null && J.rank >= F.remote;
         if (atWork || atHome) {
           const sh = shiftNow(F, now);
           if (sh && J.worked.indexOf(now.dayIndex) < 0) {
@@ -635,7 +635,7 @@
         return { key: 'job.done.delegate', vars: { pay: LU.game.money(pay), owed: LU.game.money(J.owed) } };
       }
       if (id === 'jobWork') {
-        const home = LU.actions.passage() === HOME && JOBS[J.field].place !== HOME && F.remote != null && J.rank >= F.remote;
+        const home = LU.actions.isHome(LU.actions.passage()) && JOBS[J.field].place !== HOME && F.remote != null && J.rank >= F.remote;
         if (!home && injured(J.field)) return null;
         const hours = sh.work / 60;
         const pay = Math.round(hours * payRate(J, now.dayIndex));

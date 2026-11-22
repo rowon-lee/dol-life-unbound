@@ -480,6 +480,7 @@
     'LU Fire Station': 'fire',
     'LU School Office': 'school',
     'LU Court': 'court',
+    'LU Realty': 'office',
   };
   function rect(x, y, w, h, fill, extra) {
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>';

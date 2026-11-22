@@ -56,10 +56,14 @@
       const s = LU.state.sys('survival');
       const out = [];
       if (passage === 'Kitchen') {
-        const slot = mealSlot(now.hour);
-        if (slot && s.meal !== now.day + ':' + slot) out.push({ id: 'meal', minutes: 20, label: 'act.meal.' + slot });
-        const used = s.snacks && s.snacks.day === now.day ? s.snacks.n : 0;
-        if (used < SNACKS_PER_DAY) out.push({ id: 'snack', minutes: 5, label: 'act.snack', vars: { left: SNACKS_PER_DAY - used } });
+        // 고아원을 나간 뒤(주거 시스템의 movedOut)에는 고아원 밥이 없다
+        if (LU.conditions.has('movedOut')) out.push({ label: 'act.noMealMovedOut', note: true });
+        else {
+          const slot = mealSlot(now.hour);
+          if (slot && s.meal !== now.day + ':' + slot) out.push({ id: 'meal', minutes: 20, label: 'act.meal.' + slot });
+          const used = s.snacks && s.snacks.day === now.day ? s.snacks.n : 0;
+          if (used < SNACKS_PER_DAY) out.push({ id: 'snack', minutes: 5, label: 'act.snack', vars: { left: SNACKS_PER_DAY - used } });
+        }
         for (const d of dishes(V)) out.push({ id: 'dish', arg: d.key, minutes: 10, label: 'act.dish', vars: { food: d.name, amount: d.amount } });
         out.push({ id: 'water', minutes: 1, label: 'act.water' });
       } else if (passage === 'Bathroom') {
@@ -70,6 +74,7 @@
     },
     run(id, arg, V, now) {
       const s = LU.state.sys('survival');
+      if ((id === 'meal' || id === 'snack') && LU.conditions.has('movedOut')) return null;
       if (id === 'meal') {
         const slot = mealSlot(now.hour);
         if (!slot || s.meal === now.day + ':' + slot) return null;

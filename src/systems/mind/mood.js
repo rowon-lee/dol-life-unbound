@@ -70,6 +70,15 @@
     'law:released': { add: 4, days: 2 },
     'city:mugged': { add: -22, days: 5 },
     'city:laidOff': { add: -10, days: 3 },
+    // 집 (주거)
+    'housing:moved': { add: 10, days: 3 },
+    'housing:evicted': { add: -35, days: 10 },
+    'housing:fraud': { add: -40, days: 21 },
+    'housing:robbed': { add: -15, days: 4 },
+    'housing:flooded': { add: -18, days: 5 },
+    'housing:fire': { add: -30, days: 10 },
+    'housing:rentLate': { add: -8, days: 2 },
+    'housing:intrusion': { add: -10, days: 3 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
