@@ -48,6 +48,7 @@
     "systems/housing/housing.js",
     "systems/mask/mask.js",
     "systems/mask/actions.js",
+    "systems/undying/undying.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
