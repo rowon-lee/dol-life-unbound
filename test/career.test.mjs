@@ -39,10 +39,10 @@ test('요일 수 세기: 하루씩 돌지 않고 기간 안의 근무 요일을 
   assert.equal(LU.career.countDays(sat + 1, sat, [1]), 0);
 });
 
-test('직업 30개, 직업마다 실제 직급표 (군인 이병~대장 19단계, 회사원 인턴~회장 13단계)', () => {
+test('직업 60개 넘게, 직업마다 실제 직급표 (군인 이병~대장 19단계, 회사원 인턴~회장 13단계)', () => {
   const { LU } = loadMod();
   const J = LU.career.JOBS;
-  assert.ok(Object.keys(J).length >= 30);
+  assert.ok(Object.keys(J).length >= 60);
   same([LU.career.ranksOf('army'), LU.t('job.army.0'), LU.t('job.army.18')], [19, '이병', '대장']);
   same([LU.career.ranksOf('corp'), LU.t('job.corp.0'), LU.t('job.corp.12')], [13, '인턴', '회장']);
   same([LU.t('job.police.0'), LU.t('job.police.10')], ['순경', '치안총감']);
@@ -61,12 +61,12 @@ test('구인 게시판: 분야 → 직업 → 근무지·조건·직급표와 �
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10));
   let acts = LU.actions.available('LU Jobs', V);
-  assert.equal(acts.filter((a) => a.id === 'jobSector').length, 7);
+  assert.equal(acts.filter((a) => a.id === 'jobSector').length, 8);
   assert.equal(acts.filter((a) => a.id === 'jobField').length, 0);
   assert.equal(acts[acts.length - 1].to, 'Office Lobby');
   LU.actions.run('jobSector', 'public', V);
   acts = LU.actions.available('LU Jobs', V);
-  same(acts.filter((a) => a.id === 'jobField').map((a) => a.arg), ['army', 'police', 'fire', 'civil', 'judge', 'prosecutor']);
+  same(acts.filter((a) => a.id === 'jobField').map((a) => a.arg).slice(0, 6), ['army', 'police', 'fire', 'civil', 'judge', 'prosecutor']);
   LU.actions.run('jobField', 'army', V);
   acts = LU.actions.available('LU Jobs', V);
   const ladder = acts.filter((a) => /^job\.ladder/.test(a.label));
@@ -363,6 +363,17 @@ test('모드 근무지: 부두에서 해군 기지로, 바브 스트리트에서
   assert.equal(LU.actions.available('Barb Street', V).find((a) => a.label === 'job.enter.FireStation').to, 'LU Fire Station');
 });
 
+test('집에서 하는 일(작가·스트리머·번역가)은 침실에서 근무한다', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  hire(ctx, MON, 'streamer');
+  settled(ctx);
+  const V = game(ctx, at(TUE, 20));
+  const w = LU.actions.available('Bedroom', V).find((a) => a.id === 'jobWork');
+  same([w.label, w.minutes], ['job.work', 180]);
+  same([LU.t('job.streamer.0'), LU.t('job.streamer.5')], ['무명 스트리머', '구독자 1000만 (다이아 버튼)']);
+});
+
 test('다시 들어가면 예전 최고 직급 바로 아래에서 시작한다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
@@ -379,7 +390,7 @@ test('원본 근무지마다 평소 갈래의 나가는 길이 있어야 링크�
   const D = LU.careerData;
   for (const f of Object.keys(D.JOBS)) {
     const p = D.JOBS[f].place;
-    assert.ok(D.EXITS[p] || D.MOD_PLACES[p] || p === 'LU Bank', f + ' ' + p);
+    assert.ok(D.EXITS[p] || D.MOD_PLACES[p] || p === 'LU Bank' || p === 'Bedroom', f + ' ' + p);
   }
 });
 
