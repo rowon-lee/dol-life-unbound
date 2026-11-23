@@ -5,7 +5,11 @@
  *   { id, n 이름 번호, g 성별, born 태어난 날, t 성격, job 직업 분야|null, src 만난 곳, hang 쉬는 곳,
  *     bond 친밀도(-100~100), rel null|partner|spouse|ex|parent, since 관계 시작일, met 만난 날, seen 마지막 연락(분),
  *     talks 오늘 말 건 수, talkDay, sick 아픈 날 수, gone null|moved|dead, goneDay, owes 내가 빌린 돈, owesDue,
- *     lent 내가 빌려준 돈, never 안 갚을 사람, ask 돈 부탁 { amount, until }, cheat 바람 들킴, called 마지막 연락 시도일 }
+ *     lent 내가 빌려준 돈, never 안 갚을 사람, ask 돈 부탁 { amount, until }, cheat 바람 들킴, called 마지막 연락 시도일,
+ *     kin 아이의 다른 부모(사람 번호) }
+ * 아이(rel child): 결혼한 배우자와 사이가 괜찮으면 생긴다(npc.js). 열여덟 살까지는 집에 있어서 밖에서 안 보이고,
+ *   방에서 "아이와 시간을 보낸다"로만 가까워진다. 열아홉 살부터는 다른 어른처럼 일하고 쉰다.
+ * 이름을 바꾸면(identity:changed) 아는 사람 모두 people에서 빠져 옛사람(left)으로 간다. 옛사람의 삶·마주침·장례식은 past.js.
  *
  * 관계는 쉽게 시든다(분위기: 바닥까지 피폐하게).
  *   연락이 끊기면 친밀도가 0을 향해 줄어든다(지수, 성격·관계마다 시간 상수). 미움은 세 배 오래 간다.
@@ -23,8 +27,8 @@
   const REL = {
     cap: 40, // 기억하는 사람 수
     // 연락 없이 견디는 날(이후 시듦), 시드는 시간 상수(일)
-    grace: { none: 3, partner: 2, spouse: 3, parent: 5, ex: 0 },
-    tau: { none: 30, partner: 25, spouse: 60, parent: 45, ex: 20 },
+    grace: { none: 3, partner: 2, spouse: 3, parent: 5, ex: 0, child: 4 },
+    tau: { none: 30, partner: 25, spouse: 60, parent: 45, ex: 20, child: 90 },
     needy: { partner: 2.5, spouse: 1.2 }, // 연인·배우자는 grace가 지나면 날마다 이만큼 더 떨어진다
     forgetAfter: 45, // 이만큼 연락 없고 친밀도가 거의 0이면 잊힌다
     goneKeep: 28, // 떠난 사람을 목록에 남겨 두는 날
@@ -34,6 +38,7 @@
     ring: 40000, // 반지(펜스, 물가 1)
     divorceFee: 60000, // 이혼 소송비
     divorceShare: 0.3, // 재산 분할로 넘어가는 몫
+    leftCap: 30, // 기억해 두는 옛사람 수
     records: 8000, // 출생 기록 열람 신청비
     recordsDays: [7, 21],
   };
@@ -137,6 +142,7 @@
   /** 화면용 관계 이름: 연인·배우자·전 연인·생부모, 아니면 친밀도 구간 */
   function relName(p) {
     if (p.rel === 'parent') return LU.t('soc.rel.parent.' + p.g);
+    if (p.rel === 'child') return LU.t('soc.rel.child.' + p.g);
     if (p.rel) return LU.t('soc.rel.' + p.rel);
     return LU.t('soc.band.' + band(p.bond));
   }
@@ -226,7 +232,25 @@
     id: 'social',
     REL,
     init() {
-      return { next: 1, people: [], lastContact: null, start: null, namedLove: null, seeded: false, strangers: { day: null, n: 0 }, search: null, log: [] };
+      return {
+        next: 1, people: [], lastContact: null, start: null, namedLove: null, seeded: false, strangers: { day: null, n: 0 }, search: null, log: [],
+        left: [], funerals: [], faces: {}, voice: false,
+      };
+    },
+    migrate(s, from) {
+      // 18: 옛사람(left), 남으로 가는 장례식(funerals), 이름마다 남긴 얼굴(faces), 지금 서류의 말투 교정(voice)
+      if (from < 18) {
+        if (!s.left) s.left = [];
+        if (!s.funerals) s.funerals = [];
+        if (!s.faces) s.faces = {};
+        if (s.voice == null) s.voice = false;
+        // 스키마 16·17에서 이름을 바꾸고 아직 목록에 남아 있던 사람(gone left|mourned)은 옛사람으로 옮긴다
+        for (const p of s.people.slice()) {
+          if (p.gone !== 'left' && p.gone !== 'mourned') continue;
+          s.left.push(leftOf(p, p.gone, 0, p.goneDay));
+          s.people.splice(s.people.indexOf(p), 1);
+        }
+      }
     },
   });
 
@@ -389,21 +413,47 @@
     }
   });
 
-  // 신분을 바꿨다(신분 시스템): 아는 사람 모두에게서 사라진다. 세탁이면 말없이 사라진 사람, 사망 위조면 그 사람들이 장례식에 왔다
+  /** 옛사람 기록: 버린 그날의 관계·친밀도와 그 사람의 삶(나이·일·쉬는 곳)을 그대로 들고 간다 */
+  function leftOf(p, how, gen, d) {
+    return {
+      id: p.id, n: p.n, g: p.g, born: p.born, t: p.t, job: p.job, hang: p.hang, src: p.src, sick: 0, gone: null,
+      was: p.rel || null, bond: p.bond, how, gen, day: d,
+      next: null, wed: false, kids: 0, ill: false, searching: false, searched: false, sought: false,
+      knows: false, knewDay: null, told: false, doubt: 0, again: null, deadDay: null, grave: null,
+    };
+  }
+
+  /** 옛사람 목록이 넘치면 가장 먼 사이부터 놓는다(죽었거나 소식이 끊긴 사람 먼저) */
+  function trimLeft() {
+    const s = st();
+    const cap = REL.leftCap;
+    if (s.left.length <= cap) return;
+    const score = (p) => (p.gone ? 0 : 2) + (p.was ? 2 : 0) + Math.max(0, p.bond) / 50;
+    const order = s.left.slice().sort((a, b) => score(a) - score(b) || a.day - b.day);
+    while (s.left.length > cap && order.length) s.left.splice(s.left.indexOf(order.shift()), 1);
+  }
+
+  // 신분을 바꿨다(신분 시스템): 아는 사람 모두에게서 사라진다. 세탁이면 말없이 사라진 사람, 사망 위조면 그 사람들이 장례식에 왔다.
+  // 사람들은 목록에서 빠져 옛사람(left)이 되고, 그 뒤 삶은 past.js가 멀리서 굴린다
   LU.events.on('identity:changed', (e) => {
     try {
       const s = st();
       const d = today();
       const how = e && e.kind === 'death' ? 'mourned' : 'left';
+      const gen = Math.max(0, ((e && e.gen) || 1) - 1); // 그 사람들이 알던 이름
+      // 그 사람들이 기억하는 얼굴(그때 머리)과 목소리
+      s.faces[gen] = { look: LU.game.look(vars() || {}), voice: !!s.voice };
+      s.voice = !!(e && e.voice);
       let n = 0;
       let close = 0;
       for (const p of s.people) {
         if (p.gone) continue;
-        p.gone = how;
-        p.goneDay = d;
         n += 1;
         if (p.rel || p.bond >= 30) close += 1;
+        s.left.push(leftOf(p, how, gen, d));
       }
+      s.people = [];
+      trimLeft();
       s.search = s.search && s.search.result ? s.search : null; // 옛 이름으로 낸 출생 기록 신청은 무효
       if (n) s.log.push({ key: 'soc.report.' + how, vars: { n, close }, level: 'warn' });
       sync(vars());
@@ -496,7 +546,7 @@
     const idle = Math.floor(Math.max(0, now() - p.seen) / DAY);
     out.push(idle === 0 ? LU.t('soc.seenToday') : LU.t('soc.seenAgo', { days: idle }));
     if (p.sick) out.push(LU.t('soc.sick'));
-    if (!p.job && p.src !== 'orphanage') out.push(LU.t('soc.jobless'));
+    if (!p.job && p.src !== 'orphanage' && !(p.rel === 'child' && age(p) < 19)) out.push(LU.t('soc.jobless'));
     if (p.ask) out.push(LU.t('soc.asking', { amount: LU.game.money(p.ask.amount) }));
     if (p.owes) out.push(LU.t(d > p.owesDue ? 'soc.oweLate' : 'soc.owe', { amount: LU.game.money(p.owes) }));
     if (p.lent) out.push(LU.t('soc.lent', { amount: LU.game.money(p.lent) }));
@@ -527,7 +577,7 @@
   });
 
   LU.social = {
-    REL, create, shift, contact, band, relName, name, age, byId, partner, alive, trait, support, loneliness, idleDays, sync, breakUp, seed, reportable, resolveSearch, namedLove,
+    REL, create, shift, contact, band, relName, name, age, byId, partner, alive, trait, support, loneliness, idleDays, sync, breakUp, seed, reportable, resolveSearch, namedLove, leftOf, trimLeft,
     _sys: sys,
   };
 })(globalThis.LU);

@@ -409,7 +409,7 @@ test('예전 세이브(스키마 17)에도 도시 권력 칸이 생기고 다음
   delete lu.sys.power;
   lu.schema = 17;
   LU.state.ensure();
-  assert.ok(lu.schema >= 18);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   assert.ok(lu.sys.power && lu.sys.power.figs.length === 0);
   game(ctx, at(1, 11));
   assert.ok(LU.power.holder('mayor'));
