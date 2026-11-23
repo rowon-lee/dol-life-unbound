@@ -58,7 +58,7 @@ html.lu-mobile .lu-nav {
   font-size: 0.85em; line-height: 1.2; cursor: pointer;
 }
 .lu-nav button b { display: block; font-size: 1.35em; line-height: 1.1; }
-.lu-nav button b .lu-i { display: block; margin: 0 auto 0.2em; }
+.lu-nav button b .lu-i { display: block; width: 1.15em; height: 1.15em; margin: 0 auto 0.1em; }
 .lu-nav button.lu-on { color: var(--gold, #ec0); }
 .lu-nav button:active, .lu-sheet button.lu-menu-item:active, .lu-chip-s:active { opacity: 0.7; }
 
