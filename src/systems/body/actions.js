@@ -30,6 +30,40 @@
     });
   }
 
+  /** 응급처치: kit 구급상자(상처 돌보기 + 지혈) · gauze 거즈(지혈만) · splint 부목(깁스 안 한 골절). 바뀐 게 있으면 true */
+  function aid(kind) {
+    const s = st();
+    let n = 0;
+    const pro = LU.conditions.has('cert', 'firstAid');
+    for (const inj of s.injuries) {
+      if (kind === 'splint') {
+        if (inj.t === 'fracture' && inj.care !== 'cast' && inj.care !== 'splint') {
+          inj.care = 'splint';
+          n++;
+        }
+        continue;
+      }
+      if (inj.bleed) {
+        delete inj.bleed;
+        n++;
+      }
+      if (kind === 'kit' && aidable(inj)) {
+        inj.care = pro ? 'aidPro' : 'aid';
+        n++;
+      }
+    }
+    if (n) B.syncConditions();
+    return n > 0;
+  }
+  // 아이템 시스템이 보낸 응급처치. 결과는 e.done에 적는다
+  LU.events.on('body:aid', (e) => {
+    try {
+      if (e && st()) e.done = aid(e.kind);
+    } catch (err) {
+      console.error('[LU] 응급처치 실패', err);
+    }
+  });
+
   LU.actions.register({
     ids: ['firstAid'],
     available(passage) {
@@ -54,4 +88,5 @@
   });
 
   B.takeNotes = takeNotes;
+  B.aid = aid;
 })(globalThis.LU);

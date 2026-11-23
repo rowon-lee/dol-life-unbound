@@ -18,6 +18,7 @@
  *   body.injuryRisk 다칠 확률 배수(탈진이 올린다)   body.illness 감기 걸릴 확률 배수(추위·젖음·불결·탈진)
  * 이벤트: job:worked({ risk, kinds, hours })를 받아 근무 중 부상을 굴린다. body:injured / body:healed { type, part, care } / body:sick / body:recovered를 보낸다.
  *        med:treat { injuries?, flu? }(의료 시스템의 진료)를 받아 치료 상태를 바꾼다. 상태 인스턴스에 care를 적어 둔다.
+ *        body:aid { kind: kit | gauze | splint }(아이템 시스템의 구급상자·거즈·부목)도 받는다(actions.js).
  *   body.painFloor  다른 시스템이 거는 고통 바닥(의료: 감염·만성 통증·금단) */
 (function (LU) {
   'use strict';
@@ -57,6 +58,7 @@
     maxInjuries: 8,
     painCap: 30, // 부상이 두는 고통 바닥의 최대(원본은 20부터 눈물이 고이고 40부터 흐른다)
     treatedPain: 0.5, // 진료·깁스를 받으면 고통 바닥이 이만큼으로
+    splintPain: 0.8, // 부목만 대면
     painkillerMul: 0.3, // 진통제를 먹으면 바닥이 이만큼으로
     painkillerMinutes: 360,
     sleepHeal: 1.5,
@@ -67,7 +69,7 @@
     fluImmuneDays: 14,
     fluMedsSpeed: 1.6,
   };
-  const CARE = { none: 1, aid: 1.4, aidPro: 1.7, clinic: 2, cast: 1 };
+  const CARE = { none: 1, aid: 1.4, aidPro: 1.7, clinic: 2, cast: 1, splint: 0.7 }; // splint: 집에서 만든 부목(골절만)
   const FRACTURE_UNSET = 0.45; // 깁스 안 한 골절이 낫는 속도
 
   /* ---------- 상태 정의 ---------- */
@@ -118,7 +120,7 @@
   }
 
   function speedOf(inj) {
-    if (inj.t === 'fracture') return inj.care === 'cast' ? CARE.cast : FRACTURE_UNSET;
+    if (inj.t === 'fracture') return inj.care === 'cast' ? CARE.cast : inj.care === 'splint' ? CARE.splint : FRACTURE_UNSET;
     return CARE[inj.care] || 1;
   }
 
@@ -237,7 +239,7 @@
   function painFloor() {
     const s = st();
     let f = 0;
-    for (const inj of s.injuries) f += INJURY[inj.t].pain * sevOf(inj) * (inj.care === 'clinic' || inj.care === 'cast' ? RULE.treatedPain : 1);
+    for (const inj of s.injuries) f += INJURY[inj.t].pain * sevOf(inj) * (inj.care === 'clinic' || inj.care === 'cast' ? RULE.treatedPain : inj.care === 'splint' ? RULE.splintPain : 1);
     // 의료 시스템의 병(감염·만성 통증·금단)이 거는 고통 바닥(보정치 body.painFloor)
     f = Math.min(RULE.painCap, f + LU.mod.value('body.painFloor', 0));
     if (LU.conditions.has('painkiller')) f *= RULE.painkillerMul;
@@ -335,6 +337,16 @@
     }
   });
 
+  // 사고로 다쳤다(아이템: 터진 증류기 등). kinds = 부상 종류 가중치, part = 부위(없으면 무작위)
+  LU.events.on('body:hurt', (p) => {
+    try {
+      const type = p && p.kinds ? pickWeighted(p.kinds) : null;
+      if (type) injure(type, p.part || null, { src: p.src || 'accident' });
+    } catch (e) {
+      console.error('[LU] 사고 부상 실패', e);
+    }
+  });
+
   /** 병원 진료(의료 시스템이 보낸다): 부상은 진료·깁스, 감기는 약 */
   function treat(p) {
     const s = st();
@@ -381,7 +393,7 @@
     if (s.log.recovered) ctx.report('body.report.recovered');
     // 깁스 안 한 골절은 매일 알린다
     for (const inj of s.injuries) {
-      if (inj.t === 'fracture' && inj.care !== 'cast') ctx.report('body.report.unset', { what: injuryName(inj) }, 'warn');
+      if (inj.t === 'fracture' && inj.care !== 'cast') ctx.report(inj.care === 'splint' ? 'body.report.splint' : 'body.report.unset', { what: injuryName(inj) }, 'warn');
     }
     s.log = { injured: [], healed: [], sick: false, recovered: false };
   });
@@ -426,7 +438,7 @@
       if (!s.injuries.length && !s.flu) return h + '<p class="lu-muted">' + esc(LU.t('body.noInjury')) + '</p>';
       h += '<ul class="lu-conds">';
       for (const inj of s.injuries) {
-        const care = inj.t === 'fracture' && inj.care !== 'cast' ? 'unset' : inj.care;
+        const care = inj.t === 'fracture' && inj.care !== 'cast' && inj.care !== 'splint' ? 'unset' : inj.care;
         h += '<li><span class="lu-cond">' + esc(injuryName(inj)) + '</span> <span class="lu-muted">' +
           esc(LU.t('body.care.' + care) + ' · ' + LU.t('body.daysLeft', { days: daysLeft(inj) }) + (inj.bleed ? ' · ' + LU.t('cond.bleeding') : '')) + '</span></li>';
       }

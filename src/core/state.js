@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 16;
+  const SCHEMA = 17;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -45,6 +45,8 @@
     { to: 15, up() {} },
     // 16: 신분(identity: 이름·위조 서류·미제 파일·형사·소문) 추가, 은행·의료·법·학업에 옛 이름 보관함(past). 빈 칸은 각 init·migrate가 채운다.
     { to: 16, up() {} },
+    // 17: 아이템·제작(items: 소지품·식단·술밑·전당) 추가. 빈 칸은 items.init이 채운다(낡은 휴대폰 하나를 쥐여 준다).
+    { to: 17, up() {} },
   ];
 
   function vars() {
