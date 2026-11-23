@@ -60,6 +60,14 @@
     payDay: 6, // 금요일
     tiredPerHour: 70,
     stressPerHour: 30,
+    // 나이: 서류 나이가 ageBiasFrom살을 넘으면 한 살마다 채용 확률이 깎인다(최대 ageBiasMax).
+    // 정년 pushYears년 전부터는 인사평가 점수가 깎이고 명예퇴직 권유를 듣는다(남은 해가 적을수록 세게)
+    ageBiasFrom: 45,
+    ageBiasPer: 0.015,
+    ageBiasMax: 0.4,
+    pushYears: 5,
+    pushBase: 4,
+    pushPer: 3,
   };
 
   /** 몸 쓰는 직업인데 팔다리를 크게 다쳤는지 (보정치 body.labour: 골절·염좌가 깎는다) */
@@ -85,6 +93,14 @@
   const pastRetire = (f, rank) => {
     const r = DATA.retireAge(f, rank);
     return r != null && age() >= r;
+  };
+  /** 정년이 가까워 인사평가에서 깎이는 점수와 남은 해. 해당 없으면 null */
+  const retirePush = (f, rank) => {
+    const r = DATA.retireAge(f, rank);
+    if (r == null) return null;
+    const left = r - age();
+    if (left > RULE.pushYears || left <= 0) return null;
+    return { left, cut: RULE.pushBase + RULE.pushPer * (RULE.pushYears - left) };
   };
   const jobName = (f, r) => LU.t('job.' + f + '.' + r);
   const gradeIdx = (g) => GRADES.indexOf(g);
@@ -156,7 +172,8 @@
   function hireChance(f, V) {
     const g = LU.game.grades(V).avg;
     const impression = LU.mod.value('social.impression', 1);
-    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f);
+    const old = Math.min(RULE.ageBiasMax, Math.max(0, age() - RULE.ageBiasFrom) * RULE.ageBiasPer); // 서류 나이만 보고 거른다
+    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f) - old;
     return Math.max(0.05, Math.min(0.95, p));
   }
 
@@ -271,10 +288,10 @@
   }
 
   /** 기간 점수 → 등급 */
-  function gradeOf(P) {
+  function gradeOf(P, cut) {
     const avg = P.n ? P.score / P.n : 0;
-    // career.review: 평판·낙인(가면 시스템)이 거는 점수
-    const v = avg - 10 * P.missed - 3 * P.late + LU.mod.value('career.review', 0);
+    // career.review: 평판·낙인(가면 시스템)이 거는 점수. cut: 정년이 가까워 깎이는 점수
+    const v = avg - 10 * P.missed - 3 * P.late + LU.mod.value('career.review', 0) - (cut || 0);
     for (const g of ['S', 'A', 'B', 'C']) if (v >= RULE.gradeAt[g]) return g;
     return 'D';
   }
@@ -293,7 +310,10 @@
     // 그 자리에서 있었던 일(가면 시스템이 적은 문장)을 평가 결과보다 먼저
     for (const l of ev.lines) ctx.report(l.key, l.vars || null, l.level || 'info');
     if (ev.collapse) return collapsed(J, d, V, ctx, ev.hard);
-    const g = gradeOf(J.period);
+    // 정년이 가까우면 면담은 성과보다 나갈 날 이야기로 흐른다
+    const push = retirePush(J.field, J.rank);
+    if (push) ctx.report('job.retirePush', { left: push.left });
+    const g = gradeOf(J.period, push ? push.cut : 0);
     J.grade = g;
     J.period = freshPeriod();
     if (g === 'D') {
@@ -374,6 +394,7 @@
     const J = s.job;
     if (!J) {
       s.layoff = null;
+      s.purge = null;
       return;
     }
     if (!JOBS[J.field]) {
@@ -397,6 +418,15 @@
     if (barred(J.field)) {
       fire(J, V, ctx, 'job.firedRecord');
       return;
+    }
+    // 숙청(도시 권력): 새로 앉은 사람이 공직을 털거나, 버린 패트론이 이름을 돌린다
+    if (s.purge) {
+      const U = s.purge;
+      s.purge = null;
+      if ((!U.fields || U.fields.indexOf(J.field) >= 0) && LU.rng.random() < U.share) {
+        fire(J, V, ctx, U.why === 'blacklist' ? 'job.firedBlacklist' : 'job.firedPurge');
+        return;
+      }
     }
     // 정리해고(도시: 경기가 나쁠 때 그 분야 공장·회사가 사람을 자른다). 수습 중이거나 직급이 낮을수록 먼저
     if (s.layoff && s.layoff.sector === F.sector) {
@@ -503,6 +533,18 @@
   LU.events.on('city:layoffs', (e) => {
     try {
       if (e && e.sector) st().layoff = { sector: e.sector, share: Math.max(0, Math.min(1, e.share || 0.2)) };
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
+  // 도시 권력의 숙청: 다음 정산(work 단계)에서 그 직업(fields, null이면 아무 직업)이면 share 확률로 잘린다
+  LU.events.on('power:purge', (e) => {
+    try {
+      if (!e) return;
+      const s = st();
+      const p = Math.max(0, Math.min(1, e.share || 0));
+      if (!s.purge || p > s.purge.share) s.purge = { fields: e.fields || null, share: p, why: e.why || 'purge' };
     } catch (err) {
       /* 상태가 아직 없음 */
     }

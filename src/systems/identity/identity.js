@@ -13,6 +13,8 @@
  *   4주 선불로 들어간다. 은행: 옛 이름 계좌·카드·대출이 묶이고(돈은 못 찾는다) 신용 기록 없는 이름이 된다.
  *   의료 청구서·법(전과·벌금·재판·판결·집행유예·수배)은 옛 이름에 남는다. 학업: 자격증·졸업장은 옛 이름 것이다.
  *   관계: 아는 사람 모두에게서 사라진다(사망이면 그 사람들이 장례식에 온다). 가면: 평판이 바닥에서 다시 시작한다.
+ *   버린 사람들(옛사람)은 관계 시스템이 계속 굴린다. 그 사람이 길에서 얼굴을 알아보고 신고하면(social:recognized { told })
+ *   들키고(recognized), 입을 다물면 옛 이름을 찾는 손만 붙는다. 말없이 사라진 사람을 찾아다니면(social:searching) 추적이 오른다.
  *
  * 들킨다(identity:exposed { gen, why, undying, files })
  *   위조 서류를 쓸 때마다(입사·계좌·입주 계약·경찰·병원) (1 − q) × RULE.use 확률로 들킨다. 옛 이름에 전과가 있으면 경찰에 잡혔을 때
@@ -57,7 +59,7 @@
     // 서류를 쓸 때 들킬 확률 × (1 − q). prints: 옛 이름에 전과가 있을 때 경찰 지문(서류와 상관없음)
     use: { hire: 0.22, bank: 0.3, lease: 0.15, police: 0.45, hospital: 0.08, prints: 0.35 },
     // 옛 이름을 찾는 손: 바꿀 때 걸려 있던 것들이 더하는 값, 줄어드는 시간 상수(일), 하루 들킬 확률(trail 50, q 0 기준)
-    trail: { base: 15, wanted: 30, onTrial: 20, garnish: 15, debtOverdue: 15, medicalDebt: 10, fineOverdue: 10, rentOverdue: 10, record: 10, death: 0, doubted: 30, tau: 400, day: 0.003, show: 25 },
+    trail: { seen: 12, search: 8, base: 15, wanted: 30, onTrial: 20, garnish: 15, debtOverdue: 15, medicalDebt: 10, fineOverdue: 10, rentOverdue: 10, record: 10, death: 0, doubted: 30, tau: 400, day: 0.003, show: 25 },
     // 형사: 파일 하나가 더하는 의심(닮음 1 기준), 움직이는 시간 상수(일), 문턱, 검문 확률(하루, law.heat 1 기준), 검문을 버틴 뒤 줄어드는 의심
     heat: { perFile: 14, jump: 20, tau: 60, recognize: 40, stop: 80, stopRate: 0.02, pass: 20, rumor: 30, outed: 40, show: 15 },
     rumor: { start: 30, loud: 35, forced: 40, forcedRate: 0.004 }, // 년
@@ -272,7 +274,7 @@
     s.ageOffset = isUndying() ? Math.max(0, realAge - randInt(RULE.paperAge[0], RULE.paperAge[1])) : 0;
     s.order = null;
     const room = roomFor();
-    const e = { kind, gen: s.gen, q: s.q, room, district: districtOf(room), day: d, doubted };
+    const e = { kind, gen: s.gen, q: s.q, room, district: districtOf(room), day: d, doubted, voice: s.voice };
     s.switching = true;
     try {
       LU.events.emit('identity:changed', e);
@@ -427,6 +429,22 @@
   LU.events.on('law:convicted', safe(() => use('police')));
   LU.events.on('law:fined', safe(() => use('police')));
   LU.events.on('med:hospitalized', safe(() => use('hospital')));
+  // 얼굴과 서류 나이가 안 맞아 다시 확인당하면(인생 시스템) 위조 서류는 한 번 더 들여다보인다
+  LU.events.on('life:doubted', safe((e) => use(e && e.where)));
+  // 버린 사람이 얼굴을 알아봤다(관계 시스템). 말하면 들키고, 입을 다물어도 옛 이름과 새 이름이 한 사람 머릿속에서 이어진다
+  LU.events.on('social:recognized', safe((e) => {
+    const s = st();
+    if (e.told) {
+      if (e.how === 'mourned' && s.files.length) s.heat = clamp(s.heat + RULE.heat.jump, 0, 100); // 묻힌 사람이 살아 있다
+      expose('recognized');
+    } else if (forged()) s.trail = clamp(s.trail + RULE.trail.seen, 0, 100);
+    sync();
+  }));
+  // 말없이 사라진 사람을 아직 찾는다(실종 신고·전단·흥신소)
+  LU.events.on('social:searching', safe(() => {
+    if (forged()) st().trail = clamp(st().trail + RULE.trail.search, 0, 100);
+    sync();
+  }));
 
   LU.events.on('passage:end', () => {
     try {
