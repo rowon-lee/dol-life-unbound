@@ -110,7 +110,8 @@
           if (browse.phone) {
             for (const p of list) {
               const a = { id: 'socCall', arg: p.id, minutes: 5, label: 'act.socCall', vars: { name: S.name(p), rel: S.relName(p) } };
-              if (p.called === today()) a.disabled = 'soc.calledToday';
+              if (LU.conditions.has('noPhone')) a.disabled = 'soc.noPhone'; // 휴대폰이 없다(아이템 시스템)
+              else if (p.called === today()) a.disabled = 'soc.calledToday';
               out.push(a);
             }
           }
@@ -157,7 +158,7 @@
       const p = S.byId(arg);
       if (!p || !S.alive(p)) return null;
       const vars = { name: S.name(p) };
-      if (id === 'socCall') return call(p, vars);
+      if (id === 'socCall') return LU.conditions.has('noPhone') ? null : call(p, vars);
       if (id === 'socKid') {
         if (p.rel !== 'child' || !N.minor(p) || !LU.actions.isHome(LU.actions.passage() || 'Bedroom')) return null;
         talkToday(p);

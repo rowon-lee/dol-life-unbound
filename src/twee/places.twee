@@ -124,3 +124,9 @@
 <<set $outside to 0>><<effects>>
 <span class="lu-place"><<lu_t "identity.brokerPlace">></span>
 <br><br>
+
+:: LU Pawnshop [lu exitCheckBypass]
+/* 아이템 시스템: 하베스트 스트리트 전당포. 낮에는 중고·전당·수리, 밤에는 뒷문. 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "item.pawnPlace">></span>
+<br><br>

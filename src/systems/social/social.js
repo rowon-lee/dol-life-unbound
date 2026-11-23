@@ -238,13 +238,13 @@
       };
     },
     migrate(s, from) {
-      // 17: 옛사람(left), 남으로 가는 장례식(funerals), 이름마다 남긴 얼굴(faces), 지금 서류의 말투 교정(voice)
-      if (from < 17) {
+      // 18: 옛사람(left), 남으로 가는 장례식(funerals), 이름마다 남긴 얼굴(faces), 지금 서류의 말투 교정(voice)
+      if (from < 18) {
         if (!s.left) s.left = [];
         if (!s.funerals) s.funerals = [];
         if (!s.faces) s.faces = {};
         if (s.voice == null) s.voice = false;
-        // 스키마 16에서 이름을 바꾸고 아직 목록에 남아 있던 사람(gone left|mourned)은 옛사람으로 옮긴다
+        // 스키마 16·17에서 이름을 바꾸고 아직 목록에 남아 있던 사람(gone left|mourned)은 옛사람으로 옮긴다
         for (const p of s.people.slice()) {
           if (p.gone !== 'left' && p.gone !== 'mourned') continue;
           s.left.push(leftOf(p, p.gone, 0, p.goneDay));
