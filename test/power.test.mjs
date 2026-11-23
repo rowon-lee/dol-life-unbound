@@ -118,13 +118,12 @@ test('세대교체: 40년이 지나면 처음 얼굴은 모두 사라지고 자�
   assert.ok(s.figs.filter((f) => !f.gone && first.indexOf(f.id) >= 0).length <= 3);
   // 선거가 열 번쯤 지나갔다
   assert.ok(s.election > LU.state.core().day && s.election - LU.state.core().day <= 1461);
-  // 주인공: 나이는 숫자로만 흐르고, 생애 단계는 몸에 아무것도 걸지 않는다
+  // 주인공: 나이는 숫자로 흐르고, 생애 단계(age, age_<단계>)는 몸에 아무것도 걸지 않는다.
+  // 속이 늙는 값(old_<부위>)과 얼굴·서류 어긋남(ageDoubt)은 나이 들기(life/aging.js)가 따로 건다.
   assert.ok(LU.state.sys('life').age >= 57);
-  const ageConds = LU.conditions.all().filter((c) => /^age/.test(c.id));
+  const ageConds = LU.conditions.all().filter((c) => /^age(_|$)/.test(c.id));
   assert.ok(ageConds.length >= 2);
   for (const c of ageConds) for (const e of LU.conditions.def(c.id).effects) assert.ok(e.stat === 'life.age', c.id + ' ' + e.stat);
-  assert.ok(Math.abs(LU.mod.value('body.labour', 1) - 1) < 1e-9);
-  assert.ok(Math.abs(LU.mod.value('body.workPerf', 1) - 1) < 1e-9);
   // 저장 크기: 떠난 얼굴은 잊는다
   assert.ok(s.figs.length < 40, String(s.figs.length));
 });

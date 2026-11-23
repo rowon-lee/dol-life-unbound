@@ -427,6 +427,8 @@
   LU.events.on('law:convicted', safe(() => use('police')));
   LU.events.on('law:fined', safe(() => use('police')));
   LU.events.on('med:hospitalized', safe(() => use('hospital')));
+  // 얼굴과 서류 나이가 안 맞아 다시 확인당하면(인생 시스템) 위조 서류는 한 번 더 들여다보인다
+  LU.events.on('life:doubted', safe((e) => use(e && e.where)));
   // 버린 사람이 얼굴을 알아봤다(관계 시스템). 말하면 들키고, 입을 다물어도 옛 이름과 새 이름이 한 사람 머릿속에서 이어진다
   LU.events.on('social:recognized', safe((e) => {
     const s = st();
