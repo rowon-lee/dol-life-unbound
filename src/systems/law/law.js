@@ -137,6 +137,8 @@
     opts = opts || {};
     const s = st();
     const d = today();
+    // 경찰서장·법원장 노선(도시 권력: 단속·엄벌·물렁함)이 보정치 law.fine으로 곱한다
+    amount = LU.mod.value('law.fine', amount);
     const f = { n: s.next++, amount: Math.round(amount), why, day: d, due: d + LAW.fineDue, contest: null, warrant: 0 };
     s.fines.push(f);
     s.log.push({ key: 'law.report.fined', vars: { n: f.n, amount: money(f.amount), why: LU.t('law.why.' + why), days: LAW.fineDue }, level: 'warn' });
@@ -620,6 +622,45 @@
       nameExposed();
     } catch (err) {
       console.error('[LU] 신분 들킴(법) 실패', err);
+    }
+  });
+
+  // 도시 권력: 버린 패트론이 누명을 씌우거나(frame), 떨어진 패트론이 희생양으로 내밀거나(bribery), 뒷일이 걸렸다(errand)
+  LU.events.on('power:charge', (e) => {
+    try {
+      charge((e && e.why) || 'frame');
+    } catch (err) {
+      console.error('[LU] 권력 기소(법) 실패', err);
+    }
+  });
+  // 도시 권력: 줄을 댄 경찰서장이 벌금을, 법원장이 사건을 덮는다. dry면 덮을 게 있는지만 알려 준다
+  LU.events.on('power:fix', (e) => {
+    try {
+      if (!e) return;
+      const s = st();
+      if (e.what === 'fine') {
+        const f = s.fines.filter((x) => !x.contest).sort((a, b) => b.day - a.day)[0];
+        if (e.dry) e.can = !!f;
+        else if (f) {
+          s.fines.splice(s.fines.indexOf(f), 1);
+          if (f.warrant) liftWarrant(f.warrant, vars());
+          e.done = true;
+        }
+      } else if (e.what === 'case') {
+        const c = s.cases.filter((x) => x.type !== 'civil').sort((a, b) => a.hearing - b.hearing)[0];
+        if (e.dry) e.can = !!c;
+        else if (c) {
+          closeCase(c);
+          if (c.type === 'contest') {
+            const f = fineOf(c.fine);
+            if (f) s.fines.splice(s.fines.indexOf(f), 1);
+          }
+          e.done = true;
+        }
+      }
+      if (e.done) sync();
+    } catch (err) {
+      console.error('[LU] 권력 덮기(법) 실패', err);
     }
   });
 

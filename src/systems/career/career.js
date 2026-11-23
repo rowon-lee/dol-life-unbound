@@ -374,6 +374,7 @@
     const J = s.job;
     if (!J) {
       s.layoff = null;
+      s.purge = null;
       return;
     }
     if (!JOBS[J.field]) {
@@ -397,6 +398,15 @@
     if (barred(J.field)) {
       fire(J, V, ctx, 'job.firedRecord');
       return;
+    }
+    // 숙청(도시 권력): 새로 앉은 사람이 공직을 털거나, 버린 패트론이 이름을 돌린다
+    if (s.purge) {
+      const U = s.purge;
+      s.purge = null;
+      if ((!U.fields || U.fields.indexOf(J.field) >= 0) && LU.rng.random() < U.share) {
+        fire(J, V, ctx, U.why === 'blacklist' ? 'job.firedBlacklist' : 'job.firedPurge');
+        return;
+      }
     }
     // 정리해고(도시: 경기가 나쁠 때 그 분야 공장·회사가 사람을 자른다). 수습 중이거나 직급이 낮을수록 먼저
     if (s.layoff && s.layoff.sector === F.sector) {
@@ -503,6 +513,18 @@
   LU.events.on('city:layoffs', (e) => {
     try {
       if (e && e.sector) st().layoff = { sector: e.sector, share: Math.max(0, Math.min(1, e.share || 0.2)) };
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
+  // 도시 권력의 숙청: 다음 정산(work 단계)에서 그 직업(fields, null이면 아무 직업)이면 share 확률로 잘린다
+  LU.events.on('power:purge', (e) => {
+    try {
+      if (!e) return;
+      const s = st();
+      const p = Math.max(0, Math.min(1, e.share || 0));
+      if (!s.purge || p > s.purge.share) s.purge = { fields: e.fields || null, share: p, why: e.why || 'purge' };
     } catch (err) {
       /* 상태가 아직 없음 */
     }
