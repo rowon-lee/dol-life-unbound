@@ -58,7 +58,7 @@ test('옛 세이브(스키마 16)에도 아이템 칸이 생긴다', () => {
   delete lu.sys.items;
   lu.schema = 16;
   LU.state.ensure();
-  assert.equal(lu.schema, 17);
+  assert.equal(lu.schema, LU.state.SCHEMA);
   assert.equal(S(ctx).inv[0].k, 'phone');
 });
 
