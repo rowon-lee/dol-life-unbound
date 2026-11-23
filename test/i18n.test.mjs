@@ -45,3 +45,21 @@ test('조사 자리표시 앞에 같은 이름을 또 쓰지 않는다 ({job}{jo
   const { LU } = loadMod();
   assert.equal(LU.t('job.needQual', { req: '회계 기초 자격증' }), '회계 기초 자격증이 필요하다');
 });
+
+test('화면에 이름이 나오는 상태(보이는 상태, 기분을 움직이는 숨은 상태)는 모두 en/ko 이름이 있다', () => {
+  const { LU } = loadMod();
+  const miss = [];
+  for (const id of LU.conditions.ids()) {
+    const def = LU.conditions.def(id);
+    const shown = !def.hidden || def.effects.some((e) => e.stat === 'mind.mood');
+    if (!shown) continue;
+    for (const c of ['en', 'ko']) if (!LU.i18n.has('cond.' + id, c)) miss.push(c + ':' + id);
+  }
+  assert.deepEqual(miss, []);
+});
+
+test('도시 권력 노선이 기분 까닭 줄에 날것 키(cond.pw_*)로 나오지 않는다', () => {
+  const { LU } = loadMod();
+  assert.equal(LU.t('cond.pw_mayor_austerity'), '시장의 긴축');
+  assert.equal(LU.t('cond.pw_boss_drugs'), '부두 보스의 약 장사');
+});

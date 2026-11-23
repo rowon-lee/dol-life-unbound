@@ -185,7 +185,9 @@
         h += '<p class="lu-muted' + (S.yearMissed > MISS_LIMIT * 0.8 ? ' lu-warn' : '') + '">' + esc(LU.t('school.yearMissed', { missed: S.yearMissed, limit: MISS_LIMIT })) + '</p>';
         if (S.retained) h += '<p class="lu-warn">' + esc(LU.t('school.retainedCount', { n: S.retained })) + '</p>';
       } else {
-        h += '<p>' + esc(LU.t(S.status === 'graduated' ? 'school.graduatedOn' : 'school.droppedOn', { date: LU.clock.dateText(S.doneDay) })) + '</p>';
+        // 날짜가 없는 학적(옛 세이브·다른 길로 졸업 처리된 경우)은 "1년 1월 1일"을 찍지 않고 상태만 쓴다
+        const grad = S.status === 'graduated';
+        h += '<p>' + esc(S.doneDay == null ? LU.t(grad ? 'school.graduatedPlain' : 'school.droppedPlain') : LU.t(grad ? 'school.graduatedOn' : 'school.droppedOn', { date: LU.clock.dateText(S.doneDay) })) + '</p>';
       }
       return h;
     },

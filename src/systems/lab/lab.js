@@ -727,6 +727,14 @@
   /* ---------- 화면 글 ---------- */
   // 화면 글은 한 해를 365일로 센다(햇수와 남은 날수가 어긋나지 않게)
   const yearsOf = (days) => Math.floor(days / 365);
+  /** 갇힌 기간: 들어온 날이 1일째. 해가 안 찼으면 날만 쓴다(0년 0일째 같은 말을 피한다) */
+  const heldFor = (inside) => {
+    const y = yearsOf(inside);
+    const d = inside - y * 365 + 1;
+    return y > 0 ? LU.t('lab.held.years', { years: y, days: d }) : LU.t('lab.held.days', { days: d });
+  };
+  /** 짧게: 해가 찼으면 해만, 아니면 날만 */
+  const heldShort = (days) => (days >= 365 ? LU.t('lab.held.yrs', { years: yearsOf(days) }) : LU.t('lab.held.d', { days: Math.max(0, Math.floor(days)) }));
   const obsBand = (x) => (x >= 70 ? 3 : x >= 40 ? 2 : x >= RULE.obsNeed - 10 ? 1 : 0);
   const secBand = (x) => (x >= 80 ? 3 : x >= 55 ? 2 : x >= 35 ? 1 : 0);
   const trustBand = (S) => (!S ? 0 : S.offered ? 4 : S.trust >= 40 ? 3 : S.trust >= 15 ? 2 : 1);
@@ -750,7 +758,7 @@
     const s = st();
     if (s.status !== 'held') return LU.t('lab.cell.empty');
     const inside = today() - s.since;
-    const parts = [LU.t('lab.cell.time', { years: yearsOf(inside), days: inside - yearsOf(inside) * 365 }), LU.t('lab.proto.' + s.proto)];
+    const parts = [LU.t('lab.cell.time', { held: heldFor(inside) }), LU.t('lab.proto.' + s.proto)];
     if (s.restrained != null && today() < s.restrained) parts.push(LU.t('lab.cell.restrained', { days: s.restrained - today() }));
     if (s.opp) parts.push(LU.t('lab.cell.opp.' + s.opp.kind));
     return parts.join('<br><br>');
@@ -772,7 +780,7 @@
     get() {
       if (!started()) return null;
       const s = st();
-      if (s.status === 'held') return { label: LU.t('lab.label'), desc: LU.t('lab.rowHeld', { years: yearsOf(today() - s.since) }), level: 6, fill: 1 };
+      if (s.status === 'held') return { label: LU.t('lab.label'), desc: LU.t('lab.rowHeld', { held: heldShort(today() - s.since) }), level: 6, fill: 1 };
       if (s.status === 'out' && (s.hunt >= RULE.huntAt || s.chip)) return { label: LU.t('lab.huntLabel'), desc: LU.t('lab.hunt.' + huntBand(s.hunt)), level: [1, 3, 5, 6][huntBand(s.hunt)], fill: s.hunt / 100 };
       return null;
     },
@@ -790,7 +798,7 @@
       const li = (cls, a, b) => '<li><span class="lu-cond' + (cls ? ' ' + cls : '') + '">' + esc(a) + '</span>' + (b ? ' <span class="lu-muted">' + esc(b) + '</span>' : '') + '</li>';
       if (s.status === 'held') {
         const inside = today() - s.since;
-        h += '<p class="lu-warn">' + esc(LU.t('lab.heldLine', { years: yearsOf(inside), days: inside - yearsOf(inside) * 365, proto: LU.t('lab.protoName.' + s.proto) })) + '</p>';
+        h += '<p class="lu-warn">' + esc(LU.t('lab.heldLine', { held: heldFor(inside), proto: LU.t('lab.protoName.' + s.proto) })) + '</p>';
         let ul = '';
         ul += li('', LU.t('lab.stance.' + s.stance), LU.t('lab.stanceDesc.' + s.stance));
         ul += li(obsBand(s.obs) >= 2 ? 'gold' : '', LU.t('lab.obs.' + obsBand(s.obs)), LU.t('lab.obsDesc'));
@@ -806,7 +814,7 @@
       }
       if (s.pending && s.status !== 'held') h += '<p class="lu-warn">' + esc(LU.t('lab.pendingLine.' + s.pending.how)) + '</p>';
       const T = s.tally;
-      if (s.stays) h += '<p class="lu-muted">' + esc(LU.t('lab.tallyLine', { years: yearsOf(s.days + (s.status === 'held' ? today() - s.since : 0)), harvest: T.harvest, deaths: T.deaths, bags: T.bags })) + '</p>';
+      if (s.stays) h += '<p class="lu-muted">' + esc(LU.t('lab.tallyLine', { held: heldShort(s.days + (s.status === 'held' ? today() - s.since : 0)), harvest: T.harvest, deaths: T.deaths, bags: T.bags })) + '</p>';
       return h;
     },
   });

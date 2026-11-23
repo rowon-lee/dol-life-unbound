@@ -251,6 +251,11 @@
           s.people.splice(s.people.indexOf(p), 1);
         }
       }
+      // 24: 같은 고아원 사람은 18살 이상
+      if (from < 24) {
+        const d = today();
+        if (d != null) for (const p of s.people) if (p.src === 'orphanage' && p.rel !== 'child' && p.born > d - 18 * 365.2425) p.born = Math.floor(d - 18 * 365.2425);
+      }
     },
   });
 
@@ -259,7 +264,7 @@
     const s = st();
     if (s.seeded || today() == null || LU.state.core().lastStamp == null) return;
     s.seeded = true;
-    for (let i = 0; i < 2; i++) create({ src: 'orphanage', age: [17, 19], bond: randInt(18, 32) }).seen = now() - randInt(1, 3) * DAY;
+    for (let i = 0; i < 2; i++) create({ src: 'orphanage', age: [18, 19], bond: randInt(18, 32) }).seen = now() - randInt(1, 3) * DAY;
   }
 
   /* ---------- 정산 (social 단계): 시듦, 연인·배우자, 빚, 생부모, 외로움 ---------- */

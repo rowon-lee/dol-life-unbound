@@ -919,7 +919,7 @@
       if (!s.support) return '';
       let h = '<h4>' + esc(LU.t('power.title')) + '</h4>';
       const rg = regime();
-      h += '<p>' + esc(LU.t('power.regime', { fac: rg ? facName(rg) : '-' })) + ' · ' + esc(FACS.map((k) => facName(k) + ' ' + Math.round(s.support[k] * 100) + '%').join(', ')) + '</p>';
+      h += '<p>' + esc(LU.t('power.regime', { fac: rg ? facName(rg) : '-' })) + '<br><span class="lu-muted">' + esc(LU.t('power.supportLine', { list: FACS.map((k) => facName(k) + ' ' + Math.round(s.support[k] * 100) + '%').join(', ') })) + '</span></p>';
       h += '<ul class="lu-conds">';
       for (const seat of SEAT_IDS) {
         const f = holder(seat);

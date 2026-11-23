@@ -5,6 +5,10 @@
 html.lu-theme #passages,
 html.lu-theme #story-caption,
 html.lu-theme #customOverlay { word-break: keep-all; overflow-wrap: anywhere; }
+/* overflow-wrap: anywhere 는 가로 줄(flex) 안 짧은 글자를 한 글자씩 세로로 쪼갠다(부엌 요리 창 "검/색:", "옵/션").
+ * 그런 줄은 글자는 한 줄로 두고 입력칸이 줄어들게 한다 */
+html.lu-theme #search { white-space: nowrap; overflow-wrap: normal; }
+html.lu-theme #search input { min-width: 0; flex: 1 1 auto; }
 
 /* 4) 글꼴·줄 간격·본문 폭 */
 html.lu-theme #passages,

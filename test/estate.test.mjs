@@ -112,6 +112,8 @@ test('연금 가입: 급여에서 4.5%를 떼고, 회사 몫까지 9%가 지금 
 test('연금 청구: 서류 나이 65살·가입 10년. 늙는 몸이면 바로 나오고 4주마다 들어온다', () => {
   const { ctx, LU } = adult();
   let V = game(ctx, at(3, 11), {}, 'Town Hall'); // 화요일
+  // 청구 나이가 한참 먼(서류 나이 18살) 사람에게는 창구 줄 자체를 보이지 않는다
+  assert.equal(LU.actions.available('Town Hall', V).find((a) => a.id === 'pensionClaim'), undefined);
   setAge(LU, 64);
   contributed(LU, 30, 400000);
   let row = LU.actions.available('Town Hall', V).find((a) => a.id === 'pensionClaim');
@@ -176,17 +178,22 @@ test('늙지 않는 몸: 65살 서류에 스무 살 얼굴이라 반려된다. �
 
 test('위조 이름으로 청구하면 창구가 주민 기록을 깊게 본다. 들키면 그 이름의 연금은 무효가 된다', () => {
   const { ctx, LU } = adult();
+  // 창구에 가기 전에 옛 이름 추적이나 거리 검문(65살 서류에 젊은 얼굴)으로 먼저 들키면 이 시험이 보려는 자리가 사라진다
+  LU.identity.RULE.trail.day = 0;
+  LU.life.aging.RULE.police = 0;
   const { day } = newName(ctx, 2, { tier: 'cheap' });
   assert.ok(LU.conditions.has('alias'));
   assert.equal(E(ctx).gen, 1);
   setAge(LU, 65);
   contributed(LU, 12, 200000);
   let V;
-  for (let d = day + 1; ; d++) {
+  let row;
+  for (let d = day + 1; d <= day + 14; d++) {
     V = game(ctx, at(d, 11), {}, 'Town Hall');
-    const row = LU.actions.available('Town Hall', V).find((a) => a.id === 'pensionClaim');
+    row = LU.actions.available('Town Hall', V).find((a) => a.id === 'pensionClaim');
     if (row && !row.disabled) break;
   }
+  assert.ok(row && !row.disabled, '창구가 2주 안에 열려야 한다: ' + (row && row.disabled));
   const res = withRng(LU, 0, () => LU.actions.run('pensionClaim', null, V));
   assert.equal(res.key, 'pension.done.exposed');
   assert.ok(LU.estate.recOf(1).void);
