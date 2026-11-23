@@ -22,8 +22,8 @@
   // 모드 범죄. base 잡힐 확률, price 물건값(펜스, 물가 1), pts 안 잡혀도 오르는 원본 범죄 수치, back 달아나는 곳
   const THEFT = {
     painkiller: { place: 'Pharmacy', base: 0.3, price: 400, pts: 30, caughtPts: 120, minutes: 3, back: 'Hospital Foyer' },
-    dash: { place: 'Ocean Breeze', base: 0.35, price: 900, pts: 40, caughtPts: 120, minutes: 25, back: 'Cliff Street', food: { hunger: 1300, thirst: 400 } },
-    bread: { place: 'Supermarket', base: 0.25, price: 250, pts: 25, caughtPts: 100, minutes: 5, back: 'Shopping Centre', food: { hunger: 600 } },
+    dash: { place: 'Ocean Breeze', base: 0.35, price: 900, pts: 40, caughtPts: 120, minutes: 25, back: 'Cliff Street', food: { hunger: 1300, thirst: 400, diet: 0.55 } },
+    bread: { place: 'Supermarket', base: 0.25, price: 250, pts: 25, caughtPts: 100, minutes: 5, back: 'Shopping Centre', food: { hunger: 600, diet: 0.28 } },
   };
   const CAFE_OPEN = [7, 20];
 
@@ -46,26 +46,28 @@
   }
 
   /* ---------- 범죄 ---------- */
-  function caughtChance(kind, V) {
-    const T = THEFT[kind];
+  /** 잡힐 확률: 기본 × 단속(law.heat) × 손재주(원본 $skulduggery) */
+  function chanceOf(base, V) {
     const skul = typeof V.skulduggery === 'number' ? clamp(V.skulduggery, 0, 1000) : 0;
-    return clamp(T.base * LU.mod.value('law.heat', 1) * (1 - 0.3 * (skul / 1000)), 0.05, 0.9);
+    return clamp(base * LU.mod.value('law.heat', 1) * (1 - 0.3 * (skul / 1000)), 0.05, 0.9);
+  }
+  function caughtChance(kind, V) {
+    return chanceOf(THEFT[kind].base, V);
   }
 
-  function steal(kind, V) {
+  /** 범죄 한 건: 잡혔는지 굴리고 결과 장면을 만든다(LU Scene).
+   *  o = { base, price(변상 기준, 물가 반영된 펜스), pts, caughtPts, crime?, why, okKey, okVars?, caughtKey, caughtVars?, back, exitLabel?, warnKey?, title? }
+   *  → { caught, out?: warn | fine | charged | arrest } */
+  function offense(o, V) {
     const s = st();
-    const T = THEFT[kind];
-    if (!T) return null;
-    const price = LU.pay.price(T.price);
-    if (LU.rng.random() >= caughtChance(kind, V)) {
-      LU.game.crime('petty', T.pts, V);
-      if (T.food) LU.events.emit('food:consumed', Object.assign({ V }, T.food));
-      else LU.events.emit('law:stolen', { item: kind });
-      scene('law.scene.theft', [{ key: 'law.steal.ok.' + kind }], [{ label: 'law.exit.slip', to: T.back, minutes: 2 }]);
+    const crime = o.crime || 'petty';
+    if (LU.rng.random() >= chanceOf(o.base, V)) {
+      LU.game.crime(crime, o.pts, V);
+      scene(o.title || 'law.scene.theft', [{ key: o.okKey, vars: o.okVars }], [{ label: o.exitLabel || 'law.exit.slip', to: o.back, minutes: 2 }]);
       return { caught: false };
     }
-    LU.game.crime('petty', T.caughtPts, V);
-    const lines = [{ key: 'law.steal.caught.' + kind }];
+    LU.game.crime(crime, o.caughtPts, V);
+    const lines = [{ key: o.caughtKey, vars: o.caughtVars }];
     const toStation = [{ label: 'law.exit.station', to: STATION, minutes: 120, wiki: '<<endevent>>' }];
     let out;
     if (LU.game.crimes(V).total >= 2500 || LU.conditions.has('wanted')) {
@@ -73,20 +75,20 @@
       scene('law.scene.caught', lines, [{ label: 'law.exit.cell', to: 'Police Cell', minutes: 60, wiki: '<<endevent>>' }]);
       out = 'arrest';
     } else if (!L.recordSev() && !s.caught) {
-      const pay = price * 3;
-      if (LU.pay.charge(pay, V, 'restitution')) lines.push({ key: 'law.caught.warn', vars: { amount: money(pay) } });
+      const pay = o.price * 3;
+      if (LU.pay.charge(pay, V, 'restitution')) lines.push({ key: o.warnKey || 'law.caught.warn', vars: { amount: money(pay) } });
       else lines.push({ key: 'law.caught.warnBroke' });
       scene('law.scene.caught', lines, toStation);
       out = 'warn';
     } else if (L.recordSev() < 0.6 && !LU.conditions.has('probation')) {
       const amount = Math.round(LU.pay.price(randInt(10, 30) * 1000) / 1000) * 1000;
-      L.addRecord('fine', { src: 'mod', crimes: ['petty'] });
-      const f = L.issueFine(amount, 'theft');
+      L.addRecord('fine', { src: 'mod', crimes: [crime] });
+      const f = L.issueFine(amount, o.why);
       lines.push({ key: 'law.caught.fine', vars: { amount: money(f.amount), days: LAW.fineDue } });
       scene('law.scene.caught', lines, toStation);
       out = 'fine';
     } else {
-      const c = L.charge('theft');
+      const c = L.charge(o.why);
       lines.push({ key: 'law.caught.charged', vars: { days: c.hearing - LU.state.core().day } });
       scene('law.scene.caught', lines, toStation);
       out = 'charged';
@@ -94,6 +96,27 @@
     s.caught += 1;
     return { caught: true, out };
   }
+
+  function steal(kind, V) {
+    const T = THEFT[kind];
+    if (!T) return null;
+    const r = offense({ base: T.base, price: LU.pay.price(T.price), pts: T.pts, caughtPts: T.caughtPts, why: 'theft', okKey: 'law.steal.ok.' + kind, caughtKey: 'law.steal.caught.' + kind, back: T.back }, V);
+    if (!r.caught) {
+      if (T.food) LU.events.emit('food:consumed', Object.assign({ V }, T.food));
+      else LU.events.emit('law:stolen', { item: kind });
+    }
+    return r;
+  }
+
+  // 다른 시스템이 저지른 범죄(아이템: 밀주·짝퉁 뒷거래). 결과는 e.result에 적는다
+  LU.events.on('law:offense', (e) => {
+    try {
+      if (!e || !st()) return;
+      e.result = offense(e, e.V || State.variables);
+    } catch (err) {
+      console.error('[LU] 범죄 처리 실패', err);
+    }
+  });
 
   /* ---------- 동작 ---------- */
   const requires = { [STATION]: 'Barb Street', Pharmacy: 'Hospital Foyer', 'Ocean Breeze': 'Cliff Street', Supermarket: 'Shopping Centre' };
@@ -299,5 +322,5 @@
     },
   });
 
-  Object.assign(LU.law, { THEFT, steal, caughtChance, sceneTitle, sceneText, courtOpen, rowState });
+  Object.assign(LU.law, { THEFT, steal, offense, chanceOf, caughtChance, sceneTitle, sceneText, courtOpen, rowState });
 })(globalThis.LU);

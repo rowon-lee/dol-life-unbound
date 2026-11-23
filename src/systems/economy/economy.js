@@ -17,9 +17,9 @@
 
   // 카페 메뉴 (기본 값, 펜스). 음식 효과는 생존 시스템이 'food:consumed'로 받는다
   const MENU = {
-    cafeMeal: { price: 900, minutes: 20, food: { hunger: 1300, thirst: 400 } },
+    cafeMeal: { price: 900, minutes: 20, food: { hunger: 1300, thirst: 400, diet: 0.55 } },
     cafeCoffee: { price: 300, minutes: 10, food: { thirst: 500, tiredness: -100 } },
-    cafeBun: { price: 250, minutes: 5, food: { hunger: 400 } },
+    cafeBun: { price: 250, minutes: 5, food: { hunger: 400, diet: 0.3 } },
   };
   const CAFE_OPEN = [7, 20]; // 원본 Time.openingHours(): 7시~20시
 

@@ -401,15 +401,15 @@ test('도시 권력은 자기 씨앗으로 굴려서 다른 시스템의 난수 
   assert.ok(P(ctx).rng != null);
 });
 
-test('예전 세이브(스키마 16)에도 도시 권력 칸이 생기고 다음 화면에 도시가 선다', () => {
+test('예전 세이브(스키마 17)에도 도시 권력 칸이 생기고 다음 화면에 도시가 선다', () => {
   const ctx = calm();
   const { LU } = ctx;
   game(ctx, at(1, 10), { money: 1000 });
   const lu = ctx.State.variables.lu;
   delete lu.sys.power;
-  lu.schema = 16;
+  lu.schema = 17;
   LU.state.ensure();
-  assert.equal(lu.schema, 17);
+  assert.ok(lu.schema >= 18);
   assert.ok(lu.sys.power && lu.sys.power.figs.length === 0);
   game(ctx, at(1, 11));
   assert.ok(LU.power.holder('mayor'));

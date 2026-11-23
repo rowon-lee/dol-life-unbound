@@ -96,6 +96,13 @@
     'market:collected': { add: -15, days: 7 },
     'market:taken': { add: -35, days: 14 },
     'market:marked': { add: -25, days: 21 },
+    // 아이템
+    'item:broke': { add: -4, days: 2 },
+    'item:stolen': { add: -8, days: 4 },
+    'item:lost': { add: -12, days: 5 },
+    'item:fakeSpotted': { add: -14, days: 5 },
+    'item:methanol': { add: -20, days: 10 },
+    'item:pawnLost': { add: -6, days: 3 },
     // 신분
     'identity:changed': { add: -30, days: 14 },
     // 도시 권력
