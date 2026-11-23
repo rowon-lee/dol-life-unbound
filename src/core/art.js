@@ -512,6 +512,7 @@
     'LU Court': 'court',
     'LU Realty': 'office',
     'LU Clinic': 'clinic',
+    'LU Backroom': 'backroom',
   };
   function rect(x, y, w, h, fill, extra) {
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>';
@@ -570,6 +571,14 @@
       s += rect(66, 21, 28, 6, 'var(--lu-b2)') + rect(78, 22, 4, 4, 'var(--lu-red)') + rect(79, 21, 2, 6, 'var(--lu-red)') + rect(77, 23, 6, 2, 'var(--lu-red)');
       s += rect(68, 23, 6, 2, 'var(--lu-lit)') + rect(86, 23, 6, 2, 'var(--lu-lit)');
       s += rect(76, 32, 8, 8, 'var(--lu-win)');
+      return s;
+    },
+    backroom() {
+      // 부두 창고 뒷문: 셔터 반쯤 내린 창고, 문 위 알전구 하나, 바닥에 물
+      let s = rect(0, 36, 160, 4, 'var(--lu-sea)') + rect(54, 8, 52, 28, 'var(--lu-b1)') + '<path d="M52 8L80 2L108 8z" fill="var(--lu-b2)"/>';
+      s += rect(60, 16, 26, 20, 'var(--lu-b2)');
+      for (let i = 0; i < 4; i++) s += rect(60, 17 + i * 3, 26, 1, 'var(--lu-b0)');
+      s += rect(92, 22, 8, 14, 'var(--lu-win)') + rect(95, 18, 2, 2, 'var(--lu-lit)') + rect(94, 36, 4, 1, 'var(--lu-red)');
       return s;
     },
     fire() {

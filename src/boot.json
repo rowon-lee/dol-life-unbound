@@ -49,6 +49,8 @@
     "systems/mask/mask.js",
     "systems/mask/actions.js",
     "systems/undying/undying.js",
+    "systems/undying/repair.js",
+    "systems/undying/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

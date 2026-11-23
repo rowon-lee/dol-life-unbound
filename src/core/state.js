@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 13;
+  const SCHEMA = 14;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -39,6 +39,8 @@
     { to: 12, up() {} },
     // 13: 죽지 않는 몸에 타락천사 끝 단계 날수(undying.fallenDays). 채우기는 undying.migrate가 한다.
     { to: 13, up() {} },
+    // 14: 죽지 않는 몸에 이식 장기·기계 부품·이식 대기·면역억제제. 채우기는 undying.migrate가 한다.
+    { to: 14, up() {} },
   ];
 
   function vars() {

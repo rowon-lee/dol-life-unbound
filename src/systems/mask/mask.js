@@ -171,11 +171,11 @@
         has('ssriStop') ? 0.3 : 0, has('dietOn') ? 0.15 : 0, (sr - 0.7) / 0.3,
         sev('scar_nerve'), // 죽지 않는 몸: 신경 손상
       )),
-      smell: clamp01(Math.max(has('filthy') ? 1 : has('smelly') ? 0.3 + 0.5 * sev('smelly') : 0, 0.5 * sev('scar_liver'))),
+      smell: clamp01(Math.max(has('filthy') ? 1 : has('smelly') ? 0.3 + 0.5 * sev('smelly') : 0, 0.5 * sev('scar_liver'), 0.4 * sev('mech'))), // 간 손상, 몸속 쇠붙이의 쇠·기름 냄새
       gloom: clamp01(Math.max(has('depressed') ? 0.7 + 0.3 * sev('depressed') : 0, has('gloomy') ? 0.3 + 0.3 * sev('gloomy') : 0, has('depression') ? 0.5 : 0, 0.5 * sev('lonely'))),
       hunger: clamp01(Math.max(has('starving') ? 1 : 0, has('hungry') ? 0.2 + 0.5 * sev('hungry') : 0, has('malnutrition') ? 0.7 : 0, has('dehydrated') ? 0.6 : 0)),
       pain: clamp01(Math.max(inj, (typeof V.pain === 'number' ? V.pain : 0) / 100, has('chronicPain') ? 0.5 : 0, 0.7 * Math.max(sev('scar_knee'), sev('scar_spine'), sev('scar_hand')))),
-      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')))),
+      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0)),
     };
   }
 

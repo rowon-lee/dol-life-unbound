@@ -526,6 +526,14 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 이식·기계 부품 수술 자리, 썩은 이식 장기, 부서진 부품 자리가 곪는다(영생 시스템)
+  LU.events.on('undying:surgery', (e) => {
+    try {
+      if (e && e.infect) fall('infection', { sev: e.kind === 'rot' || e.kind === 'break' ? 0.55 : 0.35 });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 깁스 없이 붙은 골절은 만성 통증이 된다
   LU.events.on('body:healed', (p) => {
     try {

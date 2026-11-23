@@ -221,7 +221,10 @@
       pool.splice(pool.indexOf(p), 1);
       const before = s.dmg[p] || 0;
       s.dmg[p] = r3(Math.min(1, before + rnd(range[0], range[1])));
-      out.push({ part: p, add: r3(s.dmg[p] - before) });
+      const add = r3(s.dmg[p] - before);
+      // 이식한 장기·기계 부품이 있는 자리면 그 바탕 손상도 같이 오른다(repair.js)
+      if (s.parts && s.parts[p]) s.parts[p].base = r3(Math.min(1, s.parts[p].base + add));
+      out.push({ part: p, add });
     }
     sync();
     return out;
@@ -288,11 +291,18 @@
       return {
         drift: 0, locked: false, undying: false, since: null, deaths: 0, records: 0,
         dmg: {}, starveH: 0, coldMin: 0, lastRevive: {}, fresh: [], log: [], fallenDays: 0,
+        parts: {}, wait: {}, supp: null,
       };
     },
     migrate(s, from) {
       // 13: 타락천사 끝 단계로 지낸 날수
       if (from < 13 && s.fallenDays == null) s.fallenDays = 0;
+      // 14: 이식·기계 부품(parts), 이식 대기(wait), 면역억제제(supp)
+      if (from < 14) {
+        if (!s.parts) s.parts = {};
+        if (!s.wait) s.wait = {};
+        if (s.supp === undefined) s.supp = null;
+      }
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
@@ -428,12 +438,13 @@
         for (const g of GROUPS) {
           for (const p of hurt.filter((q) => PART[q].group === g).sort((a, b) => s.dmg[b] - s.dmg[a])) {
             const lv = level(s.dmg[p]);
-            h += '<li><span class="lu-cond' + (lv >= 2 ? ' red' : '') + '">' + esc(LU.t('undying.part.' + p)) + ' · ' + esc(LU.t('undying.lvPct', { lv: LU.t('undying.lv.' + lv), pct: left(p) })) + '</span> <span class="lu-muted">' + esc(LU.t('undying.partText.' + p)) + '</span></li>';
+            h += '<li><span class="lu-cond' + (lv >= 2 ? ' red' : '') + '">' + esc(LU.t('undying.part.' + p)) + ' · ' + esc(LU.t('undying.lvPct', { lv: LU.t('undying.lv.' + lv), pct: left(p) })) + '</span> <span class="lu-muted">' + esc((LU.undying.partText && LU.undying.partText(p)) || LU.t('undying.partText.' + p)) + '</span>' + (LU.undying.partTag ? LU.undying.partTag(p, esc) : '') + '</li>';
           }
         }
         h += '</ul>';
       } else h += '<p class="lu-muted">' + esc(LU.t('undying.intact')) + '</p>';
       if (s.records > 0) h += '<p class="lu-muted">' + esc(LU.t('undying.records', { n: s.records })) + '</p>';
+      if (LU.undying.panelExtra) h += LU.undying.panelExtra(esc);
       return h;
     },
   });
