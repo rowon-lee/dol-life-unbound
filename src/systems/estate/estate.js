@@ -470,7 +470,7 @@
   LU.panel.add({
     id: 'estate',
     icon: 'coin',
-    order: 21, // 돈 다음
+    order: 21.5, // 집 다음
     html(V, esc) {
       if (!started()) return '';
       const s = st();

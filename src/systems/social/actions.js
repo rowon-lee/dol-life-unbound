@@ -104,7 +104,8 @@
           if (browse.phone) {
             for (const p of list) {
               const a = { id: 'socCall', arg: p.id, minutes: 5, label: 'act.socCall', vars: { name: S.name(p), rel: S.relName(p) } };
-              if (p.called === today()) a.disabled = 'soc.calledToday';
+              if (LU.conditions.has('noPhone')) a.disabled = 'soc.noPhone'; // 휴대폰이 없다(아이템 시스템)
+              else if (p.called === today()) a.disabled = 'soc.calledToday';
               out.push(a);
             }
           }
@@ -151,7 +152,7 @@
       const p = S.byId(arg);
       if (!p || !S.alive(p)) return null;
       const vars = { name: S.name(p) };
-      if (id === 'socCall') return call(p, vars);
+      if (id === 'socCall') return LU.conditions.has('noPhone') ? null : call(p, vars);
       // 여기부터는 만나서 하는 일: 그 사람이 지금 여기 있어야 한다
       if (N.where(p, now) !== LU.actions.passage() && LU.actions.passage() != null) return null;
       talkToday(p);
