@@ -21,6 +21,7 @@
  *   손상은 줄지 않는다. 장기 이식·기계 부품은 다음 차례(P5 나머지).
  *   부위 손상은 상태 scar_<부위>(심각도 = 손상)로 걸고, 효과는 보정치로만(몸 쓰는 일·솜씨·집중·고통 바닥·생존 속도).
  *   가면은 scar_nerve(손떨림)·관절(통증)·scar_liver(냄새)를 티로 읽는다. 외형 그림은 그대로 두고 글로만 보여 준다.
+ * 몸값 시장(market)이 market:check로 몸을 묻고(질의 객체에 dmg·fixed를 채워 줌), market:cut { part, add | to }로 떼어 간 만큼 손상을 더한다.
  * 이벤트: undying:drift { stage }, undying:gained, undying:revived { cause, deaths, parts }, undying:wounded { why, parts } */
 (function (LU) {
   'use strict';
@@ -344,6 +345,22 @@
   LU.events.on('city:assaulted', safe(() => wound('beaten')));
   LU.events.on('mask:collapse', safe((e) => {
     if (e.kind === 'seizure') wound('seizure');
+  }));
+  // 몸값 시장: 팔 만한 몸인지 묻는다(부위 손상, 이식·기계가 들어간 자리는 내 것이 아님)
+  LU.events.on('market:check', safe((q) => {
+    const s = st();
+    q.undying = !!s.undying;
+    q.dmg = Object.assign({}, s.dmg);
+    q.fixed = {};
+    for (const p of Object.keys(s.parts || {})) q.fixed[p] = s.parts[p].kind;
+  }));
+  // 몸값 시장: 떼어 간 만큼 그 부위 손상이 영구로 남는다(add 더함, to 그 값까지)
+  LU.events.on('market:cut', safe((e) => {
+    const s = st();
+    if (!s.undying || !PART[e.part]) return;
+    const x = s.dmg[e.part] || 0;
+    const add = e.to != null ? Math.max(0, e.to - x) : Math.max(0, e.add || 0);
+    if (add > 0) damage([e.part], [add, add], 1);
   }));
 
   /* ---------- 정산 (body 단계) ---------- */
