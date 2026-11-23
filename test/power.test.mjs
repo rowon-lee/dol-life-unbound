@@ -219,7 +219,7 @@ test('토사구팽: 앉은 패트론이 약점을 쥔 주인공을 버리고, �
   LU.power.pledge(chief.id, V);
   const t = LU.power.tieOf(chief.id);
   t.dirt = 30;
-  LU.power.RULE.discard.base = 1;
+  LU.power.RULE.discard.base = 100;
   LU.power.RULE.cleanup.rate = 1;
   LU.power.RULE.cleanup.first = [0, 0];
   for (const s of LU.power.SEAT_IDS) LU.power.SEATS[s].fall = 0;
