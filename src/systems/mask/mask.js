@@ -21,6 +21,7 @@
  *   화장품 가게(Cosmetics Store): 컨실러·파운데이션, 향수·데오드란트(쓸 때마다 하나씩).
  *   양복점(Tailor Shop): 보정 속옷과 맞춤 정장(56일 입으면 헤짐).
  *   의료의 진통제(painkiller)·처방 항우울제(rx_antidepressant) 상태도 가리개로 친다(읽기만).
+ *   나이(인생 시스템)의 속 나이 old_joint·old_heart·old_heal도 통증·피로·병색 티로 읽는다. 얼굴은 젊어도 걸음과 숨은 늙는다.
  *   손질은 집·고아원 화장실·쇼핑센터 화장실·사무실 로비 화장실에서(actions.js). */
 (function (LU) {
   'use strict';
@@ -164,7 +165,7 @@
     let inj = 0;
     for (const c of LU.conditions.all()) if (INJURY_RE.test(c.id)) inj = Math.max(inj, 0.3 + 0.5 * (c.severity == null ? 1 : c.severity));
     return {
-      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, 0.6 * sev('bloodLoss'))), // 피를 판 뒤의 빈혈
+      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, 0.6 * sev('bloodLoss'), 0.5 * sev('old_heart'))), // 피를 판 뒤의 빈혈, 늙은 심장의 숨참
       tremor: clamp01(Math.max(
         has('withdrawal') ? 0.6 + 0.4 * sev('withdrawal') : 0,
         has('stimWithdrawal') ? 0.9 : 0, has('benzoWithdrawal') ? 1 : 0, has('stimCrash') ? 0.4 : 0,
@@ -174,8 +175,8 @@
       smell: clamp01(Math.max(has('filthy') ? 1 : has('smelly') ? 0.3 + 0.5 * sev('smelly') : 0, 0.5 * sev('scar_liver'), 0.4 * sev('mech'))), // 간 손상, 몸속 쇠붙이의 쇠·기름 냄새
       gloom: clamp01(Math.max(has('depressed') ? 0.7 + 0.3 * sev('depressed') : 0, has('gloomy') ? 0.3 + 0.3 * sev('gloomy') : 0, has('depression') ? 0.5 : 0, 0.5 * sev('lonely'))),
       hunger: clamp01(Math.max(has('starving') ? 1 : 0, has('hungry') ? 0.2 + 0.5 * sev('hungry') : 0, has('malnutrition') ? 0.7 : 0, has('dehydrated') ? 0.6 : 0)),
-      pain: clamp01(Math.max(inj, (typeof V.pain === 'number' ? V.pain : 0) / 100, has('chronicPain') ? 0.5 : 0, 0.7 * Math.max(sev('scar_knee'), sev('scar_spine'), sev('scar_hand')))),
-      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0, 0.7 * sev('bloodLoss'))), // 빈혈로 하얗게 뜬 얼굴
+      pain: clamp01(Math.max(inj, (typeof V.pain === 'number' ? V.pain : 0) / 100, has('chronicPain') ? 0.5 : 0, 0.7 * Math.max(sev('scar_knee'), sev('scar_spine'), sev('scar_hand')), 0.6 * sev('old_joint'))), // 늙은 관절
+      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0, 0.7 * sev('bloodLoss'), 0.3 * sev('old_heal'))), // 빈혈로 하얗게 뜬 얼굴, 낫지 않고 끄는 잔병
     };
   }
 

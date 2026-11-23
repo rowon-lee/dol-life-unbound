@@ -37,6 +37,13 @@
     'edu:dropout': { add: -5, days: 2 },
     'life:birthday': { add: 10, days: 1 },
     'job:retired': { add: 6, days: 5 },
+    // 나이 들기
+    'life:doubted': { add: -10, days: 3 },
+    'life:strain': { add: -6, days: 2 },
+    'life:aged': { add: -8, days: 3 },
+    'social:peerDied': { add: -20, days: 10 },
+    'social:noticed': { add: -12, days: 5 },
+    'social:mirror': { add: -15, days: 7 },
     // 사람 (P3)
     'social:met': { add: 3, days: 1 },
     'social:partner': { add: 20, days: 5 },

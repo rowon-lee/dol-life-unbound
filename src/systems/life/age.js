@@ -8,7 +8,8 @@
  * 다른 시스템에는 상태와 보정치로만 알린다:
  *   age (숨김)          보정치 life.age = 나이. 직업 정년·채용이 읽는다
  *   age_<단계> (숨김)    청년·장년·중년·노년 같은 생애 단계. 효과는 STAGES에 적는다(지금은 비어 있음: 나중 노화 자리)
- *   이벤트 life:birthday { age, n }, life:stage { from, to }, life:flowStart { age } */
+ *   이벤트 life:birthday { age, n }, life:stage { from, to }, life:flowStart { age }
+ * 안 늙는 얼굴로 나이 드는 비용(속 나이, 서류와 얼굴의 어긋남)은 aging.js(같은 시스템). */
 (function (LU) {
   'use strict';
 
@@ -88,7 +89,12 @@
     id: 'life',
     LIFE,
     init() {
-      return { age: LIFE.startAge, flowing: false, since: null, upto: null, stage: null };
+      // 나머지 칸(속 나이 시작점·알림·의심 횟수·먼저 간 동년배)은 aging.js의 fill이 채운다
+      return { age: LIFE.startAge, flowing: false, since: null, upto: null, stage: null, onset: {}, oldSeen: {}, stopAt: null, doubts: 0, peers: 0, log: [] };
+    },
+    migrate(s) {
+      // 17: 안 늙는 얼굴로 나이 들기(aging.js) 칸
+      if (LU.life && LU.life.aging) LU.life.aging.fill(s);
     },
   });
 
@@ -151,6 +157,7 @@
         h += '<p class="lu-muted">' + esc(LU.t(left === 0 ? 'life.birthdayToday' : 'life.birthday', { m: bd.month, d: bd.day, mon: LU.t('month.' + bd.month), left })) + '</p>';
       }
       h += '<p class="lu-muted">' + esc(LU.t(s.flowing ? 'life.flowing' : 'life.frozen', { date: s.since != null ? LU.clock.dateText(s.since) : '' })) + '</p>';
+      if (LU.life.aging) h += LU.life.aging.panelHtml(esc);
       return h;
     },
   });

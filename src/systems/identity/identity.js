@@ -425,6 +425,8 @@
   LU.events.on('law:convicted', safe(() => use('police')));
   LU.events.on('law:fined', safe(() => use('police')));
   LU.events.on('med:hospitalized', safe(() => use('hospital')));
+  // 얼굴과 서류 나이가 안 맞아 다시 확인당하면(인생 시스템) 위조 서류는 한 번 더 들여다보인다
+  LU.events.on('life:doubted', safe((e) => use(e && e.where)));
 
   LU.events.on('passage:end', () => {
     try {
