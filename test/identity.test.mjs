@@ -145,7 +145,8 @@ test('옛 이름을 버리면 직장·집·계좌·빚·전과·자격증·사�
   assert.equal(LU.state.sys('med').past.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(LU.state.sys('education').certs)), []);
   assert.ok(!LU.conditions.has('cert', 'civics'));
-  assert.ok(LU.state.sys('social').people.every((p) => p.gone === 'left'));
+  assert.equal(LU.state.sys('social').people.length, 0);
+  assert.ok(LU.state.sys('social').left.length > 0 && LU.state.sys('social').left.every((p) => p.how === 'left'));
   assert.equal(LU.state.sys('mask').standing, LU.mask.RULE.standingBase);
   assert.ok(!LU.conditions.has('disgraced'));
   // 옛 이름에 걸려 있던 것만큼 추적이 붙는다(전과·벌금)
@@ -221,7 +222,7 @@ test('사망 위조(죽지 않는 몸): 시신 하나 = 미제 파일 하나, �
   assert.equal(s.files[0].look.colour, 'red');
   assert.ok(s.heat >= LU.identity.RULE.heat.jump);
   assert.equal(s.trail, 0); // 죽은 이름은 아무도 안 찾는다
-  assert.ok(LU.state.sys('social').people.every((x) => x.gone === 'mourned'));
+  assert.ok(LU.state.sys('social').left.length > 0 && LU.state.sys('social').left.every((x) => x.how === 'mourned'));
   assert.ok(LU.state.sys('city').news.queue.some((x) => x.key === 'news.identity.death.closed'));
   game(ctx, at(20, 22), {}, 'Bedroom');
   const paper = Math.round(LU.mod.value('life.age', 0));
