@@ -192,6 +192,7 @@ test('사람들은 늙는다: 동년배의 죽음, 늙어 가는 친구, 얼굴�
   const friend = S.create({ src: 'street', bond: 40, age: [60, 60] });
   friend.born = born(66);
   friend.met = d - 20 * 365;
+  friend.t = 'loyal'; // 성격이 중독(addict) 같은 것이면 죽을 확률이 커져 아래 굴림 0.0001에도 죽는다
   const spouse = S.create({ src: 'street', bond: 90, age: [50, 50], rel: 'spouse' });
   spouse.born = born(52);
   spouse.met = d - 2 * 365;

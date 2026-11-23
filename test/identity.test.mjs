@@ -251,18 +251,16 @@ test('형사 검문: 서류가 버티면 의심이 줄고, 못 버티면 들킨�
   const s = I(ctx);
   s.heat = 95;
   s.files.push(...Array.from({ length: 6 }, () => ({ day: 1, gen: 0, look: s.files[0].look, voice: false, doubted: false })));
-  LU.identity.RULE.heat.stopRate = 1;
+  LU.identity.RULE.heat.stopRate = 100; // 단속 노선(law.heat < 1)이어도 검문은 반드시 걸리게
   // 버팀(검문 확률·통과 모두 낮은 수)
   withRng(LU, 0.05, () => game(ctx, at(day + 1, 22)));
   assert.equal(s.burned, false);
   assert.ok(s.stops >= 1);
   assert.ok(said(LU, 'identity.report.stopped'));
-  // 못 버팀
+  // 못 버팀: 서류 품질 0이면 통과 확률이 0이다(난수를 번갈아 주는 식은 다른 시스템이 굴리는 횟수에 따라 어긋난다)
   s.heat = 95;
-  withRng(LU, (() => {
-    let n = 0;
-    return () => (n++ % 2 === 0 ? 0.01 : 0.99);
-  })(), () => game(ctx, at(day + 2, 22)));
+  s.q = 0;
+  withRng(LU, 0.5, () => game(ctx, at(day + 2, 22)));
   assert.equal(s.burned, true);
 });
 

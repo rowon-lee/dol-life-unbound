@@ -126,7 +126,8 @@ test('명함 번호로 전화하면 사례금을 먼저 받고, 이틀 뒤 차�
 });
 
 test('갇혀서 한 해: 실험이 돌며 장기가 떼이고 죽었다 깨고, 급식은 굶어 죽지 않을 만큼만', () => {
-  const { ctx, LU, V } = inside();
+  // 한 해에 걸리는 실험 수는 굴림마다 크게 다르다(아래). 씨앗을 고정해 LU_SEED에 흔들리지 않게 한다
+  const { ctx, LU, V } = inside({ seed: 20261122 });
   assert.equal(U(ctx).deaths, 0);
   const V2 = game(ctx, at(2 + 365, 23), { hunger: 1900, thirst: 1900, hygiene: 2500 }, 'LU Lab');
   const s = L(ctx);
