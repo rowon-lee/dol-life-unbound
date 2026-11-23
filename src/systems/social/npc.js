@@ -145,6 +145,7 @@
           if (p.rel || p.bond >= 30) LU.events.emit('social:grief', {});
         }
         if (p.rel === 'partner' || p.rel === 'spouse') p.rel = null;
+        LU.events.emit('social:gone', { pid: p.id, why: 'dead' });
         continue;
       }
       // 이사: 작별 인사도 없이
@@ -160,6 +161,7 @@
           if (p.lent) s.log.push({ key: 'soc.report.lostLoan', who: p.id, vars: { amount: LU.game.money(p.lent) }, level: 'warn' });
           LU.events.emit('social:moved', {});
         }
+        LU.events.emit('social:gone', { pid: p.id, why: 'moved' });
         continue;
       }
       // 병

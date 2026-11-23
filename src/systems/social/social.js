@@ -462,6 +462,52 @@
     }
   });
 
+  // 도시 권력이 새 후보를 찾는다: 그 길의 직업을 가진 아는 사람(뒷골목은 성격도 본다)을 후보로 채운다
+  LU.events.on('power:scout', (q) => {
+    try {
+      if (!q || !q.out) return;
+      const [a0, a1] = q.age || [25, 60];
+      for (const p of st().people) {
+        if (!alive(p) || p.rel === 'parent' || (q.taken && q.taken.indexOf(p.id) >= 0)) continue;
+        if (p.src === 'orphanage' && age(p) < 19) continue;
+        if (q.fields.indexOf(p.job || null) < 0) continue;
+        if (q.traits && q.traits.indexOf(p.t) < 0) continue;
+        const a = age(p);
+        if (a < a0 || a > a1 + 8) continue;
+        q.out.push({ pid: p.id, n: p.n, g: p.g, born: p.born, t: p.t, bond: p.bond });
+      }
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 도시 권력: 아는 사람이 자리에 앉았거나 죽었다
+  LU.events.on('power:fate', (e) => {
+    try {
+      const p = e && byId(e.pid);
+      if (!p || p.gone) return;
+      if (e.what === 'dead') {
+        p.gone = 'dead';
+        p.goneDay = today();
+        if (reportable(p)) {
+          st().log.push({ key: 'soc.report.died', who: p.id, level: 'warn' });
+          if (p.rel || p.bond >= 30) LU.events.emit('social:grief', {});
+        }
+        if (p.rel === 'partner' || p.rel === 'spouse') p.rel = null;
+      } else if (e.what === 'seated' && reportable(p)) st().log.push({ key: 'soc.report.rose', who: p.id, vars: { seat: e.title || '' } });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 도시 권력: 줄을 댈 때 그 사람과의 친밀도
+  LU.events.on('power:bond', (q) => {
+    try {
+      const p = q && byId(q.pid);
+      if (p && !p.gone) q.bond = p.bond;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
   LU.events.on('passage:end', (V) => {
     try {
       seed();

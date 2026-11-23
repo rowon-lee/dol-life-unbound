@@ -25,6 +25,12 @@ export function loadMod() {
 export function quietCity(ctx) {
   ctx.LU.city.RULE.eventsPerDay = 0;
   for (const p of Object.values(ctx.LU.city.PHASES)) p.next = {};
+  return quietPower(ctx);
+}
+
+/** 도시 권력(자리·노선·줄)을 멈춘다. 노선이 거는 보정치(단속·재개발 등) 없이 다른 시스템만 보는 시험에서 쓴다 */
+export function quietPower(ctx) {
+  ctx.LU.power.RULE.off = true;
   return ctx;
 }
 

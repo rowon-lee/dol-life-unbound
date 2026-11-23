@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 19;
+  const SCHEMA = 20;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -49,8 +49,10 @@
     { to: 17, up() {} },
     // 18: 관계에 옛사람(left: 이름을 바꿀 때 버린 사람들의 그 뒤 삶)·남으로 가는 장례식·이름마다 남긴 얼굴, 아이(rel child). 채우기는 social.migrate가 한다.
     { to: 18, up() {} },
-    // 19: 나이 들기(life: 속 나이 시작점·알림·멈춘 나이·의심 횟수·먼저 간 동년배). 채우기는 life.migrate가 한다.
+    // 19: 도시 권력(power: 자리·파벌·후보·줄·역대 자리) 추가. 빈 칸은 power.init이 채우고, 처음 도시는 다음 정산에 세운다.
     { to: 19, up() {} },
+    // 20: 나이 들기(life: 속 나이 시작점·알림·멈춘 나이·의심 횟수·먼저 간 동년배). 채우기는 life.migrate가 한다.
+    { to: 20, up() {} },
   ];
 
   function vars() {
