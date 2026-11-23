@@ -179,11 +179,11 @@
     LEVELS,
     level,
     refresh,
-    /** 먹기: 배고픔을 amount만큼 줄인다 */
-    eat(amount, V) {
+    /** 먹기: 배고픔을 amount만큼 줄인다. diet는 식단 질(0~1, 아이템 시스템이 받는다. 없으면 보통) */
+    eat(amount, V, diet) {
       LU.game.add('hunger', -amount, V);
       refresh(V || State.variables);
-      LU.events.emit('survival:ate', { amount });
+      LU.events.emit('survival:ate', { amount, diet });
     },
     /** 마시기: 목마름을 amount만큼 줄인다 */
     drink(amount, V) {
