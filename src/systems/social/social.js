@@ -91,7 +91,8 @@
     const d = today() || 0;
     const p = {
       id: s.next++, n, g,
-      born: d - Math.round((a0 + (a1 - a0 + 1) * LU.rng.random()) * 365.2425),
+      // 나이가 정확히 [a0, a1]에 들게(반올림하면 a0살 하루 전, 곧 a0 − 1살이 나올 수 있다)
+      born: d - Math.ceil(a0 * 365.2425 + LU.rng.random() * ((a1 - a0 + 1) * 365.2425 - 1)),
       t: opts.t || pick(Object.fromEntries(Object.keys(DATA.TRAITS).map((k) => [k, DATA.TRAITS[k].w]))),
       job: opts.job === undefined ? null : opts.job,
       src: opts.src || 'street',
