@@ -51,6 +51,8 @@
     "systems/undying/undying.js",
     "systems/undying/repair.js",
     "systems/undying/actions.js",
+    "systems/market/market.js",
+    "systems/market/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

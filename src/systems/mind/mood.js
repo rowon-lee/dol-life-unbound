@@ -89,6 +89,13 @@
     'undying:revived': { add: -22, days: 6 },
     'undying:graftFailed': { add: -18, days: 5 },
     'undying:mechBroke': { add: -14, days: 4 },
+    // 몸값 시장
+    'market:sold': { add: -5, days: 2 },
+    'market:harvested': { add: -20, days: 7 },
+    'market:contract': { add: -6, days: 3 },
+    'market:collected': { add: -15, days: 7 },
+    'market:taken': { add: -35, days: 14 },
+    'market:marked': { add: -25, days: 21 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
