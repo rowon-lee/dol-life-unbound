@@ -101,7 +101,7 @@
     init() {
       return {
         gen: 0, name: null, q: 1, burned: false, voice: false, since: null, ageOffset: 0,
-        order: null, past: [], files: [], trail: 0, heat: 0, detective: null, recognized: false,
+        order: null, past: [], files: [], trail: 0, heat: 0, detective: null, recognized: false, case: null,
         ageless: 0, rumor: 0, outed: false, stops: 0, exposures: 0, switching: false, fresh: [], log: [],
       };
     },
@@ -152,6 +152,7 @@
     for (const f of s.files) t += RULE.heat.perFile * similarity(f, V) * (f.doubted ? 1.5 : 1);
     t += RULE.heat.rumor * (s.rumor / 3);
     if (s.outed) t += RULE.heat.outed;
+    if (LU.identity && LU.identity.caseHeat) t += LU.identity.caseHeat(V); // 병원 사망 기록·가설·퇴직 형사(detective.js)
     return clamp(t, 0, 100);
   }
 
@@ -394,7 +395,8 @@
       } else if (s.recognized && s.heat < RULE.heat.recognize - 10) s.recognized = false;
       if (forged() && s.heat >= RULE.heat.stop) {
         const lawHeat = Math.max(0.2, LU.mod.value('law.heat', 1));
-        if (LU.rng.random() < chance(RULE.heat.stopRate * lawHeat)) {
+        const mul = LU.identity.stopMul ? LU.identity.stopMul() : 1; // 가설이 서면 더 자주(detective.js)
+        if (LU.rng.random() < chance(RULE.heat.stopRate * lawHeat * mul)) {
           s.stops += 1;
           const pass = s.q * (1 - 0.5 * simMax(V));
           if (LU.rng.random() < pass) {

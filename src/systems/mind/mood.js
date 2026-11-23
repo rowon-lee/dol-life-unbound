@@ -104,6 +104,10 @@
     'identity:stopped': { add: -15, days: 3 },
     'identity:rumor': { add: -10, days: 5 },
     'identity:outed': { add: -30, days: 14 },
+    'identity:theory': { add: -15, days: 7 },
+    'identity:bodyNamed': { add: -10, days: 4 },
+    'identity:notebook': { add: -8, days: 3 },
+    'identity:arrested': { add: -40, days: 21 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
