@@ -21,7 +21,7 @@
  *   상태    noPhone(사람: 방에서 연락 못 함), phoneCracked, overloaded, brandBag, poorDiet, goodDiet, warmRoom, methanol, sightLoss, hangover,
  *           crookedBone(부목으로 붙은 뼈, body:healed { care: splint }에서)
  *   받는 것 food:consumed(식단), body:injured·city:assaulted(휴대폰 떨어뜨림), city:mugged(빼앗김), housing:robbed·flooded·fire·evicted·moved,
- *           identity:changed(옛 집 짐을 버림)
+ *           identity:changed(옛 집 짐을 버림), lab:taken(연구소가 가방째 압수)
  *   보내는 것 item:broke, item:stolen, item:lost, item:fire(주거가 집을 태운다), item:fakeSpotted(가면), item:methanol, item:pawnLost,
  *           body:aid { kind: gauze | kit | splint }(몸이 치료 상태를 바꾼다), body:hurt(증류기 화상), law:offense(법이 걸렸는지 정한다), news:item */
 (function (LU) {
@@ -482,6 +482,16 @@
   }));
   LU.events.on('housing:moved', safe(() => settleOverflow('moved')));
   LU.events.on('identity:changed', safe(() => loseHome('identity')));
+  // 지하 연구소에 끌려가면 들고 있던 것은 접수대에서 전부 압수된다(집에 둔 짐은 남는다)
+  LU.events.on('lab:taken', safe(() => {
+    const s = st();
+    const gone = list('bag');
+    if (!gone.length) return;
+    s.inv = s.inv.filter((x) => gone.indexOf(x) < 0);
+    LU.events.emit('item:lost', { why: 'lab', n: gone.length });
+    note('item.lostBag.lab', { n: gone.length }, 'warn');
+    sync();
+  }));
   // 부목만 대고 붙은 뼈는 비뚤게 굳는다(영구)
   LU.events.on('body:healed', safe((e) => {
     if (e.type !== 'fracture' || e.care !== 'splint' || LU.rng.random() >= RULE.crooked) return;

@@ -125,6 +125,49 @@
 <span class="lu-place"><<lu_t "identity.brokerPlace">></span>
 <br><br>
 
+:: LU Lab [lu exitCheckBypass]
+/* 지하 연구소(연구소 시스템): 다뉴브 스트리트 클리닉 지하 3층 수용실. 버티기·태도·말 걸기·탈출 링크는 actions가 붙인다.
+ * $location이 "lu_lab"이라 고아원·모드 집 밤 사건이 일어나지 않는다. */
+<<set $outside to 0>><<set $location to "lu_lab">><<effects>><<run LU.lab.catchUp()>>
+<span class="lu-place"><<lu_t "lab.place">></span>
+<br><br>
+<<print LU.lab.cellText()>>
+<br>
+
+:: LU Lab Bed [lu exitCheckBypass]
+<<set $outside to 0>><<set $location to "lu_lab">><<effects>>
+<<lu_t "lab.bedText">>
+<br><br>
+<<generateSleepLinks "LU Lab Sleep">>
+<<link `LU.t("lab.getUp")` "LU Lab">><</link>>
+<br>
+
+:: LU Lab Sleep [lu exitCheckBypass]
+<<set _autosavehere to true>>
+<<sleep>>
+<<if _dreaming>>
+	/* 원본 귀 슬라임 선택 같은 위젯이 돌고 있다 */
+<<else>>
+	<<effects>>
+	<<wakingEffects $sleepHoursTotal>>
+	<<if $nightmares gte 1 and $controlled is 0>>
+		<<nightmareWake>>
+	<<elseif !_wakingEffect>>
+		<<lu_t "lab.wakeText">>
+		<br><br>
+	<</if>>
+	<<sleepeffects>>
+	<<link `LU.t("lab.getUp")` "LU Lab">><</link>>
+	<br>
+<</if>>
+
+:: LU Lab Scene [lu exitCheckBypass]
+/* 연구소 시스템: 이송·탈출·처벌 한 화면. 본문은 LU.lab.sceneText() */
+<<set $outside to 0>><<set $location to "lu_lab">><<effects>>
+<span class="lu-place"><<print LU.lab.sceneTitle()>></span>
+<br><br>
+<<print LU.lab.sceneText()>>
+<br>
 :: LU Pawnshop [lu exitCheckBypass]
 /* 아이템 시스템: 하베스트 스트리트 전당포. 낮에는 중고·전당·수리, 밤에는 뒷문. 링크는 actions가 붙인다. */
 <<set $outside to 0>><<effects>>

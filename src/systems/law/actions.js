@@ -155,7 +155,7 @@
         const a = { id: 'lawHire', arg: c.n, minutes: 40, label: 'law.hire', vars: { what, fee: money(fee) } };
         if (!LU.pay.canPay(fee, V)) a.disabled = 'econ.notEnough';
         out.push(a);
-        if (c.type === 'criminal') {
+        if (c.type === 'criminal' || c.type === 'research') {
           const b = { id: 'lawPublic', arg: c.n, minutes: 30, label: 'law.hirePublic', vars: { what } };
           if (!L.publicOk(c, V)) b.disabled = 'law.notPoor';
           out.push(b);
@@ -265,6 +265,9 @@
         if (v.jail) {
           scene('law.scene.court', lines, [{ label: 'law.exit.jail', to: 'Police Prison Intro', minutes: 0, wiki: '<<endevent>><<generatePolice 1>>' }]);
           st().scene.jail = true;
+        } else if (v.lab) {
+          // 특수 보호 처분: 법정을 나서는 순간 연구소 이송이 기다린다(연구소 시스템이 law:committed를 받아 화면을 바꾼다)
+          scene('law.scene.court', lines, [{ label: 'law.exit.lab', to: COURT, minutes: 0 }]);
         } else scene('law.scene.court', lines, [{ label: 'law.exit.court', to: COURT, minutes: 0 }]);
         return null;
       }

@@ -372,7 +372,7 @@
     if (s.trail > 0) {
       s.trail = r2(s.trail * Math.exp(-days / RULE.trail.tau));
       if (s.trail < 1) s.trail = 0;
-      if (forged() && LU.rng.random() < chance(RULE.trail.day * Math.pow(s.trail / 50, 2) * (1 - s.q))) expose('trail');
+      if (forged() && !LU.conditions.has('inLab') && LU.rng.random() < chance(RULE.trail.day * Math.pow(s.trail / 50, 2) * (1 - s.q))) expose('trail');
     }
     // 소문: 죽지 않는 몸이 한 이름으로 오래 산다
     if (isUndying() && !s.burned) {
@@ -401,7 +401,7 @@
         ctx.report('identity.report.recognized', { name: nameText(s.detective), n: s.files.length }, 'warn');
         LU.events.emit('identity:recognized', { heat: s.heat });
       } else if (s.recognized && s.heat < RULE.heat.recognize - 10) s.recognized = false;
-      if (forged() && s.heat >= RULE.heat.stop) {
+      if (forged() && s.heat >= RULE.heat.stop && !LU.conditions.has('inLab')) {
         const lawHeat = Math.max(0.2, LU.mod.value('law.heat', 1));
         const mul = LU.identity.stopMul ? LU.identity.stopMul() : 1; // 가설이 서면 더 자주(detective.js)
         if (LU.rng.random() < chance(RULE.heat.stopRate * lawHeat * mul)) {

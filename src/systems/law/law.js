@@ -16,6 +16,9 @@
  *          민사에서 지면 판결 채무: 계좌 압류(law:seize), 급여 압류(보정치 econ.garnish), 압류한 돈은 채권자에게(law:paid).
  *          형사 실형이면 법정 구속: 원본 범죄 수치를 형기(합계 / 250일)만큼 올리고 원본 감옥으로 보낸다.
  *   피해   거리에서 강도를 당하면(city:mugged) 경찰서에 신고할 수 있다. 잡히는 일은 거의 없다.
+ *   연구   연구소 시스템이 죽지 않는 몸을 연구 대상으로 청구하면(lab:petition { why, weight }) 비공개 심리(research)가 열린다.
+ *          지면 특수 보호 처분, 안 나가면 궐석으로 같은 처분: law:committed { absent } → 연구소가 데려간다.
+ *          연구소에 갇혀 있는 동안(상태 inLab) 다른 재판은 미뤄지고, 끌려가면(lab:taken) 연구 심리는 닫힌다.
  * 정산은 social 단계(관계·사건). 다른 시스템과는 상태·보정치·이벤트·결제 창구로만 이어진다. */
 (function (LU) {
   'use strict';
@@ -40,10 +43,12 @@
     fineDue: 30,
     contestDays: 7, // 정식재판 청구 기한
     warrantBase: 400, // 미납 수배 때 올리는 원본 범죄 수치(+ 벌금 £1당 2)
-    hearing: { contest: [14, 28], criminal: [14, 28], civil: [21, 35] },
+    hearing: { contest: [14, 28], criminal: [14, 28], civil: [21, 35], research: [14, 28] },
     hearingHours: [10, 16], // 출석 가능 시각(시작)
     open: [9, 18], // 법원 문 여는 시각(평일)
-    fee: { private: { criminal: 150000, civil: 80000, contest: 40000 }, poor: 50000 }, // 수임료(펜스), 국선 기준(가진 돈)
+    fee: { private: { criminal: 150000, civil: 80000, contest: 40000, research: 300000 }, poor: 50000 },
+    // 연구 대상 심리(연구소 시스템의 청구): 기각 확률 = 기본 − 청구 무게 + 변호, 그 밖에는 특수 보호 처분(연구소로 이송)
+    research: { dismiss: 0.25, weight: 0.15, defense: 0.6, min: 0.03 }, // 수임료(펜스), 국선 기준(가진 돈)
     lawyer: { private: 0.25, public: 0.08 },
     costs: 0.12, // 민사 패소 소송비용
     interest: 0.12, // 소송촉진법 지연이자(연)
@@ -236,7 +241,7 @@
 
   /** 국선변호인: 형사 사건이고 가진 돈이 기준보다 적을 때 */
   function publicOk(c, V) {
-    return c.type === 'criminal' && !LU.pay.canPay(LU.pay.price(LAW.fee.poor), vars(V));
+    return (c.type === 'criminal' || c.type === 'research') && !LU.pay.canPay(LU.pay.price(LAW.fee.poor), vars(V));
   }
 
   function hire(n, kind, V) {
@@ -392,11 +397,26 @@
     return { key: part ? 'law.verdict.civil.part' : 'law.verdict.civil.full', vars: { amount: money(j.owed + j.costs) } };
   }
 
-  /** 재판에 나간다 → 판결 { key, vars, jail? } */
+  /** 연구 대상 심리: 대개 특수 보호 처분. 지면 law:committed */
+  function verdictResearch(c, absent) {
+    closeCase(c);
+    const R = LAW.research;
+    const p = clamp(R.dismiss - R.weight * (c.weight || 0) + R.defense * (absent ? 0 : defense(c)) * 0.5, R.min, 0.9);
+    sync();
+    if (!absent && LU.rng.random() < p) {
+      LU.events.emit('law:researchDismissed', {});
+      return { key: 'law.verdict.research.dismissed' };
+    }
+    LU.events.emit('law:committed', { why: c.why, absent: !!absent });
+    return { key: absent ? 'law.verdict.research.absent' : 'law.verdict.research.committed', lab: true };
+  }
+
+  /** 재판에 나간다 → 판결 { key, vars, jail?, lab? } */
   function attend(n, V) {
     const c = caseOf(n);
     if (!c || c.hearing !== today()) return null;
     if (c.type === 'contest') return verdictContest(c);
+    if (c.type === 'research') return verdictResearch(c, false);
     if (c.type === 'civil') return verdictCivil(c, V);
     if (c.warrant) {
       liftWarrant(c.warrant, V);
@@ -453,7 +473,7 @@
       if (s.probation != null) s.probation = null;
       if (LU.conditions.has('probation')) LU.conditions.remove('probation');
     }
-    const trial = s.cases.some((c) => c.type === 'criminal');
+    const trial = s.cases.some((c) => c.type === 'criminal' || c.type === 'research');
     if (trial) LU.conditions.apply('onTrial', { severity: 1, src: 'law' });
     else if (LU.conditions.has('onTrial')) LU.conditions.remove('onTrial');
     const rate = s.judgments.reduce((a, j) => Math.max(a, j.rate), 0);
@@ -479,7 +499,7 @@
     // 재판일을 넘긴 사건
     for (const c of s.cases.slice()) {
       if (d <= c.hearing) continue;
-      if (V && V.location === 'prison') {
+      if ((V && V.location === 'prison') || LU.conditions.has('inLab')) {
         c.hearing = weekdayOnOrAfter(d + 14); // 갇혀 있으면 미뤄진다
         continue;
       }
@@ -491,6 +511,9 @@
           f.due = Math.max(f.due, d + 7);
         }
         ctx.report('law.report.contestDropped', { n: c.fine }, 'warn');
+      } else if (c.type === 'research') {
+        verdictResearch(c, true);
+        ctx.report('law.report.researchAbsent', null, 'warn');
       } else if (c.type === 'civil') {
         const j = judgment(c.creditor, c.claim, LAW.garnish.full, V, c.filed);
         closeCase(c);
@@ -569,6 +592,31 @@
       /* 상태가 아직 없음 */
     }
   });
+  /* ---------- 지하 연구소 (연구소 시스템) ---------- */
+  // 연구 대상으로 청구됐다: 비공개 심리를 연다(이미 열려 있으면 그대로)
+  LU.events.on('lab:petition', (e) => {
+    try {
+      const s = st();
+      if (s.cases.some((c) => c.type === 'research')) return;
+      const c = newCase('research', { why: (e && e.why) || 'records', weight: (e && e.weight) || 0 });
+      s.log.push({ key: 'law.report.research', vars: { why: LU.t('law.researchWhy.' + c.why), days: c.hearing - today() }, level: 'warn' });
+      LU.events.emit('law:charged', { kind: 'research' });
+    } catch (err) {
+      console.error('[LU] 연구 대상 청구(법) 실패', err);
+    }
+  });
+  // 끌려갔다: 연구 심리는 더 열 필요가 없다
+  LU.events.on('lab:taken', () => {
+    try {
+      const s = st();
+      const n = s.cases.length;
+      s.cases = s.cases.filter((c) => c.type !== 'research');
+      if (s.cases.length !== n) sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
   /* ---------- 신분 (신분 시스템) ----------
    * 이름을 바꾸면 전과·벌금·사건·판결·집행유예는 옛 이름 보관함(past)으로 간다. 모드가 수배로 올린 원본 범죄 수치는 되돌리고,
    * 원본 범죄 수치도 얼굴만 아는 만큼 남긴다(세탁 절반, 사망 처리 2할). 들키면 보관함이 전부 돌아오고 공문서 위조 행사로 기소된다.
@@ -720,7 +768,7 @@
 
   LU.law = {
     LAW, recordSev, addRecord, issueFine, payFine, fineOf, contest, sue, charge, defense, lawyerFee, publicOk, hire,
-    attend, judgment, applyPaid, seize, jailCrime, onPassage, sync, caseOf, weekdayOnOrAfter, active, washName, nameExposed,
+    attend, verdictResearch, judgment, applyPaid, seize, jailCrime, onPassage, sync, caseOf, weekdayOnOrAfter, active, washName, nameExposed,
     _sys: sys,
   };
 })(globalThis.LU);

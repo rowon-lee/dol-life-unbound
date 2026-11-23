@@ -148,6 +148,12 @@
     'estate:skimmed': { add: -12, days: 5 },
     'estate:forfeited': { add: -22, days: 7 },
     'estate:scammed': { add: -20, days: 6 },
+    'lab:taken': { add: -40, days: 30 },
+    'lab:punished': { add: -25, days: 14 },
+    'lab:betrayed': { add: -30, days: 21 },
+    'lab:escaped': { add: 15, days: 10 },
+    'lab:recaptured': { add: -45, days: 30 },
+    'law:committed': { add: -30, days: 14 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
