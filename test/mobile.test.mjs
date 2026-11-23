@@ -39,23 +39,26 @@ test('모바일 얼굴: 그림 모드(Goose 얼굴 초상)가 있으면 초상 �
   for (const r of Object.values(LU.mobile.CROPS)) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.size <= 256 && r.y + r.size <= 256);
 });
 
-test('모드 그림: 아이콘은 12×12 격자에 바깥 1칸을 비우고, 탭·상태 줄이 쓰는 이름이 다 있다', () => {
+test('모드 그림: 아이콘은 16×16 격자에 바깥 1칸을 비우고, 탭·상태 줄이 쓰는 이름이 다 있다', () => {
   const { LU } = loadMod();
+  const empty = '.'.repeat(16);
   for (const [name, rows] of Object.entries(LU.art._grid)) {
-    assert.equal(rows.length, 12, name);
-    for (const r of rows) assert.match(r, /^[#+.]{12}$/, name);
+    assert.equal(rows.length, 16, name);
+    for (const r of rows) assert.match(r, /^[#+*.-]{16}$/, name);
     // 모두 같은 크기로 보이게: 맨 윗줄·맨 아랫줄·양 끝 칸은 빈칸, 진한 칸이 있다
-    assert.equal(rows[0], '............', name);
-    assert.equal(rows[11], '............', name);
-    for (const r of rows) assert.ok(r[0] === '.' && r[11] === '.', name);
+    assert.equal(rows[0], empty, name);
+    assert.equal(rows[15], empty, name);
+    for (const r of rows) assert.ok(r[0] === '.' && r[15] === '.', name);
     assert.ok(rows.some((r) => r.includes('#')), name);
   }
-  // 반투명 칸은 따로 흐린 path로 그린다
-  assert.match(LU.art.icon('people'), /fill-opacity="0\.42"/);
-  assert.doesNotMatch(LU.art.icon('cross'), /fill-opacity/);
   for (const n of ['heart', 'person', 'star', 'people', 'save', 'more', 'bowl', 'drop', 'soap', 'mood', 'bone', 'thermo', 'cross', 'coin', 'case', 'book', 'bill', 'hourglass']) {
-    assert.match(LU.art.icon(n), /^<svg class="lu-i"/, n);
+    assert.match(LU.art.icon(n), /^<svg class="lu-i" viewBox="0 0 16 16"/, n);
   }
+  // 칸 글자마다 다른 칠: 반(0.5)·옅게(0.22)·피(--lu-blood). 없는 칠은 path를 안 만든다
+  assert.match(LU.art.icon('people'), /fill-opacity="0\.5"/);
+  assert.match(LU.art.icon('flask'), /fill-opacity="0\.22"/);
+  assert.match(LU.art.icon('bag'), /--lu-blood/);
+  assert.doesNotMatch(LU.art.icon('cross'), /fill-opacity|--lu-blood/);
   assert.equal(LU.art.icon('없는이름'), '');
 });
 
@@ -84,7 +87,7 @@ test('계급장: 제복 직업은 맨 아래 막대 1개에서 맨 위 별 4개�
 
 test('장소 머리 그림: 모드 장소 패시지에만 있다', () => {
   const { LU } = loadMod();
-  for (const p of Object.keys(LU.art.PLACE)) assert.match(LU.art.banner(p), /^<svg class="lu-banner"/, p);
+  for (const p of Object.keys(LU.art.PLACE)) assert.match(LU.art.banner(p), /^<svg class="lu-banner[ "]/, p);
   for (const p of ['LU Bank', 'LU Jobs', 'LU Training', 'LU Base', 'LU Fire Station', 'LU School Office', 'LU Court', 'LU Realty', 'LU Lab']) assert.ok(LU.art.PLACE[p], p);
   // 같은 장소는 늘 같은 그림, 장소마다 다른 그림
   assert.equal(LU.art.banner('LU Bank'), LU.art.banner('LU Bank'));
@@ -92,6 +95,29 @@ test('장소 머리 그림: 모드 장소 패시지에만 있다', () => {
   assert.equal(new Set(all).size, all.length);
   // 빗줄기·건물은 모두 정수 픽셀(흐린 사선 없음)
   assert.doesNotMatch(LU.art.banner('LU Court'), /stroke-width/);
+});
+
+test('장소 머리 그림: 게임 시각·날씨를 따른다', () => {
+  const { LU } = loadMod();
+  const b = (e) => LU.art.banner('LU Clinic', e);
+  // 시각 → 낮·저녁·밤 (색은 CSS가 클래스로 바꾼다)
+  assert.match(b({ hour: 12, weather: 'clear' }), /class="lu-banner lu-day"/);
+  assert.match(b({ hour: 18, weather: 'clear' }), /lu-dusk/);
+  assert.match(b({ hour: 5, weather: 'clear' }), /lu-dusk/);
+  assert.match(b({ hour: 23, weather: 'clear' }), /lu-night/);
+  assert.match(b(), /lu-night/); // 원본이 없으면 비 오는 밤
+  // 날씨 → 비·눈·번개
+  assert.doesNotMatch(b({ hour: 23, weather: 'clear' }), /lu-rainfall|lu-snowfall/);
+  assert.match(b({ hour: 23, weather: 'heavyPrecipitation' }), /lu-rainfall lu-rain2/);
+  assert.match(b({ hour: 12, weather: 'lightPrecipitation', snow: true }), /lu-snowfall/);
+  assert.doesNotMatch(b({ hour: 12, weather: 'lightPrecipitation', snow: true }), /lu-rainfall/);
+  assert.match(b({ hour: 2, weather: 'thunderstorm' }), /lu-thunder/);
+  assert.doesNotMatch(b({ hour: 2, weather: 'storm' }), /lu-thunder/);
+  // 낮에는 가로등이 꺼져 있다(깜빡이는 빛 원뿔이 없음)
+  assert.doesNotMatch(b({ hour: 12, weather: 'clear' }), /M-6 15h3/);
+  assert.match(b({ hour: 23, weather: 'clear' }), /M-6 15h3/);
+  // 지하 연구소는 하늘이 없어 시각·날씨를 안 탄다
+  assert.equal(LU.art.banner('LU Lab', { hour: 12, weather: 'clear' }), LU.art.banner('LU Lab', { hour: 2, weather: 'thunderstorm' }));
   assert.equal(LU.art.banner('Bedroom'), '');
   assert.equal(LU.art.banner('LU Scene'), '');
 });
