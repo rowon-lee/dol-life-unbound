@@ -52,15 +52,21 @@
 .lu-actions-note { display: inline-block; margin: 0.4em 0 0.1em; color: var(--150, #ccc); }
 /* ---------- 모드 그림 (core/art.js): 픽셀 아이콘·계급장·장소 머리 그림·서류 쪽지. 모서리는 모두 직각 ---------- */
 :root {
-  --lu-sky: #121418; --lu-b0: #1c1f24; --lu-b1: #272b31; --lu-b2: #343941;
-  --lu-win: #121418; --lu-lit: #7d6e34; --lu-rain: #46505a; --lu-sea: #0e1217; --lu-red: #4e1b1b;
+  /* 밤거리 그림 색: 거의 검은 청회색 넷(먼 → 가까운 → 모서리 빛), 나트륨 가로등 노랑, 형광등 청록, 마른 피 빨강 */
+  --lu-sky: #0c0e11; --lu-haze: #1a1c1f; --lu-b0: #16191d; --lu-b1: #23272d; --lu-b2: #30353d; --lu-b3: #474e57;
+  --lu-win: #0e1013; --lu-lit: #8c7434; --lu-cold: #5d7b80; --lu-paper: #8d8a80;
+  --lu-rain: #4a5560; --lu-sea: #0a0d11; --lu-street: #101215; --lu-red: #4a1a1a; --lu-red2: #7a2420;
 }
+/* 가로등·형광등이 가끔 꺼졌다 켜진다(움직임 줄이기를 켜면 멈춤) */
+.lu-banner .lu-flicker { animation: lu-flicker 9s steps(1, end) infinite; }
+@keyframes lu-flicker { 0%, 61%, 63%, 66%, 100% { opacity: 1; } 62%, 64%, 65% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .lu-banner .lu-flicker { animation: none; } }
 .lu-i { width: 1em; height: 1em; vertical-align: -0.12em; image-rendering: pixelated; flex: none; }
 .lu-panel h4 .lu-i { margin-right: 0.35em; color: var(--400, #999); }
-.lu-ins { height: 0.75em; width: auto; vertical-align: 0.05em; color: var(--300, #bbb); }
+.lu-ins { height: 0.85em; width: auto; vertical-align: -0.05em; color: var(--300, #bbb); }
 .lu-ins-t2, .lu-ins-t3, .lu-ins-t4 { color: var(--gold, #ec0); }
 .lu-ins-meter { height: 0.6em; color: var(--gold, #ec0); }
-.lu-banner { display: block; width: 100%; max-width: 40em; height: 5.5em; margin: 0 0 0.8em; border: 1px solid var(--700, #333); }
+.lu-banner { display: block; width: 100%; max-width: 40em; height: auto; aspect-ratio: 4 / 1; margin: 0 0 0.8em; border: 1px solid var(--700, #333); background: var(--lu-sky); }
 .lu-doc {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.5em; position: relative;
   margin: 0.4em 0; padding: 0.45em 0.6em; border: 1px dashed var(--500, #666); background: var(--900, #151515);
