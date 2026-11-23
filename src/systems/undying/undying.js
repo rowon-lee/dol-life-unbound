@@ -70,6 +70,8 @@
     sepsis: { parts: ['kidney', 'liver', 'brain'], hit: [0.2, 0.35] },
     starve: { parts: ['gut', 'liver', 'heart'], hit: [0.15, 0.3] },
     cold: { parts: ['hand', 'nerve', 'ear'], hit: [0.12, 0.25] },
+    // 지하 연구소가 재려고 죽였다 살린다(lab:killed). 한 번은 가볍고, 횟수가 많다
+    lab: { parts: ['heart', 'brain', 'lung', 'nerve'], hit: [0.03, 0.08] },
   };
   // 죽지는 않아도 몸이 틀어지는 일
   const WOUND = {
@@ -251,6 +253,19 @@
     return { cause, deaths: s.deaths, parts };
   }
 
+  /** 연구소에서 n번 죽였다 살렸다(빨리감기라 한꺼번에). 줄 하나만 남긴다 */
+  function killed(cause, n) {
+    const s = st();
+    const C = CAUSE[cause];
+    if (!s.undying || !C || !(n > 0)) return null;
+    n = Math.min(60, Math.floor(n));
+    s.deaths += n;
+    const parts = [];
+    for (let i = 0; i < n; i++) parts.push(...damage(C.parts, C.hit, 1));
+    LU.events.emit('undying:revived', { cause, deaths: s.deaths, parts: parts.map((x) => x.part), n });
+    return parts;
+  }
+
   /** 죽지는 않았지만 몸이 틀어진다(골절이 제멋대로 붙음, 맞음, 발작, 닳음) */
   function wound(why, opts) {
     opts = opts || {};
@@ -310,8 +325,9 @@
       const V = ctx.vars;
       if (V && V.statFreeze === true) return;
       if (!started() || !s.undying) return;
-      // 굶어 죽었어야 할 만큼 굶었다
-      if (LU.conditions.has('starving')) {
+      // 굶어 죽었어야 할 만큼 굶었다(지하 연구소에 갇혀 있으면 굶기고 얼리는 것도 실험 일정대로만: 연구소 시스템이 센다)
+      const lab = LU.conditions.has('inLab');
+      if (LU.conditions.has('starving') && !lab) {
         s.starveH = Math.round((s.starveH + minutes / 60) * 100) / 100;
         if (s.starveH >= RULE.starveHours) {
           s.starveH = 0;
@@ -320,7 +336,7 @@
       } else s.starveH = 0;
       // 얼어 죽었어야 할 만큼 식었다
       const W = LU.game.weather(V);
-      if (W && typeof W.body === 'number' && W.body < RULE.coldBody) {
+      if (!lab && W && typeof W.body === 'number' && W.body < RULE.coldBody) {
         s.coldMin += minutes;
         if (s.coldMin >= RULE.coldMinutes) {
           s.coldMin = 0;
@@ -362,6 +378,16 @@
     const add = e.to != null ? Math.max(0, e.to - x) : Math.max(0, e.add || 0);
     if (add > 0) damage([e.part], [add, add], 1);
   }));
+
+  // 지하 연구소: 떼어 간 만큼(lab:cut, 몸값 시장과 같은 꼴), 죽였다 살린 만큼(lab:killed)
+  LU.events.on('lab:cut', safe((e) => {
+    const s = st();
+    if (!s.undying || !PART[e.part]) return;
+    const x = s.dmg[e.part] || 0;
+    const add = e.to != null ? Math.max(0, e.to - x) : Math.max(0, e.add || 0);
+    if (add > 0) damage([e.part], [add, add], 1);
+  }));
+  LU.events.on('lab:killed', safe((e) => killed(e.cause, e.n || 1)));
 
   /* ---------- 정산 (body 단계) ---------- */
   LU.settle.on('body', (ctx) => {
@@ -468,7 +494,7 @@
 
   LU.undying = {
     TF, PART, PARTS, CAUSE, WOUND, BONE, RULE,
-    overflow, driftRate, stageOf, level, sync, addDrift, gain, damage, revive, wound, total,
+    overflow, driftRate, stageOf, level, sync, addDrift, gain, damage, revive, killed, wound, total,
     _sys: sys,
   };
 })(globalThis.LU);

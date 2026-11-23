@@ -489,6 +489,14 @@
       console.error('[LU] 신분 바꾸기(직업) 실패', err);
     }
   });
+  // 지하 연구소에 끌려갔다(연구소 시스템): 다음 날부터 안 나간다. 일터는 무단결근으로 처리하고 자리를 비운다
+  LU.events.on('lab:taken', () => {
+    try {
+      if (st().job) leave('vanished');
+    } catch (err) {
+      console.error('[LU] 연구소 이송(직업) 실패', err);
+    }
+  });
   // 위조 서류가 들켰다: 그 서류로 들어간 곳이면 다음 정산에 잘린다
   LU.events.on('identity:exposed', () => {
     try {

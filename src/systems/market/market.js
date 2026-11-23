@@ -428,6 +428,12 @@
     sync();
   }));
 
+  // 지하 연구소가 데려갔다(연구소 시스템): 선금 계약은 거기서 끝난다. 봉투를 받을 사람이 더는 없다
+  LU.events.on('lab:taken', safe(() => {
+    st().contract = null;
+    sync();
+  }));
+
   /* ---------- 정산 ---------- */
   // 시세와 추적이 식는 것(economy 단계)
   LU.settle.on('economy', (ctx) => {
@@ -453,7 +459,7 @@
     if (V && V.statFreeze === true) return;
     for (const x of s.log) ctx.report(x.key, x.vars || null, 'warn');
     s.log = [];
-    if (!isUndying()) return;
+    if (!isUndying() || LU.conditions.has('inLab')) return; // 지하 연구소에 갇혀 있으면 수집상도 손을 못 댄다
     const d = today();
     // 빚에 쪼들리면 수집상이 먼저 말을 건다
     if (!s.contract && pressure() >= RULE.offerAt && (s.pitched == null || d - s.pitched >= RULE.pitchEvery)) {

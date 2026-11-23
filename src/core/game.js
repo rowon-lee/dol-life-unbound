@@ -32,6 +32,8 @@
     lessonmissedtext: () => [0, 5],
     // 고아원을 나가 모드 집에 사는 동안 원본 베일리 집세 기한을 7일로 붙잡아 두는 데만 쓴다(주거 시스템)
     renttime: () => [-1000, 7],
+    // 지하 연구소의 실험이 남기는 트라우마(연구소 시스템만 쓴다). 원본 <<trauma>>처럼 traumamax까지
+    trauma: (V) => [0, typeof V.traumamax === 'number' && V.traumamax > 0 ? V.traumamax : 5000],
   };
 
   // 원본 범죄 수치 $crime[종류].current (0~C.crime.max = 10000, 종류는 setup.crimeNames).

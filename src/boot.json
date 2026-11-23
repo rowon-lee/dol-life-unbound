@@ -55,6 +55,8 @@
     "systems/market/actions.js",
     "systems/identity/identity.js",
     "systems/identity/actions.js",
+    "systems/lab/lab.js",
+    "systems/lab/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
