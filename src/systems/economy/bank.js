@@ -27,7 +27,7 @@
     minScore: 450,
     offers: [10000, 30000, 100000, 200000], // 빌릴 수 있는 돈(펜스)
     collectAfter: 4, // 연속 연체 이 횟수부터 추심
-    score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15, collections: -60, evicted: -50 },
+    score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15, collections: -60, evicted: -50, thin: 520, exposed: -80 },
   };
 
   LU.conditions.define({
@@ -384,6 +384,47 @@
       }
     } catch (err) {
       console.error('[LU] 재산 분할 실패', err);
+    }
+  });
+
+  // 신분을 바꿨다(신분 시스템): 옛 이름 계좌·카드·대출은 보관함(past)으로. 계좌 돈은 찾지 못한다.
+  // 새 이름은 기록이 없는 점수(thin)에서 시작한다. 들키면 옛 대출이 추심 상태로 돌아오고 점수가 둘 중 낮은 쪽에서 더 깎인다(계좌 돈은 동결된 채)
+  LU.events.on('identity:changed', (e) => {
+    try {
+      const s = st();
+      if (!s.past) s.past = [];
+      s.past.push({ gen: ((e && e.gen) || 1) - 1, bank: s.bank, loan: s.loan, score: s.credit.score });
+      if (s.past.length > 6) s.past.shift();
+      s.bank = null;
+      s.loan = null;
+      s.credit = { score: BANK.score.thin, paid: 0, missed: 0 };
+      s.wages = [];
+      syncOverdue(s);
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(은행) 실패', err);
+    }
+  });
+  LU.events.on('identity:exposed', () => {
+    try {
+      const s = st();
+      let low = s.credit.score;
+      for (const p of s.past || []) {
+        low = Math.min(low, p.score);
+        if (!p.loan || !(p.loan.owed > 0)) continue;
+        if (s.loan) s.loan.owed += p.loan.owed;
+        else {
+          s.loan = p.loan;
+          s.loan.next = today() + 7;
+        }
+        s.loan.run = Math.max(s.loan.run, BANK.collectAfter);
+      }
+      s.past = [];
+      s.credit.score = clampScore(low + BANK.score.exposed);
+      s.credit.missed++;
+      if (s.loan && s.loan.owed > 0) LU.events.emit('bank:collections', { amount: s.loan.owed });
+      syncOverdue(s);
+    } catch (err) {
+      console.error('[LU] 신분 들킴(은행) 실패', err);
     }
   });
 

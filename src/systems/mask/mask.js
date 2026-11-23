@@ -82,7 +82,7 @@
     standingBase: 15, // 평판은 이 값을 향해 천천히 돌아간다
     standingTau: 60,
     gain: { work: 1, hoesik: 6, party: 10, promoted: 6 },
-    loss: { fired: 15, convicted: 30, evicted: 10, missedHoesik: 6, missedParty: 8 },
+    loss: { fired: 15, convicted: 30, evicted: 10, exposed: 30, missedHoesik: 6, missedParty: 8 },
     workAt: 55, // 이 가면 이상으로 근무하면 평판 +
     hoesikChance: 0.18, // 근무 뒤 회식 초대(직급이 높을수록 + 0.3 × 직위)
     hoesikFee: 2500,
@@ -467,6 +467,17 @@
   LU.events.on('job:quit', safe(() => (st().field = null)));
   LU.events.on('job:retired', safe(() => (st().field = null)));
   LU.events.on('law:convicted', safe(() => standing(-RULE.loss.convicted)));
+  // 신분을 바꿨다(신분 시스템): 새 이름에는 평판도 낙인도 없다. 바닥(기본값)에서 다시 쌓는다
+  LU.events.on('identity:changed', safe(() => {
+    const s = st();
+    s.standing = RULE.standingBase;
+    s.field = null;
+    s.invite = null;
+    s.pending = null;
+    if (has('disgraced')) LU.conditions.remove('disgraced');
+    sync();
+  }));
+  LU.events.on('identity:exposed', safe(() => standing(-RULE.loss.exposed)));
   LU.events.on('housing:evicted', safe(() => standing(-RULE.loss.evicted)));
 
   // 인사평가 면담: 그 자리에서 무너지면 직업이 강등·해고한다(e.collapse, e.hard)

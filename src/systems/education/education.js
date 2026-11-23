@@ -131,6 +131,21 @@
       }
     }
   }
+  // 신분을 바꿨다(신분 시스템): 자격증·졸업장·수강 기록은 옛 이름 것이다. 고등학교 학적(졸업·자퇴)은 서류에 같이 꾸며 넣는다
+  LU.events.on('identity:changed', () => {
+    try {
+      const s = fill(st());
+      s.pastCerts = (s.pastCerts || []).concat(s.certs).slice(-40);
+      s.certs = [];
+      s.diplomas = [];
+      s.dept = null;
+      s.courses = {};
+      LU.conditions.remove('cert');
+      syncCreds();
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(학업) 실패', err);
+    }
+  });
   LU.events.on('passage:end', () => {
     try {
       syncCreds();

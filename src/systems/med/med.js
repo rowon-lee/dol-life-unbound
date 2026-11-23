@@ -332,7 +332,11 @@
         pk: { load: 0, dep: 0, last: null },
         starveH: 0, lowDays: 0, stressDays: 0, fluDays: 0, bed: null, fresh: [],
         log: { sick: [], cured: [], worse: [], billed: [], collected: [], late: [] },
+        past: [], // 버린 이름 앞으로 남은 청구서(신분 시스템)
       };
+    },
+    migrate(s, from) {
+      if (from < 16 && !s.past) s.past = [];
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
@@ -524,6 +528,28 @@
       if (e && e.cause === 'sepsis' && illOf('sepsis')) cure('sepsis', true);
     } catch (err) {
       /* 상태가 아직 없음 */
+    }
+  });
+  // 신분을 바꿨다(신분 시스템): 청구서는 옛 이름 앞으로 남는다. 들키면 기한을 넘긴 채 돌아온다(추심까지 갔던 건 그대로)
+  LU.events.on('identity:changed', () => {
+    try {
+      const s = st();
+      if (!s.past) s.past = [];
+      s.past = s.past.concat(s.bills);
+      s.bills = [];
+      sync();
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(의료) 실패', err);
+    }
+  });
+  LU.events.on('identity:exposed', () => {
+    try {
+      const s = st();
+      s.bills = s.bills.concat(s.past || []);
+      s.past = [];
+      sync();
+    } catch (err) {
+      console.error('[LU] 신분 들킴(의료) 실패', err);
     }
   });
   // 이식·기계 부품 수술 자리, 썩은 이식 장기, 부서진 부품 자리가 곪는다(영생 시스템)

@@ -180,8 +180,17 @@
     return out;
   }
 
+  /** 원본 겉모습(읽기만): 머리 색 $haircolour, 길이 $hairlength(0~1000), 뒷머리 $hairtype, 앞머리 $fringetype.
+   *  신분 시스템이 미제 파일 사진과 지금 얼굴이 얼마나 닮았는지 볼 때 쓴다. 길이는 200 단위 칸으로 */
+  function look(V) {
+    V = vars(V);
+    const str = (x) => (typeof x === 'string' ? x : '');
+    return { colour: str(V.haircolour), length: Math.max(0, Math.min(5, Math.floor(num(V.hairlength) / 200))), style: str(V.hairtype), fringe: str(V.fringetype) };
+  }
+
   LU.game = {
     money,
+    look,
     transforms,
     CRIMES,
     crimes,

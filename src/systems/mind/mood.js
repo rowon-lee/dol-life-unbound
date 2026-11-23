@@ -96,6 +96,14 @@
     'market:collected': { add: -15, days: 7 },
     'market:taken': { add: -35, days: 14 },
     'market:marked': { add: -25, days: 21 },
+    // 신분
+    'identity:changed': { add: -30, days: 14 },
+    'identity:scammed': { add: -20, days: 5 },
+    'identity:exposed': { add: -35, days: 10 },
+    'identity:recognized': { add: -12, days: 4 },
+    'identity:stopped': { add: -15, days: 3 },
+    'identity:rumor': { add: -10, days: 5 },
+    'identity:outed': { add: -30, days: 14 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

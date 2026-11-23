@@ -86,7 +86,11 @@
     id: 'law',
     LAW,
     init() {
-      return { next: 1, record: [], fines: [], cases: [], judgments: [], victims: [], scene: null, pend: null, last: null, added: 0, probation: null, caught: 0, log: [] };
+      return { next: 1, record: [], fines: [], cases: [], judgments: [], victims: [], scene: null, pend: null, last: null, added: 0, probation: null, caught: 0, log: [], past: [] };
+    },
+    migrate(s, from) {
+      // 16: 옛 이름 보관함(신분 시스템)
+      if (from < 16 && !s.past) s.past = [];
     },
   });
 
@@ -563,6 +567,62 @@
       /* 상태가 아직 없음 */
     }
   });
+  /* ---------- 신분 (신분 시스템) ----------
+   * 이름을 바꾸면 전과·벌금·사건·판결·집행유예는 옛 이름 보관함(past)으로 간다. 모드가 수배로 올린 원본 범죄 수치는 되돌리고,
+   * 원본 범죄 수치도 얼굴만 아는 만큼 남긴다(세탁 절반, 사망 처리 2할). 들키면 보관함이 전부 돌아오고 공문서 위조 행사로 기소된다.
+   * 재판일이 지난 사건은 다음 정산에서 불출석으로, 기한이 지난 벌금은 수배로 바로 이어진다. */
+  const LEFT = { wash: 0.5, death: 0.2 }; // 원본 범죄 수치 중 남는 몫
+  function washName(e, V) {
+    V = vars(V);
+    const s = st();
+    if (!s.past) s.past = [];
+    s.past.push({ gen: (e.gen || 1) - 1, record: s.record, fines: s.fines, cases: s.cases, judgments: s.judgments, probation: s.probation });
+    if (s.past.length > 6) s.past.shift();
+    if (s.added > 0) {
+      LU.game.crime('obstruction', -s.added, V);
+      s.added = 0;
+    }
+    const left = LEFT[e.kind] != null ? LEFT[e.kind] : LEFT.wash;
+    const C = LU.game.crimes(V);
+    for (const k of Object.keys(C.types)) if (C.types[k] > 0) LU.game.crime(k, -Math.round(C.types[k] * (1 - left)), V);
+    s.record = [];
+    s.fines = [];
+    s.cases = [];
+    s.judgments = [];
+    s.probation = null;
+    s.pend = null;
+    sync();
+  }
+  function nameExposed() {
+    const s = st();
+    for (const p of s.past || []) {
+      s.record = s.record.concat(p.record || []);
+      s.fines = s.fines.concat(p.fines || []);
+      s.cases = s.cases.concat(p.cases || []);
+      s.judgments = s.judgments.concat(p.judgments || []);
+      if (p.probation != null && (s.probation == null || p.probation > s.probation)) s.probation = p.probation;
+    }
+    s.record.sort((a, b) => b.day - a.day);
+    if (s.record.length > 20) s.record.length = 20;
+    s.past = [];
+    charge('forgery');
+    sync();
+  }
+  LU.events.on('identity:changed', (e) => {
+    try {
+      washName(e || {});
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(법) 실패', err);
+    }
+  });
+  LU.events.on('identity:exposed', () => {
+    try {
+      nameExposed();
+    } catch (err) {
+      console.error('[LU] 신분 들킴(법) 실패', err);
+    }
+  });
+
   LU.events.on('passage:end', (V) => {
     try {
       if (LU.state.core().lastStamp == null) return;
@@ -575,7 +635,7 @@
 
   LU.law = {
     LAW, recordSev, addRecord, issueFine, payFine, fineOf, contest, sue, charge, defense, lawyerFee, publicOk, hire,
-    attend, judgment, applyPaid, seize, jailCrime, onPassage, sync, caseOf, weekdayOnOrAfter, active,
+    attend, judgment, applyPaid, seize, jailCrime, onPassage, sync, caseOf, weekdayOnOrAfter, active, washName, nameExposed,
     _sys: sys,
   };
 })(globalThis.LU);

@@ -49,6 +49,7 @@
       credit: { score: 600, paid: 0, missed: 0 },
       loan: null,
       wages: [], // 최근 28일 급여 [{ day, amount }] (대출 한도 계산)
+      past: [], // 버린 이름의 계좌·대출·점수(신분 시스템, bank.js)
     };
   }
 
@@ -61,6 +62,7 @@
         const d = fresh();
         for (const k of ['bank', 'credit', 'loan', 'wages']) if (s[k] === undefined) s[k] = d[k];
       }
+      if (from < 16 && !s.past) s.past = [];
     },
     onTick(minutes, ctx) {
       const s = ctx.state;

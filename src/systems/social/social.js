@@ -389,6 +389,29 @@
     }
   });
 
+  // 신분을 바꿨다(신분 시스템): 아는 사람 모두에게서 사라진다. 세탁이면 말없이 사라진 사람, 사망 위조면 그 사람들이 장례식에 왔다
+  LU.events.on('identity:changed', (e) => {
+    try {
+      const s = st();
+      const d = today();
+      const how = e && e.kind === 'death' ? 'mourned' : 'left';
+      let n = 0;
+      let close = 0;
+      for (const p of s.people) {
+        if (p.gone) continue;
+        p.gone = how;
+        p.goneDay = d;
+        n += 1;
+        if (p.rel || p.bond >= 30) close += 1;
+      }
+      s.search = s.search && s.search.result ? s.search : null; // 옛 이름으로 낸 출생 기록 신청은 무효
+      if (n) s.log.push({ key: 'soc.report.' + how, vars: { n, close }, level: 'warn' });
+      sync(vars());
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(관계) 실패', err);
+    }
+  });
+
   LU.events.on('passage:end', (V) => {
     try {
       seed();

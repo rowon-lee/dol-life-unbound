@@ -53,6 +53,8 @@
     "systems/undying/actions.js",
     "systems/market/market.js",
     "systems/market/actions.js",
+    "systems/identity/identity.js",
+    "systems/identity/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

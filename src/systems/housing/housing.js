@@ -271,6 +271,35 @@
     if (ctx) ctx.report('housing.evicted.' + why + (debt > 0 ? 'Debt' : ''), { home: name, back: money(back), debt: money(debt), lost: money(h.deposit) }, 'warn');
   }
 
+  /* ---------- 신분 (신분 시스템) ----------
+   * 이름을 바꾸면 옛 이름으로 계약한 집은 그냥 버린다(보증금도 밀린 월세도 옛 이름 몫). 브로커가 다른 구역의 바닥 방(e.room)을
+   * 4주 선불로 잡아 두었다. 입주 심사는 없고, 들킬 일(housing:moved)도 보내지 않는다. 급여 기록은 새 이름에 없다 */
+  LU.events.on('identity:changed', (e) => {
+    try {
+      const s = st();
+      const V = typeof State !== 'undefined' ? State.variables : null;
+      if (s.home) s.lastStreet = HOMES[s.home.type].street;
+      s.home = null;
+      s.squat = false;
+      s.wages = [];
+      const type = e && e.room;
+      if (type && HOMES[type]) {
+        const T = terms(type, 'monthly');
+        const day = today();
+        s.home = {
+          type, kind: 'monthly', deposit: 0, rent: T.rent, fee: T.fee, since: day, due: day + RULE.cycle, end: null,
+          landlord: pickLandlord(HOMES[type].tier), arrears: 0, run: 0, evictOn: null, notice: null, mold: 0, vanished: false,
+        };
+        s.lastStreet = HOMES[type].street;
+        s.moves += 1;
+        if (V && typeof V.renttime === 'number' && V.renttime < 7) LU.game.add('renttime', 7 - V.renttime, V);
+      }
+      sync();
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(주거) 실패', err);
+    }
+  });
+
   /* ---------- 정산: 월세와 계약 (economy 단계) ---------- */
   function payCycle(h, V, ctx) {
     if (h.arrears > 0) h.arrears += Math.max(100, Math.round((h.arrears * RULE.lateFee) / 100) * 100);

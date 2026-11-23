@@ -388,8 +388,9 @@
     if (!J.period) J.period = freshPeriod();
     // 일터·회식에서 무너진 뒤 경고가 꽉 찼다
     if (J.fireNext) {
+      const key = typeof J.fireNext === 'string' ? J.fireNext : 'job.firedCollapse';
       delete J.fireNext;
-      fire(J, V, ctx, 'job.firedCollapse');
+      fire(J, V, ctx, key);
       return;
     }
     // 전과 결격: 금고 이상 형(직업마다 기준)이 확정되면 당연퇴직
@@ -475,6 +476,24 @@
       J.period.score = Math.max(0, J.period.score - 40);
       J.perf = Math.max(0, J.perf - 20);
       if (J.warnings >= RULE.fireAt) J.fireNext = true;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
+  // 신분을 바꿨다(신분 시스템): 옛 이름으로 다니던 곳에는 다음 날부터 안 나간다. 쌓인 급여는 그 자리에서 받은 셈
+  LU.events.on('identity:changed', () => {
+    try {
+      if (st().job) leave('vanished');
+    } catch (err) {
+      console.error('[LU] 신분 바꾸기(직업) 실패', err);
+    }
+  });
+  // 위조 서류가 들켰다: 그 서류로 들어간 곳이면 다음 정산에 잘린다
+  LU.events.on('identity:exposed', () => {
+    try {
+      const J = st().job;
+      if (J) J.fireNext = 'job.firedForgery';
     } catch (err) {
       /* 상태가 아직 없음 */
     }
