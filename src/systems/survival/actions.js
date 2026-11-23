@@ -5,9 +5,9 @@
   'use strict';
 
   const AMOUNT = {
-    meal: { hunger: 1400, thirst: 300 }, // 고아원 식사
-    snack: { hunger: 300 }, // 냉장고 간식
-    dish: { hunger: 900 }, // 직접 만든 요리 한 접시
+    meal: { hunger: 1400, thirst: 300, diet: 0.6 }, // 고아원 식사 (diet = 식단 질, 아이템 시스템이 읽는다)
+    snack: { hunger: 300, diet: 0.3 }, // 냉장고 간식
+    dish: { hunger: 900, diet: 0.65 }, // 직접 만든 요리 한 접시
     water: { thirst: 700 },
     washUp: { hygiene: 300 }, // 세면대에서 얼굴·손 씻기
   };
@@ -35,7 +35,7 @@
 
   /** 먹고 마시고 씻은 효과. tiredness는 커피 같은 것(음수면 덜 피곤) */
   function apply(amount, V) {
-    if (amount.hunger) LU.survival.eat(amount.hunger, V);
+    if (amount.hunger) LU.survival.eat(amount.hunger, V, amount.diet);
     if (amount.thirst) LU.survival.drink(amount.thirst, V);
     if (amount.hygiene) LU.survival.clean(amount.hygiene, V);
     if (amount.tiredness) {
@@ -47,7 +47,7 @@
   // 패시지가 끝날 때마다 원본 값으로 상태를 맞춘다(목욕으로 위생 0, 디버그로 바꾼 값 등)
   LU.events.on('passage:end', (V) => LU.survival.refresh(V));
 
-  // 다른 시스템이 준 음식: { hunger?, thirst?, tiredness?, V? }
+  // 다른 시스템이 준 음식: { hunger?, thirst?, tiredness?, hygiene?, diet?(식단 질 0~1), V? }
   LU.events.on('food:consumed', (p) => apply(p, p.V || State.variables));
 
   LU.actions.register({

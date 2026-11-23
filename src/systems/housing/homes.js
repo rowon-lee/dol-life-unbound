@@ -34,9 +34,9 @@
     bath: { minutes: 40, hygiene: 3000 },
   };
   const COOK = {
-    cup: { minutes: 10, price: 150, food: { hunger: 600 } },
-    stove: { minutes: 20, price: 250, food: { hunger: 900, thirst: 100 } },
-    delivery: { minutes: 45, price: 1400, food: { hunger: 1400, thirst: 300 } },
+    cup: { minutes: 10, price: 150, food: { hunger: 600, diet: 0.1 } },
+    stove: { minutes: 20, price: 250, food: { hunger: 900, thirst: 100, diet: 0.25 } },
+    delivery: { minutes: 45, price: 1400, food: { hunger: 1400, thirst: 300, diet: 0.45 } },
   };
 
   // 집주인 성격. 계약할 때 정해지고 화면에는 보이지 않는다

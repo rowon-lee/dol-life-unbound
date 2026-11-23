@@ -72,7 +72,7 @@ test('죽지 않는 몸이 아니면 데려가지 않는다', () => {
   assert.equal(LU.lab.takeover('Bedroom', V, LU.actions.nowInfo(V)), null);
 });
 
-test('표적이 되면 연구재단이 데리러 온다: 밤거리·집에서 이송 화면, 넣으면 일자리·선금 계약이 끊긴다', () => {
+test('표적이 되면 연구재단이 데리러 온다: 밤거리·집에서 이송 화면, 넣으면 일자리·선금 계약이 끊기고 소지품을 압수한다', () => {
   const { ctx, LU, V } = undying();
   LU.market.mark();
   assert.ok(LU.conditions.has('marked'));
@@ -91,8 +91,12 @@ test('표적이 되면 연구재단이 데리러 온다: 밤거리·집에서 �
   assert.equal(LU.lab.takeover('Bedroom', Object.assign({}, x, { combat: 1 }), { hour: 14 }), null);
   let taken = null;
   LU.events.on('lab:taken', (e) => (taken = e));
+  const bag0 = LU.state.sys('items').inv.filter((i) => i.at === 'bag').length;
+  assert.ok(bag0 > 0); // 처음 쥐여 준 낡은 휴대폰
   LU.lab.intake(x);
   assert.equal(taken.how, 'taken');
+  // 들고 있던 물건은 접수대에서 압수된다
+  assert.equal(LU.state.sys('items').inv.filter((i) => i.at === 'bag').length, 0);
   assert.equal(L(ctx).status, 'held');
   assert.ok(LU.conditions.has('inLab'));
   assert.equal(LU.state.sys('market').contract, null);
@@ -347,11 +351,11 @@ test('수십 년: 순응으로 경비를 늦추고 관찰로 동선을 익히면
   assert.ok(years.filter((y) => y != null).length >= 3, JSON.stringify(years));
 });
 
-test('예전 세이브(스키마 16)에도 연구소 칸이 생긴다', () => {
+test('예전 세이브(스키마 17)에도 연구소 칸이 생긴다', () => {
   const ctx = loadMod();
-  ctx.State.variables.lu = { schema: 16, core: { lang: 'ko' }, sys: {}, conds: [] };
+  ctx.State.variables.lu = { schema: 17, core: { lang: 'ko' }, sys: {}, conds: [] };
   ctx.LU.state.ensure();
-  assert.equal(ctx.State.variables.lu.schema, 17);
+  assert.equal(ctx.State.variables.lu.schema, 18);
   assert.equal(ctx.LU.state.sys('lab').status, null);
   assert.equal(ctx.LU.state.sys('lab').sec, ctx.LU.lab.RULE.secStart);
 });
