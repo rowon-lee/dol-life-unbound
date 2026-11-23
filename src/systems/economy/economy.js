@@ -123,6 +123,13 @@
         s.wages.push({ day: LU.state.core().day, amount });
         // 꾸준한 소득은 신용점수에 조금씩 도움이 된다
         s.credit.score = Math.min(850, s.credit.score + 1);
+        // 원천징수(연금 보험료 등, 보정치 econ.withhold 0~0.3): 받기 전에 뗀다
+        const w = Math.max(0, Math.min(0.3, LU.mod.value('econ.withhold', 0)));
+        const held = Math.floor(amount * w);
+        if (held > 0) {
+          amount -= held;
+          LU.events.emit('pay:withheld', { amount: held });
+        }
         // 급여 압류(법원 판결, 보정치 econ.garnish 0~0.5): 그 몫은 받기 전에 떼어 간다
         const g = Math.max(0, Math.min(0.5, LU.mod.value('econ.garnish', 0)));
         const cut = Math.floor(amount * g);

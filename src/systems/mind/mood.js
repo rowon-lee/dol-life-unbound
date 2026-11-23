@@ -104,6 +104,14 @@
     'identity:stopped': { add: -15, days: 3 },
     'identity:rumor': { add: -10, days: 5 },
     'identity:outed': { add: -30, days: 14 },
+    // 연금·상속
+    'pension:granted': { add: 6, days: 5 },
+    'pension:doubted': { add: -14, days: 5 },
+    'pension:proved': { add: -18, days: 10 },
+    'pension:checked': { add: -8, days: 3 },
+    'estate:skimmed': { add: -12, days: 5 },
+    'estate:forfeited': { add: -22, days: 7 },
+    'estate:scammed': { add: -20, days: 6 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

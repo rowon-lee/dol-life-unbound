@@ -279,6 +279,12 @@
       const s = st();
       const V = typeof State !== 'undefined' ? State.variables : null;
       if (s.home) s.lastStreet = HOMES[s.home.type].street;
+      // 버린 집의 보증금은 옛 이름 앞으로 남는다(상속 재산이 되면 집주인에게서 받아 낸다)
+      if (s.home && (s.home.deposit > 0 || s.home.arrears > 0)) {
+        if (!s.past) s.past = [];
+        s.past.push({ gen: ((e && e.gen) || 1) - 1, deposit: s.home.deposit, arrears: s.home.arrears, landlord: s.home.landlord, kind: s.home.kind });
+        if (s.past.length > 6) s.past.shift();
+      }
       s.home = null;
       s.squat = false;
       s.wages = [];
@@ -297,6 +303,33 @@
       sync();
     } catch (err) {
       console.error('[LU] 신분 바꾸기(주거) 실패', err);
+    }
+  });
+
+  /* ---------- 상속(연금·상속 시스템) ----------
+   * 옛 이름 집의 보증금에서 밀린 월세를 빼고 돌려받는다. 사기꾼 집주인은 상속인에게 한 푼도 안 돌려준다. 밀린 돈이 더 크면 빚이다 */
+  const pastOf = (gen) => (st().past || []).find((p) => p.gen === gen);
+  LU.events.on('estate:open', (e) => {
+    try {
+      const p = e && pastOf(e.gen);
+      if (!p) return;
+      const back = p.landlord === 'fraud' ? 0 : p.deposit - p.arrears;
+      if (back > 0) {
+        e.assets += back;
+        e.parts.push({ what: 'deposit', amount: back });
+      } else if (p.arrears > p.deposit) e.claims.push({ creditor: 'housing', amount: p.arrears - p.deposit });
+      p.deposit = 0;
+      p.arrears = back < 0 ? p.arrears : 0;
+    } catch (err) {
+      console.error('[LU] 상속 재산(주거) 실패', err);
+    }
+  });
+  LU.events.on('estate:paid', (e) => {
+    try {
+      const p = e && e.creditor === 'housing' && pastOf(e.gen);
+      if (p) p.arrears = Math.max(0, p.arrears - Math.round(e.amount || 0));
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
 
