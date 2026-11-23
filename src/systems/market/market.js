@@ -90,6 +90,8 @@
     pitchEvery: 28, // 수집상이 다시 말을 거는 간격(일)
     hospitalHeat: 4, // 병원에서 죽었다 깸
     surgeryHeat: 3, // 병원 이식 수술
+    pensionHeat: 25, // 연금 창구에서 지문으로 늙지 않았음을 증명
+    pensionCheckHeat: 8, // 해마다 연금 실태조사
     washCool: 0.4, // 신분 세탁 뒤 추적 배수
     deathCool: 0.2, // 사망 위조 뒤
     hours: [21, 4], // 시술소(뒷골목) 시간, 영생 시스템의 시술소와 같다
@@ -420,6 +422,9 @@
   LU.events.on('undying:surgery', safe((e) => {
     if (e.kind === 'graft' && e.src === 'hospital') heat(RULE.surgeryHeat);
   }));
+  // 연금 공단에 남은 기록: 지문으로 증명한 늙지 않는 수급자, 해마다 실태조사(연금·상속 시스템)
+  LU.events.on('pension:proved', safe(() => heat(RULE.pensionHeat)));
+  LU.events.on('pension:checked', safe((e) => heat(RULE.pensionCheckHeat * (e.n || 1))));
   // 신분을 바꿨다(신분 세탁 시스템): 이름을 쫓던 사람은 놓치지만, 피를 쫓던 사람은 놓치지 않는다
   LU.events.on('identity:changed', safe((e) => {
     const s = st();

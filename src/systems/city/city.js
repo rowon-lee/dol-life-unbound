@@ -132,7 +132,8 @@
     return n;
   }
   const crimeOf = (d) => clamp((st().crime[d] != null ? st().crime[d] : DISTRICTS[d].crime) + eventAdd(d, 'crime'), 0, 1);
-  const policeOf = (d) => clamp(DISTRICTS[d].police + eventAdd(d, 'police'), 0, 1);
+  // 경찰서장 노선(도시 권력)이 보정치 city.police로 더한다
+  const policeOf = (d) => clamp(DISTRICTS[d].police + eventAdd(d, 'police') + LU.mod.value('city.police', 0), 0, 1);
 
   /** 치안 단계 0~4 (안전 → 아주 위험) */
   function danger(d, hour) {
@@ -206,9 +207,10 @@
     // 실업률
     const ut = ph.unemp;
     s.unemp = Math.round(clamp(ut + (s.unemp - ut) * Math.exp(-days / RULE.unempTau) + ouNoise(0.08, RULE.unempTau, days) * gauss(), 1.5, 30) * 10) / 10;
-    // 구역 범죄율
+    // 구역 범죄율 (도시 권력의 노선이 보정치 city.crime으로 곱한다: 단속·방관·보호비·약)
+    const crimeMul = LU.mod.value('city.crime', 1);
     for (const k of Object.keys(DISTRICTS)) {
-      const t = clamp(DISTRICTS[k].crime * ph.crime, 0.02, 0.98);
+      const t = clamp(DISTRICTS[k].crime * ph.crime * crimeMul, 0.02, 0.98);
       const c = s.crime[k] != null ? s.crime[k] : DISTRICTS[k].crime;
       s.crime[k] = Math.round(clamp(t + (c - t) * Math.exp(-days / RULE.crimeTau) + ouNoise(0.015, RULE.crimeTau, days) * gauss(), 0.02, 0.98) * 1000) / 1000;
     }
@@ -290,7 +292,8 @@
     if (minutes <= 0) return null;
     const hour = Math.floor((((T % DAY) + DAY) % DAY) / 60);
     const c = crimeOf(sd);
-    const rate = RULE.mugRate * c * c * nightMul(hour) * (1 - 0.6 * policeOf(sd));
+    // 뒷골목 보스의 보호(도시 권력)가 보정치 city.mug로 곱한다
+    const rate = RULE.mugRate * c * c * nightMul(hour) * (1 - 0.6 * policeOf(sd)) * LU.mod.value('city.mug', 1);
     if (LU.rng.random() >= 1 - Math.exp(-rate * minutes)) return null;
     if (!plainStreet(passage)) return null;
     return mug(V, sd);

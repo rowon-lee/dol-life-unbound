@@ -10,6 +10,7 @@
  *          4번 연속 못 내면 추심: 지갑에서 그 주 납부금만큼 가져간다.
  *   신용점수 300~850, 처음 600. 제때 내면 오르고, 연체하면 크게 떨어진다. 급여가 들어올 때마다 1점.
  *
+ *   현금 한도 하루에 창구에서 찾을 수 있는 현금은 £2,000(물가 곱함). 큰돈은 며칠에 걸쳐 빼야 한다.
  *   추심    진료비 추심(med:collections)은 신용점수 −60. 집에서 쫓겨나면(housing:evicted) −50, 못 갚은 월세가 남으면 −60 더. 이혼(social:divorced { share })은 지갑·계좌의 그 몫이 넘어간다.
  *
  * 정산은 경과 일수로 한 번에 계산한다. 주마다 돌아오는 납부일만 그 수만큼 처리한다(대출 기간이 상한). */
@@ -27,6 +28,7 @@
     minScore: 450,
     offers: [10000, 30000, 100000, 200000], // 빌릴 수 있는 돈(펜스)
     collectAfter: 4, // 연속 연체 이 횟수부터 추심
+    cashPerDay: 200000, // 하루 현금 인출 한도 £2,000 (물가 곱함)
     score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15, collections: -60, evicted: -50, thin: 520, exposed: -80 },
   };
 
@@ -112,11 +114,23 @@
     return amount;
   }
 
+  /** 오늘 더 찾을 수 있는 현금 */
+  function cashLeft(s) {
+    const lim = Math.round(BANK.cashPerDay * LU.pay.level());
+    if (!s.bank || s.bank.cashDay !== today()) return lim;
+    return Math.max(0, lim - (s.bank.cashOut || 0));
+  }
+
   function withdraw(amount, V) {
     const s = st();
     if (!s.bank) return 0;
-    amount = Math.min(amount, s.bank.balance);
+    amount = Math.min(amount, s.bank.balance, cashLeft(s));
     if (!(amount > 0)) return 0;
+    if (s.bank.cashDay !== today()) {
+      s.bank.cashDay = today();
+      s.bank.cashOut = 0;
+    }
+    s.bank.cashOut += amount;
     s.bank.balance -= amount;
     LU.economy.cash(amount, V, false);
     return amount;
@@ -258,8 +272,13 @@
       for (const a of AMOUNTS) if (money >= a) out.push({ id: 'bankDeposit', arg: a, label: 'bank.deposit', vars: { amount: LU.game.money(a) }, minutes: 2 });
       if (money > 0 && AMOUNTS.indexOf(money) < 0) out.push({ id: 'bankDeposit', arg: money, label: 'bank.depositAll', vars: { amount: LU.game.money(money) }, minutes: 2 });
       const bal = s.bank.balance;
-      for (const a of AMOUNTS) if (bal >= a) out.push({ id: 'bankWithdraw', arg: a, label: 'bank.withdraw', vars: { amount: LU.game.money(a) }, minutes: 2 });
-      if (bal > 0 && AMOUNTS.indexOf(bal) < 0) out.push({ id: 'bankWithdraw', arg: bal, label: 'bank.withdrawAll', vars: { amount: LU.game.money(bal) }, minutes: 2 });
+      const left = cashLeft(s);
+      const can = Math.min(bal, left);
+      if (bal > 0 && left <= 0) out.push({ label: 'bank.withdrawAll', vars: { amount: LU.game.money(bal) }, disabled: 'bank.limitReached', minutes: 0 });
+      for (const a of AMOUNTS) if (can >= a) out.push({ id: 'bankWithdraw', arg: a, label: 'bank.withdraw', vars: { amount: LU.game.money(a) }, minutes: 2 });
+      if (can > 0 && AMOUNTS.indexOf(can) < 0) {
+        out.push({ id: 'bankWithdraw', arg: can, label: can < bal ? 'bank.withdrawLimit' : 'bank.withdrawAll', vars: { amount: LU.game.money(can) }, minutes: 2 });
+      }
       if (s.loan) {
         const L = s.loan;
         out.push({ label: 'bank.loanStatus', note: true, vars: { owed: LU.game.money(L.owed), weekly: LU.game.money(L.weekly), days: Math.max(0, L.next - now.dayIndex) } });
@@ -428,5 +447,46 @@
     }
   });
 
-  Object.assign(LU.economy, { BANK, isOpen, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
+  /* ---------- 상속(연금·상속 시스템) ----------
+   * 옛 이름 계좌는 묶여 있지만 남의 손으로는 빠진다. 브로커가 카드로 비우거나(estate:drain), 변호사가 상속 재산으로 모은다(estate:open).
+   * 상속 재산에서 옛 이름 대출부터 갚는다(estate:paid). */
+  const pastOf = (gen) => (st().past || []).find((p) => p.gen === gen);
+  LU.events.on('estate:drain', (e) => {
+    try {
+      const p = e && pastOf(e.gen);
+      if (!p || !p.bank || !(p.bank.balance > 0)) return;
+      e.taken = (e.taken || 0) + p.bank.balance;
+      p.bank.balance = 0;
+    } catch (err) {
+      console.error('[LU] 옛 계좌 비우기 실패', err);
+    }
+  });
+  LU.events.on('estate:open', (e) => {
+    try {
+      const p = e && pastOf(e.gen);
+      if (!p) return;
+      if (p.bank && p.bank.balance > 0) {
+        const n = Math.round(p.bank.balance + Math.floor(p.bank.interest || 0));
+        e.assets += n;
+        e.parts.push({ what: 'bank', amount: n });
+        p.bank.balance = 0;
+        p.bank.interest = 0;
+      }
+      if (p.loan && p.loan.owed > 0) e.claims.push({ creditor: 'bank', amount: p.loan.owed });
+    } catch (err) {
+      console.error('[LU] 상속 재산(은행) 실패', err);
+    }
+  });
+  LU.events.on('estate:paid', (e) => {
+    try {
+      const p = e && e.creditor === 'bank' && pastOf(e.gen);
+      if (!p || !p.loan) return;
+      p.loan.owed -= Math.round(e.amount || 0);
+      if (p.loan.owed <= 0) p.loan = null;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
+  Object.assign(LU.economy, { BANK, isOpen, cashLeft, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
 })(globalThis.LU);

@@ -351,11 +351,11 @@ test('수십 년: 순응으로 경비를 늦추고 관찰로 동선을 익히면
   assert.ok(years.filter((y) => y != null).length >= 3, JSON.stringify(years));
 });
 
-test('예전 세이브(스키마 17)에도 연구소 칸이 생긴다', () => {
+test('예전 세이브(스키마 22)에도 연구소 칸이 생긴다', () => {
   const ctx = loadMod();
-  ctx.State.variables.lu = { schema: 17, core: { lang: 'ko' }, sys: {}, conds: [] };
+  ctx.State.variables.lu = { schema: 22, core: { lang: 'ko' }, sys: {}, conds: [] };
   ctx.LU.state.ensure();
-  assert.equal(ctx.State.variables.lu.schema, 18);
+  assert.equal(ctx.State.variables.lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(ctx.LU.state.sys('lab').status, null);
   assert.equal(ctx.LU.state.sys('lab').sec, ctx.LU.lab.RULE.secStart);
 });
