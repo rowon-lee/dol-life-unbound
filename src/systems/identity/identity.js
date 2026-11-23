@@ -57,9 +57,13 @@
     death: { price: 600000, days: 7, doubt: 0.35 }, // 시신이 안 맞을 확률 = doubt × (1 − q)
     holdDays: 14, // 받은 서류를 이만큼 안 쓰면 브로커가 그 이름을 딴 데 판다
     // 서류를 쓸 때 들킬 확률 × (1 − q). prints: 옛 이름에 전과가 있을 때 경찰 지문(서류와 상관없음)
-    use: { hire: 0.22, bank: 0.3, lease: 0.15, police: 0.45, hospital: 0.08, prints: 0.35 },
+    // pension: 연금 창구가 주민 기록을 깊게 맞춰 본다, estate: 상속인 확인(연금·상속 시스템)
+    use: { hire: 0.22, bank: 0.3, lease: 0.15, police: 0.45, hospital: 0.08, prints: 0.35, pension: 0.5, estate: 0.35 },
     // 옛 이름을 찾는 손: 바꿀 때 걸려 있던 것들이 더하는 값, 줄어드는 시간 상수(일), 하루 들킬 확률(trail 50, q 0 기준)
     trail: { seen: 12, search: 8, base: 15, wanted: 30, onTrial: 20, garnish: 15, debtOverdue: 15, medicalDebt: 10, fineOverdue: 10, rentOverdue: 10, record: 10, death: 0, doubted: 30, tau: 400, day: 0.003, show: 25 },
+    // 연금·상속 시스템이 보내는 것: 연금 창구 의심(형사 의심 +), 죽은/사라진 이름 계좌에서 돈이 빠짐(옛 이름 추적 +)
+    pension: { doubtHeat: 10 },
+    drained: { death: 25, wash: 10 },
     // 형사: 파일 하나가 더하는 의심(닮음 1 기준), 움직이는 시간 상수(일), 문턱, 검문 확률(하루, law.heat 1 기준), 검문을 버틴 뒤 줄어드는 의심
     heat: { perFile: 14, jump: 20, tau: 60, recognize: 40, stop: 80, stopRate: 0.02, pass: 20, rumor: 30, outed: 40, show: 15 },
     rumor: { start: 30, loud: 35, forced: 40, forcedRate: 0.004 }, // 년
@@ -174,6 +178,7 @@
     if (cash(V) < price || !LU.pay.charge(price, V, 'broker')) return null;
     const d = today();
     s.order = { tier, paid: price, ready: d + T.days, voice: false, death: false, scam: LU.rng.random() < T.scam, status: 'making', told: false, until: null };
+    LU.events.emit('identity:ordered', { tier });
     return s.order;
   }
 
@@ -361,6 +366,7 @@
     if (o && o.status === 'held' && d > o.until) {
       s.order = null;
       ctx.report('identity.report.lapsed', { amount: money(o.paid) }, 'warn');
+      LU.events.emit('identity:lapsed', {});
     }
     // 옛 이름을 찾는 손
     if (s.trail > 0) {
@@ -429,6 +435,25 @@
   LU.events.on('law:convicted', safe(() => use('police')));
   LU.events.on('law:fined', safe(() => use('police')));
   LU.events.on('med:hospitalized', safe(() => use('hospital')));
+  LU.events.on('pension:claimed', safe(() => use('pension')));
+  LU.events.on('estate:claimed', safe(() => use('estate')));
+  // 연금 창구에서 65살 서류에 스무 살 얼굴: 창구가 경찰에 명의 도용으로 알린다
+  LU.events.on('pension:doubted', safe(() => {
+    const s = st();
+    s.heat = clamp(s.heat + RULE.pension.doubtHeat, 0, 100);
+    sync();
+  }));
+  // 본명으로 지문까지 찍고 늙지 않았음을 증명했다: 신고된 것과 같다
+  LU.events.on('pension:proved', safe(() => {
+    if (!forged()) outed();
+    sync();
+  }));
+  // 죽은 이름(또는 사라진 이름)의 계좌에서 돈이 빠졌다: 은행이 경찰에 알린다
+  LU.events.on('estate:drained', safe((e) => {
+    const s = st();
+    s.trail = clamp(s.trail + (RULE.drained[e.kind] || RULE.drained.wash), 0, 100);
+    sync();
+  }));
   // 얼굴과 서류 나이가 안 맞아 다시 확인당하면(인생 시스템) 위조 서류는 한 번 더 들여다보인다
   LU.events.on('life:doubted', safe((e) => use(e && e.where)));
   // 버린 사람이 얼굴을 알아봤다(관계 시스템). 말하면 들키고, 입을 다물어도 옛 이름과 새 이름이 한 사람 머릿속에서 이어진다

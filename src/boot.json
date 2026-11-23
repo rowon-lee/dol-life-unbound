@@ -62,6 +62,8 @@
     "systems/items/goods.js",
     "systems/items/items.js",
     "systems/items/actions.js",
+    "systems/estate/estate.js",
+    "systems/estate/actions.js",
     "systems/power/power.js",
     "systems/power/actions.js",
     "core/theme.js",

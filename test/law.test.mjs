@@ -291,7 +291,7 @@ test('민사: 병원 추심이 지급명령을 내고, 안 나가면 지고 계�
   // 급여 압류: 절반은 떼어 간다. 소송비용 먼저, 그다음 병원 빚
   const balBefore = LU.state.sys('economy').bank.balance;
   LU.pay.income(20000, V, 'wage');
-  assert.equal(LU.state.sys('economy').bank.balance - balBefore, 10000);
+  assert.equal(LU.state.sys('economy').bank.balance - balBefore, 19100 - Math.floor(19100 * 0.5)); // 연금 보험료 4.5%를 먼저 떼고 그 절반
   assert.ok(owed() <= before);
   // 판결 채무를 한 번에 갚으면 압류가 풀린다
   V.money = 1000000;

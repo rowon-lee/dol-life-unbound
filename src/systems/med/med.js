@@ -531,10 +531,12 @@
     }
   });
   // 신분을 바꿨다(신분 시스템): 청구서는 옛 이름 앞으로 남는다. 들키면 기한을 넘긴 채 돌아온다(추심까지 갔던 건 그대로)
-  LU.events.on('identity:changed', () => {
+  LU.events.on('identity:changed', (e) => {
     try {
       const s = st();
       if (!s.past) s.past = [];
+      const gen = ((e && e.gen) || 1) - 1;
+      for (const b of s.bills) b.gen = gen; // 어느 이름 앞으로 남은 청구서인지(상속 정산)
       s.past = s.past.concat(s.bills);
       s.bills = [];
       sync();
@@ -550,6 +552,31 @@
       sync();
     } catch (err) {
       console.error('[LU] 신분 들킴(의료) 실패', err);
+    }
+  });
+  // 상속(연금·상속 시스템): 옛 이름의 상속 재산에서 그 이름 앞 청구서부터 갚는다
+  LU.events.on('estate:open', (e) => {
+    try {
+      const n = (st().past || []).filter((b) => b.gen === e.gen).reduce((a, b) => a + b.amount, 0);
+      if (n > 0) e.claims.push({ creditor: 'med', amount: n });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('estate:paid', (e) => {
+    try {
+      if (!e || e.creditor !== 'med') return;
+      const s = st();
+      let left = Math.round(e.amount || 0);
+      for (const b of s.past || []) {
+        if (b.gen !== e.gen || left <= 0) continue;
+        const pay = Math.min(left, b.amount);
+        b.amount -= pay;
+        left -= pay;
+      }
+      s.past = (s.past || []).filter((b) => b.amount > 0);
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
   // 이식·기계 부품 수술 자리, 썩은 이식 장기, 부서진 부품 자리가 곪는다(영생 시스템)

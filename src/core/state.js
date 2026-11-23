@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 21;
+  const SCHEMA = 22;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -55,6 +55,8 @@
     { to: 20, up() {} },
     // 21: 신분에 사건 기록(identity.case: 사진판·전담 형사·앞선 담당·퇴직 형사·체포). 처음 읽을 때 detective.js가 채운다.
     { to: 21, up() {} },
+    // 22: 연금·상속(estate: 이름마다 연금 기록·수급·유언·상속 사건·브로커 계좌 넘기기) 추가, 주거에 옛 이름 보증금(past). 빈 칸은 estate.init이 채운다.
+    { to: 22, up() {} },
   ];
 
   function vars() {

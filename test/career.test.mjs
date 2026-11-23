@@ -10,6 +10,7 @@ const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|l
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;
 const MON = 2, TUE = 3, WED = 4, THU = 5, FRI = 6, SAT = 7;
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
+const net = (n) => n - Math.floor(n * 0.045); // 급여에서 떼는 연금 보험료(연금·상속 시스템)
 
 function game(ctx, hours, extra) {
   const V = ctx.State.variables;
@@ -173,7 +174,7 @@ test('급여: 금요일이 지나면 쌓인 급여를 준다. 계좌가 있으�
   const owed = job(ctx).owed;
   V = game(ctx, at(FRI, 0, 30)); // 금요일이 됨
   const eco = LU.state.sys('economy');
-  assert.equal(eco.bank.balance, owed);
+  assert.equal(eco.bank.balance, net(owed)); // 연금 보험료 4.5%를 떼고
   assert.equal(job(ctx).owed, 0);
   assert.ok(LU.state.core().summary.lines.some((l) => l.key === 'job.paidAccount'));
 });
@@ -196,7 +197,7 @@ test('결근: 수습이 끝난 뒤에는 빠진 근무일마다 경고, 3번이�
   LU.actions.run('jobWork', null, V);
   const owed = job(ctx).owed;
   V = game(ctx, at(FRI, 1)); // 목요일 빠짐 (금요일 급여 지급)
-  assert.equal(V.money, owed);
+  assert.equal(V.money, net(owed));
   assert.equal(job(ctx).warnings, 1);
   V = game(ctx, at(SAT + 6, 1)); // 토·화 빠짐 → 3번
   assert.equal(job(ctx), null);
@@ -407,6 +408,6 @@ test('그만두기: 쌓인 급여를 받고 기록에 남는다', () => {
   const owed = job(ctx).owed;
   V = game(ctx, at(WED, 10));
   assert.equal(LU.actions.run('jobQuit', null, V).key, 'job.done.quitPaid');
-  assert.equal(V.money, owed);
+  assert.equal(V.money, net(owed));
   assert.equal(LU.state.sys('career').history[0].why, 'quit');
 });

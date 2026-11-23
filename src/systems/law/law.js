@@ -625,6 +625,50 @@
     }
   });
 
+  /* ---------- 상속(연금·상속 시스템) ----------
+   * 옛 이름의 상속 재산에서 그 이름 앞 벌금과 판결 소송비용을 먼저 걷는다(creditor 'law').
+   * 판결 원금은 은행·병원이 자기 빚으로 청구하니, 그쪽이 받은 만큼 같은 채권자의 판결 원금도 줄인다. */
+  const pastOf = (gen) => (st().past || []).find((p) => p.gen === gen);
+  LU.events.on('estate:open', (e) => {
+    try {
+      const p = e && pastOf(e.gen);
+      if (!p) return;
+      const n = (p.fines || []).reduce((a, f) => a + f.amount, 0) + (p.judgments || []).reduce((a, j) => a + (j.costs || 0), 0);
+      if (n > 0) e.claims.unshift({ creditor: 'law', amount: n }); // 국가 채권이 먼저
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('estate:paid', (e) => {
+    try {
+      const p = e && pastOf(e.gen);
+      if (!p) return;
+      let left = Math.round(e.amount || 0);
+      if (e.creditor === 'law') {
+        for (const f of p.fines || []) {
+          const pay = Math.min(left, f.amount);
+          f.amount -= pay;
+          left -= pay;
+        }
+        p.fines = (p.fines || []).filter((f) => f.amount > 0);
+        for (const j of p.judgments || []) {
+          const pay = Math.min(left, j.costs || 0);
+          j.costs -= pay;
+          left -= pay;
+        }
+      } else {
+        for (const j of p.judgments || []) {
+          if (j.creditor !== e.creditor) continue;
+          const pay = Math.min(left, j.owed);
+          j.owed -= pay;
+          left -= pay;
+        }
+      }
+      p.judgments = (p.judgments || []).filter((j) => j.owed > 0 || j.costs > 0);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 도시 권력: 버린 패트론이 누명을 씌우거나(frame), 떨어진 패트론이 희생양으로 내밀거나(bribery), 뒷일이 걸렸다(errand)
   LU.events.on('power:charge', (e) => {
     try {
