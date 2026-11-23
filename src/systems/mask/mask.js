@@ -164,7 +164,7 @@
     let inj = 0;
     for (const c of LU.conditions.all()) if (INJURY_RE.test(c.id)) inj = Math.max(inj, 0.3 + 0.5 * (c.severity == null ? 1 : c.severity));
     return {
-      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0)),
+      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, 0.6 * sev('bloodLoss'))), // 피를 판 뒤의 빈혈
       tremor: clamp01(Math.max(
         has('withdrawal') ? 0.6 + 0.4 * sev('withdrawal') : 0,
         has('stimWithdrawal') ? 0.9 : 0, has('benzoWithdrawal') ? 1 : 0, has('stimCrash') ? 0.4 : 0,
@@ -175,7 +175,7 @@
       gloom: clamp01(Math.max(has('depressed') ? 0.7 + 0.3 * sev('depressed') : 0, has('gloomy') ? 0.3 + 0.3 * sev('gloomy') : 0, has('depression') ? 0.5 : 0, 0.5 * sev('lonely'))),
       hunger: clamp01(Math.max(has('starving') ? 1 : 0, has('hungry') ? 0.2 + 0.5 * sev('hungry') : 0, has('malnutrition') ? 0.7 : 0, has('dehydrated') ? 0.6 : 0)),
       pain: clamp01(Math.max(inj, (typeof V.pain === 'number' ? V.pain : 0) / 100, has('chronicPain') ? 0.5 : 0, 0.7 * Math.max(sev('scar_knee'), sev('scar_spine'), sev('scar_hand')))),
-      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0)),
+      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0, 0.7 * sev('bloodLoss'))), // 빈혈로 하얗게 뜬 얼굴
     };
   }
 
