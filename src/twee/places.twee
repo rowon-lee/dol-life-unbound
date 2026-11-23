@@ -118,3 +118,9 @@
 <<set $outside to 0>><<effects>>
 <span class="lu-place"><<lu_t "undying.backroomPlace">></span>
 <br><br>
+
+:: LU Broker [lu exitCheckBypass]
+/* 신분 시스템: 울프 스트리트 골목 안쪽 인쇄소 뒷방(밤에만). 서류 주문·받기·옛 이름 버리기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "identity.brokerPlace">></span>
+<br><br>

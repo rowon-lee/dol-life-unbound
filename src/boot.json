@@ -51,6 +51,8 @@
     "systems/undying/undying.js",
     "systems/undying/repair.js",
     "systems/undying/actions.js",
+    "systems/identity/identity.js",
+    "systems/identity/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
