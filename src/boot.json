@@ -42,6 +42,7 @@
     "systems/social/npc.js",
     "systems/social/aging.js",
     "systems/social/actions.js",
+    "systems/social/past.js",
     "systems/city/city.js",
     "systems/city/news.js",
     "systems/law/law.js",

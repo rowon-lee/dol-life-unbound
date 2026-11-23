@@ -3,7 +3,7 @@
  *     이야기하기, 같이 밥 먹기(카페·술집, 내가 산다), 돈 빌려 달라고 하기, 빌린 돈 갚기, 부탁받은 돈 빌려주기·거절하기,
  *     사귀자고 하기, 청혼하기(학교를 떠난 뒤), 헤어지기·이혼하기, 바람 용서하기.
  *   쉬는 곳(HANG)  낯선 사람에게 말 걸기(하루 세 번). 대개 무시당한다.
- *   방(Bedroom)    연락하기: 답이 없는 일이 많다.
+ *   방(Bedroom)    연락하기: 답이 없는 일이 많다. 열여덟 살 밑의 아이와 시간 보내기(하루 한 번).
  *   시청(Town Hall) 출생 기록 열람 신청(한 번).
  * 돈은 LU.pay로만 주고받는다. 결과는 친밀도와 이벤트로만 남긴다. */
 (function (LU) {
@@ -87,17 +87,23 @@
 
   /** 방에서 연락할 수 있는 사람 */
   function phoneList() {
-    return st().people.filter((p) => S.alive(p) && (p.rel || p.bond >= 10));
+    return st().people.filter((p) => S.alive(p) && (p.rel || p.bond >= 10) && !(p.rel === 'child' && S.age(p) < 12));
   }
 
   LU.actions.register({
-    ids: ['socPerson', 'socTalk', 'socMeal', 'socLend', 'socRefuse', 'socRepay', 'socBorrow', 'socConfess', 'socForgive', 'socPropose', 'socBreakup', 'socDivorce', 'socStranger', 'socPhone', 'socCall', 'socRecords'],
+    ids: ['socPerson', 'socTalk', 'socMeal', 'socLend', 'socRefuse', 'socRepay', 'socBorrow', 'socConfess', 'socForgive', 'socPropose', 'socBreakup', 'socDivorce', 'socStranger', 'socPhone', 'socCall', 'socRecords', 'socKid'],
     requires,
     available(passage, V, now) {
       const s = st();
       const out = [];
       if (!s || !LU.actions.decent(V)) return out;
       if (LU.actions.isHome(passage)) {
+        for (const p of s.people) {
+          if (!S.alive(p) || !N.minor(p) || p.rel !== 'child') continue;
+          const a = { id: 'socKid', arg: p.id, minutes: 30, label: 'act.socKid', vars: { name: S.name(p), age: S.age(p) } };
+          if (p.talkDay === today() && p.talks > 0) a.disabled = 'soc.kidDone';
+          out.push(a);
+        }
         const list = phoneList();
         if (list.length) {
           out.push({ id: 'socPhone', minutes: 0, label: 'act.socPhone', vars: { open: browse.phone ? '▾' : '▸' } });
@@ -153,6 +159,16 @@
       if (!p || !S.alive(p)) return null;
       const vars = { name: S.name(p) };
       if (id === 'socCall') return LU.conditions.has('noPhone') ? null : call(p, vars);
+      if (id === 'socKid') {
+        if (p.rel !== 'child' || !N.minor(p) || !LU.actions.isHome(LU.actions.passage() || 'Bedroom')) return null;
+        talkToday(p);
+        if (p.talks > 0) return null;
+        p.talks++;
+        S.shift(p, (3 + 3 * LU.rng.random()) * (1 - Math.max(0, p.bond) / 130));
+        S.contact(p);
+        const a = S.age(p);
+        return { key: 'act.done.socKid.' + (a < 4 ? 'baby' : a < 12 ? 'kid' : 'teen'), vars: Object.assign({ age: a }, vars) };
+      }
       // 여기부터는 만나서 하는 일: 그 사람이 지금 여기 있어야 한다
       if (N.where(p, now) !== LU.actions.passage() && LU.actions.passage() != null) return null;
       talkToday(p);

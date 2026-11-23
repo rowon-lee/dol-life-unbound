@@ -246,14 +246,14 @@ test('정년 압박: 5년 전부터 면담 점수가 깎이고, 서류 나이가
   assert.equal(c.job.grade, 'B');
 });
 
-test('옛 세이브(스키마 17)는 나이 들기 칸이 채워진다', () => {
+test('옛 세이브(스키마 18)는 나이 들기 칸이 채워진다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
   goto(ctx, START_DAY + 1);
   const lu = ctx.State.variables.lu;
   const L = lu.sys.life;
   for (const k of ['onset', 'oldSeen', 'stopAt', 'doubts', 'peers', 'log']) delete L[k];
-  lu.schema = 17;
+  lu.schema = 18;
   LU.state.ensure();
   assert.equal(lu.schema, LU.state.SCHEMA);
   same([typeof L.onset, typeof L.oldSeen, L.stopAt, L.doubts, L.peers, Array.isArray(L.log)], ['object', 'object', null, 0, 0, true]);
