@@ -137,11 +137,11 @@ test('학적부: 원본이 센 빠진 수업을 4주마다 성적표로 알리�
   assert.ok(!LU.conditions.has('truant'));
 });
 
-test('생활 창 칸: 나이, 몸, 병, 죽지 않는 몸, 몸값, 마음, 가면, 사람, 법, 신분, 형사, 돈, 집, 일, 고등학교, 학업, 도시, 신문 순서', () => {
+test('생활 창 칸: 나이, 몸, 병, 죽지 않는 몸, 몸값, 마음, 가면, 사람, 법, 신분, 형사, 돈, 집, 소지품, 일, 고등학교, 학업, 도시, 신문 순서', () => {
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10), { money: 1234 });
-  same(LU.panel.ids(), ['life', 'body', 'med', 'undying', 'market', 'mind', 'mask', 'social', 'law', 'identity', 'identityCase', 'money', 'housing', 'career', 'school', 'education', 'city', 'news']);
+  same(LU.panel.ids(), ['life', 'body', 'med', 'undying', 'market', 'mind', 'mask', 'social', 'law', 'identity', 'identityCase', 'money', 'housing', 'items', 'career', 'school', 'education', 'city', 'news']);
   const h = LU.panel.html(V);
   assert.ok(h.indexOf('£12.34') > 0);
   assert.ok(h.indexOf(LU.t('job.none')) > 0);

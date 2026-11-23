@@ -302,10 +302,10 @@ test('가설 전이나 죽지 않는 몸이 아니면 체포하지 않는다', (
   assert.equal(LU.identity.arrest('detective'), null);
 });
 
-test('예전 세이브(스키마 16)에는 사건 기록이 처음 읽을 때 생긴다', () => {
+test('예전 세이브(스키마 17)에는 사건 기록이 처음 읽을 때 생긴다', () => {
   const { ctx, LU } = adult();
   const lu = ctx.State.variables.lu;
-  lu.schema = 16;
+  lu.schema = 17;
   delete lu.sys.identity.case;
   ctx.dayNow = 2;
   file(ctx, 2);
