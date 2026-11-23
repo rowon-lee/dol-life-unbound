@@ -57,6 +57,7 @@
     "systems/market/market.js",
     "systems/market/actions.js",
     "systems/identity/identity.js",
+    "systems/identity/detective.js",
     "systems/identity/actions.js",
     "systems/items/goods.js",
     "systems/items/items.js",

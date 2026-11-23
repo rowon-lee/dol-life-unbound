@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 20;
+  const SCHEMA = 21;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -53,6 +53,8 @@
     { to: 19, up() {} },
     // 20: 나이 들기(life: 속 나이 시작점·알림·멈춘 나이·의심 횟수·먼저 간 동년배). 채우기는 life.migrate가 한다.
     { to: 20, up() {} },
+    // 21: 신분에 사건 기록(identity.case: 사진판·전담 형사·앞선 담당·퇴직 형사·체포). 처음 읽을 때 detective.js가 채운다.
+    { to: 21, up() {} },
   ];
 
   function vars() {
