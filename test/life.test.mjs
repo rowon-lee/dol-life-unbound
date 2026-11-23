@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, dol, START } from './harness.mjs';
+import { loadMod as load, dol, START, quietPower } from './harness.mjs';
+
+// 도시 권력 노선의 채용 보정치(재개발·긴축 등) 없이 본다
+const loadMod = () => quietPower(load());
 
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 const START_DAY = Math.floor(START / 86400); // 2022-09-03 (하네스 시작일)

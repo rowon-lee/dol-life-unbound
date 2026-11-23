@@ -156,7 +156,8 @@
     const lvl = LU.pay.level();
     const jeonse = kind === 'jeonse';
     const deposit = nice((jeonse ? H.jeonse : H.deposit) * lvl, 2);
-    const rent = jeonse ? 0 : nice(H.rent * lvl);
+    // 시장 노선(도시 권력: 재개발)이 보정치 housing.rent로 곱한다
+    const rent = jeonse ? 0 : nice(H.rent * lvl * LU.mod.value('housing.rent', 1));
     const fee = nice(H.fee * lvl);
     const agent = H.term ? nice(jeonse ? deposit * RULE.agentJeonse : rent * RULE.agentRent) : 0;
     const move = nice(H.move * lvl);
@@ -336,7 +337,8 @@
       ctx.report('housing.kickOut', { home: name, date: LU.clock.dateText(h.notice) }, 'warn');
       return;
     }
-    const pct = between(L.hike);
+    // 재개발 노선(housing.rent)이면 갱신 때 그 절반만큼 더 올린다
+    const pct = between(L.hike) + Math.max(0, LU.mod.value('housing.rent', 1) - 1) / 2;
     if (h.kind === 'jeonse') {
       const more = nice(h.deposit * pct, 2);
       if (!LU.pay.charge(more, V, 'housing')) {

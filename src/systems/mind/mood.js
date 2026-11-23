@@ -98,6 +98,15 @@
     'market:marked': { add: -25, days: 21 },
     // 신분
     'identity:changed': { add: -30, days: 14 },
+    // 도시 권력
+    'power:tied': { add: 3, days: 1 },
+    'power:patronRose': { add: 12, days: 4 },
+    'power:favor': { add: 5, days: 2 },
+    'power:patronFell': { add: -10, days: 4 },
+    'power:discarded': { add: -30, days: 14 },
+    'power:purged': { add: -22, days: 7 },
+    'power:scapegoat': { add: -28, days: 10 },
+    'power:cleanup': { add: -20, days: 6 },
     'identity:scammed': { add: -20, days: 5 },
     'identity:exposed': { add: -35, days: 10 },
     'identity:recognized': { add: -12, days: 4 },
