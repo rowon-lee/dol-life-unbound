@@ -205,8 +205,8 @@ test('부두 보스는 밤에만 술집 뒷자리에 있다. 뒷일은 돈과 �
   assert.ok(V.money > m0);
   const t = LU.power.tieOf(boss.id);
   same([t.dirt, t.favor], [8, 10 + 12]);
-  // 걸리면 기소된다
-  LU.power.RULE.errand.caught.gang = 1;
+  // 걸리면 기소된다(경찰서장이 손 놓기 노선이면 law.heat가 1보다 작아 확률 1로는 모자라니 넉넉히 둔다)
+  LU.power.RULE.errand.caught.gang = 100;
   assert.equal(LU.actions.run('powerErrand', boss.id, V).key, 'power.done.errandCaught.gang');
   assert.ok(LU.state.sys('law').cases.some((c) => c.type === 'criminal' && c.why === 'errand'));
 });
@@ -219,7 +219,7 @@ test('토사구팽: 앉은 패트론이 약점을 쥔 주인공을 버리고, �
   LU.power.pledge(chief.id, V);
   const t = LU.power.tieOf(chief.id);
   t.dirt = 30;
-  LU.power.RULE.discard.base = 1;
+  LU.power.RULE.discard.base = 100;
   LU.power.RULE.cleanup.rate = 1;
   LU.power.RULE.cleanup.first = [0, 0];
   for (const s of LU.power.SEAT_IDS) LU.power.SEATS[s].fall = 0;
@@ -336,6 +336,7 @@ test('아는 사람이 줄 맨 끝에 서고, 자리에 앉으면 알려 준다.
   LU.power.seatFig('chief', f, 'appointed', null);
   assert.equal(LU.power.tieOf(f.id).favor, Math.round(18 * 1.5));
   for (const s of LU.power.SEAT_IDS) LU.power.SEATS[s].fall = 0;
+  LU.power.RULE.discard.base = 0; // 앉자마자 버림받는 굴림(토사구팽)은 다른 시험이 본다
   game(ctx, at(3, 10));
   assert.ok(said(LU, 'soc.report.rose'));
   assert.ok(said(LU, 'power.report.patronRose'));

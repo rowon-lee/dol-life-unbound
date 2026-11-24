@@ -50,6 +50,7 @@ test('시립 전문학교: 평일 저녁·토요일 낮에만 열고, 학과에 
 test('수업은 하루 한 번, 진도가 차면 시험, 붙으면 자격증 상태와 학과 학력 비율이 생긴다', () => {
   const ctx = loadMod();
   const { LU } = ctx;
+  LU.body.RULE.fluPerHour = 0; // 감기·폐렴에 걸리면 집중력이 떨어져 수업 진도가 덜 찬다. 여기서는 수업 규칙만 본다
   let V = game(ctx, at(MON, 18), { money: 20000, tiredness: 0 });
   LU.actions.run('eduAdmit', 'business', V);
   LU.actions.run('eduEnroll', 'computer', V);

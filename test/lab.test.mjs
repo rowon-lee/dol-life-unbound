@@ -42,6 +42,8 @@ function undying(opts) {
   opts = opts || {};
   const ctx = loadMod();
   const { LU } = ctx;
+  // 한 번 굴려 본 결과로 확률을 재는 시험은 씨앗을 고정한다(LU_SEED로 다른 씨앗을 돌려도 흔들리지 않게)
+  if (opts.seed != null) LU.state.core().rng = opts.seed >>> 0;
   LU.npc.LIFE.callAt = 1000;
   for (const k of Object.keys(LU.npc.LIFE)) if (typeof LU.npc.LIFE[k] === 'number' && k !== 'callAt') LU.npc.LIFE[k] = 0;
   LU.undying.RULE.wearPerYear = 0;
@@ -113,7 +115,7 @@ test('명함 번호로 전화하면 사례금을 먼저 받고, 이틀 뒤 차�
   assert.ok(a && !a.disabled);
   const r = LU.actions.run('labCall', null, V);
   assert.equal(r.key, 'lab.done.call');
-  assert.equal(V.money, LU.lab.RULE.signPay);
+  assert.equal(V.money, LU.lab.signPay()); // 물가가 곱해진 값
   assert.equal(L(ctx).pending.how, 'signed');
   assert.equal(LU.lab.takeover('Bedroom', V, { hour: 10 }), null); // 아직 이틀이 안 됐다
   // 화면은 모드 틱보다 먼저 그려지니 원본 시각의 날짜로 본다
@@ -124,14 +126,17 @@ test('명함 번호로 전화하면 사례금을 먼저 받고, 이틀 뒤 차�
 });
 
 test('갇혀서 한 해: 실험이 돌며 장기가 떼이고 죽었다 깨고, 급식은 굶어 죽지 않을 만큼만', () => {
-  const { ctx, LU, V } = inside();
+  // 한 해에 걸리는 실험 수는 굴림마다 크게 다르다(아래). 씨앗을 고정해 LU_SEED에 흔들리지 않게 한다
+  const { ctx, LU, V } = inside({ seed: 20261122 });
   assert.equal(U(ctx).deaths, 0);
   const V2 = game(ctx, at(2 + 365, 23), { hunger: 1900, thirst: 1900, hygiene: 2500 }, 'LU Lab');
   const s = L(ctx);
   assert.equal(s.status, 'held');
-  assert.ok(s.tally.harvest >= 3, 'harvest ' + s.tally.harvest);
+  // 한 해 동안 어떤 실험이 몇 번 걸리는지는 굴림마다 크게 다르다(씨앗 25개: 적출 0~13, 사망 3~23, 피 29~158봉).
+  // 그래서 적출·사망·채혈을 합쳐 "몸이 쉬지 않고 떼이고 죽는다"만 본다
   assert.ok(s.tally.deaths >= 3, 'deaths ' + s.tally.deaths);
-  assert.ok(s.tally.bags > 30);
+  assert.ok(s.tally.bags > 25, 'bags ' + s.tally.bags);
+  assert.ok(s.tally.harvest + s.tally.deaths >= 6, 'harvest ' + s.tally.harvest + ' deaths ' + s.tally.deaths);
   assert.equal(U(ctx).deaths, s.tally.deaths); // 죽지 않는 몸이 센다. 굶어 죽은 것은 없다(굶주린 채 들어와도)
   const dmg = U(ctx).dmg;
   assert.ok(['kidney', 'liver', 'lung', 'eye', 'heart', 'spine'].some((p) => dmg[p] > 0));
@@ -213,8 +218,9 @@ test('직원: 마음이 무른 사람이면 순응·말 걸기로 믿음이 쌓�
   // 순응한 채 몇 해
   LU.lab.RULE.oppPerYear = 0;
   let d = 2;
-  for (let i = 0; i < 6 && !s.staff.offered; i++) {
-    d += 182;
+  // 한 달씩 버틴다(반년씩 넘기면 제안이 나왔다가 그 사이에 흐지부지될 수 있다). 믿음이 차면 달마다 35%로 제안한다
+  for (let i = 0; i < 72 && !s.staff.offered; i++) {
+    d += 30;
     game(ctx, at(d, 23), fresh, 'LU Lab');
   }
   assert.ok(s.staff.offered, 'trust ' + s.staff.trust);
@@ -329,8 +335,7 @@ test('수십 년: 순응으로 경비를 늦추고 관찰로 동선을 익히면
   const seeds = [11, 22, 33, 44, 55];
   const years = [];
   for (const seed of seeds) {
-    const { ctx, LU, V } = inside();
-    LU.state.core().rng = seed;
+    const { ctx, LU, V } = inside({ seed });
     const s = L(ctx);
     s.staff.soft = false; // 내부자 없이
     s.staff.until = 1e9;
@@ -358,4 +363,12 @@ test('예전 세이브(스키마 22)에도 연구소 칸이 생긴다', () => {
   assert.equal(ctx.State.variables.lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(ctx.LU.state.sys('lab').status, null);
   assert.equal(ctx.LU.state.sys('lab').sec, ctx.LU.lab.RULE.secStart);
+});
+
+test('갇힌 기간은 들어온 날이 1일째이고, 해가 안 찼으면 "0년"을 쓰지 않는다', () => {
+  const { ctx, LU } = inside();
+  assert.match(LU.lab.cellText(), /갇힌 지 1일째다/);
+  assert.doesNotMatch(LU.lab.cellText(), /0년/);
+  game(ctx, at(2 + 400, 23), fresh, 'LU Lab');
+  assert.match(LU.lab.cellText(), /갇힌 지 1년 \d+일째다/);
 });

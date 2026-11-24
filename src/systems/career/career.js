@@ -633,7 +633,9 @@
     const out = [];
     if (s.job) {
       const J = s.job;
-      out.push({ label: 'job.current', note: true, vars: { job: jobName(J.field, J.rank), field: LU.t('field.' + J.field), wage: LU.game.money(payRate(J, now.dayIndex)) } });
+      // 수습 동안은 게시판에 적힌 시급의 90%만 나온다. 그 까닭을 같은 줄에 적는다
+      const onProb = now.dayIndex != null && now.dayIndex < J.probation;
+      out.push({ label: onProb ? 'job.currentProbation' : 'job.current', note: true, vars: { job: jobName(J.field, J.rank), field: LU.t('field.' + J.field), wage: LU.game.money(payRate(J, now.dayIndex)), days: onProb ? J.probation - now.dayIndex : 0 } });
     }
     for (const sec of DATA.SECTORS) {
       const list = Object.keys(JOBS).filter((f) => JOBS[f].sector === sec);
@@ -686,7 +688,12 @@
           if (sh && J.worked.indexOf(now.dayIndex) < 0) {
             const vars = { job: jobName(J.field, J.rank) };
             const w = { id: 'jobWork', minutes: sh.minutes, label: atHome ? 'job.workHome' : sh.late ? 'job.workLate' : 'job.work', vars };
-            if (!atHome && injured(J.field)) w.disabled = 'job.injured';
+            if (!atHome && injured(J.field)) {
+              // 다친 데가 없어도 폐렴·심장 손상 같은 것이 body.labour를 깎는다. 가장 크게 깎는 까닭을 적는다
+              const worst = LU.mod.list('body.labour').filter((m) => m.mul != null).sort((a, b) => a.mul - b.mul)[0];
+              w.disabled = worst ? 'job.unfitFor' : 'job.injured';
+              if (worst) w.disabledVars = { why: worst.label ? LU.t(worst.label) : LU.t('cond.' + String(worst.src).split(':')[0]) };
+            }
             out.push(w);
             if (atWork && J.rank >= delegateRank(F, J.field)) out.push({ id: 'jobDelegate', minutes: 15, label: 'job.delegate', vars });
           }

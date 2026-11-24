@@ -36,13 +36,27 @@ const lines = (LU) => LU.state.core().summary.lines.map((l) => l.key);
 const ids = (acts) => acts.map((a) => a.id);
 const nowAt = (LU) => LU.actions.nowInfo();
 
+test('예전 세이브(스키마 23)에서 17살로 생긴 같은 고아원 사람은 18살로 바로잡힌다', () => {
+  const ctx = calm(loadMod());
+  const { LU } = ctx;
+  game(ctx, 0);
+  const lu = ctx.State.variables.lu;
+  const p = soc(ctx).people[0];
+  p.born = LU.state.core().day - Math.round(17.2 * 365.2425);
+  assert.equal(LU.social.age(p), 17);
+  lu.schema = 23;
+  LU.state.ensure();
+  assert.equal(lu.schema, LU.state.SCHEMA);
+  assert.equal(LU.social.age(p), 18);
+});
+
 test('처음에는 같은 고아원에서 자란 아이 둘이 있다', () => {
   const ctx = calm(loadMod());
   const { LU } = ctx;
   const V = game(ctx, 0);
   const ps = soc(ctx).people;
   assert.equal(ps.length, 2);
-  assert.ok(ps.every((p) => p.src === 'orphanage' && p.bond >= 18 && LU.social.age(p) >= 17 && LU.social.age(p) <= 19));
+  assert.ok(ps.every((p) => p.src === 'orphanage' && p.bond >= 18 && LU.social.age(p) >= 18 && LU.social.age(p) <= 19));
   assert.ok(LU.social.name(ps[0]).length > 0);
   assert.notEqual(LU.social.name(ps[0]), 'npc.name.' + ps[0].g + '.' + ps[0].n);
   game(ctx, 1);
