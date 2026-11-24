@@ -1,0 +1,430 @@
+{
+ "_note": {
+  "src": "사람이 고친 번역 메모리. 배치 결과가 옆 줄로 밀려 들어갔거나 여러 곳에서 같이 쓰는 짧은 조각이 한 곳의 문장으로 번역된 것. loadTm이 tm/보다 우선해서 읽는다. src는 확인용 원문.",
+  "ko": ""
+ },
+ "15870398ba87ce7b": {
+  "src": "Create new set from current clothing",
+  "ko": "현재 옷으로 새 세트 만들기"
+ },
+ "d3a1567d5fb74a01": {
+  "src": "Edit all sets",
+  "ko": "모든 세트 편집"
+ },
+ "59db33172680fdc8": {
+  "src": "Wear",
+  "ko": "입기"
+ },
+ "6794becc58641015": {
+  "src": "Get dressed:",
+  "ko": "옷 입기:"
+ },
+ "3e8cf657ad9ee224": {
+  "src": "Dress like you were",
+  "ko": "원래 입고 있던 대로 입기"
+ },
+ "474b30596e119431": {
+  "src": "Filter Options",
+  "ko": "필터 옵션"
+ },
+ "b2796edcb1941c74": {
+  "src": "Help",
+  "ko": "돕는다"
+ },
+ "01d5b42a905d4231": {
+  "src": "Import",
+  "ko": "가져오기"
+ },
+ "bf51d823a6803976": {
+  "src": "Submit",
+  "ko": "굴복한다"
+ },
+ "2999867e0a9305ed": {
+  "src": "Help",
+  "ko": "도움말"
+ },
+ "53d05bfe0366e9d4": {
+  "src": "All options change the settings the moment you change the option, however, they will only save or be updated in the passage only if you first change the passage (Leave the wardrobe or click on 'Update Wardrobe' at the bottom of this overlay).",
+  "ko": "모든 옵션은 바꾸는 즉시 설정에 들어간다. 다만 저장되거나 화면에 반영되는 것은 패시지를 한 번 옮긴 뒤다(옷장을 나가거나 이 창 아래의 '옷장 갱신'을 누른다)."
+ },
+ "c0b0a72cc7aebb45": {
+  "src": "Changing the clothing items may result in the colour settings being reset for that item. This is caused from going from an item with colour options to one that doesn't have any colour options. Just because you can change it to some item's doesn't mean you have access to every item.",
+  "ko": "옷을 바꾸면 그 옷의 색 설정이 초기화될 수 있다. 색 옵션이 있는 옷에서 색 옵션이 없는 옷으로 바꿀 때 생긴다. 어떤 옷으로 바꿀 수 있다고 해서 그 옷을 모두 가지고 있다는 뜻은 아니다."
+ },
+ "d5255509dc1419d7": {
+  "src": "Location is where the Outfit is unique to and will only show for that wardrobe. Please note, where it says 'No access', this is either based on the multiple wardrobe setting or may not be available till a later version of the game. In most cases the 'Orphanage' wardrobe will be shared when Multiple wardrobes is set to 'isolated only' or is disabled.",
+  "ko": "위치는 그 옷 세트가 속한 곳으로, 그 옷장에서만 보인다. '접근 불가'라고 나오면 다중 옷장 설정 때문이거나 나중 버전에서 쓸 수 있게 될 곳이다. 다중 옷장 설정이 '독립 옷장만'이거나 꺼져 있으면 대부분 '고아원' 옷장을 같이 쓴다."
+ },
+ "952714ea71ee3147": {
+  "src": "Filter",
+  "ko": "필터"
+ },
+ "60852cfc72e7b797": {
+  "src": "Normal",
+  "ko": "일반"
+ },
+ "069440029784553e": {
+  "src": "Sleep",
+  "ko": "잠옷"
+ },
+ "a1485dd3f1fdf66b": {
+  "src": "Swim",
+  "ko": "수영복"
+ },
+ "231e71f745352257": {
+  "src": "School (Only used by starter outfits, may be added later)",
+  "ko": "학교 (시작 옷 세트에만 쓰임, 나중에 추가될 수 있음)"
+ },
+ "2a62ae58fbe7b972": {
+  "src": "Location:",
+  "ko": "위치:"
+ },
+ "f699652de7f8ea4a": {
+  "src": "(No access)",
+  "ko": "(접근 불가)"
+ },
+ "ab8b1ba370747fc9": {
+  "src": "Colour Saved in Outfit:",
+  "ko": "세트에 저장된 색상:"
+ },
+ "f8f53c8304f9e571": {
+  "src": "No",
+  "ko": "아니오"
+ },
+ "83ae19a9a117d89d": {
+  "src": "Yes",
+  "ko": "예"
+ },
+ "756d42415752552e": {
+  "src": "Update Filter",
+  "ko": "필터 갱신"
+ },
+ "1d9cfa88b41ee582": {
+  "src": "Previous |",
+  "ko": "이전 |"
+ },
+ "9b580af7d4dc7a3a": {
+  "src": "Next",
+  "ko": "다음"
+ },
+ "b58765eb2987b110": {
+  "src": "Name:",
+  "ko": "이름:"
+ },
+ "238238902d26547e": {
+  "src": "View",
+  "ko": "보기"
+ },
+ "921c30fb420db190": {
+  "src": "Disable",
+  "ko": "비활성화"
+ },
+ "c845c9f0f044b487": {
+  "src": "Edit",
+  "ko": "편집"
+ },
+ "0f0e2158ec6279f8": {
+  "src": "Enable",
+  "ko": "활성화"
+ },
+ "9aa95286dd2cf65d": {
+  "src": "Buy it",
+  "ko": "산다"
+ },
+ "58e105f723cb9f84": {
+  "src": "You hand Gwylan the cash.",
+  "ko": "귈란에게 현금을 건넨다."
+ },
+ "06b5065ad939ba8f": {
+  "src": "You leave £80 on the counter for Gwylan.",
+  "ko": "귈란 몫으로 카운터에 £80를 놓아둔다."
+ },
+ "4f883229b6c22ba4": {
+  "src": "You prowl around the shop, looking under cloaks, on top of shelves and behind dressing racks. There's a vague sense of organisation, but things are scattered around anyway, so it could be anywhere. You find a few snow globes, but none with anything written on the bottom.",
+  "ko": "가게 안을 어슬렁거리며 망토 밑, 선반 위, 옷걸이 뒤를 뒤진다. 대충 정리는 되어 있지만 물건이 여기저기 흩어져 있어서 어디에 있을지 알 수 없다. 스노우볼 몇 개를 찾지만 바닥에 글씨가 적힌 것은 없다."
+ },
+ "608cd3adf05403df": {
+  "src": "\"Are you looking for something in particular?\" Gwylan says from beside you, startling you. ⟦1|He⟧ hadn't made a sound in ⟦2|his⟧ approach. \"I know that look in your eye. You have something in mind.\"",
+  "ko": "\"뭐 찾는 거라도 있어?\" 바로 옆에서 귈란이 말을 걸어 깜짝 놀란다. ⟦1|He⟧{은/는} 다가오는 동안 ⟦2|his⟧ 발소리 하나 내지 않았다. \"그 눈빛 알아. 뭔가 찍어 둔 게 있잖아.\""
+ },
+ "4ca834148be578e9": {
+  "src": "Purchase the snow globe (£20)",
+  "ko": "스노우볼을 산다 (£20)"
+ },
+ "b461be8d2f279a5b": {
+  "src": "Punch",
+  "ko": "주먹을 날린다"
+ },
+ "37f72483c72cc202": {
+  "src": "Share",
+  "ko": "나눈다"
+ },
+ "d9b0954627acc8b5": {
+  "src": "lads",
+  "ko": "녀석들"
+ },
+ "2ae18911cc4b41f7": {
+  "src": "go grab a table, I'll be right there.\" Still not talking to you. Just-",
+  "ko": "먼저 가서 자리 잡아. 금방 갈게.\" 여전히 당신에게 하는 말이 아니다. 그냥—"
+ },
+ "7d4c6bbaea2857b8": {
+  "src": "girls",
+  "ko": "여자애들"
+ },
+ "452b09e57c6d48af": {
+  "src": "boys",
+  "ko": "남자애들"
+ },
+ "eb51b7f4891c1660": {
+  "src": ". Their reactions vary. Some cheer you on. Some try to look away. And some shout all kinds of insults at you.",
+  "ko": "{을/를} 자극한다. 반응은 제각각이다. 어떤 이들은 당신을 응원한다. 어떤 이들은 눈을 돌리려 한다. 또 어떤 이들은 온갖 욕설을 당신에게 퍼붓는다."
+ },
+ "4e4ff074ff1061a4": {
+  "src": "are up to it.\"",
+  "ko": "{이/가} 감당할 수 있을 것 같아.\""
+ },
+ "b7289f2c904f7b2b": {
+  "src": "and me were just wondering if you'd reconsidered our offer.\"",
+  "ko": "{이랑/랑} 나는 네가 우리 제안을 다시 생각해 봤나 궁금했을 뿐이야.\""
+ },
+ "92e6b94f476aeef3": {
+  "src": ", isn't it?\"",
+  "ko": "{을/를} 위한 거잖아요, 그렇죠?\""
+ },
+ "f00287004a50e05d": {
+  "src": "⟦1|He⟧ pauses a moment before responding, ⟦2|span⟧\"Stupid slut, you think you can tell",
+  "ko": "⟦1|He⟧{은/는} 잠시 뜸을 들이다 대답한다. ⟦2|span⟧\"멍청한 년, 네가 감히"
+ },
+ "b42918b78889f2be": {
+  "src": "us",
+  "ko": "우리"
+ },
+ "6c8d57de11562192": {
+  "src": "me",
+  "ko": "나"
+ },
+ "65a0050e51990f56": {
+  "src": "what to do?\"⟦1|/span⟧",
+  "ko": "보고 이래라저래라 할 수 있다고 생각해?\"⟦1|/span⟧"
+ },
+ "a2ffdbe27e7e83c9": {
+  "src": "dick",
+  "ko": "자지"
+ },
+ "499b15e6861595fa": {
+  "src": "clit",
+  "ko": "클리토리스"
+ },
+ "3704b7a083ff4559": {
+  "src": "briefs",
+  "ko": "삼각팬티"
+ },
+ "ad36198e7d91b001": {
+  "src": "eyes",
+  "ko": "눈에"
+ },
+ "d65da1944663ea3b": {
+  "src": "You do your best to ignore the molestation, and focus on the task in front of you. Another hand joins the first. You don't react to the fondling, not wanting to give them the satisfaction.",
+  "ko": "당신은 추행을 무시하려 애쓰며 눈앞의 과제에 집중한다. 손 하나가 더 붙는다. 그들이 만족하지 못하게 더듬는 손길에도 반응하지 않는다."
+ },
+ "78f131c6ceb164a7": {
+  "src": "Without giving any warning, they grab you by the shins and haul you up and into the terrarium, before slamming the lid, trapping you. You push against the lid, but it won't budge; they quickly flipped the latch to prevent your escape. Others start gathering around now, to gawk at you through the glass.",
+  "ko": "아무 경고도 없이 그들이 당신의 정강이를 붙잡아 사육장 안으로 끌어올리고, 뚜껑을 쾅 닫아 가둔다. 뚜껑을 밀어보지만 꿈쩍도 하지 않는다. 도망치지 못하도록 재빨리 걸쇠를 걸어둔 것이다. 이제 다른 아이들도 모여들어 유리 너머로 당신을 구경한다."
+ },
+ "fb874b4134aa5c4c": {
+  "src": "\"P-Please don't hurt me,\" you beg.",
+  "ko": "\"제, 제발 해치지 마세요.\" 당신이 애원한다."
+ },
+ "d1d7ba191f4c3380": {
+  "src": "\"Don't touch me,\" you say. \"I'm warning you.\"",
+  "ko": "\"건드리지 마.\" 당신이 말한다. \"경고하는 거야.\""
+ },
+ "678dad14a8e100ef": {
+  "src": "\"S-Stay away,\" you say. \"Please.\"",
+  "ko": "\"오, 오지 마요.\" 당신이 말한다. \"제발요.\""
+ },
+ "ba69f1ed146148ae": {
+  "src": "mournfully",
+  "ko": "애처롭게"
+ },
+ "6acd25938bff6b73": {
+  "src": "crouches down and",
+  "ko": "몸을 웅크리고"
+ },
+ "f3d95685ee3edbd4": {
+  "src": "before shuffling closer, ducking ⟦1|bhis⟧ head",
+  "ko": "슬금슬금 다가오며 ⟦1|bhis⟧ 고개를"
+ },
+ "a4e474a24dfe065b": {
+  "src": "sadly",
+  "ko": "슬프게"
+ },
+ "994a3c04b7a40373": {
+  "src": "and shuffling back slightly when you pull away. ⟦1|bHe⟧ seems to content ⟦2|bhimself⟧ with making",
+  "ko": "숙이고, 당신이 몸을 빼자 살짝 물러난다. ⟦1|bHe⟧{은/는}"
+ },
+ "f2db36559e805d81": {
+  "src": "gentle",
+  "ko": "다정한"
+ },
+ "3aa48fe94e0ed33e": {
+  "src": "The ⟦1|beasttype⟧ watches you a moment longer, ⟦2|bhis⟧ head cocked to the side.",
+  "ko": "⟦1|beasttype⟧{은/는} ⟦2|bhis⟧ 고개를 갸웃한 채 잠시 더 당신을 바라본다."
+ },
+ "8c2519d6dcdfae67": {
+  "src": "rest",
+  "ko": "쉬어야"
+ },
+ "b379ffddd4618594": {
+  "src": "settle in",
+  "ko": "자리를 잡아야"
+ },
+ "3aee2144f92f1fa6": {
+  "src": ",\" ⟦1|bhe⟧ says.",
+  "ko": "한다.\" ⟦1|bhe⟧{이/가} 말한다."
+ },
+ "ef5c17623cc4207f": {
+  "src": "contentedly",
+  "ko": "흡족하게"
+ },
+ "2f71bc95749f1b1a": {
+  "src": "and fluffs ⟦1|bhis⟧ plumes, then hops over to the precipice.",
+  "ko": "⟦1|bhis⟧ 깃털을 부풀리더니 낭떠러지 쪽으로 폴짝 뛰어간다."
+ },
+ "99ce9d5f24407ff7": {
+  "src": "⟦1|bHe⟧ spreads ⟦2|bhis⟧ wings and takes off, flying over the rest of the ruin and away across the mire beyond. You're left alone in the tower.",
+  "ko": "⟦1|bHe⟧{은/는} ⟦2|bhis⟧ 날개를 펼치고 날아올라 폐허 위를 지나 저 너머 늪지대로 사라진다. 당신은 탑에 홀로 남겨진다."
+ },
+ "9a1d0f498f65eb58": {
+  "src": "jumps",
+  "ko": "펄쩍 뛰어"
+ },
+ "fe926a5d0cad2ad4": {
+  "src": "hops",
+  "ko": "폴짝폴짝 뛰어"
+ },
+ "ed7277e06c24134d": {
+  "src": "\"⟦1|Wife⟧...? Why?\" ⟦2|bhe⟧ asks,",
+  "ko": "\"⟦1|Wife⟧...? 왜?\" ⟦2|bhe⟧{이/가} 묻는다."
+ },
+ "b3b91726dc74de01": {
+  "src": "\"⟦1|Wife⟧...?\" ⟦2|bhe⟧ says,",
+  "ko": "\"⟦1|Wife⟧...?\" ⟦2|bhe⟧{이/가} 말한다."
+ },
+ "c8b5e4925e1b7d49": {
+  "src": "looking hurt",
+  "ko": "상처받은"
+ },
+ "bc564cb2c5524015": {
+  "src": "and confused",
+  "ko": "혼란스러운"
+ },
+ "02b6b0f79d7ca7c7": {
+  "src": "⟦1|bHe⟧ stares from the far side of the tower, watching you",
+  "ko": "⟦1|bHe⟧{은/는} 탑 저편에서 당신을 지켜본다."
+ },
+ "3fb7490d9fa66a88": {
+  "src": "in confusion",
+  "ko": "영문을 모르겠다는 얼굴로"
+ },
+ "07fa7c23d50b3b03": {
+  "src": "warily",
+  "ko": "경계하며"
+ },
+ "becf56782c03c865": {
+  "src": "hurt",
+  "ko": "아파하는"
+ },
+ "f5df7aae44ca7457": {
+  "src": "The two of you sit there for a while, watching each other from across the room. The ⟦1|beasttype⟧ occasionally stretches out ⟦2|bhis⟧ wing. Once ⟦3|bhe⟧ seems content that the wing isn't injured, ⟦4|bhe⟧ walks towards the edge of the tower and flies away.",
+  "ko": "둘은 방 양쪽에서 서로를 지켜보며 한동안 그렇게 앉아 있다. ⟦1|beasttype⟧{은/는} 가끔 ⟦2|bhis⟧ 날개를 펴 본다. 날개가 다치지 않았다는 걸 확인하자 ⟦3|bhe⟧{은/는} 탑 끝으로 걸어가 날아가 버린다."
+ },
+ "28d63b24a14dcc78": {
+  "src": "⟦1|bHe⟧ stays there for a few minutes. Once ⟦2|bhe⟧ seems to have recovered, ⟦3|bhe⟧ turns towards the perch and launches ⟦4|bhimself⟧ from the tower without another",
+  "ko": "⟦1|bHe⟧{은/는} 몇 분 동안 그곳에 머문다. 어느 정도 회복한 듯하자 ⟦2|bhe⟧{은/는} 횃대 쪽으로 돌아서서 ⟦4|bhimself⟧ 아무"
+ },
+ "57cb48db94b0d088": {
+  "src": "word",
+  "ko": "말"
+ },
+ "91161bb0ff3fd371": {
+  "src": "sound",
+  "ko": "소리"
+ },
+ "904ac45b5247652d": {
+  "src": "After a moment, ⟦1|bhe⟧ turns and launches ⟦2|bhimself⟧ from the tower.",
+  "ko": "잠시 뒤, ⟦1|bhe⟧{은/는} 돌아서서 ⟦2|bhimself⟧ 탑에서 몸을 날린다."
+ },
+ "930e44de2761bf0e": {
+  "src": "⟦1|bHe⟧ soars over the rest of the ruin, and the mire beyond. You're left alone.",
+  "ko": "⟦1|bHe⟧{은/는} 폐허와 그 너머 늪지대 위로 날아오른다. 당신은 홀로 남겨진다."
+ },
+ "6c8241f3831451d3": {
+  "src": "⟦1|bHe⟧ walks to the perch, then leaps from the tower with a mighty wingbeat.",
+  "ko": "⟦1|bHe⟧{은/는} 횃대로 걸어가더니 힘찬 날갯짓으로 탑에서 날아오른다."
+ },
+ "add9aa9e97e8fd50": {
+  "src": "⟦1|bHe⟧ lets out a",
+  "ko": "⟦1|bHe⟧{은/는}"
+ },
+ "b2a12577a4dc1699": {
+  "src": "sad",
+  "ko": "슬픈"
+ },
+ "b94975fbef080813": {
+  "src": "cry, then hops to the edge of the tower. ⟦1|bHe⟧ leaps from the tower, flying away.",
+  "ko": "울음소리를 내고 탑 가장자리로 깡총 뛰어간다. ⟦1|bHe⟧{은/는} 탑에서 뛰어내려 날아간다."
+ },
+ "6a8829f465a2acd2": {
+  "src": "beats ⟦1|bhis⟧ wings and leaps from the tower.",
+  "ko": "⟦1|bhis⟧ 날개를 치며 탑에서 뛰어내린다."
+ },
+ "62dd90f1fc7486e5": {
+  "src": "⟦1|bHe⟧ flies over the rest of the ruin and the mire beyond. You're left alone in the tower.",
+  "ko": "⟦1|bHe⟧{은/는} 폐허와 그 너머 늪지대 위로 날아간다. 당신은 탑에 홀로 남겨진다."
+ },
+ "6194d6e7ec663c49": {
+  "src": "You tell Gwylan that you found it around Halloween.",
+  "ko": "핼러윈 즈음에 찾았다고 귈란에게 말한다."
+ },
+ "6a7fb5109349a5b7": {
+  "src": "⟦1|His⟧ fox ears perk up.",
+  "ko": "⟦1|His⟧ 여우 귀가 쫑긋 선다."
+ },
+ "178e49b34b41005a": {
+  "src": "You pause and think.",
+  "ko": "잠시 생각해 본다."
+ },
+ "1df47d7c61f8f0a2": {
+  "src": "\"I know how to cook up a few things myself, although I specialise a bit. I prefer function over form. What about you?\"",
+  "ko": "\"나도 몇 가지는 만들 줄 아는데, 좀 한쪽으로 치우쳐 있지. 난 겉모양보다 쓸모가 우선이거든. 너는 어때?\""
+ },
+ "8ef5a804998f7a74": {
+  "src": "You shift side to side. \"Avery is very particular about what ⟦1|nnpc_he Avery⟧ wants to eat every night.\"",
+  "ko": "당신은 몸을 이리저리 뒤척인다. \"에이버리는 매일 밤 ⟦1|nnpc_he Avery⟧{이/가} 뭘 먹을지 엄청 까다롭게 따져요.\""
+ },
+ "d3d99fb36fe33b24": {
+  "src": "\"You'll be free from ⟦1|nnpc_him Avery⟧ soon.\"",
+  "ko": "\"곧 ⟦1|nnpc_him Avery⟧한테서 벗어날 수 있을 거야.\""
+ },
+ "cb880792b923ad74": {
+  "src": "You shift side to side. \"Avery was very particular about what ⟦1|nnpc_he Avery⟧ wanted to eat every night.\"",
+  "ko": "당신은 몸을 이리저리 뒤척인다. \"에이버리는 매일 밤 ⟦1|nnpc_he Avery⟧{이/가} 뭘 먹을지 엄청 까다롭게 따졌어요.\""
+ },
+ "18dc3bb0ad0cb99e": {
+  "src": "Your mind turns to Avery. \"I was with someone who was very particular about what ⟦1|nnpc_he Avery⟧ wanted for dinner every night. That relationship didn't work out, though.\" You pause. \"For ⟦2|nnpc_him Avery⟧, at least.\"",
+  "ko": "에이버리가 떠오른다. \"매일 밤 ⟦1|nnpc_he Avery⟧{이/가} 저녁으로 뭘 먹을지 엄청 까다롭게 따지는 사람이랑 사귄 적이 있어요. 잘 안 됐지만요.\" 잠시 말을 멈춘다. \"적어도 ⟦2|nnpc_him Avery⟧한테는요.\""
+ },
+ "c29dfd4b58ec6a0d": {
+  "src": ". I could certainly use the help.\"",
+  "ko": ". 일손이 필요하긴 하거든.\""
+ },
+ "1d2551d57fb65021": {
+  "src": "⟦1|He⟧ pulls you into a hug. \"There's much work to be done. Even if you've made a terrible mistake, I'd rather have you by my side. I've made terrible mistakes of my own in the past. Some worse than this.\"",
+  "ko": "⟦1|He⟧{이/가} 당신을 끌어안는다. \"할 일이 산더미야. 네가 끔찍한 실수를 저질렀더라도, 나는 네가 내 곁에 있는 편이 좋아. 나도 예전에 끔찍한 실수를 저질렀어. 이보다 더한 것도 있고.\""
+ },
+ "2444061280e4fa66": {
+  "src": "⟦1|He⟧ helps you stand, and steps behind ⟦2|his⟧ usual counter.",
+  "ko": "⟦1|He⟧{이/가} 당신을 일으켜 세우고 ⟦2|his⟧ 늘 서 있던 계산대 뒤로 간다."
+ }
+}

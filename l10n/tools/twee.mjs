@@ -625,14 +625,20 @@ const PARTICLE_RE = new RegExp(
   `(⟦\\d+(?:\\|[^⟧]*)?⟧)(${[...PARTICLE_FORMS.keys()].sort((x, y) => y.length - x.length).join('|')})(?=[\\s.,!?…"'”’)\\]~-]|$)`,
   'g',
 );
-export function normalizeParticles(ko) {
+export function normalizeParticles(ko, unit) {
+  // 여는 HTML 태그(<span ...>) 뒤의 '이'는 조사가 아니라 '이 물은'의 '이'다. 글자를 내지 않는 자리표시는 건너뛴다.
+  const opensTag = (ph) => {
+    const n = Number((ph.match(/^⟦(\d+)/) || [])[1]);
+    const p = unit && unit.ph && unit.ph[n - 1];
+    return !!(p && p.html && /^<[A-Za-z]/.test(p.code));
+  };
   return ko
     .replace(/^\s*\(link\)\s*/, '') // 입력의 (link) 표시를 그대로 따라 쓴 경우
     .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(이|을|은|과|으로|아)\((가|를|는|와|로|야)\)/g, (m, ph, a, b) => `${ph}{${a}/${b}}`) // 을(를) 형태
     .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)(가|를|는|와|로|야)\((이|을|은|과|으로|아)\)/g, (m, ph, b, a) => `${ph}{${a}/${b}}`) // 와(과) 형태
     .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)\(으\)로/g, (m, ph) => `${ph}{으로/로}`) // (으)로
     .replace(/(⟦\d+(?:\|[^⟧]*)?⟧)\(이\)([가-힣]+)/g, (m, ph, b) => `${ph}{이${b}/${b}}`) // (이)라고
-    .replace(PARTICLE_RE, (m, ph, p) => ph + PARTICLE_FORMS.get(p));
+    .replace(PARTICLE_RE, (m, ph, p) => (opensTag(ph) ? m : ph + PARTICLE_FORMS.get(p)));
 }
 
 /** 코드 문자열 안에 들어갈 번역문: 따옴표는 둥근 따옴표로, 역슬래시는 뺀다 (자리표시는 따옴표가 없다) */
@@ -652,7 +658,7 @@ export function applyTranslations(pieces, units, translations) {
   units.forEach((u, n) => {
     let ko = translations.get(n);
     if (ko === undefined) return;
-    ko = normalizeParticles(ko);
+    ko = normalizeParticles(ko, u);
     if (u.lit || u.concat) ko = literalSafe(ko);
     const why = checkTranslation(u, ko);
     if (why) {

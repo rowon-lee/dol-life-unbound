@@ -1,0 +1,176 @@
+# 여러 곳에서 같이 쓰는 선택지 글자가 한 곳에서만 다른 뜻일 때. 번역 메모리를 적용한 뒤의 글에 덧댄다.
+# 번역 메모리에서 "Help"는 '돕는다', "Submit"은 '굴복한다'(이야기 속 선택지)다. 옷장·낚시 창의 버튼만 바꾼다.
+
+=== after: Widgets Outfits
+
+## 옷장 세트 창의 도움말 열기 버튼
+=== find
+<<link "돕는다">><<toggleclass "#outfitEditorHelp" "hidden">>
+=== replace
+<<link "도움말">><<toggleclass "#outfitEditorHelp" "hidden">>
+
+## 옷 세트 가져오기 창의 확인 버튼
+=== find
+<<link "굴복한다">>
+=== replace
+<<link "확인">>
+
+=== after: overlayReplace
+
+## 낚시 미끼 창의 도움말 버튼
+=== find
+<<button "돕는다">>
+=== replace
+<<button "도움말">>
+
+## 창 버튼은 행동(~한다)이 아니라 버튼 이름으로
+=== find
+<<button "닫는다">>
+=== replace
+<<button "닫기">>
+
+=== find
+<<button "애니메이션 시작/멈춘다">>
+=== replace
+<<button "애니메이션 시작/정지">>
+
+=== after: Widgets Orphanage Christmas
+
+## 로빈 선물: "이건 여자애들." → "이건 여자애들 옷이잖아요."
+=== find
+여자애들<<else>>남자애들<</if>>."
+=== replace
+여자애들<<else>>남자애들<</if>> 옷이잖아요."
+
+=== after: Widgets Text
+
+## <<insufficientStat 수치 "to 하려는 일">>: "You are not exhibitionistic enough to ..." 영어 틀.
+## 하려는 일(_args[1])은 번역 사전이 "~하는 것", "~하기에는" 등 여러 꼴로 옮겨서 문장에 끼우면 어색하다.
+## "노출증 수치가 부족하다 (하려는 일)." 꼴로 쓴다.
+=== find
+	<<set $_text_output to "You are not ">>
+=== replace
+	<<set $_text_output to "">>
+
+=== find
+			<<set $_text_output += "promiscuous enough">>
+=== replace
+			<<set $_text_output += "문란함 수치가 부족하다">>
+
+=== find
+			<<set $_text_output += "exhibitionistic enough">>
+=== replace
+			<<set $_text_output += "노출증 수치가 부족하다">>
+
+=== find
+			<<set $_text_output += "deviant enough">>
+=== replace
+			<<set $_text_output += "일탈 수치가 부족하다">>
+
+=== find
+			<<set $_text_output += "pure enough">>
+=== replace
+			<<set $_text_output += "순결 수치가 부족하다">>
+
+=== find
+			<<set $_text_output += "beautiful enough">>
+=== replace
+			<<set $_text_output += "미모가 부족하다">>
+
+=== find
+			<<set $_text_output += "strong enough">>
+=== replace
+			<<set $_text_output += "체격이 부족하다">>
+
+=== find
+			<<set $_text_output += "strong willed enough">>
+=== replace
+			<<set $_text_output += "의지력이 부족하다">>
+
+=== find
+			<<set $_text_output += "knowledgeable enough">>
+=== replace
+			<<set $_text_output += "인식 수치가 부족하다">>
+
+=== find
+			<<set $_text_output += "a skilled enough thief">>
+=== replace
+			<<set $_text_output += "잔꾀 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "a skilled enough dancer">>
+=== replace
+			<<set $_text_output += "춤 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "a strong enough swimmer">>
+=== replace
+			<<set $_text_output += "수영 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "athletic enough">>
+=== replace
+			<<set $_text_output += "운동 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "a skilled enough farmer">>
+=== replace
+			<<set $_text_output += "돌보기 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "a skilled enough housekeeper">>
+=== replace
+			<<set $_text_output += "집안일 실력이 부족하다">>
+
+=== find
+			<<set $_text_output += "educated enough about science">>
+=== replace
+			<<set $_text_output += "과학 지식이 부족하다">>
+
+=== find
+			<<set $_text_output += "educated enough about maths">>
+=== replace
+			<<set $_text_output += "수학 지식이 부족하다">>
+
+=== find
+			<<set $_text_output += "educated enough about English">>
+=== replace
+			<<set $_text_output += "영어 지식이 부족하다">>
+
+=== find
+			<<set $_text_output += "educated enough about history">>
+=== replace
+			<<set $_text_output += "역사 지식이 부족하다">>
+
+=== find
+			<<set $_text_output += "defiant enough">>
+=== replace
+			<<set $_text_output += "반항심이 부족하다">>
+
+=== find
+			<<set $_text_output += "trusted enough">>
+=== replace
+			<<set $_text_output += "신뢰가 부족하다">>
+
+=== find
+			<<set $_text_output +="_args[3] enough">>
+=== replace
+			<<set $_text_output +="아직 충분히 _args[3] 사람이 아니다">>
+
+=== find
+			<<set $_text_output += "lewd enough">>
+=== replace
+			<<set $_text_output += "음란함이 부족하다">>
+
+=== find
+	<<set $_text_output += " _args[1].">>
+=== replace
+	<<set $_text_output += " (_args[1]).">>
+
+=== after: Widgets Journal
+
+## 메모 탭 저장 버튼: 식(`...`) 안의 작은따옴표가 둥근 따옴표로 바뀌어 메모 탭이 오류로 열리던 것
+=== find
+<<button `’<span class="fa-icon fa-save"></span> 저장 (’ + _currentPage + ’)’`>>
+=== replace
+<<button `'<span class="fa-icon fa-save"></span> 저장 (' + _currentPage + ')'`>>
