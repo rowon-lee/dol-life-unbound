@@ -180,3 +180,17 @@ html.lu-mobile #saves-list-container .saveButton { display: flex; gap: 0.3em; wi
 html.lu-mobile #saves-list-container .saveButton button { flex: none; }
 html.lu-mobile #saves-list-container button { min-height: 2.4em; width: auto !important; min-width: 0; max-width: none; padding: 0 0.8em !important; border-radius: 0; white-space: nowrap; }
 html.lu-mobile #saves-list-container .deleteButton { float: none; margin: 0; flex: none; }
+
+/* ---------- ModLoader 관리 화면 ----------
+ * 왼쪽 아래 "ModLoader Manager" 버튼은 생활·캐릭터 탭을 가린다. 숨기고 더보기 > 모드 관리로 연다(mobile.js).
+ * 관리 창(#MyConfig: http로 열면 iframe(z 9999), file://로 열면 div)은 화면 75% 크기로 떠서 아래가 잘리므로 화면 전체로.
+ * 닫을 때 원본이 display를 바꾸므로 display는 건드리지 않는다. */
+html.lu-mobile #startBannerModLoaderGui { display: none !important; }
+html.lu-mobile #MyConfig {
+  inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border: 0 !important; padding-top: env(safe-area-inset-top);
+  box-sizing: border-box; border-radius: 0 !important;
+}
+html.lu-mobile #MyConfig * { border-radius: 0 !important; }
+html.lu-mobile #MyConfig textarea, html.lu-mobile #MyConfig input[type="text"] { max-width: 100%; box-sizing: border-box; }

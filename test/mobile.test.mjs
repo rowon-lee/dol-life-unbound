@@ -121,3 +121,14 @@ test('장소 머리 그림: 게임 시각·날씨를 따른다', () => {
   assert.equal(LU.art.banner('Bedroom'), '');
   assert.equal(LU.art.banner('LU Scene'), '');
 });
+
+test('모드 관리: 휴대폰에서는 탭을 가리는 ModLoader 버튼을 숨기고 더보기에서 열며, 관리 창은 화면 전체로', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/core/mobile.css', import.meta.url), 'utf8');
+  assert.match(css, /html\.lu-mobile #startBannerModLoaderGui \{ display: none !important; \}/);
+  assert.match(css, /html\.lu-mobile #MyConfig \{[^}]*width: 100% !important;[^}]*height: 100% !important;/);
+  const js = readFileSync(new URL('../src/core/mobile.js', import.meta.url), 'utf8');
+  assert.match(js, /data-lu-m="modloader"/);
+  const { LU } = loadMod();
+  assert.notEqual(LU.t('mobile.modManager'), 'mobile.modManager');
+});
