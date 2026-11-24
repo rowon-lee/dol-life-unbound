@@ -91,7 +91,8 @@
     const d = today() || 0;
     const p = {
       id: s.next++, n, g,
-      born: d - Math.round((a0 + (a1 - a0 + 1) * LU.rng.random()) * 365.2425),
+      // 나이가 정확히 [a0, a1]에 들게(반올림하면 a0살 하루 전, 곧 a0 − 1살이 나올 수 있다)
+      born: d - Math.ceil(a0 * 365.2425 + LU.rng.random() * ((a1 - a0 + 1) * 365.2425 - 1)),
       t: opts.t || pick(Object.fromEntries(Object.keys(DATA.TRAITS).map((k) => [k, DATA.TRAITS[k].w]))),
       job: opts.job === undefined ? null : opts.job,
       src: opts.src || 'street',
@@ -251,6 +252,11 @@
           s.people.splice(s.people.indexOf(p), 1);
         }
       }
+      // 24: 같은 고아원 사람은 18살 이상
+      if (from < 24) {
+        const d = today();
+        if (d != null) for (const p of s.people) if (p.src === 'orphanage' && p.rel !== 'child' && p.born > d - 18 * 365.2425) p.born = Math.floor(d - 18 * 365.2425);
+      }
     },
   });
 
@@ -259,7 +265,7 @@
     const s = st();
     if (s.seeded || today() == null || LU.state.core().lastStamp == null) return;
     s.seeded = true;
-    for (let i = 0; i < 2; i++) create({ src: 'orphanage', age: [17, 19], bond: randInt(18, 32) }).seen = now() - randInt(1, 3) * DAY;
+    for (let i = 0; i < 2; i++) create({ src: 'orphanage', age: [18, 19], bond: randInt(18, 32) }).seen = now() - randInt(1, 3) * DAY;
   }
 
   /* ---------- 정산 (social 단계): 시듦, 연인·배우자, 빚, 생부모, 외로움 ---------- */

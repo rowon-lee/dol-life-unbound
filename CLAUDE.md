@@ -10,7 +10,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 외부 npm 패키지는 꼭 필요할 때만 추가한다. 지금은 의존성 0개다.
 
 ## 명령
-- `npm test` — Node 내장 테스트 (`test/*.test.mjs`). 게임 없이 코어 로직을 검사한다.
+- `npm test` — Node 내장 테스트 (`test/*.test.mjs`). 게임 없이 코어 로직을 검사한다. 씨앗은 고정(20261122)이고 `LU_SEED=7 npm test`로 다른 씨앗을 돌린다. 시험은 어느 씨앗에서도 통과해야 한다: 한 번 굴린 결과로 확률을 재는 시험은 굴림을 끄거나(`RULE`을 0으로) 씨앗을 고정하고, 결과를 기다리는 반복은 끝을 둔다.
 - `npm run build` — `src/` → `dist/LifeUnbound.mod.zip`. 빠진 번역 키도 보고한다.
 - `npm run check` — 테스트 + 빌드.
 - `npm run serve` — `game/`(DoL HTML, 커밋 안 함)와 `dist/`를 8080 포트로 제공.
@@ -40,7 +40,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 연구소 연결: 연구소 안(`inLab`)에서는 법 공판이 미뤄지고, 몸값 시장·신분 추적·형사 검문·undying 굶주림·저체온 되살아남이 멈춘다. `lab:taken`에 직업 `leave('vanished')`, 시장 선금 계약 끊음, 소지품 가방째 압수(`item:lost { why: lab }`), 법 연구 사건 닫힘. 기분이 `lab:*`·`law:committed`를 기억으로. 원본 트라우마는 `LU.game` LIMITS `trauma`로만 더한다.
 - 주거 연결: 집 상태 `home_<집>`(기분·인상·감기·신용 보정치), `movedOut`(숨김, 생존이 고아원 부엌 밥·간식을 끊는다), `rentOverdue`·`bedbugs`·`mold`·`flooded`·`drafty`·`emptyHouse`(펜트하우스 + 외로움). 이벤트 `housing:moved`·`housing:evicted { why, debt }`(은행 신용점수 −50, 빚이 남으면 −60 더)·`housing:fraud`·`housing:robbed`·`housing:flooded`·`housing:fire`·`housing:rentLate`·`housing:intrusion`(모두 기분 기억). 입주 심사는 `pay:income`(why `wage`)를 직접 센다.
 - 직업·학업 연결: 학업이 `cert`(part=과목)·`credential`(part=학과, 심각도=딴 비율) 상태를 두고, 직업이 그것만 읽는다. 직업은 직위 상태 `pos_<직업>`(숨김, 심각도=직급/맨 위 직급)로 권한 보정치를 건다: `econ.priceMul`(모드 가게 값, `LU.pay.price`가 읽음), `econ.creditBonus`(은행 `effScore`), `social.impression`, `edu.studyGain`. 근무지 권한 동작(직원 식사·휴게실·커피 등), 부하에게 근무 맡기기(관리자), 집에서 근무(사무·IT)는 직업 시스템 안에 있다. 그 밖에 직업이 읽는 보정치: `career.wage.<분야>`, `career.hire`, `mind.focus`, `life.age`(나이. 정년 `career/jobs.js`의 `RETIRE`: 기본 60, 직업별·군 계급별 실제 정년, 정년이 되면 물러나고 그 나이부터는 입사·진급 못 함).
-- `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것).
+- `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것). 원본 거리 이름은 번역 모드 용어집(`l10n/ko/glossary.json`)대로 "OO 거리"(Mer Street = 메르 거리)로 쓴다. 기분 까닭 줄 등에 이름이 나오는 상태(보이는 상태, `mind.mood`를 움직이는 숨은 상태)는 `cond.<id>` 키가 있어야 한다(시험이 확인).
 
 ## 그림 모드 (`art/`, 별도 모드 LifeUnbound-Art)
 - 캐릭터·옷·전투 그림은 기존 리텍스쳐를 쓴다(사용자 선택: Goose 얼굴 초상 + mysterious 전투 미화). 모드 아이콘·UI 그림은 직접 그린다.

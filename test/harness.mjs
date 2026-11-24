@@ -16,8 +16,11 @@ export function loadMod() {
     const code = rel === 'i18n/strings.js' ? buildStrings().js : readFileSync(join(SRC, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
   }
-  // 난수 씨앗을 고정해 시험 결과가 늘 같게 한다(LU_SEED로 바꿔 여러 씨앗을 돌려 볼 수 있다)
-  ctx.LU.state.ensure().core.rng = Number(process.env.LU_SEED || 20261122) >>> 0;
+  // 난수 씨앗을 고정해 시험 결과가 늘 같게 한다(LU_SEED로 바꿔 여러 씨앗을 돌려 볼 수 있다).
+  // 시스템 init()도 난수를 굴리니(연구소 직원 등) 저장 칸을 만들기 전에 씨앗부터 넣는다.
+  // 그러지 않으면 init이 Date.now() 씨앗으로 굴러 같은 씨앗에서도 결과가 가끔 달라진다.
+  ctx.State.variables.lu = { schema: ctx.LU.state.SCHEMA, core: { rng: Number(process.env.LU_SEED || 20261122) >>> 0 }, sys: {}, conds: [] };
+  ctx.LU.state.ensure();
   return ctx;
 }
 

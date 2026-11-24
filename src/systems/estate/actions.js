@@ -21,6 +21,8 @@
     const s = st();
     const out = [];
     const a = { id: 'pensionClaim', minutes: 45, label: 'pension.act.claim' };
+    // 청구 나이가 한참 먼 사람(서류 나이로 10살 넘게 남음)에게는 창구를 보이지 않는다. 받고 있는 중이면 아래에서 거른다
+    if (!s.claim && E().paperAge() < E().PENSION.age - 10) return [];
     const why = E().blocker();
     if (!hallOpen(now)) a.disabled = 'pension.closed';
     else if (why === 'pension.why.already') return [];

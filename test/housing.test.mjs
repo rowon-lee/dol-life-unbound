@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, dol } from './harness.mjs';
+import { loadMod, dol, quietPower } from './harness.mjs';
 
 // 시작 시각: 토요일 07:00 (harness START). at(일, 시) = 시작일부터 며칠째 몇 시
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;
@@ -188,7 +188,8 @@ test('전세 사기: 집주인이 사기꾼이면 만기에 보증금이 사라�
 });
 
 test('재계약: 착한 집주인은 월세를 조금 올려 2년 더 산다', () => {
-  const ctx = loadMod();
+  // 재개발 노선 시장이 앉으면 갱신 인상이 더 붙는다. 여기서는 집주인 성격만 본다
+  const ctx = quietPower(loadMod());
   const { LU } = ctx;
   let V = graduate(ctx, 2000000);
   LU.actions.run('houseSign', 'oneroom:monthly', V);

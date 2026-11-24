@@ -20,6 +20,10 @@
     def(id) {
       return defs[id];
     },
+    /** 정의된 상태 id 전부(시험·점검용) */
+    ids() {
+      return Object.keys(defs);
+    },
     all() {
       return list();
     },

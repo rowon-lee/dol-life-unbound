@@ -148,7 +148,9 @@ test('직업: 다리가 부러지면 몸 쓰는 근무는 막히고, 사무직�
   // 부두 근무 시간: 월 17~21시 (요일 2)
   const V2 = game(ctx, at(2, 17), {});
   const w = LU.actions.available('Docks', V2).find((a) => a.id === 'jobWork');
-  assert.equal(w.disabled, 'job.injured');
+  // 막힌 까닭으로 가장 크게 깎는 상태(골절) 이름을 적는다. 다친 데가 없이 폐렴·심장 손상으로 막혀도 "다쳐서"라고 하지 않는다
+  assert.equal(w.disabled, 'job.unfitFor');
+  assert.equal(w.disabledVars.why, LU.t('injury.fracture'));
   assert.equal(LU.actions.run('jobWork', null, V2), null);
   // 사무직이면 근무 가능
   s.job = null;

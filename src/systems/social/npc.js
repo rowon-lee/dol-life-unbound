@@ -135,7 +135,8 @@
       const tell = S.reportable(p);
       const young = minor(p);
       // 죽음
-      if (R.random() < chance(deathPerYear(p) / 365, days)) {
+      // LU.npc.deathPerYear로 부른다(옛사람 쪽 past.js와 같은 길. 시험이 바꿔 끼울 수 있다)
+      if (R.random() < chance(LU.npc.deathPerYear(p) / 365, days)) {
         p.gone = 'dead';
         p.goneDay = d;
         // 아는 사람의 죽음은 신문 부고란에도 실린다(도시: 뉴스)
