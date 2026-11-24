@@ -21,12 +21,16 @@ jobs:
           for name in dolp goosefem goosefemsubs; do
             curl -fsSL --retry 4 -A "Mozilla/5.0 (X11; Linux x86_64)" -o $name.tar.gz "$SRC$name"
             mkdir -p packs/$name && tar xzf $name.tar.gz --strip-components 3 -C packs/$name
-            echo "=== $name face/ (파일 수 $(find packs/$name/face -type f | wc -l))"
-            (cd packs/$name && find face -type f | sort | grep -v '/masks/' | sed -E 's#/(aloof|catty|foxy|gloomy|sweet)/#/<V>/#' | sort -u | head -200)
-            echo "=== $name 'mouth' (face 밖, sex 빼고)"
-            (cd packs/$name && find . -type f -iname '*mouth*' | grep -v '^./sex\|^./face' | head -40)
-            echo "=== $name body/base-head*, body/head*"
-            (cd packs/$name && find body -maxdepth 1 -type f -iname '*head*' | head)
+            echo "=== $name face 폴더들"
+            (cd packs/$name && find face -type d | sort) || true
+            echo "=== $name face/default 바로 아래 파일"
+            (cd packs/$name && find face/default -maxdepth 1 -type f | sort) || true
+            echo "=== $name face/default/default 파일"
+            (cd packs/$name && find face/default/default -maxdepth 2 -type f | sort) || true
+            echo "=== $name 이름에 mouth·lip 들어간 face 파일"
+            (cd packs/$name && find face -type f \( -iname '*mouth*' -o -iname '*lip*' \) | sort | head -80) || true
+            echo "=== $name body 의 head"
+            (cd packs/$name && find body -maxdepth 1 -type f -iname '*head*') || true
           done
       - name: 전체 버전 받기
         run: |
@@ -34,7 +38,7 @@ jobs:
           cd work && unzip -q DoL-LifeUnbound-full.zip && ls
           gh release download art-goose-mysterious -p 'LifeUnbound-Art.mod.zip' -D .
           echo "=== 그림 모드 zip 의 img/face"
-          unzip -l LifeUnbound-Art.mod.zip | awk '{print $4}' | grep '^img/face' | sed -E 's#/(aloof|catty|foxy|gloomy|sweet)/#/<V>/#' | sort -u
+          unzip -l LifeUnbound-Art.mod.zip | awk '{print $4}' | grep '^img/face' | sort || true
         env:
           GH_TOKEN: ${{ github.token }}
       - name: 사이드바 캔버스
