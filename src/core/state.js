@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 24;
+  const SCHEMA = 25;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -61,6 +61,8 @@
     { to: 23, up() {} },
     // 24: 같은 고아원 사람이 17살로 생기던 것을 바로잡는다(모든 등장인물은 18살 이상). 고치기는 social.migrate가 한다.
     { to: 24, up() {} },
+    // 25: 뒷골목(crew: 서열·신뢰·빚·일거리 판·명의·총대·밀고) 추가, 은행 계좌에 지급 정지(frozen). 빈 칸은 crew.init이 채운다.
+    { to: 25, up() {} },
   ];
 
   function vars() {

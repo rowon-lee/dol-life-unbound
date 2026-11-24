@@ -56,7 +56,8 @@
   }
 
   /** 범죄 한 건: 잡혔는지 굴리고 결과 장면을 만든다(LU Scene).
-   *  o = { base, price(변상 기준, 물가 반영된 펜스), pts, caughtPts, crime?, why, okKey, okVars?, caughtKey, caughtVars?, back, exitLabel?, warnKey?, title? }
+   *  o = { base, price(변상 기준, 물가 반영된 펜스), pts, caughtPts, crime?, why, okKey, okVars?, caughtKey, caughtVars?, back, exitLabel?, warnKey?, title?, serious? }
+   *  serious: 훈방·약식 벌금 없이 바로 기소(뒷골목의 마약·방화·주거침입 같은 무거운 범죄)
    *  → { caught, out?: warn | fine | charged | arrest } */
   function offense(o, V) {
     const s = st();
@@ -74,13 +75,13 @@
       lines.push({ key: 'law.caught.arrest' });
       scene('law.scene.caught', lines, [{ label: 'law.exit.cell', to: 'Police Cell', minutes: 60, wiki: '<<endevent>>' }]);
       out = 'arrest';
-    } else if (!L.recordSev() && !s.caught) {
+    } else if (!o.serious && !L.recordSev() && !s.caught) {
       const pay = o.price * 3;
       if (LU.pay.charge(pay, V, 'restitution')) lines.push({ key: o.warnKey || 'law.caught.warn', vars: { amount: money(pay) } });
       else lines.push({ key: 'law.caught.warnBroke' });
       scene('law.scene.caught', lines, toStation);
       out = 'warn';
-    } else if (L.recordSev() < 0.6 && !LU.conditions.has('probation')) {
+    } else if (!o.serious && L.recordSev() < 0.6 && !LU.conditions.has('probation')) {
       const amount = Math.round(LU.pay.price(randInt(10, 30) * 1000) / 1000) * 1000;
       L.addRecord('fine', { src: 'mod', crimes: [crime] });
       const f = L.issueFine(amount, o.why);
