@@ -172,6 +172,12 @@
     'police:poster': { add: -10, days: 7 },
     'police:bounty': { add: -14, days: 10 },
     'police:stake': { add: -8, days: 4 },
+    // 한탕
+    'heist:done': { add: 6, days: 3 },
+    'heist:caught': { add: -18, days: 7 },
+    'heist:blood': { add: -20, days: 21 },
+    'heist:exposed': { add: -14, days: 7 },
+    'heist:aborted': { add: -6, days: 3 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

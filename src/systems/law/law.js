@@ -727,6 +727,19 @@
     }
   });
   // 뒷골목: 단속에 걸린 조직원(범죄단체 활동), 대신 들어가는 총대(plead)
+  // 한탕: 지문·공범의 자백·일련번호 지폐로 뒤늦게 기소된다
+  LU.events.on('heist:charge', (e) => {
+    try {
+      charge((e && e.why) || 'heist_pawn', e);
+    } catch (err) {
+      console.error('[LU] 한탕 기소(법) 실패', err);
+    }
+  });
+  // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
+  LU.events.on('law:crime', (e) => {
+    if (!e || !e.crime || !(e.pts > 0)) return;
+    LU.game.crime(e.crime, e.pts, e.V || vars());
+  });
   LU.events.on('crew:charge', (e) => {
     try {
       charge((e && e.why) || 'crew_gang', e);
