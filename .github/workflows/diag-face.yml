@@ -1,4 +1,4 @@
-# 임시 진단: 그림 팩의 얼굴(입) 그림 경로와 사이드바 캔버스. 결과는 로그에만 찍는다.
+# 임시 진단: 그림 모드를 고치기 전·후로 만들어 사이드바 캔버스를 비교한다. 결과는 로그에만 찍는다.
 name: diag-face
 on:
   push:
@@ -12,39 +12,42 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: 팩 얼굴 경로
+      - name: 게임·팩 받기
         run: |
-          set -uo pipefail
+          set -euo pipefail
+          GAME=$(node l10n/tools/fetch-game.mjs)
+          mkdir -p work/game && unzip -q "$GAME" -d work/game
           SRC=$(node -p "require('./art/packs.json').source")
-          for name in dolp goosefem goosefemsubs; do
-            curl -fsSL --retry 4 -A "Mozilla/5.0 (X11; Linux x86_64)" -o $name.tar.gz "$SRC$name"
-            mkdir -p packs/$name && tar xzf $name.tar.gz --strip-components 3 -C packs/$name
-            echo "=== $name face 폴더들"
-            (cd packs/$name && find face -type d | sort) || true
-            echo "=== $name face/default 바로 아래 파일"
-            (cd packs/$name && find face/default -maxdepth 1 -type f | sort) || true
-            echo "=== $name face/default/default 파일"
-            (cd packs/$name && find face/default/default -maxdepth 2 -type f | sort) || true
-            echo "=== $name 이름에 mouth·lip 들어간 face 파일"
-            (cd packs/$name && find face -type f \( -iname '*mouth*' -o -iname '*lip*' \) | sort | head -80) || true
-            echo "=== $name body 의 head"
-            (cd packs/$name && find body -maxdepth 1 -type f -iname '*head*') || true
+          for id in $(node -p "require('./art/packs.json').layers.map(l => l.id + ':' + l.path).join(' ')"); do
+            name=${id%%:*}; path=${id#*:}
+            curl -fsSL --retry 4 -A "Mozilla/5.0 (X11; Linux x86_64)" -o work/$name.tar.gz "$SRC$path"
+            mkdir -p work/packs/$name && tar xzf work/$name.tar.gz --strip-components 3 -C work/packs/$name
           done
-      - name: 전체 버전 받기
-        run: |
-          gh release download full -p 'DoL-LifeUnbound-full.zip' -D work
-          cd work && unzip -q DoL-LifeUnbound-full.zip && ls
-          gh release download art-goose-mysterious -p 'LifeUnbound-Art.mod.zip' -D .
-          echo "=== 그림 모드 zip 의 img/face"
-          unzip -l LifeUnbound-Art.mod.zip | awk '{print $4}' | grep '^img/face' | sort || true
+          mkdir -p work/packs/_notes
+          npm run build >/dev/null
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 고치기 전·후 그림 모드와 전체 버전
+        run: |
+          set -euo pipefail
+          node scripts/build-art.mjs --vanilla work/game/img --packs work/packs --out work/new | sed -n 1,12p
+          git show origin/main:scripts/art.mjs > scripts/art.mjs
+          git show origin/main:scripts/build-art.mjs > scripts/build-art.mjs
+          node scripts/build-art.mjs --vanilla work/game/img --packs work/packs --out work/old | sed -n 1,4p
+          git checkout scripts/art.mjs scripts/build-art.mjs
+          for v in old new; do
+            node scripts/build-full.mjs --game work/game --mods dist/LifeUnbound.mod.zip,work/$v/LifeUnbound-Art.mod.zip --out work/full-$v >/dev/null
+            cp -r work/game/img work/full-$v/img
+          done
       - name: 사이드바 캔버스
         run: |
           npm i --no-save playwright@1.49.1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
-          node scripts/diag-shot.cjs work/DoL-LifeUnbound.html canvas.png || true
-          ls -la canvas*.png || true
-          echo "=== CANVAS BASE64"; base64 -w 0 canvas.png; echo; echo "=== END"
+          for v in old new; do
+            node scripts/diag-shot.cjs work/full-$v/DoL-LifeUnbound.html $v.png || true
+            echo "=== $v BASE64"; base64 -w 0 $v.png; echo; echo "=== END"
+            echo "=== $v MOBILE BASE64"; base64 -w 0 $v-mobile.png; echo; echo "=== END"
+          done
