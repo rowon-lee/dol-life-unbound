@@ -24,6 +24,7 @@ const P = {
   strings: join(KO, 'strings.json'),
   failures: join(KO, 'failures.json'),
   tm: join(KO, 'tm'),
+  tmFixes: join(KO, 'tm-fixes.json'),
   pilot: join(KO, 'pilot'),
   batches: join(KO, 'batches'),
 };
@@ -36,12 +37,14 @@ function writeJson(p, v) {
   writeFileSync(p, JSON.stringify(v, null, 1) + '\n');
 }
 
-export function loadTm(dir = P.tm) {
+export function loadTm(dir = P.tm, fixes = P.tmFixes) {
   const tm = new Map();
   if (!existsSync(dir)) return tm;
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     for (const [h, v] of Object.entries(readJson(join(dir, f), {}))) tm.set(h, v);
   }
+  // 사람이 고친 번역(ko/tm-fixes.json): 배치 결과가 옆 줄과 밀려 들어간 것 등. 번역 메모리보다 우선한다.
+  if (fixes) for (const [h, v] of Object.entries(readJson(fixes, {}))) if (!h.startsWith('_')) tm.set(h, v.ko);
   return tm;
 }
 

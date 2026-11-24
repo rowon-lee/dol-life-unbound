@@ -8,7 +8,7 @@ import { patchPronouns, patchPossessed } from '../l10n/tools/pronouns.mjs';
 import { parseRewrites, applyRewrites, loadRewrites } from '../l10n/tools/rewrites.mjs';
 import { maybeText, stringsRequests, runtimeDict, checkString, stringKey, retrySkipList } from '../l10n/tools/strings.mjs';
 import { planRequests, usageCost, unitHash, userMessage, indexGame } from '../l10n/tools/plan.mjs';
-import { handleResult } from '../l10n/tools/translate.mjs';
+import { handleResult, loadTm } from '../l10n/tools/translate.mjs';
 import { modFiles, translatePassages } from '../l10n/tools/build-ko.mjs';
 import { parseGameHtml } from '../l10n/tools/game.mjs';
 import { compareData } from '../l10n/tools/compare.mjs';
@@ -490,4 +490,42 @@ test('SugarCube 기본 글자: 원래 함수를 부른 뒤 한국어로 덮고, 
   const m = { exports: {} };
   vm.runInContext(code, vm.createContext({ module: m }));
   for (const [k, v] of Object.entries(m.exports.KO)) assert.ok(!/[一-鿿]/.test(v), k);
+});
+
+test('여는 태그 뒤 "이"는 조사로 바꾸지 않음', () => {
+  const unit = { ph: [{ html: true, code: '<span class="red">' }, { html: false, code: '<<he>>' }] };
+  assert.equal(normalizeParticles('⟦1|span⟧이 물은 차갑다', unit), '⟦1|span⟧이 물은 차갑다');
+  assert.equal(normalizeParticles('⟦2|he⟧가 웃는다', unit), '⟦2|he⟧{이/가} 웃는다');
+});
+
+test('사람이 고친 번역이 번역 메모리보다 우선', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dolko-tm-'));
+  mkdirSync(join(dir, 'tm'));
+  writeFileSync(join(dir, 'tm', 'ab.json'), JSON.stringify({ ab1: '돕는다', ab2: '그대로' }));
+  writeFileSync(join(dir, 'fixes.json'), JSON.stringify({ _note: { why: 'x' }, ab1: { src: 'Help', ko: '도움말' } }));
+  const tm = loadTm(join(dir, 'tm'), join(dir, 'fixes.json'));
+  assert.equal(tm.get('ab1'), '도움말');
+  assert.equal(tm.get('ab2'), '그대로');
+  assert.ok(!tm.has('_note'));
+  // 저장소의 고친 번역은 모두 src·ko가 있다
+  const fx = JSON.parse(readFileSync(new URL('../l10n/ko/tm-fixes.json', import.meta.url), 'utf8'));
+  for (const [h, v] of Object.entries(fx)) if (!h.startsWith('_')) assert.ok(v.src && typeof v.ko === 'string', h);
+});
+
+test('영어 틀 문장과 이음말 (screen.js)', () => {
+  const rd = runtimeDict({ sundress: ['선드레스', 'term'], nipples: ['젖꼭지들', 'term'], 'slight girl': ['마른 소녀', 'term'], 'robust boy': ['탄탄한 소년', 'term'] });
+  const ctx = { window: { DolKo: { strings: rd } } };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../l10n/mod/screen.js', import.meta.url), 'utf8'), ctx);
+  const tr = ctx.window.DolKo.translateText;
+  assert.equal(tr('Liquid soaks through your sundress, exposing your nipples.'), '액체{이/가} 당신의 선드레스에 스며들어 젖꼭지들{이/가} 비친다.');
+  assert.equal(tr('Your sundress is damp.'), '당신의 선드레스{이/가} 축축하다.');
+  assert.equal(tr('robust boy and slight girl'), '탄탄한 소년{과/와} 마른 소녀');
+  assert.equal(tr('It is the 4th of September, 2022.'), '오늘은 2022년 9월 4일이다.');
+  assert.equal(tr('It is September 4th, 2022.'), '오늘은 2022년 9월 4일이다.');
+  assert.equal(tr('School term starts on Monday the 5th of September.'), '학기는 9월 5일 월요일에 시작한다.');
+  assert.equal(tr('School term finishes on Friday, December 2nd.'), '학기는 12월 2일 금요일에 끝난다.');
+  assert.equal(tr('School term has finished. Next term starts on Monday the 9th of January.'), '학기가 끝났다. 다음 학기는 1월 9일 월요일에 시작한다.');
+  assert.equal(tr('It is the hour.'), 'It is the hour.'); // 날짜가 아니면 그대로
+  assert.equal(tr('It is Smarch 4th, 2022.'), 'It is Smarch 4th, 2022.');
 });
