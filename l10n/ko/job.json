@@ -1,27 +1,8 @@
 {
-  "id": "fix-2026-11-24",
-  "note": "1) Haiku 검수가 걸러 낸 3.8만 단위를 Sonnet이 다시 보고 진짜 잘못된 것만 남긴다. 2) 게임 JS 속 영어 문장(자위 장면 effects.js 등)을 Opus가 코드 조각 바꾸기로 번역. 3) 남은 잘못된 단위만 Sonnet으로 다시 번역. 상한 14달러.",
-  "capUSD": 14,
+  "id": "script2-2026-11-24",
+  "note": "게임 JS 속 영어 문장 두 번째: 첫 번째 조각을 넣은 뒤에도 남은 영어(자위 장면 동작 설명 actions.js, 남은 effects.js·effect.js, 퀘스트 표시). 동작 이름(text: …)과 return 문자열도 본다. 상한 3달러.",
+  "capUSD": 3,
   "steps": [
-    {
-      "set": "verify",
-      "only": "bad",
-      "model": "sonnet"
-    },
-    {
-      "set": "script",
-      "model": "opus",
-      "files": [
-        "special-masturbation/effects.js",
-        "base-system/effect.js",
-        "special-masturbation/audience.js",
-        "special-masturbation/slime-control.js",
-        "03-JavaScript/ingame.js"
-      ]
-    },
-    {
-      "set": "redo",
-      "model": "sonnet"
-    }
+    { "set": "script", "model": "opus", "wide": true, "files": ["special-masturbation/effects.js", "special-masturbation/actions.js", "base-system/effect.js", "base-system/questmarkers.js", "special-masturbation/audience.js", "special-masturbation/slime-control.js", "04-Pregnancy/parasite.js"] }
   ]
 }

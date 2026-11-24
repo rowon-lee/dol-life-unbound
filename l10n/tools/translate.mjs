@@ -14,6 +14,7 @@ import { checkTranslation, literalSafe } from './twee.mjs';
 import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
 import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
 import { scriptChunks, scriptParams, scriptEstimate, applyEdits } from './jsedit.mjs';
+import { scriptEdits } from './build-ko.mjs';
 import { verifyRequests, verifyParams, verifyEstimate, verifyResult } from './verify.mjs';
 import { collectStrings, stringsRequests, stringKey, checkString, retrySkipList, RETRY_NOTE, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
 
@@ -185,7 +186,10 @@ export function planStep(step, game, index) {
     const model = step.model || 'opus';
     const have = readJson(P.script, {});
     const known = new Set([...Object.keys(readJson(P.strings, {})), ...Object.keys(readJson(P.strings.replace('strings.json', 'strings-overrides.json'), {}))].map((k) => k.trim().toLowerCase()));
-    let chunks = scriptChunks(game.userScript, { files: step.files, maxChars: step.maxChars || 7000, known, done: new Set(Object.keys(have)) });
+    // 이미 받은 조각을 넣은 스크립트에서 남은 영어만 찾는다(두 번째 묶음은 넣은 뒤의 코드를 기준으로 한다)
+    let code = game.userScript;
+    for (const [f, r] of scriptEdits(code, have).edits) code = code.replace(f, () => r);
+    let chunks = scriptChunks(code, { files: step.files, maxChars: step.maxChars || 7000, known, done: new Set(Object.keys(have)), wide: !!step.wide });
     if (step.limit != null) chunks = chunks.slice(0, step.limit);
     return [{ model, kind: 'script', reqs: chunks.map((c) => ({ cid: c.cid, params: scriptParams(model, c, glossary), items: c.text })), estimate: scriptEstimate(model, chunks) }];
   }

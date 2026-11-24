@@ -190,9 +190,14 @@ export function scriptFiles(code) {
 }
 
 /** 화면에 나오는 영어 문장 조각이 남아 있는지(이미 화면 글자 사전에 통째로 있는 문장은 뺌) */
-export function englishPieces(text, known = new Set()) {
+// 화면에 글을 내는 호출의 문자열 인자. wide면 동작 이름·설명(text: "…", result.text = `…`)과 return "…"도 본다.
+const CALL_RE = /(?:sWikifier|wikifier|Wikifier\.wikifyEval|element|span|otherElement|fragment\.append)\(\s*(?:"[a-z]+",\s*)?([`"'])((?:(?!\1)[^\\]|\\.)*?)\1/g;
+const WIDE_RE = /(?:(?:sWikifier|wikifier|Wikifier\.wikifyEval|element|span|otherElement|fragment\.append)\(\s*(?:"[a-z]+",\s*)?|\btext\s*:\s*|\.text\s*\+?=\s*|\breturn\s+)([`"'])((?:(?!\1)[^\\]|\\.)*?)\1/g;
+export function englishPieces(text, known = new Set(), wide = false) {
   const out = [];
-  for (const m of text.matchAll(/(?:sWikifier|wikifier|Wikifier\.wikifyEval|element|span|otherElement|fragment\.append)\(\s*(?:"[a-z]+",\s*)?([`"'])((?:(?!\1)[^\\]|\\.)*?)\1/g)) {
+  const re = wide ? WIDE_RE : CALL_RE;
+  re.lastIndex = 0;
+  for (const m of text.matchAll(re)) {
     for (const part of m[2].split(/<<[^>]*>>|<[^>]*>|\$\{[^}]*\}/)) {
       const x = part.trim();
       if (/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(x) && !known.has(x.toLowerCase())) out.push(x);
@@ -205,7 +210,7 @@ export function englishPieces(text, known = new Set()) {
  * 보낼 묶음: 고른 파일을 줄 단위로 maxChars 안에서 자르고, 영어 문장 조각이 든 묶음만.
  * opts: { files: [파일 이름 끝부분], maxChars, known: Set(소문자 문장), done: Set(cid) }
  */
-export function scriptChunks(code, { files, maxChars = 7000, known = new Set(), done = new Set() } = {}) {
+export function scriptChunks(code, { files, maxChars = 7000, known = new Set(), done = new Set(), wide = false } = {}) {
   const out = [];
   for (const f of scriptFiles(code)) {
     if (files && !files.some((x) => f.name.endsWith(x))) continue;
@@ -217,7 +222,7 @@ export function scriptChunks(code, { files, maxChars = 7000, known = new Set(), 
       const text = cur.join('\n');
       cur = [];
       size = 0;
-      const pieces = englishPieces(text, known);
+      const pieces = englishPieces(text, known, wide);
       if (!pieces.length) return;
       const cid = 'j' + sha(f.name + '\u0000' + text, 20);
       if (!done.has(cid)) out.push({ cid, file: f.name, text, pieces: pieces.length });

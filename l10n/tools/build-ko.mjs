@@ -98,7 +98,6 @@ export function scriptEdits(code, byChunk) {
   const files = scriptFiles(code);
   const texts = files.map((f) => f.text);
   const edits = [];
-  let missed = 0;
   let broken = 0;
   const compiles = (t) => {
     try {
@@ -108,29 +107,33 @@ export function scriptEdits(code, byChunk) {
       return false;
     }
   };
-  for (const [k, list] of Object.entries(byChunk)) {
-    if (k.startsWith('_')) continue;
-    for (const [find, rep] of list) {
-      const at = code.indexOf(find);
-      if (at < 0 || code.indexOf(find, at + 1) >= 0) {
-        missed++;
+  const count = (find) => {
+    let n = 0;
+    for (const t of texts) for (let at = t.indexOf(find); at >= 0 && n < 2; at = t.indexOf(find, at + 1)) n++;
+    return n;
+  };
+  // 뒤 묶음의 조각은 앞 묶음을 넣은 코드를 기준으로 하므로, 못 찾은 것은 다른 조각을 넣은 뒤 다시 본다
+  let todo = Object.entries(byChunk).filter(([k]) => !k.startsWith('_')).flatMap(([, list]) => list);
+  for (let pass = 0; pass < 4 && todo.length; pass++) {
+    const next = [];
+    for (const [find, rep] of todo) {
+      if (count(find) !== 1) {
+        next.push([find, rep]);
         continue;
       }
-      const fi = files.findIndex((f) => f.text.includes(find));
-      if (fi < 0) {
-        missed++;
-        continue;
-      }
-      const next = texts[fi].replace(find, () => rep);
-      if (!compiles(next)) {
+      const fi = texts.findIndex((t) => t.includes(find));
+      const t2 = texts[fi].replace(find, () => rep);
+      if (!compiles(t2)) {
         broken++;
         continue;
       }
-      texts[fi] = next;
+      texts[fi] = t2;
       edits.push([find, rep]);
     }
+    if (next.length === todo.length) break;
+    todo = next;
   }
-  return { edits, missed, broken };
+  return { edits, missed: todo.length, broken };
 }
 
 /** 모드 zip 파일 목록 */
