@@ -382,6 +382,17 @@
    "ok": 2739,
    "costUSD": 5.6645,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_019eUTAcgCQUMtCPe5scNDeo",
+   "job": "fix-2026-11-24",
+   "step": 1,
+   "model": "opus",
+   "kind": "script",
+   "requests": 32,
+   "estimateUSD": 1.3536,
+   "status": "pending",
+   "created": "2026-11-24T10:29:38.750Z"
   }
  ]
 }
