@@ -29,6 +29,9 @@ DoL 0.5.12.13 영어 원문을 Claude API로 한국어로 옮기는 도구입니
 | `glossary` | 인물·장소·수치 이름 용어집 만들기 (`ko/glossary.json`) |
 | `pilot` | 시험 번역. 패시지 `count`개를 `models` 각각으로 번역해 `ko/pilot/<모델>.json`에 저장 (비교용) |
 | `all` | 본 번역. `limit`으로 요청 수를 나눠서 보낼 수 있음. `ko/tm/`에 저장 |
+| `verify` | 번역 검수. 번역 메모리의 (영어, 한국어) 짝을 보여 옆 줄이 밀린 번역·빠진 내용·남은 영어·문맥에 틀린 버튼만 골라 `ko/verify.json`의 `bad`에 적음(기본 haiku). `"only": "bad"`면 걸린 것만 더 좋은 모델로 다시 봐서 진짜 잘못된 것만 남김 |
+| `redo` | `verify`에 걸린 단위만 작은 요청으로 다시 번역해 번역 메모리를 덮음(기본 sonnet). 다시 번역한 것은 `redone`에 적어 두 번 보내지 않음 |
+| `script` | 게임 JS 속 영어 문장(자위 장면 등). `files`의 파일을 묶음으로 보내 "찾기 → 바꾸기" 코드 조각을 받음(기본 opus). `"wide": true`면 동작 이름(`text: …`)과 `return` 문자열도 봄. `ko/script.json`에 저장 |
 
 ## 게임에서 보기
 `dist/DoL-KO.mod.zip`이 있으면 `npm run serve`가 LifeUnbound보다 먼저 자동으로 로드합니다.
@@ -48,6 +51,15 @@ DoL 0.5.12.13 영어 원문을 Claude API로 한국어로 옮기는 도구입니
   틀째 한국어로 바꿉니다. 이름 사이의 `and`·`or`는 `{과/와}`·`또는`으로 잇습니다. 오류 보고(`.error`)는 건드리지 않습니다.
 - 패시지 번역이 옆 줄과 밀려 들어간 것(버튼에 다른 줄 번역이 붙은 것 등)은 `ko/tm-fixes.json`(해시 → `{ src, ko }`)에
   고쳐 적으면 번역 메모리보다 우선합니다. 같은 원문은 해시가 같아 모든 패시지에 함께 적용됩니다.
+
+## 게임 JS가 만드는 문장
+자위 장면(`special-masturbation/effects.js`·`actions.js`), 밤사이 메시지(`base-system/effect.js`)처럼 JS 코드가 문자열을 이어 붙여
+만드는 문장은 화면에서 고칠 수 없어서 코드 자체를 바꿉니다.
+- 받은 조각은 문자열 밖 코드(변수·숫자·연산자), 문자열 속 태그와 매크로(`<<arousal 600>>`), CSS 색 이름이 그대로인 것만 받습니다.
+  값 순서는 한국어 어순에 맞게 바뀔 수 있습니다.
+- `build-ko.mjs`는 원본에서 정확히 한 번 나오고, 넣은 뒤에도 그 파일이 JS로 읽히는 조각만 `ko/script.json`으로 넣습니다.
+- 게임에서는 `mod/inject.js`가 ModLoader가 모드를 합치기 전에 원본 user script에 조각을 바꿔 넣습니다.
+- 사람이 고친 조각은 `ko/script.json`의 `manual` 묶음에 둡니다.
 
 ## 조각을 이어 붙인 문장
 - 매크로 문자열 안의 문장(`<<set _t to "<<possessedWord 'You'>> are naked!">>`, `<<add_link "Travel<br>">>`)은

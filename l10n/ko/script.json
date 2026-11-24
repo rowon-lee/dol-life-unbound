@@ -4133,5 +4133,15 @@
    "`<span class=\"lewd\"><<person${npc}>>You can feel the ${V.masturbationAudience > 4 ? \"many \" : \"\"}eyes watching you.</span>`",
    "`<span class=\"lewd\"><<person${npc}>>${V.masturbationAudience > 4 ? \"수많은 \" : \"\"}시선이 당신을 지켜보는 게 느껴진다.</span>`"
   ]
+ ],
+ "manual": [
+  [
+   "result.text = `Your ${arm} hand is free.`;",
+   "result.text = `${arm === \"left\" ? \"왼\" : \"오른\"}손이 비어 있다.`;"
+  ],
+  [
+   "result.text = `Your ${arm} hand is free as you do not have a toy selected.`;",
+   "result.text = `고른 장난감이 없어서 ${arm === \"left\" ? \"왼\" : \"오른\"}손이 비어 있다.`;"
+  ]
  ]
 }
