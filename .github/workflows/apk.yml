@@ -1,0 +1,110 @@
+# 안드로이드 앱 만들기: 전체 버전(비공개 draft 릴리스 "full")을 WebView 앱(android/)에 넣어 APK로 만든다.
+# - full이 성공하면 자동으로 돈다. Actions 탭의 apk → Run workflow로 직접 돌려도 된다.
+# - 서명 키는 첫 실행 때 만들어 비공개 draft 릴리스 "apk-key"에 둔다. 같은 키로 서명해야 덮어 설치가 되고
+#   게임 저장이 남으니, 그 릴리스는 지우지 않는다.
+# - 그림 팩(재배포 금지)이 들어가므로 APK도 비공개 draft 릴리스 "apk"에만 올린다.
+name: apk
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [full]
+    types: [completed]
+  push:
+    paths:
+      - android/**
+      - scripts/android-icon.mjs
+      - .github/workflows/apk.yml
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LU_KEYSTORE: ${{ github.workspace }}/work/lifeunbound.keystore
+      # 키 파일은 비공개 릴리스에만 있다. 비밀번호는 키 파일을 여는 데만 쓰여서 여기 적어 둔다.
+      LU_KEYSTORE_PASS: lifeunbound-apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: 전체 버전 받기
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          gh release download full -p DoL-LifeUnbound-full.zip -D work
+          A=android/app/src/main/assets/game
+          rm -rf "$A" && mkdir -p "$A"
+          unzip -q work/DoL-LifeUnbound-full.zip -d "$A"
+          rm -f "$A"/*.txt "$A"/*polyfill*.html
+          test -f "$A/DoL-LifeUnbound.html"
+          # ModLoader가 찾는 원격 모드 목록. 비어 있으면 아무것도 더 받지 않는다.
+          echo '[]' > "$A/modList.json"
+          du -sh "$A" "$A/DoL-LifeUnbound.html"
+          echo "files=$(find "$A" -type f | wc -l)"
+
+      - name: 서명 키 받기 (없으면 만들기)
+        run: |
+          set -euo pipefail
+          if gh release download apk-key -p lifeunbound.keystore -D work 2>/dev/null; then
+            echo "기존 키를 씁니다"
+          else
+            echo "키가 없어서 새로 만듭니다"
+            keytool -genkeypair -keystore "$LU_KEYSTORE" -alias lifeunbound -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass "$LU_KEYSTORE_PASS" -keypass "$LU_KEYSTORE_PASS" -dname "CN=Life Unbound"
+            gh release view apk-key >/dev/null 2>&1 || gh release create apk-key --draft --title "앱 서명 키 (지우지 마세요)" \
+              --notes "안드로이드 앱 서명 키. 지우면 다음 APK를 덮어 설치할 수 없어서, 앱을 지우고 다시 깔아야 한다(게임 저장도 같이 지워진다)."
+            gh release upload apk-key "$LU_KEYSTORE" --clobber
+          fi
+
+      - name: APK 빌드
+        working-directory: android
+        run: |
+          set -euo pipefail
+          gradle --no-daemon assembleRelease \
+            -PluVersionCode=${{ github.run_number }} \
+            -PluVersionName="0.5.12.13-lu.${GITHUB_SHA::7}"
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | head -3
+          cp "$APK" ../work/DoL-LifeUnbound.apk
+          ls -la ../work/DoL-LifeUnbound.apk
+          {
+            echo "## 안드로이드 앱"
+            echo "- DoL-LifeUnbound.apk: $(du -h ../work/DoL-LifeUnbound.apk | cut -f1)"
+            echo "- 버전: ${{ github.run_number }} (0.5.12.13-lu.${GITHUB_SHA::7}, ${GITHUB_REF_NAME})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 비공개 draft 릴리스에 올리기
+        run: |
+          set -euo pipefail
+          TAG=apk
+          NOTES=$(cat <<EOF
+          전체 버전(게임 + 생활 모드 + 한글 + 그림)을 넣은 안드로이드 앱. 버전 ${{ github.run_number }}, 커밋 ${GITHUB_SHA::7} (${GITHUB_REF_NAME}).
+          그림 팩 재배포 금지라 공개하지 않는다.
+
+          설치: 휴대폰 브라우저에서 GitHub에 로그인하고 이 페이지에서 DoL-LifeUnbound.apk를 받아 연다. "출처를 알 수 없는 앱" 설치를 한 번 허용한다.
+          업데이트: 새 APK를 그대로 덮어 설치한다. 앱을 지우면 게임 저장도 지워지니 지우지 않는다.
+          EOF
+          )
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "안드로이드 앱 (비공개)" --notes "$NOTES"
+          else
+            gh release edit "$TAG" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" work/DoL-LifeUnbound.apk --clobber

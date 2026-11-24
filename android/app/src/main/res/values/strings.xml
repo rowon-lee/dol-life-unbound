@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DoL Life Unbound</string>
+    <string name="back_again">뒤로 버튼을 한 번 더 누르면 게임이 닫힌다. 저장하지 않은 진행은 사라진다.</string>
+    <string name="saved">휴대폰 다운로드/DoL 폴더에 저장했다: %1$s</string>
+    <string name="saved_app">앱 폴더에 저장했다: %1$s</string>
+    <string name="save_failed">파일로 저장하지 못했다: %1$s</string>
+    <string name="pick_file">파일 고르기</string>
+    <string name="no_picker">파일을 고를 앱이 없다.</string>
+    <string name="crashed">게임 화면이 메모리 부족으로 꺼져서 다시 연다. 마지막 저장부터 이어서 하면 된다.</string>
+</resources>
