@@ -1,5 +1,11 @@
 {
  "_note": "게임 JS 속 영어 문장 번역 조각. 묶음 id → [[찾기, 바꾸기], …]. translate.mjs의 script 단계가 채운다.",
+ "j0526c5fb6ffd116be4fb": [
+  [
+   "'<span class=\"purple\">A familiar uncertainty fills your being. Your Hypnotic Peace has faded.</span>'",
+   "'<span class=\"purple\">익숙한 불안이 온몸을 채운다. 최면의 평온이 사라졌다.</span>'"
+  ]
+ ],
  "j0940053868911dc42f7c": [
   [
    "\t\t\t\tV.worn.upper.state_top = \"midriff\";\n\t\t\t\tsWikifier(`You pull up your ${V.worn.upper.name}, <span class=\"lewd\">exposing your <<breastsaside>>.</span>`);",
@@ -66,6 +72,7 @@
    "span(\"항문에서 손가락을 빼낸다.\")"
   ]
  ],
+ "j129a6aaa635d2ee7223f": [],
  "j1562ee314cc222e50f72": [
   [
    "`<span class=\"red\">Your waters have broken.</span> ${\n\t\t\t\t[\"asylum\", \"prison\", \"hospital\"].includes(V.location) ? \"You need to find help, fast!\" : \"You need to head to the hospital, fast!\"",
@@ -240,6 +247,152 @@
    "\"자지를 다시는 제대로 쓰지 못할 것 같다.\""
   ]
  ],
+ "j17bfb775de2986afda1b": [
+  [
+   "result.text = `You hold your <<penis>> ${V.player.penissize >= 2 ? `in your ${arm} hand.` : `with your ${arm} thumb and fingers.`}`;",
+   "result.text = `<<penis>>{을/를} ${V.player.penissize >= 2 ? `${arm} 손으로 쥔다.` : `${arm} 엄지와 손가락으로 잡는다.`}`;"
+  ],
+  [
+   "text: \"Fondle the glans\",",
+   "text: \"귀두를 애무한다\","
+  ],
+  [
+   "text: \"Rub the shaft\",",
+   "text: \"기둥을 문지른다\","
+  ],
+  [
+   "result.text = `You hold your chastity parasite ${V.player.penissize >= 2 ? `in your ${arm} hand.` : `with your ${arm} thumb and fingers.`}`;",
+   "result.text = `정조대 기생충을 ${V.player.penissize >= 2 ? `${arm} 손으로 쥔다.` : `${arm} 엄지와 손가락으로 잡는다.`}`;"
+  ],
+  [
+   "text: \"Rub the parasite\",",
+   "text: \"기생충을 문지른다\","
+  ],
+  [
+   "text: \"Squeeze the parasite\",",
+   "text: \"기생충을 쥐어짠다\","
+  ],
+  [
+   "result.text = `You rub your <<pussy>> with your ${arm} hand.`;",
+   "result.text = `${arm} 손으로 <<pussy>>{을/를} 문지른다.`;"
+  ],
+  [
+   "text: \"Push two fingers in\",",
+   "text: \"손가락 두 개를 밀어 넣는다\","
+  ],
+  [
+   "action: \"mvagina\",\n\t\t\t\t\t\ttext: \"Push a finger in\",",
+   "action: \"mvagina\",\n\t\t\t\t\t\ttext: \"손가락 하나를 밀어 넣는다\","
+  ],
+  [
+   "action: \"mvaginaclit\",\n\t\t\t\t\t\ttext: \"Play with your clit\",",
+   "action: \"mvaginaclit\",\n\t\t\t\t\t\ttext: \"클리토리스를 만지작거린다\","
+  ],
+  [
+   "text: `Play with the clitoral ${V.parasite.clit.name}`,",
+   "text: `클리토리스의 ${V.parasite.clit.name}{을/를} 만지작거린다`,"
+  ],
+  [
+   "action: \"mvaginarub\",\n\t\t\t\ttext: \"Rub your vulva\",",
+   "action: \"mvaginarub\",\n\t\t\t\ttext: \"음부를 문지른다\","
+  ],
+  [
+   "text: \"Push another two fingers in\",",
+   "text: \"손가락 두 개를 더 밀어 넣는다\","
+  ],
+  [
+   "text: \"Push your hand in\",",
+   "text: \"손을 통째로 밀어 넣는다\","
+  ],
+  [
+   "text: \"Push another finger in\",",
+   "text: \"손가락 하나를 더 밀어 넣는다\","
+  ],
+  [
+   "if (V.fingersInVagina >= 1) {\n\t\t\t\tresult.options.push({\n\t\t\t\t\taction: \"mvaginafingerremove\",\n\t\t\t\t\ttext: \"Take one finger out\",",
+   "if (V.fingersInVagina >= 1) {\n\t\t\t\tresult.options.push({\n\t\t\t\t\taction: \"mvaginafingerremove\",\n\t\t\t\t\ttext: \"손가락 하나를 뺀다\","
+  ],
+  [
+   "text: \"Finger your vagina\",",
+   "text: \"손가락으로 보지를 쑤신다\","
+  ],
+  [
+   "\"Your entire hand is inside your <<pussy>>. You can feel the tightness around your fist.\"",
+   "\"손 전체가 <<pussy>> 안에 들어가 있다. 주먹을 꽉 조여 오는 감촉이 느껴진다.\""
+  ],
+  [
+   "text: \"Fist your vagina\",",
+   "text: \"주먹으로 보지를 쑤신다\","
+  ],
+  [
+   "});\n\t\t\tresult.options.push({\n\t\t\t\taction: \"mvaginafingerremove\",\n\t\t\t\ttext: \"Take one finger out\",",
+   "});\n\t\t\tresult.options.push({\n\t\t\t\taction: \"mvaginafingerremove\",\n\t\t\t\ttext: \"손가락 하나를 뺀다\","
+  ],
+  [
+   "text: \"Pull your hand out\",",
+   "text: \"손을 빼낸다\","
+  ],
+  [
+   "`Your ${arm} hand is free as you do not have a toy selected.`",
+   "`선택한 장난감이 없어서 ${arm} 손이 비어 있다.`"
+  ],
+  [
+   "`Your ${V.worn.genitals.name} is in the way.`",
+   "`${V.worn.genitals.name}{이/가} 가로막고 있다.`"
+  ],
+  [
+   "result.text = `You rub your <<pussy>> with the ${toyDisplay(selectedToy(arm))} in your ${arm} hand.${\n\t\t\t\t\t[\"anal beads\", \"butt plug\"].includes(selectedToy(arm).name) ? \" It feels unusual, but you enjoy it anyway.\" : \"\"",
+   "result.text = `${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{으로/로} <<pussy>>{을/를} 문지른다.${\n\t\t\t\t\t[\"anal beads\", \"butt plug\"].includes(selectedToy(arm).name) ? \" 색다른 느낌이지만 그래도 즐긴다.\" : \"\""
+  ],
+  [
+   "text: `Push your ${toyDisplay(selectedToy(arm))} in`,",
+   "text: `${toyDisplay(selectedToy(arm))}{을/를} 밀어 넣는다`,"
+  ],
+  [
+   "action: \"mvaginaclitdildo\",\n\t\t\t\t\t\t\ttext: \"Play with your clit\",",
+   "action: \"mvaginaclitdildo\",\n\t\t\t\t\t\t\ttext: \"클리토리스를 만지작거린다\","
+  ],
+  [
+   "action: \"mvaginarubdildo\",\n\t\t\t\t\t\ttext: \"Rub your vulva\",",
+   "action: \"mvaginarubdildo\",\n\t\t\t\t\t\ttext: \"음부를 문지른다\","
+  ],
+  [
+   "`You fuck your pussy with the ${toyDisplay(selectedToy(arm))} in your ${arm} hand.`",
+   "`${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{으로/로} 보지를 쑤신다.`"
+  ],
+  [
+   "`You hold your ${arm} breast with your ${arm} hand.`",
+   "`${arm} 손으로 ${arm} 가슴을 감싸 쥔다.`"
+  ],
+  [
+   "text: \"Fondle your breast\",",
+   "text: \"가슴을 주무른다\","
+  ],
+  [
+   "text: \"Pinch your nipple\",",
+   "text: \"젖꼭지를 꼬집는다\","
+  ],
+  [
+   "case \"manusentrance\":\n\t\t\tresult.text = `You tease your anus with your ${arm} hand.`;",
+   "case \"manusentrance\":\n\t\t\tresult.text = `${arm} 손으로 항문을 애태운다.`;"
+  ],
+  [
+   "action: \"manus\",\n\t\t\t\t\ttext: \"Push a finger in\",",
+   "action: \"manus\",\n\t\t\t\t\ttext: \"손가락 하나를 밀어 넣는다\","
+  ],
+  [
+   "text: \"Tease your anus\",",
+   "text: \"항문을 애태운다\","
+  ],
+  [
+   "case \"manus\":\n\t\t\tresult.text = `You tease your anus with your ${arm} hand.`;",
+   "case \"manus\":\n\t\t\tresult.text = `${arm} 손으로 항문을 애태운다.`;"
+  ],
+  [
+   "text: \"Tease your prostate\",",
+   "text: \"전립선을 자극한다\","
+  ]
+ ],
  "j1b1c51d884d9424e7b8c": [
   [
    "sWikifier(`<span class=\"lblue\">You move your mouth away from your <<penis>>.</span>`);",
@@ -356,6 +509,32 @@
   [
    "`You skilfully wriggle your tongue along the ${altText.toyDisplay} in your mouth, occasionally adjusting your angle to reach as much of it as possible.`",
    "`입 안의 ${altText.toyDisplay}{을/를} 따라 능숙하게 혀를 꿈틀거리며, 이따금 각도를 바꿔 최대한 많은 곳에 닿게 한다.`"
+  ]
+ ],
+ "j1c98a14eb267bfca09d8": [
+  [
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You fondle your <<breasts>> while circling your fingers around the areola, occasionally giving your nipples a little tweak.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"You stroke your <<breasts>> and rub your nipples between your fingers, feeling the lewd warmth grow.\");\n\t\t\t\t\t}\n\t\t\t\t} else if (V.player.breastsize <= 5) {",
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 주무르며 손가락으로 유륜 주위를 빙빙 돌리다가, 이따금 젖꼭지를 살짝 비튼다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. 음란한 열기가 커져가는 것이 느껴진다.\");\n\t\t\t\t\t}\n\t\t\t\t} else if (V.player.breastsize <= 5) {"
+  ],
+  [
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You fondle your <<breasts>> while circling your fingers around the areola, occasionally giving your nipples a little tweak.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"You stroke your <<breasts>> and rub your nipples between your fingers, feeling the lewd warmth grow.\");\n\t\t\t\t\t}\n\t\t\t\t} else {",
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 주무르며 손가락으로 유륜 주위를 빙빙 돌리다가, 이따금 젖꼭지를 살짝 비튼다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. 음란한 열기가 커져가는 것이 느껴진다.\");\n\t\t\t\t\t}\n\t\t\t\t} else {"
+  ],
+  [
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You fondle your <<breasts>> while circling your fingers around the areola, occasionally giving your nipples a little tweak.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"You stroke your <<breasts>> and rub your nipples between your fingers, feeling the lewd warmth grow.\");\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t} else {",
+   "\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 주무르며 손가락으로 유륜 주위를 빙빙 돌리다가, 이따금 젖꼭지를 살짝 비튼다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. 음란한 열기가 커져가는 것이 느껴진다.\");\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t} else {"
+  ],
+  [
+   "\t\t\t\t\t\tsWikifier(\"You fondle your <<breasts>> and tweak your nipples through your <<top>>.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You stroke your <<breasts>> and rub your nipples between your fingers. It feels good, even with your <<topaside>> in the way.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t}\n\t\t\t\t} else if (V.player.breastsize <= 5) {\n\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"Your nipples stand erect against the fabric of your <<top>>, straining for attention. You cup your <<breasts>> and play with your sensitive buds as much as you can bear.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\"You fondle your <<breasts>> and tweak your nipples through your <<top>>.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You stroke your <<breasts>> and rub your nipples between your fingers. It feels good, even with your <<topaside>> in the way.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"Your nipples stand erect against the fabric of your <<top>>, straining for attention. You cup your <<breasts>> and play with your sensitive buds as much as you can bear.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\"You fondle your <<breasts>> and tweak your nipples through your <<top>>.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"You stroke your <<breasts>> and rub your nipples between your fingers. It feels good, even with your <<topaside>> in the way.\"\n\t\t\t\t\t\t);",
+   "\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 주무르며 <<top>> 너머로 젖꼭지를 비튼다.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. <<topaside>>{이/가} 가로막고 있는데도 기분이 좋다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t}\n\t\t\t\t} else if (V.player.breastsize <= 5) {\n\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"젖꼭지가 <<top>> 천을 밀어내며 빳빳이 서서 관심을 갈구한다. <<breasts>>{을/를} 감싸 쥐고 견딜 수 있는 한 민감한 젖꼭지를 가지고 논다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 주무르며 <<top>> 너머로 젖꼭지를 비튼다.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. <<topaside>>{이/가} 가로막고 있는데도 기분이 좋다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"젖꼭지가 <<top>> 천을 밀어내며 빳빳이 서서 관심을 갈구한다. <<breasts>>{을/를} 감싸 쥐고 견딜 수 있는 한 민감한 젖꼭지를 가지고 논다.\"\n\t\t\t\t\t\t);\n\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\tsWikifier(\"<<breasts>>{을/를} 주무르며 <<top>> 너머로 젖꼭지를 비튼다.\");\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\"<<breasts>>{을/를} 쓰다듬으며 손가락 사이로 젖꼭지를 문지른다. <<topaside>>{이/가} 가로막고 있는데도 기분이 좋다.\"\n\t\t\t\t\t\t);"
+  ],
+  [
+   "\t\t\t\t\t\tfragment.append(span(\"Milk leaks from your buds, flowing into your top.\", \"lewd\"));\n\t\t\t\t\t\tif (V.masturbation_bowl === 1) fragment.append(otherElement(\"i\", \" You should remove your top if you want to gather any.\"));\n\t\t\t\t\t} else {\n\t\t\t\t\t\tfragment.append(span(\"Milk leaks from your buds.\", \"lewd\"));\n\t\t\t\t\t}\n\t\t\t\t\tfragment.append(\" \");\n\t\t\t\t\tfragment.append(wikifier(\"breastfeed\", handsOn));\n\t\t\t\t} else {\n\t\t\t\t\tfragment.append(span(\"No milk leaks from your buds. You must be dry.\"));",
+   "\t\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 새어 나와 상의 속으로 흘러든다.\", \"lewd\"));\n\t\t\t\t\t\tif (V.masturbation_bowl === 1) fragment.append(otherElement(\"i\", \" 젖을 모으고 싶다면 상의를 벗어야 한다.\"));\n\t\t\t\t\t} else {\n\t\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 새어 나온다.\", \"lewd\"));\n\t\t\t\t\t}\n\t\t\t\t\tfragment.append(\" \");\n\t\t\t\t\tfragment.append(wikifier(\"breastfeed\", handsOn));\n\t\t\t\t} else {\n\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 나오지 않는다. 말라버린 모양이다.\"));"
+  ],
+  [
+   "\t\t\t\t\t\t\t\tfragment.append(span(\"Milk leaks from your buds, flowing into your top.\", \"lewd\"));\n\t\t\t\t\t\t\t\tif (V.masturbation_bowl === 1) fragment.append(otherElement(\"i\", \" You should remove your top if you want to gather any.\"));\n\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\tfragment.append(span(\"Milk leaks from your buds.\", \"lewd\"));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tfragment.append(\" \");\n\t\t\t\t\t\t\tfragment.append(wikifier(\"breastfeed\", handsOn * 2));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"No milk leaks from your buds. You must be dry.\"));",
+   "\t\t\t\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 새어 나와 상의 속으로 흘러든다.\", \"lewd\"));\n\t\t\t\t\t\t\t\tif (V.masturbation_bowl === 1) fragment.append(otherElement(\"i\", \" 젖을 모으고 싶다면 상의를 벗어야 한다.\"));\n\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 새어 나온다.\", \"lewd\"));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tfragment.append(\" \");\n\t\t\t\t\t\t\tfragment.append(wikifier(\"breastfeed\", handsOn * 2));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"젖꼭지에서 젖이 나오지 않는다. 말라버린 모양이다.\"));"
   ]
  ],
  "j2e0216ff64d2be906f11": [
@@ -1020,6 +1199,128 @@
    "sWikifier(`${altText.fingers}{으로/로} <<bottom>>{을/를} 쑤신다. 이런 곳을 가지고 논다는 게 야릇하게 느껴진다.`);"
   ]
  ],
+ "j4b31e265e85009826adc": [
+  [
+   "\"The school plays are being held today at Cliff Street from <<ampm 17 00>> until <<ampm 21 00>>.\"",
+   "\"오늘 <<ampm 17 00>>부터 <<ampm 21 00>>까지 클리프 거리에서 학교 연극이 열린다.\""
+  ],
+  [
+   "\"The last of the school plays has finished by now. You didn't attend.\"",
+   "\"학교 연극의 마지막 공연이 이미 끝났다. 당신은 참석하지 않았다.\""
+  ],
+  [
+   "\"The school plays are being held at Cliff Street tomorrow.\"",
+   "\"내일 클리프 거리에서 학교 연극이 열린다.\""
+  ]
+ ],
+ "j4c43a819f21bcb30f09d": [
+  [
+   "span(\"Milk leaks from your buds.\", \"lewd\")",
+   "span(\"작은 봉우리에서 젖이 새어 나온다.\", \"lewd\")"
+  ],
+  [
+   "`<span class=\"blue\">You run your ${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t\t\t)} over your <<penis>>, feeling its shape beneath your <<exposedlower>>.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (genitalsExposed()) {\n\t\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\t`${toyDisplay(",
+   "`<span class=\"blue\">${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t\t\t)}{을/를} <<penis>> 위로 훑으며, <<exposedlower>> 아래로 그 형태를 느낀다.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (genitalsExposed()) {\n\t\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\t`${toyDisplay("
+  ],
+  [
+   "`<span class=\"blue\">You pick up your ${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy\n\t\t\t\t\t\t\t\t)} and run it over your <<penis>>, feeling its shape beneath your <<exposedlower>>.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {",
+   "`<span class=\"blue\">${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy\n\t\t\t\t\t\t\t\t)}{을/를} 집어 <<penis>> 위로 훑으며, <<exposedlower>> 아래로 그 형태를 느낀다.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {"
+  ],
+  [
+   "`<span class=\"blue\">You run your ${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t\t\t)} over your <<penis>>, feeling its shape beneath your <<exposedlower>>.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (genitalsExposed()) {\n\t\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\t`<span",
+   "`<span class=\"blue\">${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t\t\t)}{을/를} <<penis>> 위로 훑으며, <<exposedlower>> 아래로 그 형태를 느낀다.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (genitalsExposed()) {\n\t\t\t\t\t\t\tsWikifier(\n\t\t\t\t\t\t\t\t`<span"
+  ],
+  [
+   "`<span class=\"blue\">You pick up your ${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy\n\t\t\t\t\t\t\t\t)} and run it over your <<penis>>, feeling its shape beneath your <<exposedlower>>.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t} else {",
+   "`<span class=\"blue\">${toyDisplay(\n\t\t\t\t\t\t\t\t\taltText.selectedToy\n\t\t\t\t\t\t\t\t)}{을/를} 집어 <<penis>> 위로 훑으며, <<exposedlower>> 아래로 그 형태를 느낀다.</span>`\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t} else {"
+  ]
+ ],
+ "j4c7f1e6ce9237ddb1533": [
+  [
+   "text: \"You have school tomorrow.\"",
+   "text: \"내일은 학교에 가야 한다.\""
+  ],
+  [
+   "text: \"There's no school tomorrow.\"",
+   "text: \"내일은 학교가 없다.\""
+  ],
+  [
+   "\"You didn't show up for your date with Avery.\"",
+   "\"에이버리와의 데이트에 나가지 않았다.\""
+  ],
+  [
+   "\"You have a <span class='pink'>Valentine's date</span> with Avery <<if $avery_mansion>>in the mansion garage from <<ampm 21 00>><<elseif Time.hour lt 20>>on Domus Street from <<ampm 20 00>><</if>>.\"",
+   "\"<<if $avery_mansion>><<ampm 21 00>>부터 저택 차고에서 <<elseif Time.hour lt 20>><<ampm 20 00>>부터 도무스 거리에서 <</if>>에이버리와 <span class='pink'>밸런타인 데이트</span>가 있다.\""
+  ],
+  [
+   "\"You have missed your Valentine's date with Avery.\"",
+   "\"에이버리와의 밸런타인 데이트를 놓쳤다.\""
+  ],
+  [
+   "\"The police station on Barb Street expects you for community service.\"",
+   "\"바브 거리의 경찰서에서 사회봉사를 하러 오길 기다리고 있다.\""
+  ],
+  [
+   "\"You didn't attend your community service today.\"",
+   "\"오늘 사회봉사에 나가지 않았다.\""
+  ],
+  [
+   "\"You're expected to perform a <<print $brothelshowdata.type>> show at the brothel today.\"",
+   "\"오늘 사창가에서 <<print $brothelshowdata.type>> 쇼를 해야 한다.\""
+  ],
+  [
+   "\"You have an escort job at <<ampm `new DateTime(V.brothel_escortjob.date).hour`>>.\"",
+   "\"<<ampm `new DateTime(V.brothel_escortjob.date).hour`>>에 에스코트 일이 있다.\""
+  ],
+  [
+   "\"You missed your escort job.\"",
+   "\"에스코트 일을 놓쳤다.\""
+  ],
+  [
+   "\"Wren waits for you between <<ampm 19 00>> and <<ampm 21 00>> on Danube Street.\"",
+   "\"렌이 <<ampm 19 00>>에서 <<ampm 21 00>> 사이에 다뉴브 거리에서 기다리고 있다.\""
+  ],
+  [
+   "\"You heard that smugglers are moving their goods <<switch $smuggler_location>><<case 'forest'>>through the forest<<case 'sewer'>>through the old sewers<<case 'beach'>>at the rocks near the beach<<case 'bus'>>on a bus<<default>><</switch>> tonight, before midnight.\"",
+   "\"오늘 밤 자정 전에 밀수꾼들이 <<switch $smuggler_location>><<case 'forest'>>숲을 통해<<case 'sewer'>>옛 하수도를 통해<<case 'beach'>>해변 근처 바위에서<<case 'bus'>>버스로<<default>><</switch>> 물건을 옮긴다고 들었다.\""
+  ],
+  [
+   "\"Remy will attack the farm tonight between <<ampm 21 00>> and midnight.\"",
+   "\"레미가 오늘 밤 <<ampm 21 00>>에서 자정 사이에 농장을 습격할 것이다.\""
+  ],
+  [
+   "\"The adult shop on Elk Street is undergoing renovations after <<ampm 16>> today.\"",
+   "\"엘크 거리의 성인용품점이 오늘 <<ampm 16>> 이후 개보수 공사를 한다.\""
+  ],
+  [
+   "\"You didn't help <<if C.npc.Sydney.init>>Sydney<</if>> at the adult shop today.\"",
+   "\"오늘 성인용품점에서 <<if C.npc.Sydney.init>>시드니를 <</if>>돕지 않았다.\""
+  ],
+  [
+   "\"The science fair is being held at Cliff Street from <<ampm 9 00>> until <<ampm 18 00>>.\"",
+   "\"클리프 거리에서 <<ampm 9 00>>부터 <<ampm 18 00>>까지 과학 박람회가 열린다.\""
+  ],
+  [
+   "\"The science fair has ended. You didn't attend.\"",
+   "\"과학 박람회가 끝났다. 참석하지 않았다.\""
+  ],
+  [
+   "\"The science fair is being held at Cliff Street tomorrow.\"",
+   "\"내일 클리프 거리에서 과학 박람회가 열린다.\""
+  ],
+  [
+   "\"The maths competition is being held at Cliff Street from <<ampm 9 00>> until <<ampm 18 00>>.\"",
+   "\"클리프 거리에서 <<ampm 9 00>>부터 <<ampm 18 00>>까지 수학 경시대회가 열린다.\""
+  ],
+  [
+   "\"The maths competition has ended. You didn't attend.\"",
+   "\"수학 경시대회가 끝났다. 참석하지 않았다.\""
+  ],
+  [
+   "\"The maths competition is being held at Cliff Street tomorrow.\"",
+   "\"내일 클리프 거리에서 수학 경시대회가 열린다.\""
+  ]
+ ],
  "j4d823b43f3d3b575b4c4": [
   [
    "toy1.name + \" and \" + (toy2",
@@ -1308,6 +1609,30 @@
    "\"젖꼭지에서 모유가 나오지 않는다. 말라버린 모양이다.\""
   ]
  ],
+ "j552ed7c2b0414ad3c6c1": [
+  [
+   "' <span class=\"lewd\">It starts to softly pulsate round your <<penis>>.</span>'",
+   "' <span class=\"lewd\">그것이 <<penis>> 주위에서 부드럽게 맥동하기 시작한다.</span>'"
+  ],
+  [
+   "if (handsOn === 2) {\n\t\t\t\t\tif (V.player.virginity.penile === true) {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"You rub your virgin foreskin with increasing speed. Strange feelings emanate from the tip and through your body.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"You rub your virgin foreskin with your thumb and play with the tip. It's sensitive even though you can't pull it back.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"You hold your tip of your virgin penis in your palm and gently rub the foreskin with your thumb.\"));\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(span(\"You retract and relax your foreskin, rubbing it over your glans again and again.\"));\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(span(\"You rub your foreskin against your glans and tease your frenulum.\"));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tsWikifier(\"You hold your <<penis>> in your palm and rub your foreskin against your glans.\");\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tif (V.player.virginity.penile === true) {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"You rub your virgin foreskin with increasing speed. Strange feelings emanate from the tip and through your body.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"You rub your virgin foreskin with your thumb and play with the tip. It's sensitive even though you can't pull it back.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"You hold your tip of your virgin penis in your palm and gently rub the foreskin with your thumb.\"));\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(span(\"You retract and relax your foreskin, rubbing it over your glans again and again.\"));\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(span(\"You rub your foreskin against your glans and tease your frenulum.\"));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tsWikifier(\"You hold your <<penis>> in your palm and rub your foreskin against your glans.\");",
+   "if (handsOn === 2) {\n\t\t\t\t\tif (V.player.virginity.penile === true) {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"동정 포피를 점점 빠르게 문지른다. 낯선 감각이 끝에서 온몸으로 퍼져나간다.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"동정 포피를 엄지로 문지르며 끝을 만지작거린다. 포피를 벗길 수는 없지만 그래도 민감하다.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"동정 자지 끝을 손바닥에 쥐고 포피를 엄지로 부드럽게 문지른다.\"));\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(span(\"포피를 젖혔다 놓으며 귀두 위로 몇 번이고 문지른다.\"));\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(span(\"포피를 귀두에 문지르며 소대를 애태운다.\"));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tsWikifier(\"<<penis>>{을/를} 손바닥에 쥐고 포피를 귀두에 문지른다.\");\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tif (V.player.virginity.penile === true) {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"동정 포피를 점점 빠르게 문지른다. 낯선 감각이 끝에서 온몸으로 퍼져나간다.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(\n\t\t\t\t\t\t\t\tspan(\"동정 포피를 엄지로 문지르며 끝을 만지작거린다. 포피를 벗길 수는 없지만 그래도 민감하다.\")\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfragment.append(span(\"동정 자지 끝을 손바닥에 쥐고 포피를 엄지로 부드럽게 문지른다.\"));\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tif (V.arousal >= (V.arousalmax / 5) * 4) {\n\t\t\t\t\t\t\tfragment.append(span(\"포피를 젖혔다 놓으며 귀두 위로 몇 번이고 문지른다.\"));\n\t\t\t\t\t\t} else if (V.arousal >= (V.arousalmax / 5) * 3) {\n\t\t\t\t\t\t\tfragment.append(span(\"포피를 귀두에 문지르며 소대를 애태운다.\"));\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tsWikifier(\"<<penis>>{을/를} 손바닥에 쥐고 포피를 귀두에 문지른다.\");"
+  ]
+ ],
+ "j570c830fb4c73574a5a0": [
+  [
+   "sWikifier(`You hungrily ride the ${toyDisplay(altText.selectedToy)}, rubbing it as quickly as you can.`);",
+   "sWikifier(`${toyDisplay(altText.selectedToy)} 위에 올라타 탐욕스럽게 허리를 움직이며 최대한 빠르게 비벼댄다.`);"
+  ],
+  [
+   "sWikifier(`You bounce on the ${toyDisplay(altText.selectedToy)}.`);",
+   "sWikifier(`${toyDisplay(altText.selectedToy)} 위에서 허리를 들썩인다.`);"
+  ],
+  [
+   "sWikifier(`You gently bounce on the ${toyDisplay(altText.selectedToy)}.`);",
+   "sWikifier(`${toyDisplay(altText.selectedToy)} 위에서 부드럽게 허리를 들썩인다.`);"
+  ]
+ ],
  "j5d382754b4a9146f63c6": [
   [
    "span(\"Your head keeps bobbing up and down, sucking on the phallus plant. Try as you might, you just can't will yourself to stop.\", \"red\")",
@@ -1530,6 +1855,28 @@
   [
    "span(`You stroke ${altText.oneOfYour} with your ${arm} hand.`)",
    "span(`${arm} 손으로 ${altText.oneOfYour}을 쓰다듬는다.`)"
+  ]
+ ],
+ "j6b62b45af6bfc2ae6c35": [
+  [
+   "\t\t\t\tfragment.append(span(\"You lower yourself down, allowing the plant to penetrate you.\"));\n\t\t\t\tfragment.append(\" \");\n\t\t\t\tfragment.append(wikifier(\"takeVirginity\", \"'phallus plant'\", \"vaginal\"));",
+   "\t\t\t\tfragment.append(span(\"몸을 낮춰 식물이 안으로 들어오게 한다.\"));\n\t\t\t\tfragment.append(\" \");\n\t\t\t\tfragment.append(wikifier(\"takeVirginity\", \"'phallus plant'\", \"vaginal\"));"
+  ],
+  [
+   "\t\t\t\tfragment.append(span(\"You lower yourself down, allowing the plant to penetrate you.\"));\n\t\t\t\tfragment.append(\" \");\n\t\t\t\tfragment.append(wikifier(\"takeVirginity\", \"'phallus plant'\", \"anal\"));",
+   "\t\t\t\tfragment.append(span(\"몸을 낮춰 식물이 안으로 들어오게 한다.\"));\n\t\t\t\tfragment.append(\" \");\n\t\t\t\tfragment.append(wikifier(\"takeVirginity\", \"'phallus plant'\", \"anal\"));"
+  ],
+  [
+   "sWikifier(`You hungrily ride the ${toyDisplay(altText.selectedToy)}, rubbing it as quickly as you can.`);",
+   "sWikifier(`굶주린 듯 ${toyDisplay(altText.selectedToy)} 위에 올라타 최대한 빠르게 비벼댄다.`);"
+  ],
+  [
+   "sWikifier(`You bounce on the ${toyDisplay(altText.selectedToy)}.`);",
+   "sWikifier(`${toyDisplay(altText.selectedToy)} 위에서 몸을 들썩인다.`);"
+  ],
+  [
+   "sWikifier(`You gently bounce on the ${toyDisplay(altText.selectedToy)}.`);",
+   "sWikifier(`${toyDisplay(altText.selectedToy)} 위에서 부드럽게 몸을 들썩인다.`);"
   ]
  ],
  "j71e41464cee5b7ed16df": [
@@ -2122,6 +2469,90 @@
    "\"묘한 갈망이 안에서 자라나고, 깊은 욕망으로 가득 찬다. 곧 견딜 수 없는 음욕이 당신을 사로잡는다.\""
   ]
  ],
+ "j79fec86dc6dcaf550ca7": [
+  [
+   "`<span class=\"purple\">You push the ${altText.lubricated} ${altText.toyDisplay} into your <<pussy>> until you poke your unblemished hymen.</span>`",
+   "`<span class=\"purple\">${altText.lubricated} ${altText.toyDisplay}{을/를} <<pussy>>에 밀어 넣다가 온전한 처녀막에 닿는다.</span>`"
+  ],
+  [
+   "`<span class=\"purple\">You push the ${altText.lubricated} ${altText.toyDisplay} into your <<pussy>>. You feel insects crawling inside.</span>`",
+   "`<span class=\"purple\">${altText.lubricated} ${altText.toyDisplay}{을/를} <<pussy>>에 밀어 넣는다. 안에서 벌레들이 기어다니는 것이 느껴진다.</span>`"
+  ],
+  [
+   "`<span class=\"purple\">You push the ${altText.lubricated} ${altText.toyDisplay} into your <<pussy>> which parts to allow the intrusion.</span>`",
+   "`<span class=\"purple\">${altText.lubricated} ${altText.toyDisplay}{을/를} <<pussy>>에 밀어 넣자 그곳이 벌어지며 침입을 받아들인다.</span>`"
+  ]
+ ],
+ "j8566cd25b806618db66a": [
+  [
+   "sWikifier(`${altText.start} the soft moans elicited by the sensation muffled by the ${altText.gag} obstructing your mouth.`);\n\t\t\t\t} else {\n\t\t\t\t\tsWikifier(`${altText.start} moaning softly at the sensation.`);",
+   "sWikifier(`${altText.start} 그 감각에 새어 나오는 나직한 신음이 입을 막은 ${altText.gag}에 묻혀 먹먹해진다.`);\n\t\t\t\t} else {\n\t\t\t\t\tsWikifier(`${altText.start} 그 감각에 나직이 신음한다.`);"
+  ],
+  [
+   "sWikifier(`${altText.start} the soft moans elicited by the sensation muffled by the ${altText.gag} obstructing your mouth.`);\n\t\t\t\t} else {\n\t\t\t\t\tsWikifier(`${altText.start} 빨아들이는",
+   "sWikifier(`${altText.start} 그 감각에 새어 나오는 나직한 신음이 입을 막은 ${altText.gag}에 묻혀 먹먹해진다.`);\n\t\t\t\t} else {\n\t\t\t\t\tsWikifier(`${altText.start} 빨아들이는"
+  ]
+ ],
+ "j88264e2ad23f4fb46aa9": [
+  [
+   "'<span class=\"red\">Your body craves nectar and has begun to suffer from withdrawals.</span> <<stress",
+   "'<span class=\"red\">몸이 꿀을 갈망하며 금단 증상에 시달리기 시작했다.</span> <<stress"
+  ],
+  [
+   "'<span class=\"red\">You missed community service. The police have taken note.</span><<crime",
+   "'<span class=\"red\">사회봉사에 빠졌다. 경찰이 이를 기록해 두었다.</span><<crime"
+  ],
+  [
+   "'<span class=\"red\">You feel a dark presence clawing at your skin.</span> <<gstress>>'",
+   "'<span class=\"red\">어두운 존재가 피부를 할퀴어 대는 것이 느껴진다.</span> <<gstress>>'"
+  ],
+  [
+   "`<span class=\"blue\">A satisfied warmth fills you. ${parasiteMessage}.</span>`",
+   "`<span class=\"blue\">만족스러운 온기가 몸을 채운다. ${parasiteMessage}.</span>`"
+  ]
+ ],
+ "j8fccd64bb3b49cfc7bf3": [
+  [
+   "fragment.append(span(\"No milk leaks from your buds. You must be dry.\"));\n\t\t\t\t}\n\t\t\t}\n\t\t\tclearAction(); // Needs to run after any breastfeed widget\n\t\t\tbreak;\n\t\tcase \"mbreastsuck\":",
+   "fragment.append(span(\"젖꼭지에서 젖이 나오지 않는다. 말라버린 모양이다.\"));\n\t\t\t\t}\n\t\t\t}\n\t\t\tclearAction(); // Needs to run after any breastfeed widget\n\t\t\tbreak;\n\t\tcase \"mbreastsuck\":"
+  ],
+  [
+   "fragment.append(span(\"No milk leaks from your buds. You must be dry.\"));\n\t\t\t\t}\n\t\t\t}\n\t\t\tclearAction(); // Needs to run after any breastfeed widget\n\t\t\tbreak;\n\t\tcase \"mpenisentrance\":",
+   "fragment.append(span(\"젖꼭지에서 젖이 나오지 않는다. 말라버린 모양이다.\"));\n\t\t\t\t}\n\t\t\t}\n\t\t\tclearAction(); // Needs to run after any breastfeed widget\n\t\t\tbreak;\n\t\tcase \"mpenisentrance\":"
+  ],
+  [
+   "' <span class=\"lewd\">It starts to softly pulsate round your <<penis>>.</span>'",
+   "' <span class=\"lewd\">그것이 <<penis>> 주위에서 부드럽게 고동치기 시작한다.</span>'"
+  ]
+ ],
+ "j9151890b3ffe6749bb31": [
+  [
+   "sWikifier(`<span class=\"purple\">You feel ${V.squidcount} squids tease your <<genitals>>, <<breasts>>, <<bottom>>, and other parts of your body.</span>",
+   "sWikifier(`<span class=\"purple\">오징어 ${V.squidcount}마리가 당신의 <<genitals>>, <<breasts>>, <<bottom>>, 그리고 몸 곳곳을 희롱하는 것이 느껴진다.</span>"
+  ]
+ ],
+ "j9df435f89a6b6fb87529": [
+  [
+   "`You run your ${toyDisplay(\n\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t)} over your <<penis>>, feeling its shape beneath your <<exposedlower>>.`\n\t\t\t\t\t);\n\t\t\t\t}\n\t\t\t} else {",
+   "`${toyDisplay(\n\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t)}{을/를} <<penis>> 위로 훑으며 <<exposedlower>> 아래의 형태를 느낀다.`\n\t\t\t\t\t);\n\t\t\t\t}\n\t\t\t} else {"
+  ],
+  [
+   "`You run your ${toyDisplay(\n\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t)} over your <<penis>>, feeling its shape beneath your <<exposedlower>>.`\n\t\t\t\t\t);\n\t\t\t\t}\n\t\t\t}\n\t\t\tbreak;",
+   "`${toyDisplay(\n\t\t\t\t\t\t\taltText.selectedToy,\n\t\t\t\t\t\t\taltText.selectedOtherToy\n\t\t\t\t\t\t)}{을/를} <<penis>> 위로 훑으며 <<exposedlower>> 아래의 형태를 느낀다.`\n\t\t\t\t\t);\n\t\t\t\t}\n\t\t\t}\n\t\t\tbreak;"
+  ],
+  [
+   "\"Milk leaks from your buds, flowing into your top.\"",
+   "\"젖꼭지에서 모유가 새어 나와 상의 속으로 흘러든다.\""
+  ],
+  [
+   "\" You should remove your top if you want to gather any.\"",
+   "\" 모유를 모으고 싶다면 상의를 벗어야 한다.\""
+  ],
+  [
+   "\"No milk leaks from your buds. You must be dry.\"",
+   "\"젖꼭지에서 모유가 새어 나오지 않는다. 다 말라버린 모양이다.\""
+  ]
+ ],
  "ja37ab0b1fa41bd057ee2": [
   [
    "sWikifier(`<span class=\"purple\">You move your ${toyDisplay(altText.selectedToy, altText.selectedOtherToy)} away from your <<bottom>>.</span>`);",
@@ -2462,6 +2893,240 @@
    "element(\"span\", \"더 이상 그렇게 마조히스트적이지 않으며, 이제는 그저\", \"pink\");\n\t\t\t\t\telement(\"i\", \"단련된 마조히스트일 뿐이다.\", \"pink\");"
   ]
  ],
+ "jb4ec9674ac772780ded5": [
+  [
+   "result.text = `Your ${\n\t\t\t\tV.leftarm === \"mdildomouthentrance\" ? toyDisplay(selectedToy(\"left\")) : toyDisplay(selectedToy(\"right\"))\n\t\t\t} is in front of your mouth.`;",
+   "result.text = `${\n\t\t\t\tV.leftarm === \"mdildomouthentrance\" ? toyDisplay(selectedToy(\"left\")) : toyDisplay(selectedToy(\"right\"))\n\t\t\t}{이/가} 입 앞에 있다.`;"
+  ],
+  [
+   "result.text = `Your ${V.leftarm === \"mdildomouth\" ? toyDisplay(selectedToy(\"left\")) : toyDisplay(selectedToy(\"right\"))} is inside of your mouth.`;",
+   "result.text = `${V.leftarm === \"mdildomouth\" ? toyDisplay(selectedToy(\"left\")) : toyDisplay(selectedToy(\"right\"))}{이/가} 입 안에 들어와 있다.`;"
+  ],
+  [
+   "result.text = `Your ${V.leftarm === \"mbreastmouthhold\" && V.rightarm === \"mbreastmouthhold\" ? \"<<nipples>> are\" : \"<<nipple>> is\"} in your mouth.`;",
+   "result.text = `${V.leftarm === \"mbreastmouthhold\" && V.rightarm === \"mbreastmouthhold\" ? \"<<nipples>>\" : \"<<nipple>>\"}{이/가} 입 안에 있다.`;"
+  ],
+  [
+   "result.text = \"You're licking the phallus plant.\";",
+   "result.text = \"남근 식물을 핥고 있다.\";"
+  ],
+  [
+   "text: \"Take it into your mouth\",",
+   "text: \"입에 문다\","
+  ],
+  [
+   "result.text = \"You're sucking on the phallus plant.\";",
+   "result.text = \"남근 식물을 빨고 있다.\";"
+  ],
+  [
+   "result.text = `Your pussy is ${genitalsExposed() ? \"free\" : \"free, but clothed\"}.`;",
+   "result.text = `보지는 ${genitalsExposed() ? \"자유롭다\" : \"자유롭지만, 옷에 덮여 있다\"}.`;"
+  ],
+  [
+   "result.text = `You're rubbing your ${genitalsExposed() ? \"pussy\" : \"crotch\"} against the phallus plant.`;",
+   "result.text = `${genitalsExposed() ? \"보지를\" : \"사타구니를\"} 남근 식물에 비비고 있다.`;"
+  ],
+  [
+   "text: `Move your ${genitalsExposed() ? \"pussy\" : \"crotch\"} away`,",
+   "text: `${genitalsExposed() ? \"보지를\" : \"사타구니를\"} 뗀다`,"
+  ],
+  [
+   "result.text = \"You're bouncing on the phallus plant with your vagina.\";",
+   "result.text = \"보지로 남근 식물 위에서 몸을 들썩이고 있다.\";"
+  ],
+  [
+   "result.text = `You're bouncing on the ${toyDisplay(selectedToy(\"vagina\"))} with your vagina.`;",
+   "result.text = `보지로 ${toyDisplay(selectedToy(\"vagina\"))} 위에서 몸을 들썩이고 있다.`;"
+  ],
+  [
+   "text: `Ride the ${toyDisplay(selectedToy(\"vagina\"))}`,",
+   "text: `${toyDisplay(selectedToy(\"vagina\"))} 위에 올라탄다`,"
+  ],
+  [
+   "result.text = `Your ${genitalsExposed() ? \"anus\" : \"ass\"} is ${genitalsExposed() ? \"free\" : \"free, but clothed\"}.`;",
+   "result.text = `${genitalsExposed() ? \"항문은\" : \"엉덩이는\"} ${genitalsExposed() ? \"자유롭다\" : \"자유롭지만, 옷에 덮여 있다\"}.`;"
+  ],
+  [
+   "result.text = `You're rubbing your ${genitalsExposed() ? \"anus\" : \"ass\"} against the phallus plant.`;",
+   "result.text = `${genitalsExposed() ? \"항문을\" : \"엉덩이를\"} 남근 식물에 비비고 있다.`;"
+  ],
+  [
+   "text: `Move your ${genitalsExposed() ? \"anus\" : \"ass\"} away`,",
+   "text: `${genitalsExposed() ? \"항문을\" : \"엉덩이를\"} 뗀다`,"
+  ],
+  [
+   "result.text = \"You're bouncing on the phallus plant with your anus.\";",
+   "result.text = \"항문으로 남근 식물 위에서 몸을 들썩이고 있다.\";"
+  ],
+  [
+   "result.text = `You're bouncing on the ${toyDisplay(selectedToy(\"anus\"))} with your anus.`;",
+   "result.text = `항문으로 ${toyDisplay(selectedToy(\"anus\"))} 위에서 몸을 들썩이고 있다.`;"
+  ],
+  [
+   "text: `Ride the ${toyDisplay(selectedToy(\"anus\"))}`,",
+   "text: `${toyDisplay(selectedToy(\"anus\"))} 위에 올라탄다`,"
+  ]
+ ],
+ "jb5501f82ed7f6f82335f": [
+  [
+   "`Your lower back and neck itch. ${\n\t\t\t\t\t\t\tV.loveInterest.primary !== \"None\"\n\t\t\t\t\t\t\t\t? `Your thoughts turn to ${\n\t\t\t\t\t\t\t\t\t\t[\"Black Wolf\", \"Great Hawk\"].includes(V.loveInterest.primary)\n\t\t\t\t\t\t\t\t\t\t\t? `the ${V.loveInterest.primary},`\n\t\t\t\t\t\t\t\t\t\t\t: `${V.loveInterest.primary},`\n\t\t\t\t\t\t\t\t  } and you have a primal, almost animalistic, urge to be with ${C.npc[V.loveInterest.primary].pronouns.him}.`\n\t\t\t\t\t\t\t\t: \"You suddenly crave a true partner to be with.\"\n\t\t\t\t\t\t}`",
+   "`허리 아래쪽과 목이 가렵다. ${\n\t\t\t\t\t\t\tV.loveInterest.primary !== \"None\"\n\t\t\t\t\t\t\t\t? `${\n\t\t\t\t\t\t\t\t\t\t[\"Black Wolf\", \"Great Hawk\"].includes(V.loveInterest.primary)\n\t\t\t\t\t\t\t\t\t\t\t? `${V.loveInterest.primary}`\n\t\t\t\t\t\t\t\t\t\t\t: `${V.loveInterest.primary}`\n\t\t\t\t\t\t\t\t  }{을/를} 떠올리자, ${C.npc[V.loveInterest.primary].pronouns.him}{과/와} 함께하고 싶은 원초적이고 거의 짐승 같은 충동이 인다.`\n\t\t\t\t\t\t\t\t: \"갑자기 함께할 진정한 짝이 간절해진다.\"\n\t\t\t\t\t\t}`"
+  ],
+  [
+   "`Your scalp itches. ${\n\t\t\t\t\t\t\tV.loveInterest.primary !== \"None\"\n\t\t\t\t\t\t\t\t? `Your thoughts turn to ${\n\t\t\t\t\t\t\t\t\t\t[\"Black Wolf\", \"Great Hawk\"].includes(V.loveInterest.primary)\n\t\t\t\t\t\t\t\t\t\t\t? `the ${V.loveInterest.primary},`\n\t\t\t\t\t\t\t\t\t\t\t: `${V.loveInterest.primary},`\n\t\t\t\t\t\t\t\t  } and you have a primal, almost animalistic, urge to be with ${C.npc[V.loveInterest.primary].pronouns.him}.`\n\t\t\t\t\t\t\t\t: \"You suddenly crave a true partner to be with.\"\n\t\t\t\t\t\t}`",
+   "`두피가 가렵다. ${\n\t\t\t\t\t\t\tV.loveInterest.primary !== \"None\"\n\t\t\t\t\t\t\t\t? `${\n\t\t\t\t\t\t\t\t\t\t[\"Black Wolf\", \"Great Hawk\"].includes(V.loveInterest.primary)\n\t\t\t\t\t\t\t\t\t\t\t? `${V.loveInterest.primary}`\n\t\t\t\t\t\t\t\t\t\t\t: `${V.loveInterest.primary}`\n\t\t\t\t\t\t\t\t  }{을/를} 떠올리자, ${C.npc[V.loveInterest.primary].pronouns.him}{과/와} 함께하고 싶은 원초적이고 거의 짐승 같은 충동이 인다.`\n\t\t\t\t\t\t\t\t: \"갑자기 함께할 진정한 짝이 간절해진다.\"\n\t\t\t\t\t\t}`"
+  ]
+ ],
+ "jb8eabd8d054563348489": [
+  [
+   "result.text = `You tease your anus with the ${toyDisplay(selectedToy(arm))} your ${arm} hand.`;",
+   "result.text = `${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{으로/로} 항문을 놀린다.`;"
+  ],
+  [
+   "text: `Push your ${toyDisplay(selectedToy(arm))} in`,",
+   "text: `${toyDisplay(selectedToy(arm))}{을/를} 밀어 넣는다`,"
+  ],
+  [
+   "text: `Tease your anus with your ${toyDisplay(selectedToy(arm))}`,",
+   "text: `${toyDisplay(selectedToy(arm))}{으로/로} 항문을 놀린다`,"
+  ],
+  [
+   "result.text = `You tease your anus with the ${toyDisplay(selectedToy(arm))} in your ${arm} hand.`;",
+   "result.text = `${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{으로/로} 항문을 놀린다.`;"
+  ],
+  [
+   "text: \"Tease your prostate\",",
+   "text: \"전립선을 놀린다\","
+  ],
+  [
+   "result.text = `You tease your glans with the ${toyDisplay(selectedToy(arm))} your ${arm} hand.`;",
+   "result.text = `${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{으로/로} 귀두를 놀린다.`;"
+  ],
+  [
+   "text: `Penetrate your ${toyDisplay(selectedToy(arm))}`,",
+   "text: `${toyDisplay(selectedToy(arm))}에 삽입한다`,"
+  ],
+  [
+   "text: `Tease your glans with your ${toyDisplay(selectedToy(arm))}`,",
+   "text: `${toyDisplay(selectedToy(arm))}{으로/로} 귀두를 놀린다`,"
+  ],
+  [
+   "result.text = `Your <<penis>> penetrates the ${toyDisplay(selectedToy(arm))} in your ${arm} hand.`;",
+   "result.text = `<<penis>>{이/가} ${arm} 손에 든 ${toyDisplay(selectedToy(arm))}에 들어간다.`;"
+  ],
+  [
+   "result.text = `You hold your ${toyDisplay(selectedToy(arm))} against your <<breasts>>.`;",
+   "result.text = `${toyDisplay(selectedToy(arm))}{을/를} <<breasts>>에 댄다.`;"
+  ],
+  [
+   "text: \"Milk your <<breasts>>\",",
+   "text: \"<<breasts>>에서 젖을 짠다\","
+  ],
+  [
+   "result.text = `Your ${toyDisplay(selectedToy(arm))} is in your ${arm} hand by your mouth.`;",
+   "result.text = `${arm} 손에 든 ${toyDisplay(selectedToy(arm))}{이/가} 입가에 있다.`;"
+  ],
+  [
+   "text: \"Push into your mouth\",",
+   "text: \"입에 밀어 넣는다\","
+  ],
+  [
+   "result.text = `Your ${arm} hand is holding your ${toyDisplay(selectedToy(arm))} in your mouth.`;",
+   "result.text = `${arm} 손으로 입에 문 ${toyDisplay(selectedToy(arm))}{을/를} 붙잡고 있다.`;"
+  ],
+  [
+   "text: \"Move it back and forward\",",
+   "text: \"앞뒤로 움직인다\","
+  ],
+  [
+   "result.text = `You hold your ${toyDisplay(selectedToy(arm))} in your ${arm} hand.`;",
+   "result.text = `${arm} 손에 ${toyDisplay(selectedToy(arm))}{을/를} 쥔다.`;"
+  ],
+  [
+   "text: \"Move to your penis\",",
+   "text: \"페니스로 가져간다\","
+  ],
+  [
+   "text: \"Move to your <<breasts true>>\",",
+   "text: \"<<breasts true>>{으로/로} 가져간다\","
+  ],
+  [
+   "text: \"Move to your vagina\",",
+   "text: \"보지로 가져간다\","
+  ],
+  [
+   "text: \"Place on the floor by your vagina\",",
+   "text: \"보지 아래 바닥에 세워 둔다\","
+  ],
+  [
+   "text: \"Move to your anus\",",
+   "text: \"항문으로 가져간다\","
+  ],
+  [
+   "text: \"Place on the floor by your anus\",",
+   "text: \"항문 아래 바닥에 세워 둔다\","
+  ],
+  [
+   "text: \"Hold against your penis\",",
+   "text: \"페니스에 댄다\","
+  ],
+  [
+   "text: \"Hold against your clit\",",
+   "text: \"클리토리스에 댄다\","
+  ],
+  [
+   "text: `Hold against the clitoral ${V.parasite.clit.name}`,",
+   "text: `클리토리스의 ${V.parasite.clit.name}에 댄다`,"
+  ],
+  [
+   "text: \"Press against a nipple\",",
+   "text: \"젖꼭지에 누른다\","
+  ],
+  [
+   "text: \"Hold against your mouth\",",
+   "text: \"입에 댄다\","
+  ],
+  [
+   "result.text = `You hold ${V.ballssize >= 3 ? \"one of \" : \"\"} your ${V.ballsText} with your ${arm} hand.`;",
+   "result.text = `${arm} 손으로 ${V.ballsText}${V.ballssize >= 3 ? \" 한쪽\" : \"\"}{을/를} 쥔다.`;"
+  ],
+  [
+   "result.text = `Your ${arm} arm is bound.`;",
+   "result.text = `${arm} 팔이 묶여 있다.`;"
+  ],
+  [
+   "? `You pinch and squeeze your <<breasts>> with your ${arm} hand, unbidden.`\n\t\t\t\t\t\t: `Your ${arm} hand hovers over your <<breasts>>.`;",
+   "? `${arm} 손이 멋대로 <<breasts>>{을/를} 꼬집고 주무른다.`\n\t\t\t\t\t\t: `${arm} 손이 <<breasts>> 위를 맴돈다.`;"
+  ],
+  [
+   "text: \"Fondle your chest\",",
+   "text: \"가슴을 주무른다\","
+  ],
+  [
+   "? `You tease your chastity with your ${arm} hand, unbidden.`\n\t\t\t\t\t\t\t: `Your ${arm} hand hovers over your chastity parasite.`;",
+   "? `${arm} 손이 멋대로 정조대를 놀린다.`\n\t\t\t\t\t\t\t: `${arm} 손이 정조대 기생체 위를 맴돈다.`;"
+  ],
+  [
+   "text: \"Rub the parasite\",",
+   "text: \"기생체를 문지른다\","
+  ],
+  [
+   "? `You stroke your <<penis>> with your ${arm} hand, unbidden.`\n\t\t\t\t\t\t\t: `Your ${arm} hand hovers over your <<penis>>.`;",
+   "? `${arm} 손이 멋대로 <<penis>>{을/를} 훑는다.`\n\t\t\t\t\t\t\t: `${arm} 손이 <<penis>> 위를 맴돈다.`;"
+  ],
+  [
+   "text: \"Rub the shaft\",",
+   "text: \"기둥을 문지른다\","
+  ],
+  [
+   "? `You stroke your <<pussy>> with your ${arm} hand, unbidden.`\n\t\t\t\t\t\t: `Your ${arm} hand hovers over your <<pussy>>.`;",
+   "? `${arm} 손이 멋대로 <<pussy>>{을/를} 쓰다듬는다.`\n\t\t\t\t\t\t: `${arm} 손이 <<pussy>> 위를 맴돈다.`;"
+  ],
+  [
+   "text: \"Fondle your vagina\",",
+   "text: \"보지를 주무른다\","
+  ]
+ ],
  "jb982d01b6036695fa883": [
   [
    "`You hungrily ride the ${toyDisplay(altText.selectedToy)}, rubbing it as quickly as you can.`",
@@ -2478,6 +3143,24 @@
   [
    "`You stop rubbing your anus against the ${toyDisplay(altText.selectedToy)} and let it fall away.`",
    "`${toyDisplay(altText.selectedToy)}에 항문을 문지르던 것을 멈추고 빠져나가게 둔다.`"
+  ]
+ ],
+ "jbaf5bf6bc0fbc0986091": [
+  [
+   "? \" semen-lubricated\" : \"\";\n\t\t\t\taltText.finger = V.mVaginaFingerAdd === 2 ? `two${altText.lubricated} fingers` : `a${altText.lubricated} finger`;",
+   "? \" 정액에 젖은\" : \"\";\n\t\t\t\taltText.finger = V.mVaginaFingerAdd === 2 ? `${altText.lubricated} 손가락 두 개를` : `${altText.lubricated} 손가락 하나를`;"
+  ],
+  [
+   "? \" semen-lubricated\" : \"\";\n\t\t\taltText.finger = V.mVaginaFingerAdd === 2 ? `two more${altText.lubricated} fingers` : `another ${altText.lubricated} finger`;",
+   "? \" 정액에 젖은\" : \"\";\n\t\t\taltText.finger = V.mVaginaFingerAdd === 2 ? `${altText.lubricated} 손가락 두 개를 더` : `${altText.lubricated} 손가락 하나를 더`;"
+  ],
+  [
+   "`<span class=\"lblue\">You gasp as you fit one last ${altText.lubricated} finger inside yourself. You feel insects crawling inside.</span>`",
+   "`<span class=\"lblue\">마지막${altText.lubricated} 손가락 하나를 안에 끼워 넣으며 숨을 헐떡인다. 안에서 벌레들이 기어다니는 게 느껴진다.</span>`"
+  ],
+  [
+   "`<span class=\"lblue\">You gasp as you fit one last ${altText.lubricated} finger inside yourself.</span>`",
+   "`<span class=\"lblue\">마지막${altText.lubricated} 손가락 하나를 안에 끼워 넣으며 숨을 헐떡인다.</span>`"
   ]
  ],
  "jbf3d613927ca2a19f6b5": [
@@ -2814,6 +3497,83 @@
   [
    "`<span class=\"blue\">You run your ${altText.toyDisplay} over your <<pussy>>, feeling its shape beneath your <<exposedlower>>.</span>`",
    "`<span class=\"blue\"><<pussy>> 위로 ${altText.toyDisplay}{을/를} 미끄러뜨리며 <<exposedlower>> 아래의 형태를 느낀다.</span>`"
+  ]
+ ],
+ "jdb61c4167e36fcecf6e4": [
+  [
+   "sWikifier(`<span class=\"green\">Your ${V.worn.under_upper.name} <<underupperplural>> drying out.</span>`);",
+   "sWikifier(`<span class=\"green\">${V.worn.under_upper.name}<<underupperplural>> 마르고 있다.</span>`);"
+  ],
+  [
+   "sWikifier(`<span class=\"blue\">Your ${V.worn.under_upper.name} <<underupperplural>> damp.</span>`);",
+   "sWikifier(`<span class=\"blue\">${V.worn.under_upper.name}<<underupperplural>> 축축하다.</span>`);"
+  ],
+  [
+   "sWikifier(`<span class=\"green\">Your ${V.worn.under_upper.name} <<underupperplural>> dry.</span>`);",
+   "sWikifier(`<span class=\"green\">${V.worn.under_upper.name}<<underupperplural>> 말랐다.</span>`);"
+  ],
+  [
+   "`<span class=\"lblue\">Air (recovering):</span>",
+   "`<span class=\"lblue\">공기 (회복 중):</span>"
+  ]
+ ],
+ "jde47f36e31141e42c7a7": [],
+ "je1018a95e28fef3596e8": [
+  [
+   "text: \"Move your hand away\",",
+   "text: \"손을 뗀다\","
+  ],
+  [
+   "text: \"Cover your fingers in semen\",",
+   "text: \"손가락에 정액을 묻힌다\","
+  ],
+  [
+   "? \"Fondle your parasitic penis\" : \"Fondle your penis\",",
+   "? \"기생충 페니스를 애무한다\" : \"페니스를 애무한다\","
+  ],
+  [
+   "text: \"Fondle your chastity parasite\",",
+   "text: \"정조대 기생충을 애무한다\","
+  ],
+  [
+   "? \"Try to fondle your parasitic penis\" : \"Try to fondle your penis\",",
+   "? \"기생충 페니스를 애무하려 한다\" : \"페니스를 애무하려 한다\","
+  ],
+  [
+   "text: \"Fondle your balls\",",
+   "text: \"불알을 애무한다\","
+  ],
+  [
+   "text: \"Fondle your pussy\",",
+   "text: \"보지를 애무한다\","
+  ],
+  [
+   "text: \"Try to fondle your pussy\",",
+   "text: \"보지를 애무하려 한다\","
+  ],
+  [
+   "text: `Hold your${V[otherArm + \"arm\"] === \"mbreasthold\" ? \" other\" : \"\"} breast`,",
+   "text: `${V[otherArm + \"arm\"] === \"mbreasthold\" ? \"다른 쪽 \" : \"\"}가슴을 움켜쥔다`,"
+  ],
+  [
+   "text: \"Fondle your chest\",",
+   "text: \"가슴을 애무한다\","
+  ],
+  [
+   "text: \"Stroke your anus\",",
+   "text: \"항문을 쓰다듬는다\","
+  ],
+  [
+   "text: \"Use Toy:\",",
+   "text: \"장난감 사용:\","
+  ],
+  [
+   "text: \"Use Breast Pump:\",",
+   "text: \"유축기 사용:\","
+  ],
+  [
+   "toy1.name + \" and \" +",
+   "toy1.name + \"{과/와} \" +"
   ]
  ],
  "je3a64bf47b1a638f0c69": [
@@ -3212,6 +3972,148 @@
   [
    "`You gently fuck the entrance of your <<pussy>> with <<number $fingersInVagina>> ${altText.fingers}.`",
    "`${altText.fingers} <<number $fingersInVagina>>개로 <<pussy>> 입구를 부드럽게 쑤신다.`"
+  ]
+ ],
+ "jfa065cb944fa030f84e5": [
+  [
+   "text: `Displace your ${V.worn.over_upper.name}` }",
+   "text: `${V.worn.over_upper.name}{을/를} 젖힌다` }"
+  ],
+  [
+   "text: `Displace your ${V.worn.upper.name}` }",
+   "text: `${V.worn.upper.name}{을/를} 젖힌다` }"
+  ],
+  [
+   "text: `Displace your ${V.worn.under_upper.name}` }",
+   "text: `${V.worn.under_upper.name}{을/를} 젖힌다` }"
+  ],
+  [
+   "text: `Displace your ${V.worn.over_lower.name}` }",
+   "text: `${V.worn.over_lower.name}{을/를} 젖힌다` }"
+  ],
+  [
+   "text: `Displace your ${V.worn.lower.name}` }",
+   "text: `${V.worn.lower.name}{을/를} 젖힌다` }"
+  ],
+  [
+   "text: `Pull down your ${V.worn.under_lower.name}` }",
+   "text: `${V.worn.under_lower.name}{을/를} 끌어내린다` }"
+  ],
+  [
+   "text: \"Move your mouth away\",",
+   "text: \"입을 뗀다\","
+  ],
+  [
+   "\t\tcase \"disabled\":\n\t\t\tresult.text = \"Your mouth is free.\";",
+   "\t\tcase \"disabled\":\n\t\t\tresult.text = \"입이 자유롭다.\";"
+  ],
+  [
+   "\t\t\t\t\ttext: \"Swallow an aphrodisiac pill\",\n\t\t\t\t\totherElements: \"<<combataware 3>>\",\n\t\t\t\t});\n\t\t\t}\n\t\t\tresult.options.push(rest());",
+   "\t\t\t\t\ttext: \"최음제 알약을 삼킨다\",\n\t\t\t\t\totherElements: \"<<combataware 3>>\",\n\t\t\t\t});\n\t\t\t}\n\t\t\tresult.options.push(rest());"
+  ],
+  [
+   "\t\tcase 0:\n\t\t\tresult.text = \"Your mouth is free.\";",
+   "\t\tcase 0:\n\t\t\tresult.text = \"입이 자유롭다.\";"
+  ],
+  [
+   "\t\t\t\t\t\ttext: \"Swallow an aphrodisiac pill\",",
+   "\t\t\t\t\t\ttext: \"최음제 알약을 삼킨다\","
+  ],
+  [
+   "text: `Take your nipple${V.leftarm === \"mbreasthold\" && V.rightarm === \"mbreasthold\" ? \"s\" : \"\"} into your mouth`,",
+   "text: `${V.leftarm === \"mbreasthold\" && V.rightarm === \"mbreasthold\" ? \"양쪽 \" : \"\"}젖꼭지를 입에 문다`,"
+  ],
+  [
+   "\t\t\t\t\t\t\t\ttext: \"Lick your chastity parasite\",",
+   "\t\t\t\t\t\t\t\ttext: \"정조 기생충을 핥는다\","
+  ],
+  [
+   "\t\t\t\t\t\t\t\ttext: \"Lick your penis\",",
+   "\t\t\t\t\t\t\t\ttext: \"자신의 자지를 핥는다\","
+  ],
+  [
+   "\t\t\t\t\t\t\ttext: \"Lick your pussy\",",
+   "\t\t\t\t\t\t\ttext: \"자신의 보지를 핥는다\","
+  ],
+  [
+   "text: \"Lick the phallus plant\",",
+   "text: \"남근 식물을 핥는다\","
+  ],
+  [
+   "'<span class=\"red\">The slime in your ear is forcing your mouth to be in front of your penis.</span>'\n\t\t\t\t: \"Your mouth is in front of your penis.\";",
+   "'<span class=\"red\">귓속의 슬라임이 입을 자지 앞으로 억지로 가져간다.</span>'\n\t\t\t\t: \"입이 자지 앞에 있다.\";"
+  ],
+  [
+   "\t\t\t\t\ttext: \"Lick your penis\",",
+   "\t\t\t\t\ttext: \"자신의 자지를 핥는다\","
+  ],
+  [
+   "text: \"Take it into your mouth\",",
+   "text: \"입에 받는다\","
+  ],
+  [
+   "'<span class=\"red\">The slime in your ear is forcing your mouth to be in front of your chastity parasite.</span>'\n\t\t\t\t: \"Your mouth is in front of your chastity parasite.\";",
+   "'<span class=\"red\">귓속의 슬라임이 입을 정조 기생충 앞으로 억지로 가져간다.</span>'\n\t\t\t\t: \"입이 정조 기생충 앞에 있다.\";"
+  ],
+  [
+   "\t\t\t\t\ttext: \"Lick your chastity parasite\",",
+   "\t\t\t\t\ttext: \"정조 기생충을 핥는다\","
+  ],
+  [
+   "'<span class=\"red\">The slime in your ear is forcing you to lick your pussy.</span>'\n\t\t\t\t: \"Your mouth is in front of your pussy.\";",
+   "'<span class=\"red\">귓속의 슬라임이 억지로 자신의 보지를 핥게 만든다.</span>'\n\t\t\t\t: \"입이 보지 앞에 있다.\";"
+  ],
+  [
+   "\t\t\t\t\ttext: \"Lick your pussy\",",
+   "\t\t\t\t\ttext: \"자신의 보지를 핥는다\","
+  ],
+  [
+   "text: \"Focus on your clit\",",
+   "text: \"클리토리스에 집중한다\","
+  ],
+  [
+   "text: `Focus on the clitoral ${V.parasite.clit.name}`,",
+   "text: `클리토리스의 ${V.parasite.clit.name}에 집중한다`,"
+  ],
+  [
+   "'<span class=\"red\">The slime in your ear is forcing you to suck on your penis.</span>'\n\t\t\t\t: \"You're sucking on your penis.\";",
+   "'<span class=\"red\">귓속의 슬라임이 억지로 자신의 자지를 빨게 만든다.</span>'\n\t\t\t\t: \"자신의 자지를 빨고 있다.\";"
+  ],
+  [
+   "result.text += ` You have the whole thing in your mouth${V.selfsuckDepth >= 2 ? \" and throat\" : \"\"}.`;",
+   "result.text += ` 전부를 입${V.selfsuckDepth >= 2 ? \"과 목구멍\" : \"\"}에 머금고 있다.`;"
+  ],
+  [
+   "\" You have the head in your mouth.\"",
+   "\" 귀두를 입에 머금고 있다.\""
+  ],
+  [
+   "\" The head reaches the back of your mouth.\"",
+   "\" 귀두가 입 안쪽 깊이 닿는다.\""
+  ],
+  [
+   "\" You have the head in your throat.\"",
+   "\" 귀두가 목구멍에 들어와 있다.\""
+  ],
+  [
+   "'<span class=\"red\">Error: Impossible condition.</span>'",
+   "'<span class=\"red\">오류: 불가능한 조건.</span>'"
+  ],
+  [
+   "text: \"Suck on your penis\",",
+   "text: \"자신의 자지를 빤다\","
+  ],
+  [
+   "text: \"Take it deeper\",",
+   "text: \"더 깊이 받는다\","
+  ],
+  [
+   "text: \"Pull back\",",
+   "text: \"뒤로 뺀다\","
+  ],
+  [
+   "text: \"Take your mouth off it\",",
+   "text: \"입을 뗀다\","
   ]
  ],
  "jfd23332c539b334c6c39": [
