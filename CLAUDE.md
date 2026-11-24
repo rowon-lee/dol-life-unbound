@@ -65,6 +65,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 실행은 GitHub Actions `l10n` 워크플로(`l10n/ko/job.json` push 또는 수동). 키는 시크릿 `ANTHROPIC_API_KEY`, 게임은 draft 릴리스 `game-0.5.12.13`.
 - **API를 쓰는 실행(job.json 변경)은 사용자 허락을 받고 한다.** `capUSD`(작업)·`maxTotalUSD`(전체 95달러) 상한을 지킨다.
 - 모드는 `inject.js`가 `beforePatchModToGame` 훅에서 원본 패시지 본문을 바꾼다. 게임 JS 속 영어 문장(자위 장면 등)은 `ko/script.json`의 코드 조각으로 원본 user script를 바꾼다(`tools/jsedit.mjs`, job 단계 `script`). 번역 검수·다시 번역은 job 단계 `verify`·`redo`(`ko/verify.json`). tweeFileList로 수천 개를 대체하면 로딩이 몇 분 걸리고 시작 패시지 pid가 사라져서 쓰지 않는다.
+- `build-ko.mjs`는 번역한 패시지를 원본과 견줘 코드 문법을 검사한다(`tools/syntax.mjs`: 매크로 인자·식·`@` 속성·링크 식, 매크로 짝, 링크 대상). 번역이 깨뜨린 문장은 원문으로 두고 `⚠ 코드를 깨뜨린 번역`으로 알린다. 매크로 인자 자리의 `` `…` ``는 JS 식이라 번역하지 않는다(필요하면 `ko/rewrites/labels.txt`).
 - `l10n/ko/` 아래 JSON(번역 메모리, 상태)은 봇이 커밋한다. 손으로 고칠 때는 실행 중이 아닌지 확인한다.
 
 ## 규칙
