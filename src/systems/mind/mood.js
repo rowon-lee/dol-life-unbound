@@ -154,6 +154,16 @@
     'lab:escaped': { add: 15, days: 10 },
     'lab:recaptured': { add: -45, days: 30 },
     'law:committed': { add: -30, days: 14 },
+    // 뒷골목
+    'crew:joined': { add: 6, days: 3 },
+    'crew:promoted': { add: 8, days: 4 },
+    'crew:beaten': { add: -12, days: 4 },
+    'crew:expelled': { add: -20, days: 14 },
+    'crew:nameUsed': { add: -15, days: 7 },
+    'crew:stiffed': { add: -18, days: 10 },
+    'crew:killed': { add: -25, days: 30 },
+    'crew:fell': { add: -10, days: 7 },
+    'crew:left': { add: -6, days: 5 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

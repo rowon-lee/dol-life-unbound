@@ -93,6 +93,8 @@
 
   function cardBalance() {
     const b = st().bank;
+    // 지급 정지(뒷골목 명의 통장)면 카드가 막힌다
+    if (b && b.frozen != null && b.frozen > LU.state.core().day) return 0;
     return b && b.card ? b.balance : 0;
   }
 

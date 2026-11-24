@@ -173,3 +173,9 @@
 <<set $outside to 0>><<effects>>
 <span class="lu-place"><<lu_t "item.pawnPlace">></span>
 <br><br>
+
+:: LU Den [lu exitCheckBypass]
+/* 뒷골목 시스템: 인더스트리얼 골목 안쪽 컨테이너 사무실(18~6시). 일거리·명의·식구·빚·총대·손 씻기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "crew.place">></span>
+<br><br>

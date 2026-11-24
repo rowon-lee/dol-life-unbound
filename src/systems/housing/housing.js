@@ -272,19 +272,22 @@
     if (ctx) ctx.report('housing.evicted.' + why + (debt > 0 ? 'Debt' : ''), { home: name, back: money(back), debt: money(debt), lost: money(h.deposit) }, 'warn');
   }
 
-  // 집 안에서 난 불(아이템 시스템: 싸구려 난로, 터진 증류기). 집이 타고 고아원으로 돌아간다
-  LU.events.on('item:fire', () => {
+  // 집 안에서 난 불(아이템 시스템: 싸구려 난로, 터진 증류기 / 뒷골목: 밀고자 집에 지른 불). 집이 타고 고아원으로 돌아간다
+  const homeFire = (why) => (e) => {
     try {
       const s = st();
       if (!s || !s.home) return;
+      if (e) e.burned = true;
       const V = typeof State !== 'undefined' ? State.variables : null;
       LU.game.add('stress', RULE.stressInspect * 3, V);
-      LU.events.emit('housing:fire', { why: 'item' });
+      LU.events.emit('housing:fire', { why });
       evict(V, 'fire', null);
     } catch (err) {
       console.error('[LU] 집 불(주거) 실패', err);
     }
-  });
+  };
+  LU.events.on('item:fire', homeFire('item'));
+  LU.events.on('crew:torched', homeFire('crew'));
 
   /* ---------- 신분 (신분 시스템) ----------
    * 이름을 바꾸면 옛 이름으로 계약한 집은 그냥 버린다(보증금도 밀린 월세도 옛 이름 몫). 브로커가 다른 구역의 바닥 방(e.room)을

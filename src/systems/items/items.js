@@ -419,6 +419,26 @@
     }
   };
   LU.events.on('survival:ate', safe((p) => eatDiet({ hunger: p.amount, diet: p.diet })));
+  // 뒷골목 일거리가 공구를 쓴다(차 부품·빈집 털기). dry면 가방에 성한 게 있는지만. 쓰면 한 번 쓴 만큼 닳는다
+  LU.events.on('item:use', safe((e) => {
+    const x = best(e.k, 'bag');
+    if (!x) return;
+    e.done = true;
+    if (!e.dry) {
+      wear(x, (def(x.k).wear && def(x.k).wear.use) || 1);
+      sync();
+    }
+  }));
+  // 뒷골목에 명의(휴대폰)를 넘긴다. dry면 가방에 있는지만
+  LU.events.on('item:handOver', safe((e) => {
+    const x = best(e.k, 'bag');
+    if (!x) return;
+    e.done = true;
+    if (!e.dry) {
+      remove(x);
+      sync();
+    }
+  }));
   LU.events.on('body:injured', safe(() => drop(RULE.dropOn.injured)));
   LU.events.on('city:assaulted', safe(() => drop(RULE.dropOn.assaulted)));
   LU.events.on('city:mugged', safe(() => {

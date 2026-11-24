@@ -30,7 +30,13 @@
     collectAfter: 4, // 연속 연체 이 횟수부터 추심
     cashPerDay: 200000, // 하루 현금 인출 한도 £2,000 (물가 곱함)
     score: { min: 300, max: 850, open: 10, paid: 4, missed: -35, closed: 15, collections: -60, evicted: -50, thin: 520, exposed: -80 },
+    // 빌려준 명의가 범죄에 쓰였다(뒷골목 crew:nameUsed): 신용점수, 통장이면 지급 정지 일수
+    named: { account: -150, phone: -40, ceo: -120 },
+    frozenDays: 120,
   };
+
+  // 지급 정지(대포통장): 돈은 들어오지만 찾지도 카드로 쓰지도 못한다
+  LU.conditions.define({ id: 'accountFrozen', effects: [{ stat: 'mind.mood', add: -6 }, { stat: 'mind.stressPerHour', add: 3 }] });
 
   LU.conditions.define({
     id: 'debtOverdue',
@@ -121,9 +127,14 @@
     return Math.max(0, lim - (s.bank.cashOut || 0));
   }
 
+  /** 지급 정지 중인지(뒷골목 명의 통장) */
+  function frozen(s) {
+    return !!(s.bank && s.bank.frozen != null && s.bank.frozen > today());
+  }
+
   function withdraw(amount, V) {
     const s = st();
-    if (!s.bank) return 0;
+    if (!s.bank || frozen(s)) return 0;
     amount = Math.min(amount, s.bank.balance, cashLeft(s));
     if (!(amount > 0)) return 0;
     if (s.bank.cashDay !== today()) {
@@ -272,9 +283,10 @@
       for (const a of AMOUNTS) if (money >= a) out.push({ id: 'bankDeposit', arg: a, label: 'bank.deposit', vars: { amount: LU.game.money(a) }, minutes: 2 });
       if (money > 0 && AMOUNTS.indexOf(money) < 0) out.push({ id: 'bankDeposit', arg: money, label: 'bank.depositAll', vars: { amount: LU.game.money(money) }, minutes: 2 });
       const bal = s.bank.balance;
-      const left = cashLeft(s);
+      if (frozen(s)) out.push({ label: 'bank.frozen', note: true, vars: { days: s.bank.frozen - today() } });
+      const left = frozen(s) ? 0 : cashLeft(s);
       const can = Math.min(bal, left);
-      if (bal > 0 && left <= 0) out.push({ label: 'bank.withdrawAll', vars: { amount: LU.game.money(bal) }, disabled: 'bank.limitReached', minutes: 0 });
+      if (bal > 0 && left <= 0) out.push({ label: 'bank.withdrawAll', vars: { amount: LU.game.money(bal) }, disabled: frozen(s) ? 'bank.frozenShort' : 'bank.limitReached', minutes: 0 });
       for (const a of AMOUNTS) if (can >= a) out.push({ id: 'bankWithdraw', arg: a, label: 'bank.withdraw', vars: { amount: LU.game.money(a) }, minutes: 2 });
       if (can > 0 && AMOUNTS.indexOf(can) < 0) {
         out.push({ id: 'bankWithdraw', arg: can, label: can < bal ? 'bank.withdrawLimit' : 'bank.withdrawAll', vars: { amount: LU.game.money(can) }, minutes: 2 });
@@ -338,6 +350,7 @@
     let h = '';
     if (s.bank) {
       h += '<p class="lu-muted">' + esc(LU.t('bank.panelCredit', { score: s.credit.score })) + (s.bank.card ? ' · ' + esc(LU.t('bank.card')) : '') + '</p>';
+      if (frozen(s)) h += '<p class="lu-warn">' + esc(LU.t('bank.panelFrozen', { days: s.bank.frozen - today() })) + '</p>';
     } else {
       h += '<p class="lu-muted">' + esc(LU.t('bank.panelNone')) + '</p>';
     }
@@ -403,6 +416,33 @@
       }
     } catch (err) {
       console.error('[LU] 재산 분할 실패', err);
+    }
+  });
+
+  // 뒷골목: 계좌가 있는지(명의를 빌려줄 수 있는지) 묻는다
+  LU.events.on('bank:has', (e) => {
+    try {
+      const s = st();
+      if (!e || !s) return;
+      e.has = !!s.bank;
+      e.frozen = frozen(s);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 뒷골목: 빌려준 명의가 범죄에 쓰였다. 신용점수가 깎이고, 통장이면 지급 정지
+  LU.events.on('crew:nameUsed', (e) => {
+    try {
+      const s = st();
+      if (!e || !s || BANK.named[e.kind] == null) return;
+      s.credit.score = clampScore(s.credit.score + BANK.named[e.kind]);
+      s.credit.missed++;
+      if (e.kind === 'account' && s.bank) {
+        s.bank.frozen = today() + BANK.frozenDays;
+        LU.conditions.apply('accountFrozen', { severity: 1, until: LU.clock.now() + BANK.frozenDays * 1440, src: 'bank' });
+      }
+    } catch (err) {
+      console.error('[LU] 명의 도용(은행) 실패', err);
     }
   });
 
@@ -488,5 +528,5 @@
     }
   });
 
-  Object.assign(LU.economy, { BANK, isOpen, cashLeft, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, _bank: { open, deposit, withdraw, borrow, repay } });
+  Object.assign(LU.economy, { BANK, isOpen, cashLeft, effScore, loanAPR, weekly, loanLimit, offers, bankPanel, frozen, _bank: { open, deposit, withdraw, borrow, repay } });
 })(globalThis.LU);
