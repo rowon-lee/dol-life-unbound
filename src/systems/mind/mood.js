@@ -164,6 +164,14 @@
     'crew:killed': { add: -25, days: 30 },
     'crew:fell': { add: -10, days: 7 },
     'crew:left': { add: -6, days: 5 },
+    // 경찰
+    'police:stopped': { add: -6, days: 2 },
+    'police:fled': { add: -4, days: 3 },
+    'police:tackled': { add: -14, days: 5 },
+    'police:arrested': { add: -12, days: 5 },
+    'police:poster': { add: -10, days: 7 },
+    'police:bounty': { add: -14, days: 10 },
+    'police:stake': { add: -8, days: 4 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };
