@@ -48,6 +48,6 @@ jobs:
           npx playwright install --with-deps chromium >/dev/null
           for v in old new; do
             node scripts/diag-shot.cjs work/full-$v/DoL-LifeUnbound.html $v.png || true
-            echo "=== $v BASE64"; base64 -w 0 $v.png; echo; echo "=== END"
-            echo "=== $v MOBILE BASE64"; base64 -w 0 $v-mobile.png; echo; echo "=== END"
+            echo "=== $v BASE64"; base64 -w 0 $v.png || true; echo; echo "=== END"
+            echo "=== $v MOBILE BASE64"; base64 -w 0 $v-mobile.png || true; echo; echo "=== END"
           done

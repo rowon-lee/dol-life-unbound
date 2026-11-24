@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
   const [html, out] = process.argv.slice(2);
-  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] });
   const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
   p.on('console', (m) => { const t = m.text(); if (/mouth|face\//i.test(t)) console.log('console:', t.slice(0, 300)); });
   await p.addInitScript(() => { try { localStorage.verifiedAge = 'true'; } catch (e) {} });
@@ -32,10 +32,11 @@ const fs = require('fs');
   const info = await p.evaluate(() => {
     const c = document.querySelector('#img canvas.mainCanvas');
     const V = SugarCube.State.variables;
-    return { has: !!c, w: c && c.width, h: c && c.height, data: c && c.toDataURL('image/png'), facestyle: V.facestyle, facevariant: V.facevariant, mods: typeof modUtils !== 'undefined' ? modUtils.getModListName() : null };
+    return { has: !!c, w: c && c.width, h: c && c.height, data: (() => { try { return c && c.toDataURL('image/png'); } catch (e) { return null; } })(), facestyle: V.facestyle, facevariant: V.facevariant, mods: typeof modUtils !== 'undefined' ? modUtils.getModListName() : null };
   });
   console.log(JSON.stringify({ ...info, data: undefined }));
   if (info.data) fs.writeFileSync(out, Buffer.from(info.data.split(',')[1], 'base64'));
+  else { const el = await p.$('#img canvas.mainCanvas'); if (el) await el.screenshot({ path: out }); }
   await p.setViewportSize({ width: 400, height: 700 });
   await p.waitForTimeout(3000);
   const hud = await p.$('.lu-face');
