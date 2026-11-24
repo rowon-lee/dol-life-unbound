@@ -160,3 +160,11 @@ vite.config.ts.timestamp-*
 # 빌드 결과물과 테스트용 DoL 원본은 커밋하지 않는다.
 dist/
 game/
+# 안드로이드 앱: 게임 파일(Actions가 넣음)과 빌드 결과
+android/app/src/main/assets/game/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.apk

@@ -1,0 +1,18 @@
+// 전체 버전(게임 + 모드 + 번역 + 그림)을 WebView로 감싸는 안드로이드 앱.
+// 게임 파일(assets/game/)은 커밋하지 않는다. Actions `apk`가 비공개 릴리스 `full`에서 받아 넣고 빌드한다.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'LifeUnbound'
+include ':app'

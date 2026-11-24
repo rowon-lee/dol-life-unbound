@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- scripts/android-icon.mjs가 만든다. 손으로 고치지 말 것. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="27"
+    android:viewportHeight="27">
+    <group android:translateX="6.5" android:translateY="6.5">
+        <path android:fillColor="#FFD8D2CC" android:pathData="M2,1h4v1h-4zM8,1h4v1h-4zM1,2h6v1h-6zM8,2h5v1h-5zM1,3h5v1h-5zM7,3h6v1h-6zM1,4h6v1h-6zM8,4h5v1h-5zM1,5h7v1h-7zM9,5h4v1h-4zM2,6h5v1h-5zM8,6h4v1h-4zM3,7h3v1h-3zM7,7h4v1h-4zM4,8h3v1h-3zM8,8h2v1h-2zM5,9h2v1h-2zM8,9h1v1h-1zM6,10h2v1h-2z" />
+        <path android:fillColor="#FF6E6A66" android:pathData="M7,2h1v1h-1zM6,3h1v1h-1zM7,4h1v1h-1zM8,5h1v1h-1zM7,6h1v1h-1zM6,7h1v1h-1zM7,8h1v1h-1zM7,9h1v1h-1z" />
+        <path android:fillColor="#FFA32A22" android:pathData="M7,11h1v1h-1zM7,12h1v1h-1z" />
+    </group>
+</vector>
