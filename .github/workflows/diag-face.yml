@@ -1,0 +1,46 @@
+# 임시 진단: 그림 팩의 얼굴(입) 그림 경로와 사이드바 캔버스. 결과는 로그에만 찍는다.
+name: diag-face
+on:
+  push:
+    branches: [claude/project-thread-8o5xo8]
+    paths: [.github/workflows/diag-face.yml, scripts/diag-shot.cjs]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 팩 얼굴 경로
+        run: |
+          set -uo pipefail
+          SRC=$(node -p "require('./art/packs.json').source")
+          for name in dolp goosefem goosefemsubs; do
+            curl -fsSL --retry 4 -A "Mozilla/5.0 (X11; Linux x86_64)" -o $name.tar.gz "$SRC$name"
+            mkdir -p packs/$name && tar xzf $name.tar.gz --strip-components 3 -C packs/$name
+            echo "=== $name face/ (파일 수 $(find packs/$name/face -type f | wc -l))"
+            (cd packs/$name && find face -type f | sort | grep -v '/masks/' | sed -E 's#/(aloof|catty|foxy|gloomy|sweet)/#/<V>/#' | sort -u | head -200)
+            echo "=== $name 'mouth' (face 밖, sex 빼고)"
+            (cd packs/$name && find . -type f -iname '*mouth*' | grep -v '^./sex\|^./face' | head -40)
+            echo "=== $name body/base-head*, body/head*"
+            (cd packs/$name && find body -maxdepth 1 -type f -iname '*head*' | head)
+          done
+      - name: 전체 버전 받기
+        run: |
+          gh release download full -p 'DoL-LifeUnbound-full.zip' -D work
+          cd work && unzip -q DoL-LifeUnbound-full.zip && ls
+          gh release download art-goose-mysterious -p 'LifeUnbound-Art.mod.zip' -D .
+          echo "=== 그림 모드 zip 의 img/face"
+          unzip -l LifeUnbound-Art.mod.zip | awk '{print $4}' | grep '^img/face' | sed -E 's#/(aloof|catty|foxy|gloomy|sweet)/#/<V>/#' | sort -u
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 사이드바 캔버스
+        run: |
+          npm i --no-save playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node scripts/diag-shot.cjs work/DoL-LifeUnbound.html canvas.png || true
+          ls -la canvas*.png || true
+          echo "=== CANVAS BASE64"; base64 -w 0 canvas.png; echo; echo "=== END"
