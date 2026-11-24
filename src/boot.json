@@ -71,6 +71,8 @@
     "systems/crew/gigs.js",
     "systems/crew/crew.js",
     "systems/crew/actions.js",
+    "systems/police/police.js",
+    "systems/police/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

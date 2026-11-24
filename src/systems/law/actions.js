@@ -68,34 +68,43 @@
       return { caught: false };
     }
     LU.game.crime(crime, o.caughtPts, V);
-    const lines = [{ key: o.caughtKey, vars: o.caughtVars }];
+    return { caught: true, out: book(o, V) };
+  }
+
+  /** 잡힌 뒤: 체포·훈방·약식 벌금·기소를 정하고 장면을 만든다. 경찰 시스템의 불심검문도 이걸 쓴다(law:book).
+   *  수배 중(wanted)이거나 경찰 수배 단계가 높으면(보정치 law.arrest 0.6 이상) 바로 판결실로 */
+  function book(o, V) {
+    const s = st();
+    const crime = o.crime || 'petty';
+    const lines = (o.pre || []).concat(o.caughtKey ? [{ key: o.caughtKey, vars: o.caughtVars }] : []);
     const toStation = [{ label: 'law.exit.station', to: STATION, minutes: 120, wiki: '<<endevent>>' }];
+    const title = o.caughtTitle || 'law.scene.caught';
     let out;
-    if (LU.game.crimes(V).total >= 2500 || LU.conditions.has('wanted')) {
+    if (LU.game.crimes(V).total >= 2500 || LU.conditions.has('wanted') || LU.mod.value('law.arrest', 0) >= 0.6) {
       lines.push({ key: 'law.caught.arrest' });
-      scene('law.scene.caught', lines, [{ label: 'law.exit.cell', to: 'Police Cell', minutes: 60, wiki: '<<endevent>>' }]);
+      scene(title, lines, [{ label: 'law.exit.cell', to: 'Police Cell', minutes: 60, wiki: '<<endevent>>' }]);
       out = 'arrest';
     } else if (!o.serious && !L.recordSev() && !s.caught) {
       const pay = o.price * 3;
-      if (LU.pay.charge(pay, V, 'restitution')) lines.push({ key: o.warnKey || 'law.caught.warn', vars: { amount: money(pay) } });
-      else lines.push({ key: 'law.caught.warnBroke' });
-      scene('law.scene.caught', lines, toStation);
+      if (pay > 0 && LU.pay.charge(pay, V, 'restitution')) lines.push({ key: o.warnKey || 'law.caught.warn', vars: { amount: money(pay) } });
+      else lines.push({ key: o.warnBrokeKey || 'law.caught.warnBroke' });
+      scene(title, lines, toStation);
       out = 'warn';
     } else if (!o.serious && L.recordSev() < 0.6 && !LU.conditions.has('probation')) {
       const amount = Math.round(LU.pay.price(randInt(10, 30) * 1000) / 1000) * 1000;
       L.addRecord('fine', { src: 'mod', crimes: [crime] });
       const f = L.issueFine(amount, o.why);
       lines.push({ key: 'law.caught.fine', vars: { amount: money(f.amount), days: LAW.fineDue } });
-      scene('law.scene.caught', lines, toStation);
+      scene(title, lines, toStation);
       out = 'fine';
     } else {
       const c = L.charge(o.why);
       lines.push({ key: 'law.caught.charged', vars: { days: c.hearing - LU.state.core().day } });
-      scene('law.scene.caught', lines, toStation);
+      scene(title, lines, toStation);
       out = 'charged';
     }
     s.caught += 1;
-    return { caught: true, out };
+    return out;
   }
 
   function steal(kind, V) {
@@ -117,6 +126,23 @@
     } catch (err) {
       console.error('[LU] 범죄 처리 실패', err);
     }
+  });
+
+  // 잡힌 뒤의 처리만(경찰 불심검문에서 나온 밀주·짝퉁, 뇌물). 결과는 e.result = { out }
+  LU.events.on('law:book', (e) => {
+    try {
+      if (!e || !st()) return;
+      const V = e.V || State.variables;
+      if (e.crime && e.pts) LU.game.crime(e.crime, e.pts, V);
+      e.result = { out: book(e, V) };
+    } catch (err) {
+      console.error('[LU] 범죄 처리 실패', err);
+    }
+  });
+  // 다른 시스템이 장면 한 화면을 보여 준다(LU Scene). e = { title, lines: [{ key, vars }], exits: [{ label, to, minutes, wiki }] }
+  LU.events.on('law:scene', (e) => {
+    if (!e || !st()) return;
+    scene(e.title || 'law.scene.title', e.lines || [], e.exits || []);
   });
 
   /* ---------- 동작 ---------- */
@@ -326,5 +352,5 @@
     },
   });
 
-  Object.assign(LU.law, { THEFT, steal, offense, chanceOf, caughtChance, sceneTitle, sceneText, courtOpen, rowState });
+  Object.assign(LU.law, { THEFT, steal, offense, book, chanceOf, caughtChance, sceneTitle, sceneText, courtOpen, rowState });
 })(globalThis.LU);

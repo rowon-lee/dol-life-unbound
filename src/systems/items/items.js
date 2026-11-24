@@ -439,6 +439,22 @@
       sync();
     }
   }));
+  // 경찰이 가방을 뒤진다: 밀주와 짝퉁 가방. seize면 압수한다. e.found = [{ k, n, value, name }] (value는 뒷문 값, 물가)
+  LU.events.on('item:search', safe((e) => {
+    e.found = e.found || [];
+    for (const x of st().inv.slice()) {
+      if (x.at !== 'bag') continue;
+      const hot = x.k === 'moonshine' || (x.k === 'handbag' && x.q === 'fake');
+      if (!hot) continue;
+      const n = x.n || 1;
+      e.found.push({ k: x.k, n, value: Math.round(LU.pay.price((D.PAWN.fence[x.k] || 0) * n)), name: name(x) });
+      if (e.seize) remove(x);
+    }
+    if (e.seize && e.found.length) {
+      sync();
+      LU.events.emit('item:lost', { why: 'police', n: e.found.length });
+    }
+  }));
   LU.events.on('body:injured', safe(() => drop(RULE.dropOn.injured)));
   LU.events.on('city:assaulted', safe(() => drop(RULE.dropOn.assaulted)));
   LU.events.on('city:mugged', safe(() => {
