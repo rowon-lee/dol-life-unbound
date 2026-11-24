@@ -529,3 +529,24 @@ test('영어 틀 문장과 이음말 (screen.js)', () => {
   assert.equal(tr('It is the hour.'), 'It is the hour.'); // 날짜가 아니면 그대로
   assert.equal(tr('It is Smarch 4th, 2022.'), 'It is Smarch 4th, 2022.');
 });
+
+test('번역 검수 요청과 결과', async () => {
+  const { verifyRequests, verifyResult } = await import('../l10n/tools/verify.mjs');
+  const idx = fakeIndex([
+    ['A', 'Hello there.\n[[Next|B]]'],
+    ['B', 'Hello there.\nGoodbye.'],
+  ]);
+  const [h1, h2] = idx.passages[0].list.map((u) => u.hash);
+  const h3 = idx.passages[1].list[1].hash;
+  const tm = new Map([[h1, '안녕.'], [h2, '다음'], [h3, '잘 가.']]);
+  const [r] = verifyRequests(idx, { tm });
+  assert.deepEqual(r.items, [[1, h1], [2, h2], [3, h3]]); // 같은 문장은 한 번만
+  assert.ok(r.body.includes('[2] (link)\nEN: Next\nKO: 다음'));
+  assert.ok(r.body.includes('### Passage: B'));
+  assert.equal(verifyRequests(idx, { tm, done: new Set([r.cid]) }).length, 0); // 이미 검수한 요청은 빼기
+  assert.equal(verifyRequests(idx, { tm, skip: new Set([h1, h2, h3]) }).length, 0); // 사람이 고친 것 빼기
+  assert.equal(verifyRequests(idx, { tm, maxChars: 40 }).length, 3);
+  assert.deepEqual(verifyResult(r, { bad: [{ i: 2, why: 'wrong' }, { i: 9, why: 'other' }] }), [[h2, 'wrong']]);
+  const res = handleResult('verify', r, { type: 'succeeded', message: { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"bad":[{"i":3,"why":"other"}]}' }] } }, new Map());
+  assert.deepEqual(res.bad, [[h3, 'other']]);
+});

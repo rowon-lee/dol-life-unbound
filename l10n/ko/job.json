@@ -1,10 +1,8 @@
 {
-  "id": "remainder2-2026-11-21",
-  "note": "남은 영어 마무리 2: HTML이 든 JS 문자열의 글자 조각(날씨 문구 등 437개), 패시지 이름 검사가 막던 전투 행동 몇 개. 상한 2달러.",
-  "capUSD": 2,
+  "id": "verify-2026-11-24",
+  "note": "번역 검수: 번역 메모리 전체(사람이 고친 것 빼고)를 Haiku에게 보여 옆 줄이 밀려 들어간 번역·빠진 내용·남은 영어·문맥에 틀린 버튼만 골라 ko/verify.json에 적는다. 번역은 바꾸지 않는다. 예상 0.6달러, 상한 3달러.",
+  "capUSD": 3,
   "steps": [
-    { "set": "all", "model": "sonnet" },
-    { "set": "strings", "model": "sonnet" },
-    { "set": "all", "model": "opus" }
+    { "set": "verify", "model": "haiku" }
   ]
 }
