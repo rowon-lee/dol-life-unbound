@@ -594,3 +594,74 @@ test('검수: 걸린 단위만 다시 보기', async () => {
   const [r] = verifyRequests(idx, { tm, only: new Set([h2]) });
   assert.deepEqual(r.items, [[1, h2]]);
 });
+
+// ── 번역이 코드를 깨뜨리지 않게 (옷 가게 printbuysendhome 오류, 2026-11-24) ──
+import { desugar, exprOk, codeProblems, newProblems, lexArgs } from '../l10n/tools/syntax.mjs';
+
+test('문법 검사: TwineScript 식과 매크로 인자', () => {
+  assert.equal(desugar('$a is "b" and _c gt 1'), 'State.variables.a === "b" && State.temporary.c > 1');
+  assert.equal(exprOk('$a is not 1 or def _b'), true);
+  assert.notEqual(exprOk('구매 후 발송 × \' + $n'), true);
+  assert.deepEqual(lexArgs('"a b" \'c\' `1 + 2` [[x|y]] $z { k: `t ${1}` } either("p", "q")').map((t) => t.type), ['str', 'str', 'expr', 'link', 'bare', 'expr', 'expr']);
+  assert.equal(lexArgs('"열린 따옴표'), 'unterminated "');
+  // 옷 가게 버튼: 역따옴표 식의 여는 작은따옴표가 사라진 번역
+  const bad = '<<link `구매 후 발송 <<if $w is "wardrobe">>집<<else>>$w.name{으로/로}<</if>> × \' + $buyMultiple`>><</link>>';
+  assert.equal(codeProblems(bad).length, 1);
+  const good = '<<link `\'Buy and send <<if $w is "wardrobe">>home<<else>>to $w.name<</if>> × \' + $buyMultiple`>><</link>>';
+  assert.deepEqual(codeProblems(good), []);
+  // 주석 속 작은따옴표(doesn't)는 문자열이 아니다
+  assert.deepEqual(codeProblems('<<if $a /* doesn\'t */\n\tor $b>>x<</if>>'), []);
+  assert.equal(codeProblems('<<if $a /* doesn\'t */\n\t또는 $b>>x<</if>>').length, 1);
+  assert.equal(codeProblems('<span @class="$a ? \'x\' : \'y\'">a</span>').length, 0);
+  assert.equal(codeProblems('<span @class="$a ? 빨강 파랑">a</span>').length, 1);
+  assert.equal(codeProblems('[[가자|Home][$x to 1]]').length, 0);
+  assert.equal(codeProblems('[[가자|Home][$x 를 1]]').length, 1);
+});
+
+test('문법 검사: 원본에도 있는 문제는 빼고, 번역으로 새로 생긴 것만', () => {
+  const orig = '<<= $x "a" ? : "b">> <<if $n>>Hi<</if>> [[Go|Home]] <<link "Go" "Park">><</link>>';
+  assert.deepEqual(newProblems(orig, orig), []);
+  assert.deepEqual(newProblems(orig, '<<= $x "a" ? : "b">> <<if $n>>안녕<</if>> [[가기|Home]] <<link "가기" "Park">><</link>>', new Set(['Home', 'Park'])), []);
+  // 매크로 짝이 어긋남
+  const b = newProblems(orig, '<<= $x "a" ? : "b">> 안녕<</if>> [[가기|Home]] <<link "가기" "Park">><</link>>');
+  assert.deepEqual(b.map((x) => x.kind), ['balance']);
+  // 링크 대상이 번역됨
+  const t = newProblems(orig, '<<= $x "a" ? : "b">> <<if $n>>안녕<</if>> [[가기|집]] <<link "가기" "공원">><</link>>', new Set(['Home', 'Park']));
+  assert.deepEqual(t.map((x) => x.code).sort(), ['공원', '집']);
+});
+
+test('번역 단위: 매크로 인자 자리의 `…` 식과 주석', () => {
+  // <<link `'…' + $n`>>: 식이라 안쪽을 글로 나누지 않는다 (나누면 식의 따옴표가 깨진다)
+  const u1 = units('<<link `\'Buy and send <<if $w is "wardrobe">>home<<else>>to $w.name<</if>> × \' + $buyMultiple`>><</link>>');
+  assert.deepEqual(u1, []);
+  // 식 안의 `…` 는 템플릿 문자열이라 글로 본다
+  const u2 = units('<<print either(`"Take your time, <<he>> says. Really."`, `"No rush," <<he>> says.`)>>');
+  assert.equal(u2.length, 2);
+  // 주석의 doesn't 때문에 조건문 뒷줄이 글로 읽히지 않는다
+  const u3 = units('<<if ($a is "x") /* doesn\'t seem intended */\n\t\tor ($b is "y" and $c)>>\n\tThe crowd cheers loudly.\n<</if>>');
+  assert.deepEqual(u3.map((u) => u.src), ['The crowd cheers loudly.']);
+});
+
+test('빌드: 코드를 깨뜨린 번역 단위는 원문으로 둔다', () => {
+  const text = '<<link `\'Buy it now\' + $n`>><</link>>\nYou walk home slowly.';
+  // 예전 토크나이저처럼 식 안을 글로 나눈 조각을 직접 만든다
+  const pieces = [
+    { t: 'code', s: '<<link `\'', k: 'struct' },
+    { t: 'text', s: 'Buy it now' },
+    { t: 'code', s: '\' + $n`>><</link>>\n', k: 'struct' },
+    { t: 'text', s: 'You walk home slowly.' },
+  ];
+  const us = makeUnits(pieces);
+  const list = us.map((u) => ({ hash: unitHash(u), src: u.src, label: !!u.label }));
+  const idx = { passages: [{ name: 'Shop', tags: '', pieces, units: us, list }] };
+  const tm = new Map([[list[0].hash, "지금 '산다'"], [list[1].hash, '천천히 집으로 걷는다.']]);
+  const { entries, stats } = translatePassages(idx, tm, new Map());
+  assert.equal(entries[0].text, text.replace('You walk home slowly.', '천천히 집으로 걷는다.'));
+  assert.equal(stats.broken.length, 1);
+  assert.deepEqual(stats.broken[0].dropped, ['Buy it now']);
+  // 패치가 코드를 깨뜨리면 패시지 전체를 원문으로 둔다
+  const rw = new Map([['Shop', parseRewrites("=== after: Shop\n=== find\n'Buy it now'\n=== replace\n'산다\n")]]);
+  const r2 = translatePassages(idx, new Map(), rw);
+  assert.equal(r2.entries.length, 0);
+  assert.equal(r2.stats.broken[0].left.length, 1);
+});
