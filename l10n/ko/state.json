@@ -33,6 +33,10 @@
   "remainder2-2026-11-21": {
    "step": 3,
    "status": "done"
+  },
+  "verify-2026-11-24": {
+   "step": 0,
+   "status": "running"
   }
  },
  "batches": [
@@ -346,6 +350,17 @@
    "failed": 0,
    "costUSD": 0.1086,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_014TYx9PG8NLF1REtTt6N24A",
+   "job": "verify-2026-11-24",
+   "step": 0,
+   "model": "haiku",
+   "kind": "verify",
+   "requests": 1652,
+   "estimateUSD": 0.6004,
+   "status": "pending",
+   "created": "2026-11-24T10:16:22.175Z"
   }
  ]
 }
