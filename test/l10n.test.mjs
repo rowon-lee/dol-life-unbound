@@ -175,7 +175,7 @@ test('번역 모드 zip 구성', () => {
   const files = modFiles([{ name: 'Saves Export/Import Overlay', tags: '', text: '저장' }], '1.0.0');
   const boot = JSON.parse(files.find((f) => f.name === 'boot.json').data);
   assert.deepEqual(boot.scriptFileList_inject_early, ['ko/sugarcube-ko.js', 'ko/inject.js']);
-  assert.deepEqual(boot.additionFile, ['ko/passages.json', 'ko/strings.json']);
+  assert.deepEqual(boot.additionFile, ['ko/passages.json', 'ko/strings.json', 'ko/script.json']);
   for (const f of [...boot.scriptFileList, ...boot.scriptFileList_inject_early, ...boot.additionFile]) {
     assert.ok(files.some((x) => x.name === f), f);
   }
@@ -549,4 +549,48 @@ test('번역 검수 요청과 결과', async () => {
   assert.deepEqual(verifyResult(r, { bad: [{ i: 2, why: 'wrong' }, { i: 9, why: 'other' }] }), [[h2, 'wrong']]);
   const res = handleResult('verify', r, { type: 'succeeded', message: { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"bad":[{"i":3,"why":"other"}]}' }] } }, new Map());
   assert.deepEqual(res.bad, [[h3, 'other']]);
+});
+
+test('게임 JS 문장 번역 조각 검사', async () => {
+  const { checkEdit, applyEdits, jsTokens, scriptChunks } = await import('../l10n/tools/jsedit.mjs');
+  const { scriptEdits } = await import('../l10n/tools/build-ko.mjs');
+  const protect = new Set(['pink', 'blue']);
+  const chunk = `\tif (V.a > 2) {\n\t\tsWikifier('You feel <span class="blue">calm.</span><<stress -6>>');\n\t\tfragment.append(span("Your " + toy.name + " hums.", "pink"));\n\t\tx = \`You grab \${name} gently.\`;\n\t}`;
+  // 통과: 문자열만 바꾸고 값 순서를 한국어에 맞춤
+  assert.equal(checkEdit(chunk, `span("Your " + toy.name + " hums.", "pink")`, `span(toy.name + "{이/가} 웅웅거린다.", "pink")`, protect), null);
+  assert.equal(checkEdit(chunk, `'You feel <span class="blue">calm.</span><<stress -6>>'`, `'<span class="blue">마음이 가라앉는다.</span><<stress -6>>'`, protect), null);
+  assert.equal(checkEdit(chunk, '`You grab ${name} gently.`', '`${name}{을/를} 살며시 쥔다.`', protect), null);
+  // 막힘
+  assert.equal(checkEdit(chunk, `span("Your " + toy.name + " hums.", "pink")`, `span(toy.colour + "{이/가} 웅웅거린다.", "pink")`, protect), 'code-changed');
+  assert.equal(checkEdit(chunk, `span("Your " + toy.name + " hums.", "pink")`, `span(toy.name + "{이/가} 웅웅거린다.", "분홍")`, protect), 'protected-changed');
+  assert.equal(checkEdit(chunk, `'You feel <span class="blue">calm.</span><<stress -6>>'`, `'마음이 가라앉는다.<<stress -6>>'`, protect), 'tags-changed');
+  assert.equal(checkEdit(chunk, `V.a > 2`, `V.a > 3`, protect), 'no-english');
+  assert.equal(checkEdit(chunk, `"Nope here."`, `"없다."`, protect), 'not-found');
+  assert.equal(checkEdit(chunk, '\t', '  ', protect), 'not-unique');
+  const r = applyEdits(chunk, [[`" hums."`, `" 웅웅거린다."`], [`" hums."`, `"x"`]], protect);
+  assert.equal(r.ok.length, 1);
+  assert.deepEqual(r.fail.map((x) => x[1]), ['not-found']);
+  // 낱말 나누기: 정규식·주석·템플릿 속 코드
+  assert.deepEqual(jsTokens('a / b; c = /x\\/y/g; // hi').map((x) => x.v), ['a', '/', 'b', ';', 'c', '=', '/x\\/y/g', ';']);
+  assert.deepEqual(jsTokens('`a${b + "c"}d`')[0].code.map((x) => x.v), ['b', '+', 'c']);
+  // 묶음: 영어 조각이 있는 파일만
+  const code = `/* twine-user-script #1: "game\\\\a.js" */\nsWikifier("You moan softly.");\n/* twine-user-script #2: "game\\\\b.js" */\nconst k = "key";\n`;
+  const ch = scriptChunks(code, {});
+  assert.equal(ch.length, 1);
+  assert.equal(ch[0].file, 'game/a.js');
+  assert.equal(scriptChunks(code, { known: new Set(['you moan softly.']) }).length, 0);
+  // 빌드: 원본에서 한 번만 나오고 넣은 뒤 JS가 읽히는 것만
+  const s = scriptEdits(code, { _note: 'x', j1: [['"You moan softly."', '"나직하게 신음한다."'], ['"key"', '"열쇠'], ['"없음"', '"x"']] });
+  assert.deepEqual(s.edits, [['"You moan softly."', '"나직하게 신음한다."']]);
+  assert.equal(s.missed, 1);
+  assert.equal(s.broken, 1);
+});
+
+test('검수: 걸린 단위만 다시 보기', async () => {
+  const { verifyRequests } = await import('../l10n/tools/verify.mjs');
+  const idx = fakeIndex([['A', 'Hello there.\nGoodbye.']]);
+  const [h1, h2] = idx.passages[0].list.map((u) => u.hash);
+  const tm = new Map([[h1, '안녕.'], [h2, '잘 가.']]);
+  const [r] = verifyRequests(idx, { tm, only: new Set([h2]) });
+  assert.deepEqual(r.items, [[1, h2]]);
 });

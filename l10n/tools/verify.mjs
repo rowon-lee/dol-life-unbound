@@ -36,10 +36,10 @@ export const VERIFY_SCHEMA = {
 
 /**
  * 검수 요청 묶음. 패시지 순서대로, 번역 메모리에 있는 단위만(사람이 고친 것·이미 검수한 요청은 빼고).
- * opts: { tm: Map, skip: Set(해시), done: Set(cid), maxChars, names? }
+ * opts: { tm: Map, skip: Set(해시), done: Set(cid), maxChars, names?, only?: Set(해시) (이 단위만) }
  * 반환: [{ cid, body, items: [[번호, 해시]], chars }]
  */
-export function verifyRequests(index, { tm, skip = new Set(), done = new Set(), maxChars = 14000, names } = {}) {
+export function verifyRequests(index, { tm, skip = new Set(), done = new Set(), maxChars = 14000, names, only } = {}) {
   const want = names ? new Set(names) : null;
   const seen = new Set();
   const out = [];
@@ -55,7 +55,7 @@ export function verifyRequests(index, { tm, skip = new Set(), done = new Set(), 
     if (want && !want.has(p.name)) continue;
     let header = false;
     for (const u of p.list) {
-      if (seen.has(u.hash) || skip.has(u.hash) || !tm.has(u.hash)) continue;
+      if (seen.has(u.hash) || skip.has(u.hash) || !tm.has(u.hash) || (only && !only.has(u.hash))) continue;
       seen.add(u.hash);
       const ko = tm.get(u.hash);
       const line = `[N]${u.label ? ' (link)' : ''}\nEN: ${u.src}\nKO: ${ko}\n`;

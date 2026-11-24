@@ -71,7 +71,12 @@ export function parseGameHtml(html) {
   const us = html.match(/<script[^>]*id="twine-user-script"[^>]*>([\s\S]*?)<\/script>/);
   const userScript = us ? us[1] : '';
   const v = userScript.match(/version:\s*"([\d.]+)"/);
-  return { passages, userScript, version: v ? v[1] : null, start };
+  // CSS 클래스 이름: 게임 JS가 문자열로 넘기는 색 이름(span(text, "pink"))은 번역하면 안 된다
+  const css = (html.match(/<style[^>]*id="twine-user-stylesheet"[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
+  const classes = new Set([...css.matchAll(/\.([A-Za-z][\w-]*)/g)].map((m) => m[1]));
+  for (const m of userScript.matchAll(/class=\\?["']([\w -]+)|classList\.add\(\s*["']([\w-]+)/g)) for (const w of (m[1] || m[2]).split(' ')) if (w) classes.add(w);
+  for (const w of ['red', 'pink', 'blue', 'lblue', 'green', 'teal', 'purple', 'gold', 'lewd', 'orange', 'yellow', 'black', 'white', 'grey', 'brown', 'def', 'sub', 'brat', 'meek']) classes.add(w);
+  return { passages, userScript, version: v ? v[1] : null, start, classes };
 }
 
 /** zip 또는 html 경로 → parseGameHtml 결과 */
