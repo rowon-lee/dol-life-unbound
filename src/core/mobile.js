@@ -1,6 +1,8 @@
 /* 모바일 화면 틀 (html.lu-mobile). 화면 다듬기가 켜져 있고 폭이 800px 이하일 때만.
  *   위 상태바: 시각·요일, 날씨·기온, 돈 / 신경 쓸 상태 칩(원본 사이드바 줄을 그대로 읽음). 칩을 누르면 캐릭터 서랍
- *   아래 탭: 생활(모드 창) · 캐릭터(원본 사이드바를 서랍으로) · 특성 · 사회 · 저장 · 더보기(나머지 원본 버튼)
+ *   아래 탭: 생활(모드 창) · 캐릭터(원본 사이드바를 서랍으로) · 특성 · 사회 · 저장 · 더보기(나머지 원본 버튼, 모드 관리)
+ * ModLoader 관리 화면(ModLoaderGui)을 여는 왼쪽 아래 버튼(#startBannerModLoaderGui, 첫 화면에만 보임)은 탭을 가리므로
+ * 숨기고 더보기의 "모드 관리"가 대신 누른다. 관리 창(iframe#MyConfig)은 화면 전체로 띄운다.
  * 원본 버튼은 새로 만들지 않고 원본 사이드바의 버튼을 대신 눌러 준다. 순서(위치)로 찾으니 번역 모드와 부딪히지 않는다.
  * 원본 사이드바 버튼 순서(0.5.12.13): 특성, 사회, 성향, 일지, 능력치, 업적, (치트), 옵션, 저장 */
 (function (LU) {
@@ -51,6 +53,36 @@
   const mq = typeof matchMedia === 'function' ? matchMedia('(max-width: 800px)') : null;
   let hud, nav, sheet, back;
   let sheetOpen = false;
+
+  /** ModLoader 관리 화면을 여닫는 원본 버튼. 숨겨 둬도 click()은 듣는다 */
+  function modLoaderButton() {
+    return document.getElementById('startBannerModLoaderGui');
+  }
+
+  /** 관리 창은 열 때마다 새 iframe으로 만들어진다. 안쪽 둥근 버튼·칸을 네모로, 글 칸은 화면 폭 안으로 */
+  const SQUARE = '*, *::before, *::after { border-radius: 0 !important; } textarea, input[type="text"] { max-width: 100%; box-sizing: border-box; }';
+  function squareFrame(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.head || doc.getElementById('lu-square')) return;
+      const st = doc.createElement('style');
+      st.id = 'lu-square';
+      st.textContent = SQUARE;
+      doc.head.appendChild(st);
+    } catch (e) {
+      /* 다른 출처면 못 건드림 */
+    }
+  }
+  function watchModLoader() {
+    new MutationObserver((recs) => {
+      for (const r of recs)
+        for (const n of r.addedNodes)
+          if (n.nodeType === 1 && n.tagName === 'IFRAME' && n.id === 'MyConfig') {
+            n.addEventListener('load', () => squareFrame(n));
+            squareFrame(n);
+          }
+    }).observe(document.body, { childList: true });
+  }
 
   function uiBar() {
     return typeof UIBar !== 'undefined' ? UIBar : null;
@@ -224,6 +256,7 @@
       if (i < 2 || i === btns.length - 1) return;
       h += '<button type="button" class="lu-menu-item" data-lu-m="btn:' + i + '">' + esc(b.textContent.trim()) + '</button>';
     });
+    if (modLoaderButton()) h += '<button type="button" class="lu-menu-item" data-lu-m="modloader">' + esc(LU.t('mobile.modManager')) + '</button>';
     sheet.innerHTML = h;
   }
 
@@ -252,6 +285,10 @@
       LU.ui.toggle(false);
       if (drawerOpen()) setDrawer(false);
       sheetOpen = !wasSheet;
+    } else if (a === 'modloader') {
+      closeAll();
+      const b = modLoaderButton();
+      if (b) b.click();
     } else if (a === 'save') {
       // 원본 사이드바의 마지막 버튼이 저장
       closeAll();
@@ -307,6 +344,7 @@
       sync();
     });
     if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+    watchModLoader();
     // 전투 중 행동 종류를 바꾸면(대체·순종·반항) 원본이 패시지 이동 없이 목록을 다시 그린다
     const story = document.getElementById('story') || document.body;
     let queued = false;
