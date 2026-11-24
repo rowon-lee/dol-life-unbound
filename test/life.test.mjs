@@ -54,7 +54,7 @@ test('학생인 동안은 18살에 멈춘다: 생일이 와도 그대로', () =>
   assert.ok(lines(ctx).includes('life.report.birthdayFrozen'));
   assert.equal(LU.state.sys('life').age, 18);
   assert.equal(LU.state.sys('life').flowing, false);
-  assert.ok(LU.panel.html(ctx.State.variables).indexOf('학생인 동안은 나이가 그대로다') > 0);
+  assert.ok(LU.panel.html(ctx.State.variables).indexOf('학생인 동안은 생일이 와도 나이를 먹지 않는다') > 0);
 });
 
 test('학년 말에 졸업하면 나이가 흐르고, 다음 생일에 19살', () => {
