@@ -53,6 +53,13 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 게임 HTML의 내장 모드 목록 `window.modDataValueZipList`(base64 zip, 애드온 23개가 먼저)에 DoL-KO → LifeUnbound → LifeUnbound-Art를 붙여 HTML 하나로 열리게 한다. file://로 열어도 된다(RemoteLoader의 modList.json 실패는 무시됨).
 - 그림 팩이 들어가므로 비공개 draft 릴리스 `full`에만 올린다(`DoL-LifeUnbound-full.zip` = HTML + img + 안내, 오래된 브라우저용 `DoL-LifeUnbound-polyfill.html`). Actions 탭의 full → Run workflow, 또는 `scripts/build-full.mjs`·`full.yml`을 바꿔 push하면 돈다.
 
+## 안드로이드 앱 (`android/`, Actions `apk`)
+- 전체 버전 HTML을 WebView로 여는 앱(`net.lifeunbound.dol`, minSdk 26, targetSdk 34: 35면 안드로이드 15에서 화면이 상태 표시줄 밑까지 그려짐). Actions `apk`가 비공개 draft 릴리스 `full`의 zip을 `android/app/src/main/assets/game/`(커밋 안 함)에 풀고 빌드해 비공개 draft 릴리스 `apk`에 `DoL-LifeUnbound.apk`로 올린다. `full`이 성공하면 자동으로 돈다.
+- 게임은 `WebViewAssetLoader`로 `https://appassets.androidplatform.net/assets/game/DoL-LifeUnbound.html`에서 열린다. 주소가 고정이라 저장(localStorage·IndexedDB)이 덮어 설치해도 남는다.
+- 서명 키는 비공개 draft 릴리스 `apk-key`(`lifeunbound.keystore`). 지우면 덮어 설치가 안 돼 앱을 지워야 하고 저장도 사라진다.
+- `assets/lu-android.js`가 게임의 "파일로 저장"(FileSaver download 링크)을 `LUAndroid.save`로 넘겨 `다운로드/DoL`에 쓴다(시험 `test/android.test.mjs`). 앱 아이콘은 `scripts/android-icon.mjs`가 art.js `heart`로 만든다.
+- 이 컨테이너에서는 Android SDK를 받을 수 없어(dl.google.com 막힘) 빌드는 Actions로만 확인한다.
+
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
 - 원본 영어를 Claude 배치 API로 번역하는 도구. 설명은 `l10n/README.md`. 테스트는 `test/l10n.test.mjs`.
 - 실행은 GitHub Actions `l10n` 워크플로(`l10n/ko/job.json` push 또는 수동). 키는 시크릿 `ANTHROPIC_API_KEY`, 게임은 draft 릴리스 `game-0.5.12.13`.
