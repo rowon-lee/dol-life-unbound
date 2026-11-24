@@ -1,56 +1,14 @@
-# 임시 진단: 그림 모드를 고치기 전·후로 만들어 사이드바 캔버스를 비교한다. 결과는 로그에만 찍는다.
+# 임시 진단 정리: 진단 그림 ref를 지운다.
 name: diag-face
 on:
   push:
     branches: [claude/project-thread-8o5xo8]
-    paths: [.github/workflows/diag-face.yml, scripts/diag-shot.cjs]
+    paths: [.github/workflows/diag-face.yml]
 permissions:
   contents: write
 jobs:
-  diag:
+  clean:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: 게임·팩 받기
-        run: |
-          set -euo pipefail
-          GAME=$(node l10n/tools/fetch-game.mjs)
-          mkdir -p work/game && unzip -q "$GAME" -d work/game
-          SRC=$(node -p "require('./art/packs.json').source")
-          for id in $(node -p "require('./art/packs.json').layers.map(l => l.id + ':' + l.path).join(' ')"); do
-            name=${id%%:*}; path=${id#*:}
-            curl -fsSL --retry 4 -A "Mozilla/5.0 (X11; Linux x86_64)" -o work/$name.tar.gz "$SRC$path"
-            mkdir -p work/packs/$name && tar xzf work/$name.tar.gz --strip-components 3 -C work/packs/$name
-          done
-          mkdir -p work/packs/_notes
-          npm run build >/dev/null
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: 고치기 전·후 그림 모드와 전체 버전
-        run: |
-          set -euo pipefail
-          node scripts/build-art.mjs --vanilla work/game/img --packs work/packs --out work/new | sed -n 1,12p
-          git show origin/main:scripts/art.mjs > scripts/art.mjs
-          git show origin/main:scripts/build-art.mjs > scripts/build-art.mjs
-          node scripts/build-art.mjs --vanilla work/game/img --packs work/packs --out work/old | sed -n 1,4p
-          git checkout scripts/art.mjs scripts/build-art.mjs
-          for v in old new; do
-            node scripts/build-full.mjs --game work/game --mods dist/LifeUnbound.mod.zip,work/$v/LifeUnbound-Art.mod.zip --out work/full-$v >/dev/null
-            cp -r work/game/img work/full-$v/img
-          done
-      - name: 사이드바 캔버스
-        run: |
-          npm i --no-save playwright@1.49.1 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
-          mkdir -p shots
-          for v in old new; do
-            node scripts/diag-shot.cjs work/full-$v/DoL-LifeUnbound.html shots/$v.png || true
-          done
-          ls -la shots
-          git config user.name diag; git config user.email diag@users.noreply.github.com
-          git checkout --orphan diag-shots && git rm -rq --cached . && git add -f shots && git commit -qm "diag shots"
-          git push -f origin HEAD:refs/diag/face
+      - run: git push origin :refs/diag/face
