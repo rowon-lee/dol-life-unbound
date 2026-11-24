@@ -49,11 +49,15 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - ModLoader 2.101.1 빌드에는 ImageLoaderHook 2.101.0·BeautySelectorAddon 2.9.0 등 23개 애드온이 내장돼 있다(HTML의 `modDataValueZipList`). `npm run serve`는 `dist/LifeUnbound-Art.mod.zip`이 있으면 같이 로드한다.
 - mysterious는 원본 옵션 > 성능의 "플레이어·NPC 피부색 시각 표현"을 꺼야 제대로 보인다.
 
+## 전체 버전 (`scripts/build-full.mjs`, Actions `full`)
+- 게임 HTML의 내장 모드 목록 `window.modDataValueZipList`(base64 zip, 애드온 23개가 먼저)에 DoL-KO → LifeUnbound → LifeUnbound-Art를 붙여 HTML 하나로 열리게 한다. file://로 열어도 된다(RemoteLoader의 modList.json 실패는 무시됨).
+- 그림 팩이 들어가므로 비공개 draft 릴리스 `full`에만 올린다(`DoL-LifeUnbound-full.zip` = HTML + img + 안내, 오래된 브라우저용 `DoL-LifeUnbound-polyfill.html`). Actions 탭의 full → Run workflow, 또는 `scripts/build-full.mjs`·`full.yml`을 바꿔 push하면 돈다.
+
 ## 한국어 번역 (`l10n/`, 별도 모드 DoL-KO)
 - 원본 영어를 Claude 배치 API로 번역하는 도구. 설명은 `l10n/README.md`. 테스트는 `test/l10n.test.mjs`.
 - 실행은 GitHub Actions `l10n` 워크플로(`l10n/ko/job.json` push 또는 수동). 키는 시크릿 `ANTHROPIC_API_KEY`, 게임은 draft 릴리스 `game-0.5.12.13`.
 - **API를 쓰는 실행(job.json 변경)은 사용자 허락을 받고 한다.** `capUSD`(작업)·`maxTotalUSD`(전체 95달러) 상한을 지킨다.
-- 모드는 `inject.js`가 `beforePatchModToGame` 훅에서 원본 패시지 본문을 바꾼다. tweeFileList로 수천 개를 대체하면 로딩이 몇 분 걸리고 시작 패시지 pid가 사라져서 쓰지 않는다.
+- 모드는 `inject.js`가 `beforePatchModToGame` 훅에서 원본 패시지 본문을 바꾼다. 게임 JS 속 영어 문장(자위 장면 등)은 `ko/script.json`의 코드 조각으로 원본 user script를 바꾼다(`tools/jsedit.mjs`, job 단계 `script`). 번역 검수·다시 번역은 job 단계 `verify`·`redo`(`ko/verify.json`). tweeFileList로 수천 개를 대체하면 로딩이 몇 분 걸리고 시작 패시지 pid가 사라져서 쓰지 않는다.
 - `l10n/ko/` 아래 JSON(번역 메모리, 상태)은 봇이 커밋한다. 손으로 고칠 때는 실행 중이 아닌지 확인한다.
 
 ## 규칙

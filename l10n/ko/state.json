@@ -1,5 +1,5 @@
 {
- "spentUSD": 69.8716,
+ "spentUSD": 80.0524,
  "maxTotalUSD": 95,
  "jobs": {
   "pilot-2026-11-21": {
@@ -32,6 +32,18 @@
   },
   "remainder2-2026-11-21": {
    "step": 3,
+   "status": "done"
+  },
+  "verify-2026-11-24": {
+   "step": 1,
+   "status": "done"
+  },
+  "fix-2026-11-24": {
+   "step": 3,
+   "status": "done"
+  },
+  "script2-2026-11-24": {
+   "step": 1,
    "status": "done"
   }
  },
@@ -346,6 +358,105 @@
    "failed": 0,
    "costUSD": 0.1086,
    "failReasons": {}
+  },
+  {
+   "id": "msgbatch_014TYx9PG8NLF1REtTt6N24A",
+   "job": "verify-2026-11-24",
+   "step": 0,
+   "model": "haiku",
+   "kind": "verify",
+   "requests": 1652,
+   "estimateUSD": 0.6004,
+   "status": "done",
+   "created": "2026-11-24T10:16:22.175Z",
+   "ok": 38040,
+   "costUSD": 0.9945,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_01Dzojn8i2kfXokkPuSRo3yS",
+   "job": "fix-2026-11-24",
+   "step": 0,
+   "model": "sonnet",
+   "kind": "confirm",
+   "requests": 516,
+   "estimateUSD": 3.7709,
+   "status": "done",
+   "created": "2026-11-24T10:25:32.183Z",
+   "ok": 2739,
+   "costUSD": 5.6645,
+   "failReasons": {}
+  },
+  {
+   "id": "msgbatch_019eUTAcgCQUMtCPe5scNDeo",
+   "job": "fix-2026-11-24",
+   "step": 1,
+   "model": "opus",
+   "kind": "script",
+   "requests": 32,
+   "estimateUSD": 1.3536,
+   "status": "done",
+   "created": "2026-11-24T10:29:38.750Z",
+   "ok": 792,
+   "failed": 67,
+   "costUSD": 1.3823,
+   "failReasons": {
+    "code-changed": 14,
+    "no-english": 46,
+    "same": 1,
+    "tags-changed": 6
+   }
+  },
+  {
+   "id": "msgbatch_013UepBHg38y6aas9QbDx68Y",
+   "job": "fix-2026-11-24",
+   "step": 2,
+   "model": "sonnet",
+   "kind": "redo",
+   "requests": 110,
+   "estimateUSD": 1.3,
+   "status": "done",
+   "created": "2026-11-24T10:36:45.537Z",
+   "ok": 2593,
+   "failed": 145,
+   "costUSD": 1.588,
+   "failReasons": {
+    "missing-placeholder-1": 24,
+    "missing-placeholder-2": 19,
+    "missing-placeholder-3": 20,
+    "duplicate-placeholder-2": 1,
+    "missing-placeholder-4": 7,
+    "missing-placeholder-5": 5,
+    "missing-placeholder-6": 5,
+    "duplicate-placeholder-3": 1,
+    "max-tokens": 34,
+    "missing-placeholder-7": 1,
+    "missing": 23,
+    "unknown-placeholder-2": 1,
+    "missing-placeholder-8": 1,
+    "duplicate-placeholder-1": 2,
+    "missing-placeholder-9": 1
+   }
+  },
+  {
+   "id": "msgbatch_01JCbn4VsiC6w5ocdSCiCxAG",
+   "job": "script2-2026-11-24",
+   "step": 0,
+   "model": "opus",
+   "kind": "script",
+   "requests": 24,
+   "estimateUSD": 0.9443,
+   "status": "done",
+   "created": "2026-11-24T10:47:25.553Z",
+   "ok": 214,
+   "failed": 48,
+   "costUSD": 0.5515,
+   "failReasons": {
+    "no-english": 37,
+    "code-changed": 3,
+    "tags-changed": 7,
+    "not-found": 1
+   }
   }
  ]
 }

@@ -13,6 +13,9 @@ import { loadGame } from './game.mjs';
 import { checkTranslation, literalSafe } from './twee.mjs';
 import { MODELS, indexGame, planRequests, pickPilot, requestParams, estimateCost, usageCost } from './plan.mjs';
 import { glossaryCandidates, glossaryRequests, GLOSSARY_SYSTEM, GLOSSARY_SCHEMA } from './glossary.mjs';
+import { scriptChunks, scriptParams, scriptEstimate, applyEdits } from './jsedit.mjs';
+import { scriptEdits } from './build-ko.mjs';
+import { verifyRequests, verifyParams, verifyEstimate, verifyResult } from './verify.mjs';
 import { collectStrings, stringsRequests, stringKey, checkString, retrySkipList, RETRY_NOTE, STRINGS_SYSTEM, STRINGS_SCHEMA } from './strings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -25,6 +28,8 @@ const P = {
   failures: join(KO, 'failures.json'),
   tm: join(KO, 'tm'),
   tmFixes: join(KO, 'tm-fixes.json'),
+  verify: join(KO, 'verify.json'),
+  script: join(KO, 'script.json'),
   pilot: join(KO, 'pilot'),
   batches: join(KO, 'batches'),
 };
@@ -164,6 +169,42 @@ export function planStep(step, game, index) {
     const usd = usageCost(model, { input_tokens: inTok, output_tokens: outTok, cache_read_input_tokens: (plan.length * STRINGS_SYSTEM.length) / 3.2 });
     return [{ model, kind: 'strings', reqs, estimate: { requests: reqs.length, inTok, outTok, usd } }];
   }
+  if (step.set === 'verify') {
+    // 번역 메모리 검수(값싼 모델). 사람이 고친 것과 이미 검수한 요청은 뺀다.
+    const model = step.model || 'haiku';
+    const v = readJson(P.verify, { done: {}, bad: {}, redone: {} });
+    const skip = new Set(Object.keys(readJson(P.tmFixes, {})));
+    // only: "bad" = 앞 검수에서 걸린 단위만 더 좋은 모델로 다시 본다(confirm). 결과가 걸린 목록을 바꾼다.
+    const confirm = step.only === 'bad';
+    const only = confirm ? new Set(Object.keys(v.bad).filter((h) => !v.redone[h] && !(v.confirmed || {})[h])) : null;
+    let reqs = verifyRequests(index, { tm: loadTm(), skip, done: new Set(Object.keys(v.done)), maxChars: step.maxChars || 14000, names: step.passages, only });
+    if (step.limit != null) reqs = reqs.slice(0, step.limit);
+    return [{ model, kind: confirm ? 'confirm' : 'verify', reqs: reqs.map((r) => ({ cid: r.cid, params: verifyParams(model, r), items: r.items })), estimate: verifyEstimate(model, reqs) }];
+  }
+  if (step.set === 'script') {
+    // 게임 JS 속 영어 문장(자위 장면 등)을 코드 조각 바꾸기로 번역한다. 이미 받은 묶음은 뺀다.
+    const model = step.model || 'opus';
+    const have = readJson(P.script, {});
+    const known = new Set([...Object.keys(readJson(P.strings, {})), ...Object.keys(readJson(P.strings.replace('strings.json', 'strings-overrides.json'), {}))].map((k) => k.trim().toLowerCase()));
+    // 이미 받은 조각을 넣은 스크립트에서 남은 영어만 찾는다(두 번째 묶음은 넣은 뒤의 코드를 기준으로 한다)
+    let code = game.userScript;
+    for (const [f, r] of scriptEdits(code, have).edits) code = code.replace(f, () => r);
+    let chunks = scriptChunks(code, { files: step.files, maxChars: step.maxChars || 7000, known, done: new Set(Object.keys(have)), wide: !!step.wide });
+    if (step.limit != null) chunks = chunks.slice(0, step.limit);
+    return [{ model, kind: 'script', reqs: chunks.map((c) => ({ cid: c.cid, params: scriptParams(model, c, glossary), items: c.text })), estimate: scriptEstimate(model, chunks) }];
+  }
+  if (step.set === 'redo') {
+    // 검수에서 걸린 단위만 작은 요청으로 다시 번역해 번역 메모리를 덮는다.
+    const model = step.model || 'sonnet';
+    const v = readJson(P.verify, { done: {}, bad: {}, redone: {} });
+    const fixes = readJson(P.tmFixes, {});
+    const why = step.why ? new Set(step.why) : null;
+    const target = new Set(Object.entries(v.bad).filter(([h, w]) => !v.redone[h] && !fixes[h] && (!why || why.has(w))).map(([h]) => h));
+    for (const [h, f] of Object.entries(readJson(P.failures, {}))) if ((f.redo || 0) >= MAX_ATTEMPTS) target.delete(h);
+    const done = new Set([...index.byHash.keys()].filter((h) => !target.has(h)));
+    const plan = planRequests(index, { done, maxChars: step.maxChars || 3000, limit: step.limit ?? Infinity });
+    return [{ model, kind: 'redo', reqs: plan.map((r) => ({ cid: r.cid, params: requestParams(model, r, glossary), items: r.items.map((x) => [x.i, x.hash]) })), estimate: estimateCost(model, plan, glossary) }];
+  }
   const models = step.models || [step.model || 'sonnet'];
   let names;
   if (step.set === 'pilot') {
@@ -182,6 +223,10 @@ export function planStep(step, game, index) {
     };
   });
 }
+
+// CSS 클래스 이름(게임 스타일시트에서). 게임 파일 경로는 run()이 정한다.
+let GAME_HTML_CLASSES = new Set();
+const scriptProtect = () => GAME_HTML_CLASSES;
 
 // ---------- 결과 처리 ----------
 function textOf(message) {
@@ -214,6 +259,17 @@ export function handleResult(kind, req, result, byHash) {
     data = JSON.parse(textOf(msg));
   } catch {
     failAll(msg.stop_reason === 'max_tokens' ? 'max-tokens' : 'bad-json');
+    return out;
+  }
+  if (kind === 'script') {
+    // req.items = 묶음 코드. 검사를 통과한 조각만 받는다.
+    const r = applyEdits(req.items || '', (data.e || []).map((x) => [x.find, x.replace]), byHash);
+    out.edits = r.ok;
+    out.editFails = r.fail;
+    return out;
+  }
+  if (kind === 'verify' || kind === 'confirm') {
+    out.bad = verifyResult(req, data);
     return out;
   }
   if (kind === 'glossary') {
@@ -271,19 +327,53 @@ async function collect(api, state, index) {
     const pilot = b.kind === 'pilot' ? readJson(pilotPath(b.model), {}) : null;
     const strings = b.kind === 'strings' ? readJson(P.strings, {}) : null;
     let glossary = b.kind === 'glossary' ? readJson(P.glossary, []) : null;
+    const script = b.kind === 'script' ? readJson(P.script, {}) : null;
+    const protect = b.kind === 'script' ? scriptProtect() : null;
+    const verify = b.kind === 'verify' || b.kind === 'confirm' || b.kind === 'redo' ? readJson(P.verify, { done: {}, bad: {}, redone: {} }) : null;
     let cost = 0;
     const reasons = {};
     for await (const r of await api.messages.batches.results(b.id)) {
       const req = reqMap[r.custom_id] || {};
       if (r.result.type === 'succeeded') cost += usageCost(b.model, r.result.message.usage);
-      const res = handleResult(b.kind, req, r.result, index.byHash);
+      const res = handleResult(b.kind, req, r.result, b.kind === 'script' ? protect : index.byHash);
+      if (b.kind === 'script') {
+        if (r.result.type === 'succeeded' && !res.fail.length) {
+          script[r.custom_id] = res.edits;
+          b.ok = (b.ok || 0) + res.edits.length;
+          b.failed = (b.failed || 0) + res.editFails.length;
+          for (const [, why] of res.editFails) reasons[why] = (reasons[why] || 0) + 1;
+        } else reasons[res.fail[0]?.[1] || 'api'] = (reasons[res.fail[0]?.[1] || 'api'] || 0) + 1;
+        continue;
+      }
+      if (b.kind === 'confirm') {
+        // 다시 본 단위는 걸린 목록에서 지우고, 이번에 걸린 것만 남긴다(요청이 실패하면 그대로 둔다).
+        verify.done[r.custom_id] = res.fail.length ? res.fail[0][1] : 1;
+        if (!res.fail.length) {
+          verify.confirmed = verify.confirmed || {};
+          for (const [, h] of req.items || []) {
+            delete verify.bad[h];
+            verify.confirmed[h] = 1;
+          }
+          for (const [h, why] of res.bad || []) verify.bad[h] = why;
+        }
+        b.ok = (b.ok || 0) + (res.bad || []).length;
+        continue;
+      }
+      if (b.kind === 'verify') {
+        // 검수는 번역을 바꾸지 않는다. 실패한 요청도 다시 보내지 않도록 이유를 남긴다.
+        verify.done[r.custom_id] = res.fail.length ? res.fail[0][1] : 1;
+        for (const [h, why] of res.bad || []) verify.bad[h] = why;
+        b.ok = (b.ok || 0) + (res.bad || []).length;
+        continue;
+      }
+      if (b.kind === 'redo') for (const [, h] of req.items || []) verify.redone[h] = 1;
       for (const [h, ko] of res.ok) {
         if (strings) strings[h] = ko;
         else if (pilot) pilot[h] = ko;
         else tmNew.push([h, ko]);
       }
       for (const [h, why] of res.fail) {
-        const key = b.kind === 'pilot' ? b.model : b.kind === 'strings' ? 'strings' : 'all';
+        const key = b.kind === 'pilot' ? b.model : b.kind === 'strings' ? 'strings' : b.kind === 'redo' ? 'redo' : 'all';
         failures[h] = failures[h] || {};
         failures[h][key] = (failures[h][key] || 0) + 1;
         failures[h].last = why;
@@ -299,6 +389,8 @@ async function collect(api, state, index) {
     if (pilot) writeJson(pilotPath(b.model), sortObj(pilot));
     if (strings) writeJson(P.strings, sortObj(strings));
     if (tmNew.length) saveTmEntries(tmNew);
+    if (script) writeJson(P.script, sortObj(script));
+    if (verify) writeJson(P.verify, { done: sortObj(verify.done), bad: sortObj(verify.bad), redone: sortObj(verify.redone), confirmed: sortObj(verify.confirmed || {}) });
     if (glossary) writeJson(P.glossary, glossary.sort((a, c) => a.kind.localeCompare(c.kind) || a.en.localeCompare(c.en)));
     writeJson(P.failures, sortObj(failures));
     b.status = 'done';
@@ -358,6 +450,7 @@ export async function run({ gamePath, maxWaitMin = 330, estimateOnly = false }) 
   const js = (state.jobs[job.id] = state.jobs[job.id] || { step: 0, status: 'running' });
   console.log(`작업 ${job.id}: 단계 ${js.step + 1}/${job.steps.length}, 지금까지 쓴 돈 $${state.spentUSD} (전체 한도 $${state.maxTotalUSD}, 이 작업 한도 $${job.capUSD})`);
   const game = loadGame(gamePath);
+  GAME_HTML_CLASSES = game.classes || new Set();
   console.log(`게임 ${game.version}, 패시지 ${game.passages.length}개`);
   const index = indexGame(game);
 

@@ -14,6 +14,8 @@ import { patchPronouns, patchPossessed } from './pronouns.mjs';
 import { loadRewrites, applyRewrites } from './rewrites.mjs';
 import { runtimeDict } from './strings.mjs';
 import { makeZip } from '../../scripts/zip.mjs';
+import { scriptFiles } from './jsedit.mjs';
+import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -86,8 +88,56 @@ export function translatePassages(index, tm, rewrites = new Map()) {
   return { entries, stats };
 }
 
+const readJsonOr = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : d);
+
+/**
+ * 게임 JS 번역 조각(ko/script.json: { 묶음 id: [[찾기, 바꾸기], …] }) → 원본에서 정확히 한 번 나오고,
+ * 넣은 뒤에도 그 파일이 JS로 읽히는 것만. 반환 { edits: [[찾기, 바꾸기]], missed, broken }
+ */
+export function scriptEdits(code, byChunk) {
+  const files = scriptFiles(code);
+  const texts = files.map((f) => f.text);
+  const edits = [];
+  let broken = 0;
+  const compiles = (t) => {
+    try {
+      new vm.Script(t);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const count = (find) => {
+    let n = 0;
+    for (const t of texts) for (let at = t.indexOf(find); at >= 0 && n < 2; at = t.indexOf(find, at + 1)) n++;
+    return n;
+  };
+  // 뒤 묶음의 조각은 앞 묶음을 넣은 코드를 기준으로 하므로, 못 찾은 것은 다른 조각을 넣은 뒤 다시 본다
+  let todo = Object.entries(byChunk).filter(([k]) => !k.startsWith('_')).flatMap(([, list]) => list);
+  for (let pass = 0; pass < 4 && todo.length; pass++) {
+    const next = [];
+    for (const [find, rep] of todo) {
+      if (count(find) !== 1) {
+        next.push([find, rep]);
+        continue;
+      }
+      const fi = texts.findIndex((t) => t.includes(find));
+      const t2 = texts[fi].replace(find, () => rep);
+      if (!compiles(t2)) {
+        broken++;
+        continue;
+      }
+      texts[fi] = t2;
+      edits.push([find, rep]);
+    }
+    if (next.length === todo.length) break;
+    todo = next;
+  }
+  return { edits, missed: todo.length, broken };
+}
+
 /** 모드 zip 파일 목록 */
-export function modFiles(entries, version, strings = {}, overrides = {}) {
+export function modFiles(entries, version, strings = {}, overrides = {}, script = []) {
   const passages = Object.fromEntries(entries.map((e) => [e.name, e.text]));
   const boot = {
     name: 'DoL-KO',
@@ -98,7 +148,7 @@ export function modFiles(entries, version, strings = {}, overrides = {}) {
     scriptFileList: ['ko/screen.js'],
     tweeFileList: [],
     imgFileList: [],
-    additionFile: ['ko/passages.json', 'ko/strings.json'],
+    additionFile: ['ko/passages.json', 'ko/strings.json', 'ko/script.json'],
     addonPlugin: [],
     dependenceInfo: [],
   };
@@ -110,6 +160,7 @@ export function modFiles(entries, version, strings = {}, overrides = {}) {
     { name: 'ko/screen.js', data: read('screen.js') },
     { name: 'ko/passages.json', data: Buffer.from(JSON.stringify(passages)) },
     { name: 'ko/strings.json', data: Buffer.from(JSON.stringify(runtimeDict(strings, overrides))) },
+    { name: 'ko/script.json', data: Buffer.from(JSON.stringify(script)) },
   ];
 }
 
@@ -152,7 +203,9 @@ function main() {
   const overrides = existsSync(op) ? JSON.parse(readFileSync(op, 'utf8')) : {}; // 사람이 고친 것이 우선
   const rd = runtimeDict(strings, overrides);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings, overrides)));
+  const script = scriptEdits(game.userScript, readJsonOr(join(ROOT, 'l10n', 'ko', 'script.json'), {}));
+  writeFileSync(out, makeZip(modFiles(entries, pkg.version, strings, overrides, script.edits)));
+  console.log(`스크립트 조각 ${script.edits.length}개${script.missed ? `, 원본에서 못 찾아 뺀 것 ${script.missed}개` : ''}${script.broken ? `, 넣으면 JS가 깨져 뺀 것 ${script.broken}개` : ''}`);
   console.log(`화면 글자 사전 ${Object.keys(rd.exact).length}개 (낱말 ${rd.terms.length}개)`);
   const pct = ((100 * stats.unitsApplied) / Math.max(1, stats.unitsTotal)).toFixed(1);
   console.log(`만들었어요: ${out}`);

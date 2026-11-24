@@ -1,0 +1,78 @@
+# 전체 버전 만들기: 게임(ModLoader 빌드) HTML에 DoL-KO, LifeUnbound, 그림 모드를 내장 모드로 넣어 한 번에 받게 한다.
+# - 게임은 draft 릴리스 "game-0.5.12.13", 그림 모드는 draft 릴리스 "art-goose-mysterious"에서 받는다.
+# - 결과에는 게임 원본과 재배포가 금지된 그림 팩이 들어가므로 비공개 draft 릴리스 "full"에만 올린다.
+# - API 비용은 없다. Actions 탭에서 "Run workflow"를 누르거나 이 파일·scripts/build-full.mjs를 바꿔서 push 하면 돈다.
+name: full
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build-full.mjs
+      - .github/workflows/full.yml
+
+concurrency:
+  group: full
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 게임 받기
+        id: game
+        run: |
+          set -euo pipefail
+          GAME=$(node l10n/tools/fetch-game.mjs)
+          echo "path=$GAME" >> "$GITHUB_OUTPUT"
+          mkdir -p work/game
+          unzip -q "$GAME" -d work/game
+          ls -la work/game
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 모드 만들기 (LifeUnbound, DoL-KO)
+        run: |
+          set -euo pipefail
+          npm test
+          npm run build
+          node l10n/tools/build-ko.mjs --game "${{ steps.game.outputs.path }}" --out dist/DoL-KO.mod.zip
+      - name: 그림 모드 받기
+        run: gh release download art-goose-mysterious -p 'LifeUnbound-Art.mod.zip' -D work
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 전체 버전 묶기
+        run: |
+          set -euo pipefail
+          node scripts/build-full.mjs --game work/game --mods dist/DoL-KO.mod.zip,dist/LifeUnbound.mod.zip,work/LifeUnbound-Art.mod.zip --out work/full
+          cp -r work/game/img work/full/img
+          cd work/full
+          zip -qr -9 ../DoL-LifeUnbound-full.zip DoL-LifeUnbound.html img '읽어 주세요.txt'
+          cd ..
+          ls -la DoL-LifeUnbound-full.zip full
+          {
+            echo "## 전체 버전"
+            echo "- DoL-LifeUnbound-full.zip: $(du -h DoL-LifeUnbound-full.zip | cut -f1) (게임 HTML + img + 안내)"
+            echo "- DoL-LifeUnbound-polyfill.html: $(du -h full/DoL-LifeUnbound-polyfill.html | cut -f1) (오래된 브라우저용, 같은 폴더에 두기)"
+            echo "- 커밋: ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 비공개 draft 릴리스에 올리기
+        run: |
+          set -euo pipefail
+          TAG=full
+          NOTES="게임(DoL 0.5.12.13 ModLoader 2.101.1) + DoL-KO + LifeUnbound + 그림 모드를 HTML 하나에 넣은 개인용 전체 버전. 커밋 ${GITHUB_SHA::7} (${GITHUB_REF_NAME}). 그림 팩 재배포 금지라 공개하지 않는다."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "전체 버전 (비공개)" --notes "$NOTES"
+          else
+            gh release edit "$TAG" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" work/DoL-LifeUnbound-full.zip work/full/DoL-LifeUnbound-polyfill.html --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
