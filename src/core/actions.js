@@ -7,6 +7,7 @@
  *   LU.actions.register({
  *     ids: ['meal', ...],
  *     requires?: { 'Office Lobby': 'High Street' },   // 이 패시지에서는 이 링크가 보일 때만 붙인다
+ *                (함수면 requires(passage, content) → 붙일지. 거리처럼 패시지마다 확인할 링크가 다를 때)
  *     available(passage, V, now) → [{ id, arg?, minutes, label, vars?, wiki?, disabled?, to?, last?, note? }],
  *     run(id, arg, V, now) → { key, vars? } | null,   // 결과 문장 키, 실패면 null
  *   })
@@ -47,6 +48,7 @@
 
   /** content(DOM)가 있으면 provider.requires 를 확인한다. Node 테스트에서는 content 없이 부른다 */
   function allowed(p, passage, content) {
+    if (typeof p.requires === 'function') return !content || !content.querySelector || !!p.requires(passage, content);
     const need = p.requires && p.requires[passage];
     if (!need || !content || !content.querySelector) return true;
     return !!content.querySelector('[data-passage="' + String(need).replace(/"/g, '\\"') + '"]');

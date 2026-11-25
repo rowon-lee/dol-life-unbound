@@ -291,3 +291,19 @@ test('공범 후보 별명은 겹치지 않는다', () => {
   const nicks = LU.heist.roster().map((x) => x.nick);
   assert.equal(new Set(nicks).size, nicks.length);
 });
+
+test('내 차로 도망치면 도주가 쉬워지지만 번호판이 찍혀 나중에 기소될 수 있다', () => {
+  const { ctx, LU } = start();
+  LU.state.sys('vehicle').v = { id: 1, k: 'van', d: 80, value: 300000, stolen: false, at: 'Harvest Street', clamp: false };
+  LU.heist.startPlan('pawn');
+  S(ctx).plan.intel = 100;
+  S(ctx).plan.gear.gloves = true;
+  LU.heist.rand = () => 0;
+  const r = LU.heist.execute(ctx.State.variables, 'LU Pawnshop');
+  assert.equal(r.out, 'clean');
+  assert.ok(r.lines.some((l) => l.key === 'heist.ownCar'));
+  const t = S(ctx).threats.find((x) => x.kind === 'plate');
+  assert.ok(t);
+  game(ctx, at(2 + 45, 12), {}, 'LU Den');
+  assert.ok(law(ctx).cases.some((c) => c.why === 'heist_pawn'));
+});

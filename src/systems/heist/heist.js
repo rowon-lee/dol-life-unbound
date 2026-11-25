@@ -204,7 +204,11 @@
     const X = RULE.escape;
     const heat = Math.max(0, LU.mod.value('law.heat', 1) - 1);
     const wanted = (LU.conditions.get('policeWanted') || {}).severity || 0;
-    const escP = clamp(X.base + X.driver * roleOf(crew, 'driver') + (p.gear.van ? X.van : 0) - X.heat * heat - X.wanted * wanted - (ambush ? X.ambush : 0) - (inOk ? 0 : 0.1), 0.05, 0.92);
+    // 내 차로 도망칠 수 있다(탈것 시스템 질의). 훔친 승합차를 따로 샀으면 그걸 쓴다
+    const car = {};
+    if (!p.gear.van) LU.events.emit('vehicle:getaway', car);
+    if (car.bonus) lines.push({ key: car.traceable ? 'heist.ownCar' : 'heist.stolenCar' });
+    const escP = clamp(X.base + X.driver * roleOf(crew, 'driver') + (p.gear.van ? X.van : car.bonus || 0) - X.heat * heat - X.wanted * wanted - (ambush ? X.ambush : 0) - (inOk ? 0 : 0.1), 0.05, 0.92);
     const away = R() < escP;
     const pts = Math.round(T.pts * (p.gear.mask ? 0.5 : 1) * (blood ? 1.5 : 1));
     s.plan = null;
@@ -227,7 +231,7 @@
       return { out: 'caught', lines: r.pre, booked: r.result && r.result.out };
     }
     LU.events.emit('law:crime', { crime: T.crime, pts, V });
-    lines.push({ key: roleOf(crew, 'driver') || p.gear.van ? 'heist.away' : 'heist.awayFoot' });
+    lines.push({ key: roleOf(crew, 'driver') || p.gear.van || car.bonus ? 'heist.away' : 'heist.awayFoot' });
     // 나누기
     const gross = round100(LU.pay.price(randInt(T.take[0], T.take[1])) * share);
     const cuts = crew.reduce((a, x) => a + x.cut, 0);
@@ -245,6 +249,8 @@
       } else lines.push({ key: 'heist.loot.cash' });
     }
     // 뒤처리: 지문, 입막음 돈, 안 나온 공범의 입
+    // 내 이름 번호판은 카메라에 남는다
+    if (car.traceable && R() < RULE.plate) s.threats.push({ kind: 'plate', day: today() + randInt(RULE.printDays[0], RULE.printDays[1]), k: p.k });
     if (!p.gear.gloves && R() < RULE.prints) s.threats.push({ kind: 'prints', day: today() + randInt(RULE.printDays[0], RULE.printDays[1]), k: p.k });
     for (const x of crew) {
       if (x.loyal < 0.4 && !s.blackmail && R() < RULE.blackmail.odds) {
@@ -358,6 +364,7 @@
       if (d < t.day) continue;
       s.threats.splice(s.threats.indexOf(t), 1);
       if (t.kind === 'prints') exposed('prints', t.k, ctx, 'heist.report.prints', { place: LU.t('heist.target.' + t.k) });
+      else if (t.kind === 'plate') exposed('plate', t.k, ctx, 'heist.report.plate', { place: LU.t('heist.target.' + t.k) });
       else exposed('talk', t.k, ctx, 'heist.report.talked', { nick: LU.t('heist.nick.' + t.nick) });
     }
     // 입막음 돈
@@ -381,7 +388,7 @@
   LU.events.on('identity:changed', () => {
     if (!st()) return;
     const s = st();
-    s.threats = s.threats.filter((t) => t.kind !== 'prints');
+    s.threats = s.threats.filter((t) => t.kind !== 'prints' && t.kind !== 'plate');
     s.plan = null;
   });
 

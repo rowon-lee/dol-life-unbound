@@ -374,6 +374,16 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 탈것 할부를 두 번 걸러 차를 가져갔다: 연체와 같고, 남은 돈이 있으면 추심만큼 더
+  LU.events.on('vehicle:repossessed', (p) => {
+    try {
+      const s = st();
+      s.credit.score = clampScore(s.credit.score + BANK.score.missed * 2 + (p && p.owed > 0 ? BANK.score.collections : 0));
+      s.credit.missed++;
+    } catch (e) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 진료비 추심: 신용점수가 크게 깎인다
   LU.events.on('med:collections', () => {
     try {
