@@ -45,7 +45,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 ## 그림 모드 (`art/`, 별도 모드 LifeUnbound-Art)
 - 캐릭터·옷·전투 그림은 기존 리텍스쳐를 쓴다(사용자 선택: Goose 얼굴 초상 + mysterious 전투 미화). 모드 아이콘·UI 그림은 직접 그린다.
 - 그림 파일은 저장소에 넣지 않는다. GitHub Actions `art` 워크플로가 `art/packs.json`의 팩을 DoL Plus 저장소(gitgud)에서 받아 순서대로 겹치고(뒤가 이김), 원본 img에 없는 경로와 원본과 똑같은 그림은 빼서 `LifeUnbound-Art.mod.zip`을 만든 뒤 draft 릴리스(`packs.json`의 `release`)에만 올린다. 출처·라이선스 파일은 zip 안 `credits/`, 요약은 `art-report.md`.
-- 묶는 로직은 `scripts/art.mjs`(순수, 테스트 `test/art.test.mjs`)와 `scripts/build-art.mjs`. boot.json은 BeautySelectorAddon 모드 1(`params.type` + `imgFileList`).
+- 묶는 로직은 `scripts/art.mjs`(순수, 테스트 `test/art.test.mjs`)와 `scripts/build-art.mjs`. 새 DoL은 입·립스틱·홍조·눈물을 얼굴 모양 폴더(`face/default/default/`) 안에 두고 0.5.12.13은 `face/default/` 바로 아래에서 찾으므로, 팩에 바로 아래 파일이 없으면 `default/` 안 것을 옮겨 쓴다(없으면 Goose 초상에 입이 안 그려진다, 2026-11-24). boot.json은 BeautySelectorAddon 모드 1(`params.type` + `imgFileList`).
 - ModLoader 2.101.1 빌드에는 ImageLoaderHook 2.101.0·BeautySelectorAddon 2.9.0 등 23개 애드온이 내장돼 있다(HTML의 `modDataValueZipList`). `npm run serve`는 `dist/LifeUnbound-Art.mod.zip`이 있으면 같이 로드한다.
 - mysterious는 원본 옵션 > 성능의 "플레이어·NPC 피부색 시각 표현"을 꺼야 제대로 보인다.
 

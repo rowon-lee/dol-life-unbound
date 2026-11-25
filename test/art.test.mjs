@@ -57,3 +57,23 @@ test('그림 모드: boot.json은 BeautySelectorAddon 모드 1(type + imgFileLis
   assert.deepEqual(boot.imgFileList, []);
   assert.deepEqual(boot.dependenceInfo, [{ modName: 'BeautySelectorAddon', version: '^2.0.0' }]);
 });
+
+test('그림 모드: 새 DoL 얼굴 폴더(face/<스타일>/default/)의 입·눈물은 0.5.12.13 경로(face/<스타일>/)로 옮겨 쓴다', () => {
+  const v = ['face/default/mouth-neutral.png', 'face/default/tears-1.png', 'face/default/ears.png', 'face/default/default/eyes.png'];
+  const { files, stats } = planArt({
+    vanilla: v,
+    layers: [
+      { id: 'a', files: ['face/default/mouth-neutral.png', 'face/default/ears.png'] },
+      // Goose 보충 팩처럼 입·눈물이 모양 폴더 안에만 있다. 바로 아래 ears.png는 그대로 쓴다
+      { id: 'b', files: ['face/default/ears.png', 'face/default/default/eyes.png', 'face/default/default/mouth-neutral.png', 'face/default/default/tears-1.png', 'face/default/default/ears.png', 'face/default/aloof/mouth-neutral.png'] },
+    ],
+  });
+  assert.equal(files.get('face/default/mouth-neutral.png').layer, 'b');
+  assert.equal(files.get('face/default/mouth-neutral.png').src, 'face/default/default/mouth-neutral.png');
+  assert.equal(files.get('face/default/tears-1.png').src, 'face/default/default/tears-1.png');
+  assert.equal(files.get('face/default/ears.png').src, 'face/default/ears.png');
+  assert.equal(files.get('face/default/default/eyes.png').src, 'face/default/default/eyes.png');
+  assert.equal(stats[1].moved, 2);
+  // 모양 폴더 안 파일을 원본 모양 폴더 경로로 옮기지는 않는다
+  assert.equal(stats[0].moved, 0);
+});
