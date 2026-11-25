@@ -767,6 +767,25 @@
     q.k = v.k;
   });
 
+  /** 부업이 묻는다(질의): 면허(q.licence), 이 거리(q.at)에 세워 둔 탈것(q.k, q.cls) */
+  LU.events.on('vehicle:ride', (q) => {
+    const s = st();
+    if (!q || !s) return;
+    q.licence = { moped: licensed('moped'), car: licensed('car') };
+    const v = s.v;
+    if (!v || v.at !== q.at || v.clamp) return;
+    q.k = v.k;
+    q.cls = MODELS[v.k].cls;
+  });
+  /** 부업(배달)에 탈것을 썼다: 시간만큼 닳고, 사고가 나면 더 찌그러진다 */
+  LU.events.on('vehicle:used', (e) => {
+    const s = st();
+    const v = s && s.v;
+    if (!v || !e) return;
+    const wear = (e.hours || 1) * RULE.wear.gig * (v.lemon ? RULE.wear.lemon : 1) + (e.crash ? RULE.wear.gigCrash : 0);
+    v.d = Math.max(0, Math.round((v.d - wear) * 10) / 10);
+  });
+
   /* ---------- 상태 ---------- */
   function sync() {
     const s = st();

@@ -55,7 +55,7 @@
     repair: 0.5, // 고치는 값 = 값 × 망가진 몫 × 이만큼
     taxClamp: 60, // 세금을 이만큼 밀리면 바퀴에 족쇄
     clampFee: 10000,
-    wear: { drive: [1, 3], day: 0.03, lemon: 2 },
+    wear: { drive: [1, 3], day: 0.03, lemon: 2, gig: 0.6, gigCrash: 15 }, // gig: 부업(배달) 한 시간마다, gigCrash: 배달 중 사고
     breakAt: 30, // 상태가 이 밑이면 고장(밑으로 갈수록 자주)
     tow: { fee: 15000, paid: 2, any: 10 }, // 견인비, 단속 거리에서 2일·그 밖은 10일 넘게 세워 두면 견인
     impound: { fee: 15000, perDay: 2000, days: 28 }, // 보관소: 찾는 값, 하루, 28일 지나면 경매

@@ -779,6 +779,28 @@
       console.error('[LU] 사업체 소송(법) 실패', err);
     }
   });
+  // 부업·거리 사건: 불법 광고물·야바위 벌금, CCTV로 찾아온 기소(주운 지갑·쓰러진 사람·폭행·현금 수거책), 손님·피해자 소송
+  LU.events.on('hustle:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'hustle_flyer');
+    } catch (err) {
+      console.error('[LU] 부업 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('hustle:charge', (e) => {
+    try {
+      charge((e && e.why) || 'hustle_wallet', e);
+    } catch (err) {
+      console.error('[LU] 거리 사건 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('hustle:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'client', e.amount);
+    } catch (err) {
+      console.error('[LU] 부업 소송(법) 실패', err);
+    }
+  });
   // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
   LU.events.on('law:crime', (e) => {
     if (!e || !e.crime || !(e.pts > 0)) return;
