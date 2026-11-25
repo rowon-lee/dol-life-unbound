@@ -45,7 +45,12 @@ function skipQuoted(s, pos) {
 function macroEnd(s, pos) {
   for (let j = pos + 2; j < s.length; j++) {
     const c = s[j];
-    if (c === '"' || c === "'" || c === '`') {
+    if (c === '/' && s[j + 1] === '*') {
+      // 주석은 SugarCube처럼 통째로 건너뛴다 (/* doesn't … */ 의 따옴표는 문자열이 아니다)
+      const e = s.indexOf('*/', j + 2);
+      if (e < 0) return -1;
+      j = e + 1;
+    } else if (c === '"' || c === "'" || c === '`') {
       const e = skipQuoted(s, j);
       if (e < 0) return -1;
       j = e - 1;
@@ -282,6 +287,9 @@ function nestedCandidate(m, a, e) {
   return true;
 }
 
+/** 인자 전체가 JS 식인 매크로 (안의 `…` 는 템플릿 문자열) */
+const JS_ARGS = new Set(['set', 'print', '=', '-', 'run', 'unset']);
+
 /** 이어 붙이는 식을 나눌 매크로 */
 const CONCAT_MACROS = new Set(['set', 'print', '=']);
 
@@ -423,12 +431,18 @@ function splitMacroLiterals(m, name, widgets) {
   const start = (m.match(/^<<\s*\S+/) || [''])[0].length;
   const runs = CONCAT_MACROS.has(bare) ? concatRuns(m, start).filter((r) => concatCandidate(r, m)) : [];
   const inRun = (j) => runs.some((r) => j >= r.a && j < r.e);
+  let depth = 0;
   for (let j = start; j < m.length - 2; j++) {
     const c = m[j];
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') depth--;
     if (c !== '"' && c !== "'" && c !== '`') continue;
     const e = skipQuoted(m, j);
     if (e < 0) return null;
-    if (!inRun(j) && nestedCandidate(m, j, e)) spans.push([j, e, null]);
+    // 매크로 인자 자리의 `…` 는 문자열이 아니라 JS 식이다 (<<link `'Buy and send …' + $n`>>).
+    // 안쪽을 글로 나누면 식의 따옴표가 깨진다. 식 안의 `…` (either(`…`), <<print `…`>>)는 템플릿 문자열이라 글로 본다.
+    const exprArg = c === '`' && depth <= 0 && !JS_ARGS.has(bare);
+    if (!exprArg && !inRun(j) && nestedCandidate(m, j, e)) spans.push([j, e, null]);
     j = e - 1;
   }
   for (const r of runs) spans.push([r.a, r.e, r]);

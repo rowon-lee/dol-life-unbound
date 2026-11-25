@@ -58,6 +58,7 @@
     victimClose: 90,
     victimReport: 14, // 이 날 안에만 신고를 받는다
     jail: [30, 90], // 실형 일수
+    plead: 0.7, // 죄를 다 인정한 사건(총대)이 판결 점수에 더하는 몫: 거의 실형
   };
 
   LU.conditions.define({
@@ -218,9 +219,9 @@
     return c;
   }
 
-  /** 형사 기소 */
-  function charge(why) {
-    const c = newCase('criminal', { why });
+  /** 형사 기소. opts.plead: 피고인이 죄를 다 인정한다(뒷골목 총대) → 판결이 무거운 쪽으로 기운다 */
+  function charge(why, opts) {
+    const c = newCase('criminal', Object.assign({ why }, opts && opts.plead ? { plead: true } : {}));
     st().log.push({ key: 'law.report.charged', vars: { why: LU.t('law.why.' + why), days: c.hearing - today() }, level: 'warn' });
     LU.events.emit('law:charged', {});
     return c;
@@ -309,7 +310,7 @@
     closeCase(c);
     const priors = s.record.filter((r) => active(r) && r.kind !== 'deferred').length;
     const onProbation = s.probation != null && today() < s.probation;
-    const score = LU.rng.random() * 0.6 + 0.22 * priors + (onProbation ? 0.5 : 0) - defense(c) * 0.6 + (c.missed ? 0.15 : 0);
+    const score = LU.rng.random() * 0.6 + 0.22 * priors + (onProbation ? 0.5 : 0) - defense(c) * 0.6 + (c.missed ? 0.15 : 0) + (c.plead ? LAW.plead : 0);
     if (score < 0.12) {
       addRecord('deferred', { src: 'court', crimes: [c.why] });
       return { key: 'law.verdict.criminal.deferred' };
@@ -723,6 +724,119 @@
       charge((e && e.why) || 'frame');
     } catch (err) {
       console.error('[LU] 권력 기소(법) 실패', err);
+    }
+  });
+  // 뒷골목: 단속에 걸린 조직원(범죄단체 활동), 대신 들어가는 총대(plead)
+  // 한탕: 지문·공범의 자백·일련번호 지폐로 뒤늦게 기소된다
+  LU.events.on('heist:charge', (e) => {
+    try {
+      charge((e && e.why) || 'heist_pawn', e);
+    } catch (err) {
+      console.error('[LU] 한탕 기소(법) 실패', err);
+    }
+  });
+  // 탈것: 딱지·무면허·무보험 같은 벌금, 뺑소니·도주·보험 사기 기소, 보험 없이 낸 사고의 손해배상
+  LU.events.on('vehicle:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'vehicle_parking');
+    } catch (err) {
+      console.error('[LU] 탈것 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('vehicle:charge', (e) => {
+    try {
+      charge((e && e.why) || 'vehicle_hitrun', e);
+    } catch (err) {
+      console.error('[LU] 탈것 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('vehicle:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'victim', e.amount);
+    } catch (err) {
+      console.error('[LU] 탈것 소송(법) 실패', err);
+    }
+  });
+  // 사업체: 점검·단속·세무조사 벌금, 하우스·방화·세탁·조세 포탈 기소, 밀린 급여·월세 소송
+  LU.events.on('business:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'biz_hygiene');
+    } catch (err) {
+      console.error('[LU] 사업체 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('business:charge', (e) => {
+    try {
+      charge((e && e.why) || 'biz_tax_evasion', e);
+    } catch (err) {
+      console.error('[LU] 사업체 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('business:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'landlord', e.amount);
+    } catch (err) {
+      console.error('[LU] 사업체 소송(법) 실패', err);
+    }
+  });
+  // 부업·거리 사건: 불법 광고물·야바위 벌금, CCTV로 찾아온 기소(주운 지갑·쓰러진 사람·폭행·현금 수거책), 손님·피해자 소송
+  LU.events.on('hustle:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'hustle_flyer');
+    } catch (err) {
+      console.error('[LU] 부업 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('hustle:charge', (e) => {
+    try {
+      charge((e && e.why) || 'hustle_wallet', e);
+    } catch (err) {
+      console.error('[LU] 거리 사건 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('hustle:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'client', e.amount);
+    } catch (err) {
+      console.error('[LU] 부업 소송(법) 실패', err);
+    }
+  });
+  // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
+  LU.events.on('law:crime', (e) => {
+    if (!e || !e.crime || !(e.pts > 0)) return;
+    LU.game.crime(e.crime, e.pts, e.V || vars());
+  });
+  LU.events.on('crew:charge', (e) => {
+    try {
+      charge((e && e.why) || 'crew_gang', e);
+    } catch (err) {
+      console.error('[LU] 뒷골목 기소(법) 실패', err);
+    }
+  });
+  // 뒷골목: 빌려준 명의가 범죄에 쓰였다. 통장 = 전자금융거래법 + 피해자 손해배상, 휴대폰 = 전기통신사업법 + 통신사 요금,
+  // 바지사장 = 조세범처벌법 + 세무서 체납 세금
+  const NAME_CASE = { account: { why: 'crew_mule', creditor: 'victims' }, phone: { why: 'crew_burner', creditor: 'telecom' }, ceo: { why: 'crew_shell', creditor: 'tax' } };
+  LU.events.on('crew:nameUsed', (e) => {
+    try {
+      const N = e && NAME_CASE[e.kind];
+      if (!N) return;
+      if (e.charge) charge(N.why);
+      if (e.claim > 0) sue(N.creditor, e.claim);
+    } catch (err) {
+      console.error('[LU] 명의 사건(법) 실패', err);
+    }
+  });
+  // 뒷골목 밀고: 털어놓은 값으로 내 형사 사건 하나(가장 최근)를 없앤다
+  LU.events.on('crew:snitched', (e) => {
+    try {
+      const s = st();
+      const c = s.cases.filter((x) => x.type === 'criminal').sort((a, b) => b.filed - a.filed)[0];
+      if (!c) return;
+      closeCase(c);
+      if (e) e.dropped = true;
+      sync();
+    } catch (err) {
+      console.error('[LU] 밀고(법) 실패', err);
     }
   });
   // 도시 권력: 줄을 댄 경찰서장이 벌금을, 법원장이 사건을 덮는다. dry면 덮을 게 있는지만 알려 준다

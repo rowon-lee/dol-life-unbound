@@ -15,77 +15,121 @@ import { loadRewrites, applyRewrites } from './rewrites.mjs';
 import { runtimeDict } from './strings.mjs';
 import { makeZip } from '../../scripts/zip.mjs';
 import { scriptFiles } from './jsedit.mjs';
+import { newProblems } from './syntax.mjs';
 import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /**
  * 번역 적용 → twee 패시지 목록.
+ * 번역으로 코드가 깨진 패시지(매크로 인자·식·링크를 SugarCube가 못 읽게 된 것)는 깨뜨린 문장 단위를 찾아 원문으로 둔다.
  * 반환: { entries: [{name, tags, text}], stats }
  */
-export function translatePassages(index, tm, rewrites = new Map()) {
+export function translatePassages(index, tm, rewrites = new Map(), { names = null } = {}) {
   const entries = [];
-  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {}, pronounWidgets: 0, rewritten: 0, rewriteMissed: {}, possessed: 0 };
+  const stats = { passages: 0, unitsTotal: 0, unitsApplied: 0, skipped: {}, pronounWidgets: 0, rewritten: 0, rewriteMissed: {}, possessed: 0, broken: [] };
+  const allNames = names || new Set(index.passages.map((p) => p.name));
   for (const p of index.passages) {
     stats.unitsTotal += p.units.length;
-    const original = () => p.pieces.map((x) => x.s).join('');
-    const patches = rewrites.get(p.name) || [];
-    const whole = patches.filter((x) => !x.after);
-    const after = patches.filter((x) => x.after);
-    // 문장 틀을 코드 패치로 바꾸는 패시지 (옷차림 설명 등). 못 찾는 패치가 있으면 보통 번역으로 돌아간다.
-    if (whole.length) {
-      const r = applyRewrites(original(), whole);
-      if (!r.missed.length) {
-        stats.rewritten++;
-        stats.passages++;
-        stats.unitsApplied += p.units.length;
-        entries.push({ name: p.name, tags: p.tags, text: patchPossessed(r.text).text });
-        continue;
-      }
-      stats.rewriteMissed[p.name] = r.missed.length;
-    }
+    const original = p.pieces.map((x) => x.s).join('');
     const tr = new Map();
     p.list.forEach((u, n) => {
       if (tm.has(u.hash)) tr.set(n, tm.get(u.hash));
     });
-    let text = null;
-    if (tr.size) {
-      const r = applyTranslations(p.pieces, p.units, tr);
-      for (const s of r.skipped) stats.skipped[s.reason] = (stats.skipped[s.reason] || 0) + 1;
-      if (r.applied) {
-        stats.passages++;
-        stats.unitsApplied += r.applied;
-        text = r.text;
-      }
+    let r = buildPassage(p, original, tr, rewrites.get(p.name) || []);
+    let bad = r.text == null ? [] : newProblems(original, r.text, allNames);
+    if (bad.length) {
+      // 문제를 만드는 단위만 원문으로 둔다: 번역을 묶음으로 다시 넣어 보고, 깨지는 묶음은 반으로 나눠 다시 본다
+      const patches = rewrites.get(p.name) || [];
+      const attempt = (keys) => {
+        const t2 = new Map(keys.map((n) => [n, tr.get(n)]));
+        const r2 = buildPassage(p, original, t2, patches);
+        return { r: r2, ok: r2.text == null || !newProblems(original, r2.text, allNames).length };
+      };
+      const kept = [];
+      const addBack = (cand) => {
+        if (!cand.length) return;
+        if (attempt([...kept, ...cand]).ok) {
+          kept.push(...cand);
+          return;
+        }
+        if (cand.length === 1) return;
+        const half = Math.ceil(cand.length / 2);
+        addBack(cand.slice(0, half));
+        addBack(cand.slice(half));
+      };
+      const base = attempt([]);
+      if (base.ok) addBack([...tr.keys()]);
+      const keptSet = new Set(kept);
+      const dropped = [...tr.keys()].filter((n) => !keptSet.has(n)).map((n) => p.list[n].src);
+      const fin = base.ok ? attempt(kept).r : null;
+      stats.broken.push({ name: p.name, dropped, left: base.ok ? [] : bad });
+      r = fin || { text: null, stats: {} }; // 번역 없이도 깨지면(패치 탓) 패시지를 원문으로 둔다
     }
-    // 대명사 위젯(<<he>> 등)은 번역 여부와 상관없이 한국어로 출력하게 바꾼다
-    if (/widget/.test(p.tags)) {
-      const pr = patchPronouns(text ?? p.pieces.map((x) => x.s).join(''));
-      if (pr.changed) {
-        stats.pronounWidgets += pr.changed;
-        text = pr.text;
-      }
-    }
-    // <<possessedWord 'You'>> 인자 (번역문에 그대로 남은 영어)
-    if (text != null || /<<possessedWord/.test(p.pieces.map((x) => x.s).join(''))) {
-      const ps = patchPossessed(text ?? original());
-      if (ps.changed) {
-        stats.possessed += ps.changed;
-        text = ps.text;
-      }
-    }
-    // 번역한 뒤에 덧대는 패치 (특성 화면처럼 큰 패시지의 일부 문장 틀)
-    if (after.length) {
-      const r = applyRewrites(text ?? original(), after);
-      if (r.missed.length) stats.rewriteMissed[p.name] = r.missed.length;
-      else {
-        stats.rewritten++;
-        text = r.text;
-      }
-    }
-    if (text != null) entries.push({ name: p.name, tags: p.tags, text });
+    const s = r.stats;
+    if (r.text == null) continue;
+    for (const k of ['pronounWidgets', 'rewritten', 'possessed']) stats[k] += s[k] || 0;
+    if (s.translated) stats.passages++;
+    stats.unitsApplied += s.applied || 0;
+    for (const [k, v] of Object.entries(s.skipped || {})) stats.skipped[k] = (stats.skipped[k] || 0) + v;
+    if (s.rewriteMissed) stats.rewriteMissed[p.name] = s.rewriteMissed;
+    entries.push({ name: p.name, tags: p.tags, text: r.text });
   }
   return { entries, stats };
+}
+
+/** 패시지 하나에 번역(tr: 단위 번호 → 한국어)과 패치를 적용 → { text(바뀐 것 없으면 null), stats } */
+function buildPassage(p, original, tr, patches) {
+  const st = { applied: 0, skipped: {}, pronounWidgets: 0, rewritten: 0, possessed: 0, translated: false, rewriteMissed: 0 };
+  const whole = patches.filter((x) => !x.after);
+  const after = patches.filter((x) => x.after);
+  // 문장 틀을 코드 패치로 바꾸는 패시지 (옷차림 설명 등). 못 찾는 패치가 있으면 보통 번역으로 돌아간다.
+  if (whole.length) {
+    const r = applyRewrites(original, whole);
+    if (!r.missed.length) {
+      st.rewritten++;
+      st.translated = true;
+      st.applied += p.units.length;
+      return { text: patchPossessed(r.text).text, stats: st };
+    }
+    st.rewriteMissed = r.missed.length;
+  }
+  let text = null;
+  if (tr.size) {
+    const r = applyTranslations(p.pieces, p.units, tr);
+    for (const s of r.skipped) st.skipped[s.reason] = (st.skipped[s.reason] || 0) + 1;
+    if (r.applied) {
+      st.translated = true;
+      st.applied += r.applied;
+      text = r.text;
+    }
+  }
+  // 대명사 위젯(<<he>> 등)은 번역 여부와 상관없이 한국어로 출력하게 바꾼다
+  if (/widget/.test(p.tags)) {
+    const pr = patchPronouns(text ?? original);
+    if (pr.changed) {
+      st.pronounWidgets += pr.changed;
+      text = pr.text;
+    }
+  }
+  // <<possessedWord 'You'>> 인자 (번역문에 그대로 남은 영어)
+  if (text != null || /<<possessedWord/.test(original)) {
+    const ps = patchPossessed(text ?? original);
+    if (ps.changed) {
+      st.possessed += ps.changed;
+      text = ps.text;
+    }
+  }
+  // 번역한 뒤에 덧대는 패치 (특성 화면처럼 큰 패시지의 일부 문장 틀)
+  if (after.length) {
+    const r = applyRewrites(text ?? original, after);
+    if (r.missed.length) st.rewriteMissed = r.missed.length;
+    else {
+      st.rewritten++;
+      text = r.text;
+    }
+  }
+  return { text, stats: st };
 }
 
 const readJsonOr = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : d);
@@ -214,6 +258,12 @@ function main() {
   console.log(`문장 틀을 고친 패시지 ${stats.rewritten}개`);
   if (Object.keys(stats.rewriteMissed).length) console.log('찾지 못한 패치가 있어 건너뛴 패시지:', stats.rewriteMissed);
   if (Object.keys(stats.skipped).length) console.log('검사에서 빠진 번역:', stats.skipped);
+  // 번역이 코드를 깨뜨린 패시지 (매크로 인자·식·링크): 깨뜨린 문장은 원문으로 두었다
+  for (const b of stats.broken) {
+    console.log(`⚠ 코드를 깨뜨린 번역: ${b.name} — 원문으로 둔 문장 ${b.dropped.length}개${b.left.length ? ', 그래도 깨져서 패시지 전체를 원문으로 둠' : ''}`);
+    for (const d of b.dropped) console.log(`    ${d.slice(0, 100).replace(/\n/g, ' ')}`);
+    for (const x of b.left) console.log(`    ${x.why}: ${x.code.slice(0, 100).replace(/\n/g, ' ')}`);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

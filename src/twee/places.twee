@@ -173,3 +173,29 @@
 <<set $outside to 0>><<effects>>
 <span class="lu-place"><<lu_t "item.pawnPlace">></span>
 <br><br>
+
+:: LU Den [lu exitCheckBypass]
+/* 뒷골목 시스템: 인더스트리얼 골목 안쪽 컨테이너 사무실(18~6시). 일거리·명의·식구·빚·총대·손 씻기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "crew.place">></span>
+<br><br>
+
+:: LU Garage [lu exitCheckBypass]
+/* 탈것 시스템: 엘크 거리 중고차 매매상(9~19시, 일요일 휴무). 사기·팔기·보험·검사·수리·연수 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "vehicle.garagePlace">></span>
+<br><br>
+<<lu_t "vehicle.garageDesc">>
+<br><br>
+
+:: LU Drive [lu exitCheckBypass]
+/* 탈것 시스템: 몰고 난 뒤 도착한 거리나 장면(LU Scene)으로 바로 넘긴다. */
+<<goto `LU.vehicle.landing()`>>
+
+:: LU Shop [lu exitCheckBypass]
+/* 사업체 시스템: 내 가게(노점·구멍가게·분식집·빨래방·술집·하우스). 가게 보기·청소·직원·장부 링크는 actions가 붙인다. */
+<<if LU.business.outdoor()>><<set $outside to 1>><<else>><<set $outside to 0>><</if>><<effects>>
+<span class="lu-place"><<lu_t `LU.business.placeKey()`>></span>
+<br><br>
+<<lu_t `LU.business.descKey()`>>
+<br><br>

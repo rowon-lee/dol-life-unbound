@@ -272,18 +272,27 @@
     if (ctx) ctx.report('housing.evicted.' + why + (debt > 0 ? 'Debt' : ''), { home: name, back: money(back), debt: money(debt), lost: money(h.deposit) }, 'warn');
   }
 
-  // 집 안에서 난 불(아이템 시스템: 싸구려 난로, 터진 증류기). 집이 타고 고아원으로 돌아간다
-  LU.events.on('item:fire', () => {
+  // 집 안에서 난 불(아이템 시스템: 싸구려 난로, 터진 증류기 / 뒷골목: 밀고자 집에 지른 불). 집이 타고 고아원으로 돌아간다
+  const homeFire = (why) => (e) => {
     try {
       const s = st();
       if (!s || !s.home) return;
+      if (e) e.burned = true;
       const V = typeof State !== 'undefined' ? State.variables : null;
       LU.game.add('stress', RULE.stressInspect * 3, V);
-      LU.events.emit('housing:fire', { why: 'item' });
+      LU.events.emit('housing:fire', { why });
       evict(V, 'fire', null);
     } catch (err) {
       console.error('[LU] 집 불(주거) 실패', err);
     }
+  };
+  LU.events.on('item:fire', homeFire('item'));
+  LU.events.on('crew:torched', homeFire('crew'));
+
+  // 탈것: 집이 있는 거리(집 앞 주차). 모드 집이 없으면 비워 둔다(고아원 도무스 거리)
+  LU.events.on('housing:where', (q) => {
+    const s = st();
+    if (q && s && s.home && HOMES[s.home.type]) q.street = HOMES[s.home.type].street;
   });
 
   /* ---------- 신분 (신분 시스템) ----------

@@ -37,7 +37,7 @@
   };
 
   // 원본 범죄 수치 $crime[종류].current (0~C.crime.max = 10000, 종류는 setup.crimeNames).
-  // 원본 <<crimeUp>>·<<crimeDown>>처럼 current·history·daily·count를 함께 바꾼다(법률 시스템만 쓴다):
+  // 원본 <<crimeUp>>·<<crimeDown>>처럼 current·history·daily·count를 함께 바꾼다(법률 시스템, 그리고 경찰을 피해 달아난 공무집행방해(resisting)만 경찰 시스템):
   //   올리기: 모드가 잡은 범죄(약국 절도 등), 벌금 미납 수배(obstruction), 법정 구속(원본 감옥 형기 = 합계 / 250일)
   //   내리기: 수배를 걸었던 벌금을 낸 뒤, 모드가 올린 몫만큼만
   const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];

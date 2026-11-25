@@ -322,6 +322,7 @@
     if (s.hist.length > RULE.histMax) s.hist.length = RULE.histMax;
     const v = { name: nameOf(f), seat: seatName(seat), fac: facName(f.fac), line: lineName(seat, f.line) };
     if (why !== 'setup') {
+      LU.events.emit('power:seated', { seat, why });
       LU.events.emit('news:item', { key: 'news.power.' + why + '.' + seat, vars: v, w: seat === 'mayor' ? 7 : 5 });
       if (ctx) ctx.report('power.report.' + why, v, 'info');
       // 파벌이 바뀌면 새 사람이 제 사람을 앉히며 공직을 턴다(그 길의 공직에 있는 주인공도 잘릴 수 있다)

@@ -419,6 +419,42 @@
     }
   };
   LU.events.on('survival:ate', safe((p) => eatDiet({ hunger: p.amount, diet: p.diet })));
+  // 뒷골목 일거리가 공구를 쓴다(차 부품·빈집 털기). dry면 가방에 성한 게 있는지만. 쓰면 한 번 쓴 만큼 닳는다
+  LU.events.on('item:use', safe((e) => {
+    const x = best(e.k, 'bag');
+    if (!x) return;
+    e.done = true;
+    if (!e.dry) {
+      wear(x, (def(x.k).wear && def(x.k).wear.use) || 1);
+      sync();
+    }
+  }));
+  // 뒷골목에 명의(휴대폰)를 넘긴다. dry면 가방에 있는지만
+  LU.events.on('item:handOver', safe((e) => {
+    const x = best(e.k, 'bag');
+    if (!x) return;
+    e.done = true;
+    if (!e.dry) {
+      remove(x);
+      sync();
+    }
+  }));
+  // 경찰이 가방을 뒤진다: 밀주와 짝퉁 가방. seize면 압수한다. e.found = [{ k, n, value, name }] (value는 뒷문 값, 물가)
+  LU.events.on('item:search', safe((e) => {
+    e.found = e.found || [];
+    for (const x of st().inv.slice()) {
+      if (x.at !== 'bag') continue;
+      const hot = x.k === 'moonshine' || (x.k === 'handbag' && x.q === 'fake');
+      if (!hot) continue;
+      const n = x.n || 1;
+      e.found.push({ k: x.k, n, value: Math.round(LU.pay.price((D.PAWN.fence[x.k] || 0) * n)), name: name(x) });
+      if (e.seize) remove(x);
+    }
+    if (e.seize && e.found.length) {
+      sync();
+      LU.events.emit('item:lost', { why: 'police', n: e.found.length });
+    }
+  }));
   LU.events.on('body:injured', safe(() => drop(RULE.dropOn.injured)));
   LU.events.on('city:assaulted', safe(() => drop(RULE.dropOn.assaulted)));
   LU.events.on('city:mugged', safe(() => {

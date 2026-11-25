@@ -169,8 +169,17 @@
 
 === after: Widgets Journal
 
-## 메모 탭 저장 버튼: 식(`...`) 안의 작은따옴표가 둥근 따옴표로 바뀌어 메모 탭이 오류로 열리던 것
+## 메모 탭 저장 버튼: 매크로 인자 자리의 `...`는 JS 식이라 번역하지 않는다. 버튼 글자만 바꾼다
 === find
-<<button `’<span class="fa-icon fa-save"></span> 저장 (’ + _currentPage + ’)’`>>
+<<button `'<span class="fa-icon fa-save"></span> Save (' + _currentPage + ')'`>>
 === replace
 <<button `'<span class="fa-icon fa-save"></span> 저장 (' + _currentPage + ')'`>>
+
+=== after: Clothing Shop v2 Widgets
+
+## 옷 가게 "사서 집으로 보내기" 버튼: 링크 글자가 JS 식(`'…' + $buyMultiple`)이라 번역하지 않고 여기서 바꾼다.
+## 끝의 "× 개수"는 슬라이더가 마지막 낱말만 바꾸므로 맨 뒤에 둔다.
+=== find
+<<link `'Buy and send <<if $wardrobes.shopReturn is "wardrobe">>home<<else>>to $wardrobes[$wardrobes.shopReturn].name<</if>> × ' + $buyMultiple`>>
+=== replace
+<<link `'구매 후 <<if $wardrobes.shopReturn is "wardrobe">>집으로<<else>>$wardrobes[$wardrobes.shopReturn].name{으로/로}<</if>> 보내기 × ' + $buyMultiple`>>
