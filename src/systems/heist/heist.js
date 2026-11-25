@@ -384,6 +384,18 @@
   LU.events.on('lab:taken', () => {
     if (st()) st().plan = null;
   });
+  // 사업체가 일련번호 지폐를 장부 매출로 섞는다(질의): q.cap까지 추적이 끝난다. q.dry면 섞을 돈이 있는지만 본다
+  LU.events.on('heist:launder', (q) => {
+    const s = st();
+    if (!q || !s || !s.hot) return;
+    const take = Math.min(s.hot.amount, q.dry ? s.hot.amount : q.cap || 0);
+    if (!(take > 0)) return;
+    q.done = take;
+    if (q.dry) return;
+    s.hot.amount -= take;
+    if (s.hot.amount <= 0) s.hot = null;
+    sync();
+  });
   // 이름을 바꾸면 지문·공범의 입은 옛 이름 몫으로 남는다(새 이름까지 오지는 않는다)
   LU.events.on('identity:changed', () => {
     if (!st()) return;

@@ -189,6 +189,15 @@
     'vehicle:banned': { add: -6, days: 7 },
     'vehicle:exposed': { add: -14, days: 7 },
     'vehicle:brokenInto': { add: -4, days: 3 },
+    // 사업체
+    'business:opened': { add: 8, days: 5 },
+    'business:fire': { add: -14, days: 10 },
+    'business:raided': { add: -12, days: 7 },
+    'business:threatened': { add: -6, days: 4 },
+    'business:evicted': { add: -14, days: 10 },
+    'business:audited': { add: -10, days: 7 },
+    'business:burgled': { add: -6, days: 4 },
+    'business:reported': { add: -3, days: 3 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

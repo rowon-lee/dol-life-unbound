@@ -58,7 +58,7 @@
     holdDays: 14, // 받은 서류를 이만큼 안 쓰면 브로커가 그 이름을 딴 데 판다
     // 서류를 쓸 때 들킬 확률 × (1 − q). prints: 옛 이름에 전과가 있을 때 경찰 지문(서류와 상관없음)
     // pension: 연금 창구가 주민 기록을 깊게 맞춰 본다, estate: 상속인 확인(연금·상속 시스템)
-    use: { hire: 0.22, bank: 0.3, lease: 0.15, police: 0.45, hospital: 0.08, prints: 0.35, pension: 0.5, estate: 0.35 },
+    use: { hire: 0.22, bank: 0.3, lease: 0.15, police: 0.45, hospital: 0.08, prints: 0.35, pension: 0.5, estate: 0.35, business: 0.25 },
     // 옛 이름을 찾는 손: 바꿀 때 걸려 있던 것들이 더하는 값, 줄어드는 시간 상수(일), 하루 들킬 확률(trail 50, q 0 기준)
     trail: { seen: 12, search: 8, base: 15, wanted: 30, onTrial: 20, garnish: 15, debtOverdue: 15, medicalDebt: 10, fineOverdue: 10, rentOverdue: 10, record: 10, death: 0, doubted: 30, tau: 400, day: 0.003, show: 25 },
     // 연금·상속 시스템이 보내는 것: 연금 창구 의심(형사 의심 +), 죽은/사라진 이름 계좌에서 돈이 빠짐(옛 이름 추적 +)
@@ -431,6 +431,7 @@
   LU.events.on('job:hired', safe(() => use('hire')));
   LU.events.on('bank:opened', safe(() => use('bank')));
   LU.events.on('housing:moved', safe(() => use('lease')));
+  LU.events.on('business:registered', safe(() => use('business')));
   LU.events.on('law:charged', safe(() => use('police')));
   LU.events.on('law:convicted', safe(() => use('police')));
   LU.events.on('law:fined', safe(() => use('police')));

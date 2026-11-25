@@ -757,6 +757,28 @@
       console.error('[LU] 탈것 소송(법) 실패', err);
     }
   });
+  // 사업체: 점검·단속·세무조사 벌금, 하우스·방화·세탁·조세 포탈 기소, 밀린 급여·월세 소송
+  LU.events.on('business:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'biz_hygiene');
+    } catch (err) {
+      console.error('[LU] 사업체 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('business:charge', (e) => {
+    try {
+      charge((e && e.why) || 'biz_tax_evasion', e);
+    } catch (err) {
+      console.error('[LU] 사업체 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('business:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'landlord', e.amount);
+    } catch (err) {
+      console.error('[LU] 사업체 소송(법) 실패', err);
+    }
+  });
   // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
   LU.events.on('law:crime', (e) => {
     if (!e || !e.crime || !(e.pts > 0)) return;
