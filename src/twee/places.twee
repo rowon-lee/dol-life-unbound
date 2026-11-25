@@ -191,3 +191,11 @@
 :: LU Drive [lu exitCheckBypass]
 /* 탈것 시스템: 몰고 난 뒤 도착한 거리나 장면(LU Scene)으로 바로 넘긴다. */
 <<goto `LU.vehicle.landing()`>>
+
+:: LU Shop [lu exitCheckBypass]
+/* 사업체 시스템: 내 가게(노점·구멍가게·분식집·빨래방·술집·하우스). 가게 보기·청소·직원·장부 링크는 actions가 붙인다. */
+<<if LU.business.outdoor()>><<set $outside to 1>><<else>><<set $outside to 0>><</if>><<effects>>
+<span class="lu-place"><<lu_t `LU.business.placeKey()`>></span>
+<br><br>
+<<lu_t `LU.business.descKey()`>>
+<br><br>
