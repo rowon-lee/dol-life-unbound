@@ -735,6 +735,28 @@
       console.error('[LU] 한탕 기소(법) 실패', err);
     }
   });
+  // 탈것: 딱지·무면허·무보험 같은 벌금, 뺑소니·도주·보험 사기 기소, 보험 없이 낸 사고의 손해배상
+  LU.events.on('vehicle:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'vehicle_parking');
+    } catch (err) {
+      console.error('[LU] 탈것 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('vehicle:charge', (e) => {
+    try {
+      charge((e && e.why) || 'vehicle_hitrun', e);
+    } catch (err) {
+      console.error('[LU] 탈것 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('vehicle:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'victim', e.amount);
+    } catch (err) {
+      console.error('[LU] 탈것 소송(법) 실패', err);
+    }
+  });
   // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
   LU.events.on('law:crime', (e) => {
     if (!e || !e.crime || !(e.pts > 0)) return;

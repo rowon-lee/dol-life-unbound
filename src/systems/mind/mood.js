@@ -178,6 +178,17 @@
     'heist:blood': { add: -20, days: 21 },
     'heist:exposed': { add: -14, days: 7 },
     'heist:aborted': { add: -6, days: 3 },
+    // 탈것
+    'vehicle:bought': { add: 6, days: 4 },
+    'vehicle:crash': { add: -10, days: 5 },
+    'vehicle:escaped': { add: 5, days: 2 },
+    'vehicle:lost': { add: -10, days: 7 },
+    'vehicle:impounded': { add: -6, days: 4 },
+    'vehicle:clamped': { add: -5, days: 3 },
+    'vehicle:repossessed': { add: -12, days: 10 },
+    'vehicle:banned': { add: -6, days: 7 },
+    'vehicle:exposed': { add: -14, days: 7 },
+    'vehicle:brokenInto': { add: -4, days: 3 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

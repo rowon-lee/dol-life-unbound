@@ -289,6 +289,12 @@
   LU.events.on('item:fire', homeFire('item'));
   LU.events.on('crew:torched', homeFire('crew'));
 
+  // 탈것: 집이 있는 거리(집 앞 주차). 모드 집이 없으면 비워 둔다(고아원 도무스 거리)
+  LU.events.on('housing:where', (q) => {
+    const s = st();
+    if (q && s && s.home && HOMES[s.home.type]) q.street = HOMES[s.home.type].street;
+  });
+
   /* ---------- 신분 (신분 시스템) ----------
    * 이름을 바꾸면 옛 이름으로 계약한 집은 그냥 버린다(보증금도 밀린 월세도 옛 이름 몫). 브로커가 다른 구역의 바닥 방(e.room)을
    * 4주 선불로 잡아 두었다. 입주 심사는 없고, 들킬 일(housing:moved)도 보내지 않는다. 급여 기록은 새 이름에 없다 */

@@ -179,3 +179,15 @@
 <<set $outside to 0>><<effects>>
 <span class="lu-place"><<lu_t "crew.place">></span>
 <br><br>
+
+:: LU Garage [lu exitCheckBypass]
+/* 탈것 시스템: 엘크 거리 중고차 매매상(9~19시, 일요일 휴무). 사기·팔기·보험·검사·수리·연수 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "vehicle.garagePlace">></span>
+<br><br>
+<<lu_t "vehicle.garageDesc">>
+<br><br>
+
+:: LU Drive [lu exitCheckBypass]
+/* 탈것 시스템: 몰고 난 뒤 도착한 거리나 장면(LU Scene)으로 바로 넘긴다. */
+<<goto `LU.vehicle.landing()`>>
