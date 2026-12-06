@@ -329,7 +329,7 @@
   "job.probation": "Probation: {days} days left (90% pay, one no-show and you are out)",
   "job.fullTime": "You have left school. Your work as {job} now follows a full-time schedule ({hours}). Longer shifts mean more pay and more fatigue.",
   "job.sickLeave": "You were too ill to work for {n} day(s). Your doctor's note made it sick leave, but those days are unpaid. Sick leave this year: {used}/{max} days. Use it all and you will be asked to resign.",
-  "job.missedNoNote": "You were too ill to work, but without a doctor's note it counts as an unexcused absence. A clinic visit gives you a note good for 7 days.",
+  "job.missedNoNote": "You were too ill to work, but without a doctor's note it counts as an unexcused absence. A clinic visit gives you a note good for 7 days (28 for a broken bone).",
   "job.firedSick": "You used up this year's sick leave and missed work again. Your employer told you to \"look after your health\" and handed you a resignation letter, which you signed. You were paid the {pay} you were owed.",
   "job.probationSick": "You were off sick for more than three days during probation. The offer was withdrawn. You were paid the {pay} you were owed.",
   "job.probationEnd": "Your probation as {job} is over. You now earn the full {wage} an hour.",

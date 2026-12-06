@@ -157,3 +157,17 @@ test('몸 쓰는 근무가 몸을 지킨다: 근력이 한도까지 오르고, �
   LU.body.trainDaily(V, 1, t.lastGain + 5);
   assert.equal(V.physique, before);
 });
+
+test('진단서 기한: 보통 7일, 뼈가 부러졌으면 28일, 입원하면 14일', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  const d = LU.state.core().day;
+  const note = () => LU.state.sys('career').note - d;
+  LU.events.emit('med:treat', { injuries: true });
+  assert.equal(note(), 7);
+  LU.events.emit('med:hospitalized', {});
+  assert.equal(note(), 14);
+  LU.body.injure('fracture', 'legR', { severity: 1 });
+  LU.events.emit('med:treat', { injuries: true });
+  assert.equal(note(), 28);
+});

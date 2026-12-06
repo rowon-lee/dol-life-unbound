@@ -68,8 +68,10 @@
     pushYears: 5,
     pushBase: 4,
     pushPer: 3,
-    // 병가: 진단서는 진료·입원 뒤 noteDays일. 1년에 sickMax일, 수습 중 sickProbation일. 병가 하루마다 기간 점수 sickScore를 깎는다
+    // 병가: 진단서는 진료 뒤 noteDays일(크게 다쳤으면 noteLong일), 입원 뒤 noteHospital일. 1년에 sickMax일, 수습 중 sickProbation일. 병가 하루마다 기간 점수 sickScore를 깎는다
     noteDays: 7,
+    noteLong: 28,
+    noteHospital: 14,
     sickMax: 30,
     sickProbation: 3,
     sickScore: 4,
@@ -560,17 +562,19 @@
   });
 
   // 진단서: 병원에서 진료(부상 치료·진단)를 받거나 입원하면 그날부터 RULE.noteDays일 동안 병가를 낼 수 있다
-  const noted = () => {
+  // 뼈가 부러졌거나 크게 다쳐 몸 쓰는 일을 못 하는 몸(body.labour 0.5 밑)이면 깁스를 푸는 날까지 noteLong일, 입원하면 noteHospital일
+  const noted = (days) => {
     try {
-      st().note = today() + RULE.noteDays;
+      const n = LU.mod.value('body.labour', 1) < 0.5 ? Math.max(days, RULE.noteLong) : days;
+      st().note = Math.max(st().note || 0, today() + n);
     } catch (err) {
       console.error('[LU] 진단서 실패', err);
     }
   };
   LU.events.on('med:treat', (e) => {
-    if (e && e.injuries) noted();
+    if (e && e.injuries) noted(RULE.noteDays);
   });
-  LU.events.on('med:hospitalized', noted);
+  LU.events.on('med:hospitalized', () => noted(RULE.noteHospital));
 
   // 근무로 쳐 주는 날(특수부대 선발·작전처럼 부대가 보낸 날). e = { field, from, to }(절대 날짜, 둘 다 포함). 급여는 없다
   LU.events.on('job:excused', (e) => {
