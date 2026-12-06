@@ -69,6 +69,10 @@ const TOGGLES = new Set([
   'schoolQuitAsk', 'houseLeaveAsk', 'labStance', 'labEndure',
 ]);
 
+// 고를 거리에서 빼는 링크: 소지품을 가방↔집으로 옮기기는 실제 게임에서 시간이 안 드는 정리 동작인데,
+// 실험판에서는 5분짜리 '아무것도 안 하기'가 되어 학습 AI가 수만 번 누르며 시간을 버렸다(3차 학습)
+const SKIP = new Set(['itemMove']);
+
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];
 const OUTSIDE = /Street$|Alleyways|Beach|Park|Pier|Docks/;
@@ -320,7 +324,7 @@ export class LifeEnv {
     const leaves = (passage, depth) => {
       const list = LU.actions.available(passage, V, now);
       for (const a of list) {
-        if (!a.id || a.disabled || a.note) continue;
+        if (!a.id || a.disabled || a.note || SKIP.has(a.id)) continue;
         if (TOGGLES.has(a.id)) {
           if (depth >= 2) continue;
           const before = JSON.stringify(list.map((x) => x.id + ':' + x.arg));
