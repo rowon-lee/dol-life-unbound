@@ -135,6 +135,24 @@ test('원본 경찰에 잡혀 형을 받으면 수배 벌금은 몸으로 치른
   assert.equal(s.record[0].kind, 'pillory');
 });
 
+test('사회봉사·공개 처벌은 수배 벌금을 형의 무게만큼만 갚아 준다(큰 벌금을 지우는 구멍), 감옥은 전부', () => {
+  const ctx = calm(loadMod());
+  const { LU } = ctx;
+  game(ctx, 0, base());
+  LU.law.issueFine(100000, 'theft'); // £1,000
+  game(ctx, 24 * 31 + 1);
+  assert.ok(LU.conditions.has('wanted'));
+  game(ctx, 24 * 31 + 2, {}, 'Police Cell');
+  game(ctx, 24 * 31 + 3, {}, 'Police Community Start');
+  const s = law(ctx);
+  const left = s.fines.filter((f) => f.warrant);
+  same(left.map((f) => f.amount), [100000 - LU.pay.price(LU.law.LAW.serve.community)]);
+  assert.ok(LU.conditions.has('wanted'));
+  game(ctx, 24 * 31 + 30, {}, 'Police Cell');
+  game(ctx, 24 * 31 + 31, {}, 'Police Prison Intro');
+  assert.equal(law(ctx).fines.filter((f) => f.warrant).length, 0);
+});
+
 test('정식재판: 7일 안에 법원에서 청구, 재판일(평일)에 출석하면 판결', () => {
   const ctx = calm(loadMod());
   const { LU } = ctx;

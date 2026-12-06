@@ -171,3 +171,20 @@ test('진단서 기한: 보통 7일, 뼈가 부러졌으면 28일, 입원하면 
   LU.events.emit('med:treat', { injuries: true });
   assert.equal(note(), 28);
 });
+
+test('이력서: 최근 1년에 잘린 횟수만큼 채용 확률이 깎이고, 게시판에 적힌다', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  const V = game(ctx, at(MON, 10), { money: 0 });
+  const p0 = LU.career.hireChance('retail', V);
+  const d = LU.state.core().day;
+  LU.state.sys('career').history = [
+    { field: 'retail', rank: 0, from: d - 40, to: d - 30, why: 'fired', shifts: 2 },
+    { field: 'cleaner', rank: 0, from: d - 20, to: d - 10, why: 'fired', shifts: 1 },
+    { field: 'barista', rank: 0, from: d - 500, to: d - 400, why: 'fired', shifts: 1 }, // 1년 지남
+    { field: 'chef', rank: 0, from: d - 9, to: d - 2, why: 'quit', shifts: 3 },
+  ];
+  assert.equal(Math.round((p0 - LU.career.hireChance('retail', V)) * 100), 20);
+  const note = LU.actions.available('LU Jobs', V).find((a) => a.label === 'job.firedRecord');
+  same(note.vars, { n: 2, pct: 20 });
+});

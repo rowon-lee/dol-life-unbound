@@ -40,6 +40,8 @@
     fineRate: 5, // 약식명령 벌금 = 원본 범죄 합계 × 5펜스
     fineMin: 3000,
     fineMax: 60000,
+    // 경찰서 처벌이 갚아 주는 수배 벌금(펜스, 물가 곱함). 감옥은 전부
+    serve: { community: 20000, pillory: 50000 },
     fineDue: 30,
     contestDays: 7, // 정식재판 청구 기한
     warrantBase: 400, // 미납 수배 때 올리는 원본 범죄 수치(+ 벌금 £1당 2)
@@ -441,10 +443,23 @@
     s.pend = null;
     const crimes = topCrimes(snap.types);
     addRecord(kind, { crimes, src: 'dol' });
-    // 벌금을 몸으로 치렀다(노역장 유치): 수배 걸린 벌금은 없어진다
-    const served = s.fines.filter((f) => f.warrant);
-    for (const f of served) s.fines.splice(s.fines.indexOf(f), 1);
-    if (served.length) s.log.push({ key: 'law.report.served', vars: { n: served.length } });
+    // 벌금을 몸으로 치렀다(노역장 유치): 수배 걸린 벌금을 형의 무게만큼(LAW.serve, 감옥은 전부) 갚은 것으로 친다.
+    // 사회봉사·공개 처벌로 큰 벌금을 지우던 구멍을 막는다: 남은 돈은 그대로 수배 벌금으로 남는다
+    let cap = kind === 'prison' ? Infinity : LU.pay.price(LAW.serve[kind] || 0);
+    let served = 0;
+    for (const f of s.fines.filter((x) => x.warrant).sort((a, b) => a.day - b.day)) {
+      if (cap <= 0) break;
+      const take = Math.min(cap, f.amount);
+      cap -= take;
+      f.amount -= take;
+      if (f.amount <= 0) {
+        s.fines.splice(s.fines.indexOf(f), 1);
+        served++;
+      }
+    }
+    const left = s.fines.filter((x) => x.warrant).reduce((a, x) => a + x.amount, 0);
+    if (served) s.log.push({ key: 'law.report.served', vars: { n: served } });
+    if (left > 0) s.log.push({ key: 'law.report.servedLeft', vars: { amount: LU.game.money(left) } });
     s.added = 0;
     for (const c of s.cases) c.warrant = 0;
     if (kind === 'prison') s.probation = null; // 집행유예도 끝(실효)

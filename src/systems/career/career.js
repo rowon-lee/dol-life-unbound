@@ -75,6 +75,10 @@
     sickMax: 30,
     sickProbation: 3,
     sickScore: 4,
+    // 이력서: 최근 firedWindow일 안에 잘린 한 번마다 채용 확률 −firedPer(최대 firedMax)
+    firedWindow: 365,
+    firedPer: 0.1,
+    firedMax: 0.45,
   };
 
   /** 몸 쓰는 직업인데 팔다리를 크게 다쳤는지 (보정치 body.labour: 골절·염좌가 깎는다) */
@@ -212,8 +216,15 @@
     const g = LU.game.grades(V).avg;
     const impression = LU.mod.value('social.impression', 1);
     const old = Math.min(RULE.ageBiasMax, Math.max(0, age() - RULE.ageBiasFrom) * RULE.ageBiasPer); // 서류 나이만 보고 거른다
-    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f) - old;
+    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f) - old - firedBias();
     return Math.max(0.05, Math.min(0.95, p));
+  }
+
+  /** 이력서: 최근 1년 안에 잘린 횟수만큼 채용 확률이 깎인다(입사 → 결근 → 해고를 되풀이하는 길을 막는다) */
+  function firedBias() {
+    const d = today();
+    const n = (st().history || []).filter((h) => h.why === 'fired' && d - h.to < RULE.firedWindow).length;
+    return Math.min(RULE.firedMax, n * RULE.firedPer);
   }
 
   /** 들어갈 직급: 자격이 있으면 바로 채용하는 직급(면허직·학사장교), 예전 경력이 있으면 그 바로 아래 */
@@ -729,6 +740,8 @@
       const onProb = now.dayIndex != null && now.dayIndex < J.probation;
       out.push({ label: onProb ? 'job.currentProbation' : 'job.current', note: true, vars: { job: jobName(J.field, J.rank), field: LU.t('field.' + J.field), wage: LU.game.money(payRate(J, now.dayIndex)), days: onProb ? J.probation - now.dayIndex : 0 } });
     }
+    const fb = firedBias();
+    if (!s.job && fb > 0) out.push({ label: 'job.firedRecord', note: true, vars: { n: Math.round(fb / RULE.firedPer), pct: Math.round(fb * 100) } });
     for (const sec of DATA.SECTORS) {
       const list = Object.keys(JOBS).filter((f) => JOBS[f].sector === sec);
       out.push({ id: 'jobSector', arg: sec, minutes: 0, label: 'job.sectorRow', vars: { sector: LU.t('sector.' + sec), n: list.length, open: browse.sector === sec ? '▾' : '▸' } });
@@ -925,5 +938,5 @@
     },
   });
 
-  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
+  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, firedBias, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
 })(globalThis.LU);
