@@ -35,7 +35,7 @@ for (let i = 0; i < CHECKS; i++) checkAt.add(Math.round((i * (EPISODES - 1)) / (
 
 for (let ep = 0; ep < EPISODES; ep++) {
   // 처음엔 많이 탐험하고 갈수록 줄인다
-  const epsilon = Math.max(0.03, 0.4 * Math.pow(0.03 / 0.4, ep / Math.max(1, EPISODES * 0.8)));
+  const epsilon = Math.max(0.03, 0.3 * Math.pow(0.1, ep / 100));
   const res = runEpisode(env, agent, { seed: RUN_SEED * 100000 + ep, epsilon });
   curve.push({ ep, epsilon: +epsilon.toFixed(3), score: Math.round(res.score), net: Math.round(res.parts.net), rank: res.parts.rank, certs: res.parts.certs, passouts: res.stats.passouts, rentPaid: res.stats.rentPaid, rentMissed: res.stats.rentMissed, steps: res.steps });
   if (checkAt.has(ep)) {
