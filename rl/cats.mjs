@@ -8,7 +8,7 @@ export const CATS = [
   { id: 'crime', ko: '훔치기·거리 범죄', color: '#d6334a' },
   { id: 'street', ko: '거리 사건', color: '#e0805a' },
   { id: 'passout', ko: '기절·병원', color: '#f2f2f2' },
-  { id: 'train', ko: '단련·싸움판·특수부대', color: '#7fbf3f' },
+  { id: 'train', ko: '단련·싸움판·정예 부대', color: '#7fbf3f' },
   { id: 'police', ko: '경찰·감옥', color: '#3f8fe0' },
 ];
 const IDX = Object.fromEntries(CATS.map((c, i) => [c.id, i]));

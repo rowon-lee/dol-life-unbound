@@ -261,7 +261,7 @@ export class LifeEnv {
     const power = LU.body.power ? LU.body.power(this.V) : 0;
     const ring = (LU.state.sys('body') || {}).ring;
     const climb = ring ? Math.max(0, LU.body.RING.size + 1 - ring.rank) : 0;
-    // 특수부대 등급: 교육생 1 ~ 팀장 5, 한 단계에 150
+    // 정예 부대 등급: 교육생 1 ~ 팀장 5, 한 단계에 150
     const so = LU.specops ? LU.specops.st() : null;
     const spec = so && so.tier != null ? so.tier + 1 : 0;
     this.parts = { net: net / 100, rank, certs, dips, fit: Math.round(fit * 100) / 100, power: Math.round(power), ring: ring ? ring.rank : null, spec, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
@@ -501,7 +501,7 @@ export class LifeEnv {
     f.push(clamp((V.athletics || 0) / 1000, 0, 1), clamp((V.physique || 0) / (V.physiquesize || 12000), 0, 1));
     f.push(LU.conditions.has('sore') ? 1 : 0, p.fit || 0, clamp((p.power || 0) / 300, 0, 1), p.ring ? clamp((LU.body.RING.size + 1 - p.ring) / LU.body.RING.size, 0, 1) : 0);
     f.push(LU.police ? clamp(LU.police.level() / 5, 0, 1) : 0, this.scene || this.here === SCENE ? 1 : 0);
-    // 특수부대: 등급, 작전 호출이 와 있는지
+    // 정예 부대: 등급, 출동 호출이 와 있는지
     const so = LU.specops ? LU.specops.st() : null;
     f.push(so && so.tier != null ? (so.tier + 1) / 5 : 0, so && so.call ? 1 : 0);
     f.push(1); // 편향

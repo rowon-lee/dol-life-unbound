@@ -801,6 +801,21 @@
       console.error('[LU] 부업 소송(법) 실패', err);
     }
   });
+  // 특수 직업: 과잉 진압·경호 중 폭행·여권법(기소), 다친 사람 가족의 민사
+  LU.events.on('specops:charge', (e) => {
+    try {
+      charge((e && e.why) || 'elite_force', e);
+    } catch (err) {
+      console.error('[LU] 특수 직업 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('specops:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'elite_victim', e.amount);
+    } catch (err) {
+      console.error('[LU] 특수 직업 소송(법) 실패', err);
+    }
+  });
   // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
   LU.events.on('law:crime', (e) => {
     if (!e || !e.crime || !(e.pts > 0)) return;
