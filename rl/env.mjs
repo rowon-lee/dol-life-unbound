@@ -70,6 +70,9 @@ const TOGGLES = new Set([
 ]);
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];
+const OUTSIDE = /Street$|Alleyways|Beach|Park|Pier|Docks/;
+const SCENE = 'LU Scene';
 
 export class LifeEnv {
   constructor({ boot, seed = 1, days = 84, money = 500 } = {}) {
@@ -91,12 +94,18 @@ export class LifeEnv {
     Object.assign(this.V, dol(0, 0), {
       money: this.startMoney, tiredness: 300, stress: 1000, stressmax: 10000, trauma: 0, traumamax: 5000,
       hunger: 300, thirst: 300, hygiene: 200, pain: 0, renttime: 7, rentmoney: RENT, crime: {},
-      sciencetrait: 0, mathstrait: 0, englishtrait: 0, historytrait: 0, athletics: 200,
+      sciencetrait: 0, mathstrait: 0, englishtrait: 0, historytrait: 0,
+      // 원본 시작 몸: 근력 3500 / 체격 최대 12000(보통 몸), 체력 = 근력 비율 × 1000
+      physique: 3500, physiquesize: 12000, physiqueuse: 0, athletics: 291,
     });
+    // 원본 범죄 수치 $crime[종류] (경찰 수배가 이 합계로 오른다)
+    for (const k of CRIMES) this.V.crime[k] = { current: 0, history: 0, daily: 0, count: 0 };
+    this.scene = null; // 경찰 장면(원본 :passagerender가 화면을 바꾸는 것 흉내)
     this.tick('Bedroom');
-    this.stats = { passouts: 0, rentMissed: 0, rentPaid: 0 };
+    this.stats = { passouts: 0, rentMissed: 0, rentPaid: 0, arrests: 0, stops: 0, jailDays: 0 };
     this.score = this.growth();
     this.lastDay = 0;
+    this.lastPlace = 'Bedroom';
     this._acts = null;
     return this;
   }
@@ -111,11 +120,12 @@ export class LifeEnv {
       this.minutes += step;
       if (asleep) {
         this.sleep += step / 60;
-        V.tiredness = clamp(V.tiredness - 4.2 * step, 0, FATIGUE_MAX);
-        V.stress = clamp(V.stress - 2.5 * step, 0, V.stressmax);
+        V.tiredness = clamp(V.tiredness - 4.2 * step, 0, FATIGUE_MAX); // 원본: 잔 한 시간에 250
       } else {
         V.tiredness = clamp(V.tiredness + step, 0, FATIGUE_MAX); // 원본: 1분에 1
       }
+      // 원본: 불안 특성이 없으면 스트레스가 최대 밑일 때 1분에 1씩 준다(깨어 있든 자든)
+      if (V.stress < V.stressmax) V.stress = clamp(V.stress - step, 0, V.stressmax);
       Object.assign(V, dol(this.minutes / 60, Math.floor(this.sleep)));
       this.LU.clock.tick(V);
       this.dailyOriginal();
@@ -124,6 +134,7 @@ export class LifeEnv {
 
   tick(passage) {
     this.ctx.State.passage = passage;
+    this.V.outside = OUTSIDE.test(passage) ? 1 : 0; // 원본 패시지가 맨 앞에서 $outside를 정한다
     this.LU.clock.tick(this.V);
     this.LU.events.emit('passage:end', this.V);
   }
@@ -174,6 +185,47 @@ export class LifeEnv {
     return true;
   }
 
+  /** 원본 판결실 흉내(Police Cell 주석의 규칙): 범죄 수치 합계로 사회봉사·공개 처벌·감옥을 정하고 수치를 지운다 */
+  cell() {
+    const { LU, V } = this;
+    this.stats.arrests++;
+    this.tick('Police Cell'); // 법이 범죄 수치를 적어 두고, 경찰 수배가 풀린다
+    this.pass(60);
+    const total = LU.game.crimes(V).total;
+    const prior = this.stats.sentenced || 0;
+    this.stats.sentenced = prior + 1;
+    let kind = 'community';
+    if (total > 5000 && prior > 0) kind = 'prison';
+    else if (total >= 2500) kind = 'pillory';
+    const passage = { community: 'Police Community Start', pillory: 'Police Pillory Start', prison: 'Police Prison Intro' }[kind];
+    for (const k of CRIMES) V.crime[k].current = 0; // 원본 <<crimeClear>>
+    this.tick(passage); // 법이 전과·벌금을 적는다
+    if (kind === 'community') {
+      this.pass(120);
+      V.stress = clamp(V.stress + 300, 0, V.stressmax);
+      this.note('사회봉사 명령을 받고 풀려났다.');
+      this.here = 'Barb Street';
+    } else if (kind === 'pillory') {
+      this.pass(6 * 60);
+      V.stress = clamp(V.stress + 3000, 0, V.stressmax);
+      V.trauma = clamp(V.trauma + 300, 0, V.traumamax);
+      this.note('시청 앞 칼에 여섯 시간 묶여 사람들 앞에 서 있었다.');
+      this.here = 'Cliff Street';
+    } else {
+      const days = clamp(Math.ceil(total / 250), 1, 60);
+      for (let d = 0; d < days; d++) {
+        this.pass(1440);
+        Object.assign(V, { hunger: 300, thirst: 300, tiredness: 200 });
+        V.hygiene = Math.max(V.hygiene, 600);
+        V.stress = clamp(V.stress + 150, 0, V.stressmax);
+        V.trauma = clamp(V.trauma + 40, 0, V.traumamax);
+      }
+      this.stats.jailDays += days;
+      this.note('감옥에서 ' + days + '일을 살고 부두로 나왔다.');
+      this.here = 'Docks';
+    }
+  }
+
   /** 지금 직장 패시지(없으면 null) */
   workplace() {
     const job = (this.LU.state.sys('career') || {}).job;
@@ -185,7 +237,7 @@ export class LifeEnv {
     return h && h.home ? 'LU Home' : 'Bedroom';
   }
 
-  /** 성장 점수: 순자산(£) + 직급·자격증·졸업장 */
+  /** 성장 점수: 순자산(£) + 직급·자격증·졸업장 + 단련한 몸(0~1 × 1000) */
   growth() {
     const LU = this.LU;
     const sys = (id) => LU.state.sys(id) || {};
@@ -203,8 +255,9 @@ export class LifeEnv {
     const rank = job ? job.rank + 1 : 0;
     const certs = (ed.certs || []).length;
     const dips = (ed.diplomas || []).length;
-    this.parts = { net: net / 100, rank, certs, dips, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
-    return net / 100 + rank * 100 + certs * 50 + dips * 300;
+    const fit = LU.body.fitness ? LU.body.fitness(this.V) : 0; // 단련한 몸 0~1
+    this.parts = { net: net / 100, rank, certs, dips, fit: Math.round(fit * 100) / 100, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
+    return net / 100 + rank * 100 + certs * 50 + dips * 300 + fit * 1000;
   }
 
   /** 쓰러지기 전 경고 신호(퍼텐셜 보상 성형): 피로·스트레스가 차오를수록 낮다.
@@ -228,6 +281,19 @@ export class LifeEnv {
     const { LU, V } = this;
     const now = this.now();
     const out = [];
+    // 경찰 장면: 고를 것만 있다(원본 화면이 통째로 바뀐다)
+    if (this.scene) {
+      for (const o of LU.police.options(this.scene.kind, V)) {
+        if (o.disabled) continue;
+        let label = o.label;
+        try {
+          label = LU.t(o.label, o.vars);
+        } catch (e) {}
+        out.push({ key: 'police|' + o.arg, passage: this.here, id: 'police', arg: o.arg, minutes: MIN_STEP, label });
+      }
+      this._acts = out;
+      return out;
+    }
     const seen = new Set();
     const push = (passage, a) => {
       const key = passage + '|' + a.id + '|' + (a.arg == null ? '' : typeof a.arg === 'object' ? JSON.stringify(a.arg) : a.arg);
@@ -241,7 +307,7 @@ export class LifeEnv {
       }
       // 직장에서 하는 일은 직업이 달라도 같은 이름으로 배운다
       const k = passage === this.workplace() ? '직장|' + key.slice(passage.length + 1) : key;
-      out.push({ key: k, passage, id: a.id, arg: a.arg, minutes: a.minutes || 0, to: a.to, label });
+      out.push({ key: k, passage, id: a.id, arg: a.arg, minutes: a.minutes || 0, to: a.to, wiki: a.wiki || '', label });
     };
     const leaves = (passage, depth) => {
       const list = LU.actions.available(passage, V, now);
@@ -274,6 +340,11 @@ export class LifeEnv {
       }
     };
     leaves(this.here, 0);
+    // 장면 화면(체포·판결 등)에서는 나가는 링크만 있다
+    if (this.here === SCENE && out.length) {
+      this._acts = out;
+      return out;
+    }
     // 다른 장소로 가기(이동 시간이 든다)
     for (const p of PLACES) {
       if (p === this.here || /^LU (Scene|Mask Scene)$/.test(p)) continue;
@@ -327,9 +398,21 @@ export class LifeEnv {
     } else if (a.id === 'sleep') {
       this.pass(a.arg * 60, { asleep: true });
       result = '잤다.';
+      // 원본 <<sleepeffects>>: 자는 동안 스트레스가 끝까지 찼으면 2000 내리고 트라우마
+      if (V.stress >= V.stressmax) {
+        V.stress -= 2000;
+        V.trauma = clamp(V.trauma + 10, 0, V.traumamax);
+        this.note('자는 동안 스트레스가 끝까지 찼다가 내려갔다. 트라우마가 올랐다.');
+      }
     } else if (a.id === 'wait') {
       this.pass(60);
       result = '쉬었다.';
+    } else if (a.id === 'police') {
+      const back = this.scene.back;
+      this.scene = null;
+      LU.police.choose(a.arg, V, back);
+      result = a.label;
+      this.pass(MIN_STEP);
     } else {
       const r = this.press(a);
       if (r && r.key) {
@@ -339,12 +422,31 @@ export class LifeEnv {
           result = r.key;
         }
       }
-      this.pass(Math.max(MIN_STEP, a.minutes)); // 시간 없이 누르는 링크도 몇 분은 든다(같은 자리에서 맴돌지 않게)
+      // 링크 안의 원본 <<pass N>>(은신처 3일, 연구소 버티기 등)도 시간을 흘린다
+      let extra = 0;
+      for (const m of String(a.wiki || '').matchAll(/<<pass (\d+)>>/g)) extra += Number(m[1]);
+      this.pass(Math.max(MIN_STEP, a.minutes) + extra); // 시간 없이 누르는 링크도 몇 분은 든다(같은 자리에서 맴돌지 않게)
       if (a.to && !/^LU (Scene|Mask Scene)$/.test(a.to)) this.here = a.to;
       else if (a.to) this.tick(a.to);
     }
+    // 법·경찰이 장면을 남겼으면 그 화면으로(체포·검문 결과·재판). 판결실이면 원본 형벌 흉내
+    const law = LU.state.sys('law');
+    if (law && law.scene && this.here !== SCENE) this.here = SCENE;
+    if (this.here === 'Police Cell') this.cell();
+    if (this.here === SCENE && !(law && law.scene)) this.here = this.lastPlace || 'Barb Street';
+    if (this.here !== SCENE) this.lastPlace = this.here;
     this.tick(this.here);
     this.checkPassout();
+    // 원본 :passagerender 흉내: 경찰이 이 화면을 검문·잠복 장면으로 바꾼다
+    if (!this.scene && LU.police) {
+      const kind = LU.police.takeover(this.here, V, this.now());
+      if (kind) {
+        LU.police.begin(kind);
+        this.scene = { kind, back: this.here };
+        this.stats.stops++;
+        this.note(kind === 'stake' ? '집 앞에 경찰이 기다리고 있었다.' : '경찰이 불러 세웠다.');
+      }
+    }
     this._acts = null;
     this.score = this.growth();
     const day = this.minutes / 1440;
@@ -387,6 +489,10 @@ export class LifeEnv {
     const e = LU.state.sys('economy') || {};
     f.push(e.bank ? 1 : 0, (p.net || 0) < 0 ? 1 : 0);
     f.push(this.here === this.home() ? 1 : 0);
+    // 몸: 체력·근력·근육통·단련, 경찰 수배 단계, 장면 화면
+    f.push(clamp((V.athletics || 0) / 1000, 0, 1), clamp((V.physique || 0) / (V.physiquesize || 12000), 0, 1));
+    f.push(LU.conditions.has('sore') ? 1 : 0, p.fit || 0);
+    f.push(LU.police ? clamp(LU.police.level() / 5, 0, 1) : 0, this.scene || this.here === SCENE ? 1 : 0);
     f.push(1); // 편향
     return f;
   }

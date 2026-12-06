@@ -4483,5 +4483,17 @@
   "cond.gigBanned": "Gig app suspended",
   "hustle.line.driverCrash": "Scraped a customer's car; sued for {amount}.",
   "hustle.line.driverHit": "Hit by a drunk customer.",
-  "hustle.line.driverComplaint": "A customer complained in the app."
+  "hustle.line.driverComplaint": "A customer complained in the app.",
+  "cond.sore": "Sore muscles",
+  "cond.fit": "Trained body",
+  "train.home": "Do bodyweight exercises on the floor",
+  "train.park": "Run laps of the park and hang from the pull-up bar",
+  "train.why.starving": "Too hungry or thirsty to exercise",
+  "train.why.exhausted": "Too exhausted to exercise",
+  "train.why.hurt": "You can't exercise on injured limbs",
+  "train.done.home": "You did push-ups and squats until your arms shook. Strength +{phys}, athletics +{ath}. You're hungry and you smell of sweat.",
+  "train.done.park": "You ran laps and hung from the bar. Strength +{phys}, athletics +{ath}, but your throat is dry and your clothes are soaked.",
+  "train.done.over": "You trained on sore muscles and gained only strength +{phys}, athletics +{ath}. The soreness got worse: your work score and walking speed drop.",
+  "train.done.hurt": "You picked up {what} while training. Strength +{phys}, athletics +{ath}, and that's all.",
+  "survival.wasting": "You've gone too long without food or water. Stress builds faster every hour, and when it's full you collapse."
 }

@@ -43,6 +43,14 @@ export function quietMask(ctx) {
   return ctx;
 }
 
+/** 굶기는 시험이 아니면: 며칠씩 건너뛰어도 배고픔·목마름이 오르지 않게(오래 굶으면 쓰러지는 규칙이 끼어들지 않게) */
+export function quietHunger(ctx) {
+  const R = ctx.LU.systems.survival.RATE.perHour;
+  R.hunger = 0;
+  R.thirst = 0;
+  return ctx;
+}
+
 /** DoL 시각 흉내: days일 + time분 */
 export function at(days, hh, mm = 0) {
   return { days, time: hh * 60 + mm };

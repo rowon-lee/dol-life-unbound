@@ -33,6 +33,10 @@
     // 고아원을 나가 모드 집에 사는 동안 원본 베일리 집세 기한을 7일로 붙잡아 두는 데만 쓴다(주거 시스템)
     renttime: () => [-1000, 7],
     // 지하 연구소의 실험이 남기는 트라우마(연구소 시스템만 쓴다). 원본 <<trauma>>처럼 traumamax까지
+    // 몸 단련(몸 시스템): 원본 <<physique>>·<<athletics>>처럼 근력·운동량·체력을 올리고, 오래 쉬면 내린다
+    physique: (V) => [0, typeof V.physiquesize === 'number' && V.physiquesize > 0 ? V.physiquesize : 12000],
+    physiqueuse: () => [0, 1000],
+    athletics: () => [0, 1000],
     trauma: (V) => [0, typeof V.traumamax === 'number' && V.traumamax > 0 ? V.traumamax : 5000],
   };
 

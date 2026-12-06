@@ -4,7 +4,7 @@
 // 동작이 계속 새로 나타나므로(직업마다 다른 링크 등) 가중치는 동작 이름(key)으로 찾아 쓰고 없으면 만든다.
 
 export class Agent {
-  constructor({ dim, alpha = 0.01, gammaHour = 0.99, lambda = 0.8, epsilon = 0.3, seed = 1, scale = 0.01 } = {}) {
+  constructor({ dim, alpha = 0.01, gammaHour = 0.995, lambda = 0.8, epsilon = 0.3, seed = 1, scale = 0.01 } = {}) {
     Object.assign(this, { dim, alpha, gammaHour, lambda, epsilon, scale });
     this.w = new Map(); // key → Float64Array
     this.e = new Map(); // 자격 흔적(eligibility trace)

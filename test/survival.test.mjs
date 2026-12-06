@@ -149,3 +149,37 @@ test('단계 경계는 원본 위젯과 같다', () => {
   const L = LU.survival.level;
   same([0, 1, 399, 400, 800, 1200, 1600, 1999, 2000, 3000].map(L), [0, 1, 1, 2, 3, 4, 5, 5, 6, 6]);
 });
+
+test('오래 굶거나 못 마시면 자는 동안에도 스트레스가 끝까지 차서 쓰러진다', () => {
+  const ctx = loadMod();
+  const { LU } = ctx;
+  // 탈수만: 24시간까지는 조용하다
+  let V = game(ctx, 0, { hunger: 0, thirst: 2000, stress: 0, stressmax: 10000, sleepStat: 0 });
+  LU.clock.tick(V);
+  V = game(ctx, 1, { sleepStat: 1 }); // 기준 틱 뒤 상태가 붙는다
+  LU.clock.tick(V);
+  V = game(ctx, 24, { sleepStat: 24, hunger: 0 });
+  LU.clock.tick(V);
+  assert.equal(V.stress, 0, '자는 동안 탈수 기본 스트레스는 없고, 24시간 안에는 몸이 버틴다');
+  // 더 자면(52시간째) 자는 동안에도 끝까지 찬다
+  V = game(ctx, 52, { sleepStat: 52, hunger: 0 });
+  LU.clock.tick(V);
+  assert.equal(V.stress, 10000);
+  // 마시면 셈이 처음부터
+  V.thirst = 0;
+  V = game(ctx, 53, { sleepStat: 53, hunger: 0 });
+  LU.clock.tick(V);
+  assert.equal(LU.state.sys('survival').thirstMin, 0);
+});
+
+test('굶주림이 이어지는 동안 더 받는 스트레스는 시간을 나눠 세도 한 번에 세도 같다', () => {
+  const { LU } = loadMod();
+  const W = LU.survival.wasting;
+  const whole = W('hunger', 0, 60 * 80);
+  let parts = 0;
+  for (let m = 0; m < 60 * 80; m += 37) parts += W('hunger', m, Math.min(60 * 80, m + 37));
+  assert.ok(Math.abs(whole - parts) < 1, whole + ' vs ' + parts);
+  // 48시간까지는 0, 80시간 = 15 × 32² / 2 = 7680
+  assert.equal(W('hunger', 0, 48 * 60), 0);
+  assert.ok(Math.abs(whole - 7680) < 1);
+});

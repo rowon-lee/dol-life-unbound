@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod as load, dol, quietCity, quietMask } from './harness.mjs';
+import { loadMod as load, dol, quietCity, quietMask, quietHunger } from './harness.mjs';
 // 도시의 정리해고와 가면 붕괴가 평가·진급 시험에 끼어들지 않게
-const loadMod = () => quietMask(quietCity(load()));
+const loadMod = () => quietHunger(quietMask(quietCity(load())));
 // 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
 const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|law|item)/.test(x.id || ''));
 

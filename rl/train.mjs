@@ -37,21 +37,21 @@ for (let ep = 0; ep < EPISODES; ep++) {
   // 처음엔 많이 탐험하고 갈수록 줄인다
   const epsilon = Math.max(0.03, 0.3 * Math.pow(0.1, ep / 100));
   const res = runEpisode(env, agent, { seed: RUN_SEED * 100000 + ep, epsilon });
-  curve.push({ ep, epsilon: +epsilon.toFixed(3), score: Math.round(res.score), net: Math.round(res.parts.net), rank: res.parts.rank, certs: res.parts.certs, passouts: res.stats.passouts, rentPaid: res.stats.rentPaid, rentMissed: res.stats.rentMissed, steps: res.steps });
+  curve.push({ ep, epsilon: +epsilon.toFixed(3), score: Math.round(res.score), net: Math.round(res.parts.net), rank: res.parts.rank, certs: res.parts.certs, passouts: res.stats.passouts, rentPaid: res.stats.rentPaid, rentMissed: res.stats.rentMissed, arrests: res.stats.arrests, fit: res.parts.fit, steps: res.steps });
   if (checkAt.has(ep)) {
     const ev = evaluate(ep);
     replays.push(ev);
-    console.log(`[eval ${ep}] score ${Math.round(ev.score)} net £${Math.round(ev.parts.net)} rank ${ev.parts.rank} passouts ${ev.stats.passouts} rent ${ev.stats.rentPaid}/${ev.stats.rentMissed}`);
+    console.log(`[eval ${ep}] score ${Math.round(ev.score)} net £${Math.round(ev.parts.net)} rank ${ev.parts.rank} passouts ${ev.stats.passouts} rent ${ev.stats.rentPaid}/${ev.stats.rentMissed} arrests ${ev.stats.arrests} fit ${ev.parts.fit}`);
   }
   if (ep % 10 === 0 || ep === EPISODES - 1) {
     const sec = (Date.now() - t0) / 1000;
-    console.log(`ep ${ep} ε=${epsilon.toFixed(2)} score ${Math.round(res.score)} net £${Math.round(res.parts.net)} rank ${res.parts.rank} pass ${res.stats.passouts} rent ${res.stats.rentPaid}/${res.stats.rentMissed} steps ${res.steps} keys ${agent.w.size} ${sec.toFixed(0)}s`);
+    console.log(`ep ${ep} ε=${epsilon.toFixed(2)} score ${Math.round(res.score)} net £${Math.round(res.parts.net)} rank ${res.parts.rank} pass ${res.stats.passouts} rent ${res.stats.rentPaid}/${res.stats.rentMissed} arrests ${res.stats.arrests} fit ${res.parts.fit} steps ${res.steps} keys ${agent.w.size} ${sec.toFixed(0)}s`);
   }
 }
 
 // 다 배운 AI를 더 길게(1년) 살려 본다: 끝없는 성장이 실제로 이어지는지
 const longRun = evaluate(EPISODES, Number(process.env.RL_LONG || 364));
-console.log(`[long ${longRun.days.toFixed(0)}d] score ${Math.round(longRun.score)} net £${Math.round(longRun.parts.net)} rank ${longRun.parts.rank}`);
+console.log(`[long ${longRun.days.toFixed(0)}d] score ${Math.round(longRun.score)} net £${Math.round(longRun.parts.net)} rank ${longRun.parts.rank} fit ${longRun.parts.fit} passouts ${longRun.stats.passouts} arrests ${longRun.stats.arrests} jail ${longRun.stats.jailDays}d`);
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ episodes: EPISODES, days: DAYS, evalSeed: EVAL_SEED, curve, replays, longRun, agent: agent.toJSON(), sec: (Date.now() - t0) / 1000 }));

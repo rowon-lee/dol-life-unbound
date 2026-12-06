@@ -20,7 +20,23 @@
     // 자는 동안은 이만큼만 (배고픔 절반, 목마름 60%, 위생 절반)
     sleepFactor: { hunger: 0.5, thirst: 0.6, hygiene: 0.5 },
     exhaustedAt: 0.85, // 원본 피로가 최대치의 85% 이상이면 탈진
+    // 굶주림·탈수가 이어지면 몸이 버티지 못한다: grace시간 뒤부터 한 시간마다 스트레스가 per × (지난 시간 − grace)씩(최대 max) 더 쌓인다.
+    // 자는 동안에도 쌓이고, 원본은 스트레스가 끝까지 차면 쓰러뜨려 병원으로 보낸다(배고픔·목마름 0, 응급 청구서).
+    // 스트레스 최대 10000 기준으로 물을 못 마신 지 사흘쯤, 못 먹은 지 닷새쯤이면 쓰러진다
+    wasting: { hunger: { grace: 48, per: 15, max: 600 }, thirst: { grace: 24, per: 30, max: 1000 } },
   };
+
+  /** 굶주림·탈수가 이어진 동안(분 from → to) 몸이 더 받는 스트레스. 시간을 나눠 세도 한 번에 세도 같다 */
+  function wasting(kind, from, to) {
+    const W = RATE.wasting[kind];
+    const cap = W.max / W.per; // 이 시간(grace 뒤)부터 시간당 max로 평평하다
+    const total = (m) => {
+      const t = m / 60 - W.grace;
+      if (t <= 0) return 0;
+      return t <= cap ? (W.per * t * t) / 2 : (W.per * cap * cap) / 2 + W.max * (t - cap);
+    };
+    return Math.max(0, total(to) - total(from));
+  }
 
   // 상태와 보정치. 한 시간당 피로·스트레스 증가량은 보정치 합으로 계산한다(출처가 남는다).
   LU.conditions.define({
@@ -115,7 +131,7 @@
     id: 'survival',
     RATE,
     init() {
-      return { starvingDays: 0, dehydratedDays: 0, sleptMinutes: 0, meal: null, snacks: null };
+      return { starvingDays: 0, dehydratedDays: 0, sleptMinutes: 0, meal: null, snacks: null, starveMin: 0, thirstMin: 0 };
     },
     migrate(s, from) {
       if (from < 2) delete s.rest; // 스키마 2: 모드 전용 휴식 수치를 원본 피로로 대체
@@ -138,9 +154,12 @@
       const awakeH = (minutes - sleep) / 60;
       const sleepH = sleep / 60;
       // 오르는 속도 보정치: 체온(추우면 배고픔, 더우면 목마름·땀) 등. need.hungerRate·need.thirstRate·need.hygieneRate
+      const before = { hunger: LU.game.get('hunger', V), thirst: LU.game.get('thirst', V) };
+      const inc = {};
       for (const k of ['hunger', 'thirst', 'hygiene']) {
         const rate = LU.mod.value('need.' + k + 'Rate', 1);
-        LU.game.add(k, RATE.perHour[k] * rate * (awakeH + sleepH * RATE.sleepFactor[k]), V);
+        inc[k] = RATE.perHour[k] * rate * (awakeH + sleepH * RATE.sleepFactor[k]);
+        LU.game.add(k, inc[k], V);
       }
       s.sleptMinutes += sleep;
       refresh(V);
@@ -150,6 +169,18 @@
       // 스트레스는 기분이 좋으면 줄 수도 있다(보정치 합이 음수)
       if (tired > 0) LU.game.add('tiredness', tired, V);
       if (stress) LU.game.add('stress', stress, V);
+      // 오래 굶거나 못 마시면 자는 동안에도 몸이 무너진다
+      let waste = 0;
+      for (const [kind, id, key] of [['hunger', 'starving', 'starveMin'], ['thirst', 'dehydrated', 'thirstMin']]) {
+        const from = s[key] || 0;
+        if (LU.conditions.has(id)) {
+          // 이번에 처음 굶주림·탈수가 됐으면 2000을 넘긴 뒤의 시간만 센다
+          const fresh = from > 0 || before[kind] >= 2000 || !(inc[kind] > 0) ? 1 : Math.max(0, Math.min(1, (before[kind] + inc[kind] - 2000) / inc[kind]));
+          s[key] = from + minutes * fresh;
+          waste += wasting(kind, from, s[key]);
+        } else s[key] = 0;
+      }
+      if (waste > 0) LU.game.add('stress', waste, V);
       if (tired > 0) refresh(V); // 탈진 여부 갱신
     },
   });
@@ -172,10 +203,13 @@
     if (s.starvingDays > 0) ctx.report('survival.starvingDays', { days: s.starvingDays }, 'warn');
     if (s.dehydratedDays > 0) ctx.report('survival.dehydratedDays', { days: s.dehydratedDays }, 'warn');
     if (LU.conditions.has('exhausted')) ctx.report('survival.exhausted', null, 'warn');
+    const W = RATE.wasting;
+    if ((s.starveMin || 0) > W.hunger.grace * 60 || (s.thirstMin || 0) > W.thirst.grace * 60) ctx.report('survival.wasting', null, 'warn');
     s.sleptMinutes = 0;
   });
 
   LU.survival = {
+    wasting,
     LEVELS,
     level,
     refresh,

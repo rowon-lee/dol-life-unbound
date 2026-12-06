@@ -4483,5 +4483,17 @@
   "cond.gigBanned": "부업 앱 정지",
   "hustle.line.driverCrash": "손님 차를 긁어 수리비 {amount} 소송을 당했다.",
   "hustle.line.driverHit": "취한 손님에게 맞았다.",
-  "hustle.line.driverComplaint": "손님이 앱에 항의를 넣었다."
+  "hustle.line.driverComplaint": "손님이 앱에 항의를 넣었다.",
+  "cond.sore": "근육통",
+  "cond.fit": "단련된 몸",
+  "train.home": "방바닥에서 맨몸 운동하기",
+  "train.park": "공원 둘레를 달리고 철봉에 매달리기",
+  "train.why.starving": "굶주리거나 목이 말라서 운동할 힘이 없다",
+  "train.why.exhausted": "너무 지쳐서 운동할 수 없다",
+  "train.why.hurt": "다친 팔다리로는 운동할 수 없다",
+  "train.done.home": "팔이 떨릴 때까지 팔굽혀펴기와 스쿼트를 했다. 근력이 {phys}, 체력이 {ath} 올랐고, 배가 고파지면서 몸에서 땀 냄새가 난다.",
+  "train.done.park": "공원 둘레를 달리고 철봉에 매달려 버텼다. 근력이 {phys}, 체력이 {ath} 올랐지만 목이 타고 옷은 땀에 젖었다.",
+  "train.done.over": "근육통이 남은 몸으로 또 운동해서 근력은 {phys}, 체력은 {ath}밖에 오르지 않았다. 근육통이 심해져 근무 점수와 걷는 속도가 떨어진다.",
+  "train.done.hurt": "운동하다 {what|을/를} 입었다. 근력은 {phys}, 체력은 {ath} 올랐을 뿐이다.",
+  "survival.wasting": "오래 굶거나 못 마셔서 몸이 버티지 못한다. 스트레스가 시간마다 더 크게 쌓이고, 끝까지 차면 쓰러진다."
 }
