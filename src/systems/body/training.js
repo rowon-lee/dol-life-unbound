@@ -9,6 +9,8 @@
  *   굶주림·탈수·탈진이거나 팔다리를 크게 다쳤으면(body.labour 0.5 밑) 운동할 수 없다.
  * 근육통 sore(20시간, 겹치면 심해짐): 근무 점수·몸놀림이 떨어진다. 근육통이 있는데 또 하면 다칠 확률이 오른다.
  * 다칠 확률 = 기본 × body.injuryRisk × (1 + 2 × 피로 비율) × (1 + 근육통). 염좌·타박상, 드물게 골절.
+ * 몸 쓰는 근무(career/jobs.js의 RISK 직업)도 몸을 쓴다: 한 시간에 근력 8·체력 0.6이 근력 최대의 55%·체력 450까지 오르고,
+ *   그 밑의 몸은 쉬어도 빠지지 않는다. 그 위는 따로 단련해야 남는다.
  * 쉬면 빠진다: 근력이 10일 넘게 오르지 않으면 날마다 근력 25·체력 1씩 빠진다(바닥 = 근력 최대의 25%, 체력 150).
  *
  * 숙련 m(모드, 끝이 없음): 운동·싸움마다 오르고, 오를수록 더디다. 오래 쉬면 날마다 0.5씩 빠진다.
@@ -43,6 +45,9 @@
     fit: { base: 0.35, span: 0.5, show: 0.05, mastery: 300 },
     // 숙련(끝이 없다): 한 번에 mastery / (1 + 숙련 / soft)씩. 원본 근력·체력이 꽉 차도 계속 오르지만 갈수록 느리다(대략 횟수의 제곱근)
     mastery: { soft: 150, loss: 0.5 },
+    // 몸 쓰는 근무(job:worked의 risk > 0): 한 시간에 근력·체력이 조금 오르고, cap(근력 최대의 비율·체력)까지는 쉬어서 빠지지 않는다.
+    // 그 위의 몸은 따로 단련해야 남는다
+    work: { physique: 8, athletics: 0.6, cap: 0.55, athCap: 450 },
   };
 
   LU.conditions.define({
@@ -231,6 +236,35 @@
     },
   });
 
+  /** 몸 쓰는 근무 한 번: 근력·체력이 cap까지 조금 오르고, cap 밑의 몸은 빠지지 않게 한다. 결과 { phys, ath } */
+  function workout(hours, V) {
+    const W = RULE.work;
+    if (!(hours > 0) || blocked(V)) return null;
+    const max = size(V);
+    const mul = gainMul();
+    const phys = num(V.physique, 0);
+    const ath = num(V.athletics, 0);
+    const dp = Math.max(0, Math.round(W.physique * hours * mul * clamp(1 - phys / (max * W.cap), 0, 1)));
+    const da = Math.max(0, Math.round(W.athletics * hours * mul * clamp(1 - ath / W.athCap, 0, 1)));
+    if (dp) LU.game.add('physique', dp, V);
+    if (da) LU.game.add('athletics', da, V);
+    const t = tr();
+    if (num(V.physique, 0) <= max * W.cap) t.lastGain = LU.state.core().day;
+    t.lastPhys = num(V.physique, 0);
+    syncFit(V);
+    return { phys: dp, ath: da };
+  }
+
+  LU.events.on('job:worked', (e) => {
+    try {
+      const V = State.variables;
+      if (!e || !(e.risk > 0) || !V || V.statFreeze === true) return;
+      workout(e.hours, V);
+    } catch (err) {
+      console.error('[LU] 근무 몸 쓰기 실패', err);
+    }
+  });
+
   // 다른 시스템(특수부대)이 시키는 훈련. e = { V?, dry? } → e.why(못 하는 이유 키) 또는 e.out(train 결과)
   LU.events.on('body:drill', (e) => {
     try {
@@ -245,6 +279,7 @@
   B.TRAIN = TRAIN;
   B.TRAIN_RULE = RULE;
   B.train = train;
+  B.workout = workout;
   B.fitness = fitness;
   B.syncFit = syncFit;
   B.trainBlocked = blocked;

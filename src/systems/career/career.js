@@ -68,10 +68,18 @@
     pushYears: 5,
     pushBase: 4,
     pushPer: 3,
+    // 병가: 진단서는 진료·입원 뒤 noteDays일. 1년에 sickMax일, 수습 중 sickProbation일. 병가 하루마다 기간 점수 sickScore를 깎는다
+    noteDays: 7,
+    sickMax: 30,
+    sickProbation: 3,
+    sickScore: 4,
   };
 
   /** 몸 쓰는 직업인데 팔다리를 크게 다쳤는지 (보정치 body.labour: 골절·염좌가 깎는다) */
   const injured = (f) => !!DATA.RISK[f] && LU.mod.value('body.labour', 1) < 0.5;
+  /** 아파서 일할 몸이 아닌지(병가 사유): 팔다리를 크게 다쳤거나 앓아누웠다 */
+  const SICK = ['flu', 'pneumonia', 'infection', 'sepsis'];
+  const unfit = () => LU.mod.value('body.labour', 1) < 0.5 || SICK.some((id) => LU.conditions.has(id)) || LU.mod.value('body.workPerf', 1) < 0.6;
 
   const ranksOf = (f) => JOBS[f].days.length + 1;
   const top = (f) => ranksOf(f) - 1;
@@ -115,7 +123,36 @@
     return c;
   }
 
-  const shiftDays = (F) => Object.keys(F.hours).map(Number);
+  /* 학생 때 근무표(F.hours)는 방과 후·주말 시간제다. 졸업·자퇴로 학교를 떠나면 정규 근무로 바뀐다.
+   * 정규 근무표는 직업 정의의 full이 있으면 그것, 없으면 학생 근무표의 성격에서 만든다:
+   *   밤 일(학생 근무가 모두 18시 뒤에 시작) 화~토 16~24시, 새벽 일(6시 전에 시작) 월~금 5~13시,
+   *   주말 일(토·일만) 수~일 10~19시, 나머지는 월~금 9~18시. */
+  const WEEK = [2, 3, 4, 5, 6]; // 월~금 (원본 요일 1 = 일요일)
+  function fullHours(F) {
+    if (F.full) return F.full;
+    if (F._full) return F._full;
+    const days = Object.keys(F.hours).map(Number);
+    const starts = days.map((d) => F.hours[d][0]);
+    let wd = WEEK;
+    let h = [9, 18];
+    if (Math.min(...starts) >= 18) {
+      wd = [3, 4, 5, 6, 7];
+      h = [16, 24];
+    } else if (Math.min(...starts) <= 6) h = [5, 13];
+    else if (days.every((d) => d === 1 || d === 7)) {
+      wd = [4, 5, 6, 7, 1];
+      h = [10, 19];
+    }
+    const out = {};
+    for (const d of wd) out[d] = h;
+    Object.defineProperty(F, '_full', { value: out, enumerable: false }); // 정의 데이터에 붙는 계산값(저장 안 함)
+    return out;
+  }
+  /** 학교를 떠났는지(졸업·자퇴): 정규 근무 */
+  const adult = () => LU.conditions.has('graduate') || LU.conditions.has('dropout');
+  /** 지금 쓰는 근무표 */
+  const hoursOf = (F) => (adult() ? fullHours(F) : F.hours);
+  const shiftDays = (F) => Object.keys(hoursOf(F)).map(Number);
 
   /** 직급 기본 시급 (펜스): 맨 아래~맨 위 기하 보간 × 물가 × 보정치(career.wage.<직업>) */
   function wage(f, rank) {
@@ -227,7 +264,7 @@
 
   /** 지금 근무할 수 있는지: 근무일이고 시간 창 안 */
   function shiftNow(F, now) {
-    const h = F.hours[now.weekDay];
+    const h = hoursOf(F)[now.weekDay];
     if (!h) return null;
     const start = h[0] * 60;
     const end = h[1] * 60;
@@ -240,7 +277,7 @@
   function nextShift(F, now) {
     for (let k = 0; k < 8; k++) {
       const wd = LU.clock.weekDay(now.dayIndex + k);
-      const h = F.hours[wd];
+      const h = hoursOf(F)[wd];
       if (!h) continue;
       if (k === 0 && now.minuteOfDay > h[1] * 60 - RULE.lastMin) continue;
       return { inDays: k, weekDay: wd, from: h[0], to: h[1] };
@@ -265,7 +302,7 @@
     s.job = {
       field: f, rank, since: d, rankSince: d, probation: d + RULE.probationDays,
       shifts: 0, rankShifts: 0, perf: 70, warnings: 0, streak: 0, owed: 0, worked: [], perkDay: null,
-      checked: d, paidUntil: d, reviews: 0, period: freshPeriod(), grade: null, dRun: 0, step: 0, waited: 0,
+      checked: d, paidUntil: d, full: adult(), reviews: 0, period: freshPeriod(), grade: null, dRun: 0, step: 0, waited: 0,
     };
     s.best[f] = Math.max(s.best[f] || 0, rank);
     setPosition(s.job);
@@ -291,7 +328,7 @@
   function gradeOf(P, cut) {
     const avg = P.n ? P.score / P.n : 0;
     // career.review: 평판·낙인(가면 시스템)이 거는 점수. cut: 정년이 가까워 깎이는 점수
-    const v = avg - 10 * P.missed - 3 * P.late + LU.mod.value('career.review', 0) - (cut || 0);
+    const v = avg - 10 * P.missed - 3 * P.late - RULE.sickScore * (P.sick || 0) + LU.mod.value('career.review', 0) - (cut || 0);
     for (const g of ['S', 'A', 'B', 'C']) if (v >= RULE.gradeAt[g]) return g;
     return 'D';
   }
@@ -407,6 +444,12 @@
     const d = today();
     const F = JOBS[J.field];
     if (!J.period) J.period = freshPeriod();
+    // 학교를 떠났다: 시간제 근무표가 정규 근무로 바뀐다(어제까지는 옛 근무표로 셌다)
+    if (adult() && !J.full) {
+      J.full = true;
+      J.checked = Math.max(J.checked, d - 1);
+      ctx.report('job.fullTime', { job: jobName(J.field, J.rank), hours: hoursText(F) });
+    }
     // 일터·회식에서 무너진 뒤 경고가 꽉 찼다
     if (J.fireNext) {
       const key = typeof J.fireNext === 'string' ? J.fireNext : 'job.firedCollapse';
@@ -454,8 +497,29 @@
     if (to >= from) {
       const scheduled = countDays(from, to, shiftDays(F));
       const worked = J.worked.filter((x) => x >= from && x <= to).length;
-      const missed = Math.max(0, scheduled - worked);
+      let missed = Math.max(0, scheduled - worked);
       J.checked = to;
+      // 병가: 아파서 못 나왔고 진단서(진료·입원 뒤 RULE.noteDays일)가 있으면 무단결근이 아니다. 급여는 없다.
+      // 1년(입사일부터 365일마다 새로)에 RULE.sickMax일을 넘기면 권고사직, 수습 중이면 RULE.sickProbation일까지만
+      if (missed > 0 && unfit() && s.note != null && s.note >= from) {
+        const yr = Math.floor((d - J.since) / 365);
+        if (J.sickYear !== yr) {
+          J.sickYear = yr;
+          J.sickUsed = 0;
+        }
+        J.sickUsed += missed;
+        J.period.sick = (J.period.sick || 0) + missed;
+        if (from < J.probation && J.sickUsed > RULE.sickProbation) {
+          fire(J, V, ctx, 'job.probationSick');
+          return;
+        }
+        if (J.sickUsed > RULE.sickMax) {
+          fire(J, V, ctx, 'job.firedSick');
+          return;
+        }
+        ctx.report('job.sickLeave', { n: missed, used: J.sickUsed, max: from < J.probation ? RULE.sickProbation : RULE.sickMax }, 'warn');
+        missed = 0;
+      } else if (missed > 0 && unfit()) ctx.report('job.missedNoNote');
       if (missed > 0) {
         J.warnings += missed;
         J.streak = 0;
@@ -494,6 +558,19 @@
       }
     }
   });
+
+  // 진단서: 병원에서 진료(부상 치료·진단)를 받거나 입원하면 그날부터 RULE.noteDays일 동안 병가를 낼 수 있다
+  const noted = () => {
+    try {
+      st().note = today() + RULE.noteDays;
+    } catch (err) {
+      console.error('[LU] 진단서 실패', err);
+    }
+  };
+  LU.events.on('med:treat', (e) => {
+    if (e && e.injuries) noted();
+  });
+  LU.events.on('med:hospitalized', noted);
 
   // 근무로 쳐 주는 날(특수부대 선발·작전처럼 부대가 보낸 날). e = { field, from, to }(절대 날짜, 둘 다 포함). 급여는 없다
   LU.events.on('job:excused', (e) => {
@@ -577,7 +654,7 @@
   function hoursText(F) {
     return shiftDays(F)
       .sort((a, b) => ((a + 5) % 7) - ((b + 5) % 7)) // 월요일부터
-      .map((wd) => LU.t('wd.' + wd) + ' ' + F.hours[wd][0] + '~' + F.hours[wd][1] + LU.t('time.h'))
+      .map((wd) => LU.t('wd.' + wd) + ' ' + hoursOf(F)[wd][0] + '~' + hoursOf(F)[wd][1] + LU.t('time.h'))
       .join(', ');
   }
 
@@ -844,5 +921,5 @@
     },
   });
 
-  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, barred, countDays, shiftNow, nextShift, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
+  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
 })(globalThis.LU);

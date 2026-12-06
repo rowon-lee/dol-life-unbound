@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 32;
+  const SCHEMA = 33;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -77,6 +77,9 @@
     { to: 31, up() {} },
     // 32: 특수부대 시스템(sys.specops). 없으면 init()이 채운다.
     { to: 32, up() {} },
+    // 33: 직업 정규 근무(career.job.full)·병가(job.sickUsed·sickYear, career.note 진단서 기한). 없으면 다음 정산에서
+    //     학교를 떠난 사람은 정규 근무로 바뀐다는 알림을 한 번 받고, 병가는 0일부터 센다.
+    { to: 33, up() {} },
   ];
 
   function vars() {

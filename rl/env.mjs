@@ -504,6 +504,8 @@ export class LifeEnv {
     // 정예 부대: 등급, 출동 호출이 와 있는지
     const so = LU.specops ? LU.specops.st() : null;
     f.push(so && so.tier != null ? (so.tier + 1) / 5 : 0, so && so.call ? 1 : 0);
+    // 학교를 떠났는지(정규 근무), 다쳐서 일할 몸이 아닌지(병가)
+    f.push(LU.conditions.has('graduate') || LU.conditions.has('dropout') ? 1 : 0, LU.mod.value('body.labour', 1) < 0.5 ? 1 : 0);
     f.push(1); // 편향
     return f;
   }
