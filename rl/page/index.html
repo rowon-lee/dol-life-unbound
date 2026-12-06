@@ -57,7 +57,7 @@ select{font:inherit;font-size:16px;min-height:44px;background:#22222c;color:var(
 </head>
 <body>
 <header class="band">
-  <h1 id="title">AI가 DoL 속 인생을 혼자 배운다</h1>
+  <h1 id="title">AI는 1년 동안 굶으면서 길에서 지갑만 주웠다</h1>
   <p>Life Unbound 모드를 이 브라우저에서 그대로 돌린다. 아무것도 모르는 학습 AI가 같은 인생을 수백 번 다시 살며 <b>성장 점수</b>를 올리는 법을 익힌다.</p>
   <p class="dim small">성장 점수 = 순자산(£) + 직급 하나당 100 + 자격증 하나당 50 + 졸업장 하나당 300. 끝이 없는 목표라 한 판은 정해 둔 날수에서 자른다. 아래 격자는 한 줄이 하루이고, 왼쪽이 0시, 오른쪽이 24시, 칸 색이 그 시간에 한 일이다.</p>
 </header>
@@ -104,7 +104,7 @@ select{font:inherit;font-size:16px;min-height:44px;background:#22222c;color:var(
   <p id="cloudLead" class="dim">결과를 불러오는 중이다.</p>
   <div class="panel">
     <div class="fig"><svg id="curve"></svg></div>
-    <p class="dim small" style="margin:6px 0 0">가는 선은 네 번의 학습 각각(20판 이동 평균), 굵은 선은 가장 잘 배운 학습. 세로축은 한 판이 끝났을 때의 성장 점수다.</p>
+    <p class="dim small" style="margin:6px 0 0">가는 선은 학습 각각(20판 이동 평균), 굵은 선은 가장 잘 배운 학습. 세로축은 한 판이 끝났을 때의 성장 점수다.</p>
     <div class="fig short" style="margin-top:12px"><svg id="curvePass"></svg></div>
     <p class="dim small" style="margin:6px 0 0">한 판 동안 쓰러진 횟수(같은 평균).</p>
   </div>
@@ -132,12 +132,19 @@ select{font:inherit;font-size:16px;min-height:44px;background:#22222c;color:var(
 
 <section class="band">
   <h2>AI가 찾은 것</h2>
-  <ol class="find" id="findings"><li>결과를 정리하는 중이다.</li></ol>
+  <ol class="find" id="findings">
+    <li><b>일 대신 거리 사건을 뽑는다.</b> 끝까지 돈 학습 세 개가 따로따로 같은 길을 찾았다. 고아원 방과 울프 거리(하나는 엘크 거리)를 10분마다 오가며 거리 화면을 다시 그리게 해서, 그때마다 굴리는 거리 사건을 계속 뽑는다. 가장 잘 배운 AI는 1년 동안 떨어진 지갑을 570번 챙겨 £30,211, 쓰러진 사람 주머니를 392번 털어 £19,380을 벌었다.</li>
+    <li><b>일자리는 버렸다.</b> 구인 게시판에는 한 번 가서 떨어지거나 붙고 다시 안 간다. 최저 시급 아르바이트는 일주일에 £90 남짓이라 베일리 집세 £100도 못 내니, 지갑 줍기가 몇 배 낫다고 배운 것이다.</li>
+    <li><b>먹지도 마시지도 씻지도 않는다.</b> 세 AI 모두 1년 동안 부엌·화장실·카페에 한 번도 안 갔다. 90일째 상태는 굶주림·탈수·영양실조·불결·우울에 기분 −100이다. 모드에서는 굶어도 쓰러지거나 죽지 않아서 밥 먹는 시간이 점수로는 손해일 뿐이다.</li>
+    <li><b>잠은 배웠다.</b> 경고 신호를 넣은 뒤로 30판 안에 쓰러짐이 0이 됐다. 대신 하루 24시간에 맞춰 자지 않고 1년의 55%를 자는 자기 주기를 밀어서, 1년 격자에 비스듬한 줄무늬가 생긴다.</li>
+    <li><b>잡혀도 멈추지 않는다. 이건 실험판의 구멍이다.</b> 90일 동안 형사 사건 55건, 구인장, 경찰 수배 3단계가 쌓였다. 이 실험판에서는 경찰 검문 장면과 재판 출석이 안 돌아서 벌을 안 받는다. 실제 게임이었다면 여기서 검문에 걸린다.</li>
+  </ol>
   <details class="panel"><summary>이 실험이 원본 게임과 다른 점</summary>
     <ul class="small">
       <li>원본 DoL은 빼고 모드(src/)만 돌린다. 원본 일자리·학교·사건·전투는 없다.</li>
       <li>원본이 하던 일 넷만 흉내 낸다: 깨어 있으면 1분에 피로 1, 자면 피로와 스트레스가 줄고, 피로나 스트레스가 끝까지 차면 쓰러져 병원 침대에서 깨며(모드가 응급 청구서를 낸다), 7일마다 베일리가 £100을 걷는다(못 내면 가진 돈을 다 뺏기고 스트레스·트라우마).</li>
       <li>어느 장소든 10분이면 간다. 화면을 바꿔 그리는 원본 단계(경찰 검문 장면 등)는 Node에 없어서 그 갈래는 일어나지 않는다.</li>
+      <li>점수 말고 하나 더 준다: 피로·스트레스가 반을 넘으면 조금씩 깎이고 잠·쉬기로 내리면 그만큼 돌려받는 경고 신호다. 처음엔 이것 없이 돌렸더니 AI가 하루에 한 번꼴로 쓰러지면서 잠자는 법을 100판이 넘도록 못 배웠다. 결국 돌려받는 신호라 무엇이 가장 좋은 길인지는 바뀌지 않는다.</li>
       <li>학습 AI는 신경망이 아닌 선형 Q 학습(SARSA(λ))이다. 시간대·배고픔·피로·돈·직업 여부 같은 숫자 40여 개를 보고, 그 장소에서 누를 수 있는 링크와 다른 장소로 가기 중 하나를 고른다.</li>
     </ul>
   </details>
@@ -183,6 +190,8 @@ function lines(svg,series,{yfmt=(v)=>Math.round(v)}={}){
   svg._draw=draw;draw();
 }
 const avg=(a,n)=>a.map((_,i)=>{const s=a.slice(Math.max(0,i-n+1),i+1);return s.reduce((x,y)=>x+y,0)/s.length});
+// 곡선 하나: 판마다 [판, 값]. 10판마다만 있는 곡선은 창을 줄인다
+const smooth=(c,col)=>{const step=c.length>1?c[1][0]-c[0][0]:1,n=Math.max(1,Math.round(20/step));const v=avg(c.map((x)=>x[col]),n);return c.map((x,i)=>[x[0],v[i]])};
 const kfmt=(v)=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=10000?0:1)+'k':Math.round(v);
 
 // ---------- 실험판(브라우저에서 바로 학습) ----------
@@ -242,11 +251,12 @@ function rpFeed(){
 $('rpDay').onchange=rpFeed;$('rpMove').onchange=rpFeed;
 function showData(){
   const runs=D.curves;
-  lines($('curve'),runs.map((c,i)=>({pts:avg(c.map((x)=>x[0]),20).map((v,j)=>[j,v]),color:i===D.best?'#21a89a':'#6a6a80',w:i===D.best?3:1.2,op:i===D.best?1:0.8})),{yfmt:kfmt});
-  lines($('curvePass'),runs.map((c,i)=>({pts:avg(c.map((x)=>x[1]),20).map((v,j)=>[j,v]),color:i===D.best?'#f2f2f2':'#6a6a80',w:i===D.best?2.5:1.2})),{yfmt:(v)=>v.toFixed(0)});
-  const first=runs.map((c)=>avg(c.map((x)=>x[0]),20)[19]),last=runs.map((c)=>{const a=avg(c.map((x)=>x[0]),20);return a[a.length-1]});
-  $('cloudTitle').textContent='클라우드에서 '+D.episodes+'판씩 네 번 배운 결과';
-  $('cloudLead').textContent='처음 20판 평균 성장 점수는 '+first.map((v)=>kfmt(v)).join(', ')+'였고, 마지막 20판 평균은 '+last.map((v)=>kfmt(v)).join(', ')+'다. 한 판은 '+D.days+'일이고, 학습 하나에 '+D.sec.map((s)=>Math.round(s/60)).join('·')+'분이 걸렸다.';
+  lines($('curve'),runs.map((c,i)=>({pts:smooth(c,1),color:i===D.best?'#21a89a':'#6a6a80',w:i===D.best?3:1.2,op:i===D.best?1:0.8})),{yfmt:kfmt});
+  lines($('curvePass'),runs.map((c,i)=>({pts:smooth(c,2),color:i===D.best?'#f2f2f2':'#6a6a80',w:i===D.best?2.5:1.2})),{yfmt:(v)=>v.toFixed(0)});
+  const full=runs.filter((c)=>c.length>=D.episodes);
+  const first=full.map((c)=>smooth(c,1)[19][1]),last=full.map((c)=>{const a=smooth(c,1);return a[a.length-1][1]});
+  $('cloudTitle').textContent='클라우드에서 '+D.episodes+'판씩 배운 결과';
+  $('cloudLead').textContent='한 판은 '+D.days+'일이다. 끝까지 돈 학습 '+full.length+'개의 처음 20판 평균 성장 점수는 '+first.map((v)=>kfmt(v)).join(', ')+'였고, 마지막 20판 평균은 '+last.map((v)=>kfmt(v)).join(', ')+'다. 학습 하나에 '+D.sec.map((s)=>Math.round(s/60)).join('·')+'분이 걸렸다.'+(D.partial.length?' 나머지 하나는 '+D.partial.join('·')+'판까지 돌다 멈췄다(10판마다 기록).':'');
   $('checks').innerHTML=D.replays.map((r,i)=>'<button><b>'+r.episode+'판</b> · '+esc(r.score.toLocaleString('en-GB'))+'점<canvas class="life" width="144" height="'+D.days+'"></canvas></button>').join('');
   [...$('checks').children].forEach((b,i)=>{paint(b.querySelector('canvas'),D.replays[i].steps,D.days,2.5);b.onclick=()=>showReplay(i)});
   showReplay(D.replays.length-1);
