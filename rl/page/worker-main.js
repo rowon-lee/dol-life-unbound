@@ -37,12 +37,13 @@ function status() {
 
 function stepOnce(batch) {
   const { f, a } = cur;
+  const phi = env.potential();
   const before = env.minutes;
   const r = env.step(a);
   const hours = (env.minutes - before) / 60;
   const f2 = env.features();
   const next = agent.choose(env.actions(), f2, cur.epsilon).a;
-  if (opts.mode === 'learn') agent.learn(f, a.key, r.reward, hours, f2, next.key);
+  if (opts.mode === 'learn') agent.learn(f, a.key, r.reward + Math.pow(agent.gammaHour, hours) * env.potential() - phi, hours, f2, next.key);
   cur.steps++;
   const L = r.log;
   batch.push({ t: L.t, end: L.end, c: catOf(L.key, L.notes), place: L.place, act: L.act, result: L.result, notes: L.notes, score: L.score });

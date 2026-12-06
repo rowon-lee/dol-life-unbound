@@ -207,6 +207,17 @@ export class LifeEnv {
     return net / 100 + rank * 100 + certs * 50 + dips * 300;
   }
 
+  /** 쓰러지기 전 경고 신호(퍼텐셜 보상 성형): 피로·스트레스가 차오를수록 낮다.
+   * 잠·쉬기로 내려가면 그만큼 돌려받으니 최적 행동은 바뀌지 않고 배우는 속도만 빨라진다.
+   * 끝까지 차면 응급 청구서(약 £450)만큼 */
+  potential() {
+    const V = this.V;
+    const over = (x) => Math.max(0, x - 0.5) / 0.5;
+    const t = over(V.tiredness / FATIGUE_MAX);
+    const s = over(V.stress / V.stressmax);
+    return -450 * (t * t + s * s);
+  }
+
   now() {
     return this.LU.actions.nowInfo(this.V);
   }

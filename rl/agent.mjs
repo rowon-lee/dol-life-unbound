@@ -111,6 +111,7 @@ export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, ma
   let { a } = agent.choose(acts, f, epsilon);
   let total = 0;
   let steps = 0;
+  let phi = env.potential();
   const t0 = env.minutes;
   for (;;) {
     const before = env.minutes;
@@ -122,7 +123,9 @@ export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, ma
     const f2 = env.features();
     const acts2 = env.actions();
     const next = agent.choose(acts2, f2, epsilon).a;
-    if (learn) agent.learn(f, a.key, r.reward, hours, f2, next.key);
+    const phi2 = env.potential();
+    if (learn) agent.learn(f, a.key, r.reward + Math.pow(agent.gammaHour, hours) * phi2 - phi, hours, f2, next.key);
+    phi = phi2;
     if (r.done || steps >= maxSteps) break;
     f = f2;
     acts = acts2;
