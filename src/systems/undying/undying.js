@@ -72,6 +72,8 @@
     cold: { parts: ['hand', 'nerve', 'ear'], hit: [0.12, 0.25] },
     // 지하 연구소가 재려고 죽였다 살린다(lab:killed). 한 번은 가볍고, 횟수가 많다
     lab: { parts: ['heart', 'brain', 'lung', 'nerve'], hit: [0.03, 0.08] },
+    // 특수부대 작전에서 총에 맞거나 터져 죽었다(specops:killed)
+    combat: { parts: ['heart', 'lung', 'gut', 'brain', 'eye'], hit: [0.15, 0.3] },
   };
   // 죽지는 않아도 몸이 틀어지는 일
   const WOUND = {
@@ -387,6 +389,7 @@
     const add = e.to != null ? Math.max(0, e.to - x) : Math.max(0, e.add || 0);
     if (add > 0) damage([e.part], [add, add], 1);
   }));
+  LU.events.on('specops:killed', safe(() => revive('combat')));
   LU.events.on('lab:killed', safe((e) => killed(e.cause, e.n || 1)));
 
   /* ---------- 정산 (body 단계) ---------- */

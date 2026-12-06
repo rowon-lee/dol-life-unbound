@@ -495,6 +495,17 @@
     }
   });
 
+  // 근무로 쳐 주는 날(특수부대 선발·작전처럼 부대가 보낸 날). e = { field, from, to }(절대 날짜, 둘 다 포함). 급여는 없다
+  LU.events.on('job:excused', (e) => {
+    try {
+      const J = st().job;
+      if (!J || !e || J.field !== e.field) return;
+      for (let d = e.from; d <= e.to && d - e.from < 31; d++) if (J.worked.indexOf(d) < 0) J.worked.push(d);
+    } catch (err) {
+      console.error('[LU] 근무 면제 실패', err);
+    }
+  });
+
   // 일터·회식에서 무너졌다(가면 시스템): 경고, 그 기간 평가 점수 깎임. 경고가 꽉 차면 다음 정산에서 해고
   LU.events.on('mask:collapse', (e) => {
     try {

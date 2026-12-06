@@ -87,6 +87,8 @@
     "systems/hustle/data.js",
     "systems/hustle/hustle.js",
     "systems/hustle/actions.js",
+    "systems/specops/specops.js",
+    "systems/specops/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

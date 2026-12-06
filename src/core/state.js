@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 31;
+  const SCHEMA = 32;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -75,6 +75,8 @@
     { to: 30, up() {} },
     // 31: 거리 사건 굴림 시각(hustle.lastRoll)·조용한 시간(hustle.quiet), 굶주림·탈수가 이어진 분(survival.starveMin·thirstMin). 없으면 처음 굴림·0으로 친다.
     { to: 31, up() {} },
+    // 32: 특수부대 시스템(sys.specops). 없으면 init()이 채운다.
+    { to: 32, up() {} },
   ];
 
   function vars() {

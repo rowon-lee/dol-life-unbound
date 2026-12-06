@@ -26,6 +26,8 @@
   const TRAIN = {
     home: { minutes: 40, physique: 70, athletics: 2, mastery: 0.6, tired: 160, hunger: 80, thirst: 150, hygiene: 250, risk: 0.012, use: 3 },
     park: { minutes: 60, physique: 90, athletics: 9, mastery: 1, tired: 260, hunger: 120, thirst: 260, hygiene: 450, risk: 0.022, use: 5 },
+    // 특수부대 훈련(specops가 body:drill로 부른다): 4시간, 군장 행군·사격·수중 훈련
+    drill: { minutes: 240, physique: 160, athletics: 20, mastery: 2, tired: 700, hunger: 300, thirst: 550, hygiene: 900, risk: 0.05, use: 8 },
   };
   const RULE = {
     soreHours: 20,
@@ -227,6 +229,17 @@
       if (r.hurt) return { key: 'train.done.hurt', vars: Object.assign({ what: r.hurt }, vars) };
       return { key: r.sore >= 0.99 ? 'train.done.over' : 'train.done.' + arg, vars };
     },
+  });
+
+  // 다른 시스템(특수부대)이 시키는 훈련. e = { V?, dry? } → e.why(못 하는 이유 키) 또는 e.out(train 결과)
+  LU.events.on('body:drill', (e) => {
+    try {
+      const V = e.V || State.variables;
+      e.why = blocked(V);
+      if (!e.dry && !e.why) e.out = train('drill', V);
+    } catch (err) {
+      console.error('[LU] 훈련 실패', err);
+    }
   });
 
   B.TRAIN = TRAIN;

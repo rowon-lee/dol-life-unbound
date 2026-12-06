@@ -233,6 +233,17 @@
     },
   });
 
+  // 다른 시스템이 지금 낼 수 있는 힘을 묻는다. q = { V? } → q.power(몸 상태를 곱한 힘), q.base(힘)
+  LU.events.on('body:power', (q) => {
+    try {
+      const V = q.V || State.variables;
+      q.power = myPower(V);
+      q.base = B.power(V);
+    } catch (err) {
+      console.error('[LU] 힘 묻기 실패', err);
+    }
+  });
+
   B.RING = RULE;
   B.ring = ring;
   B.rival = rival;
