@@ -42,6 +42,10 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - 직업·학업 연결: 학업이 `cert`(part=과목)·`credential`(part=학과, 심각도=딴 비율) 상태를 두고, 직업이 그것만 읽는다. 직업은 직위 상태 `pos_<직업>`(숨김, 심각도=직급/맨 위 직급)로 권한 보정치를 건다: `econ.priceMul`(모드 가게 값, `LU.pay.price`가 읽음), `econ.creditBonus`(은행 `effScore`), `social.impression`, `edu.studyGain`. 근무지 권한 동작(직원 식사·휴게실·커피 등), 부하에게 근무 맡기기(관리자), 집에서 근무(사무·IT)는 직업 시스템 안에 있다. 그 밖에 직업이 읽는 보정치: `career.wage.<분야>`, `career.hire`, `mind.focus`, `life.age`(나이. 정년 `career/jobs.js`의 `RETIRE`: 기본 60, 직업별·군 계급별 실제 정년, 정년이 되면 물러나고 그 나이부터는 입사·진급 못 함).
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것). 원본 거리 이름은 번역 모드 용어집(`l10n/ko/glossary.json`)대로 "OO 거리"(Mer Street = 메르 거리)로 쓴다. 기분 까닭 줄 등에 이름이 나오는 상태(보이는 상태, `mind.mood`를 움직이는 숨은 상태)는 `cond.<id>` 키가 있어야 한다(시험이 확인).
 
+## 강화학습 실험 (`rl/`, 설명은 `rl/README.md`)
+- 모드만 Node·브라우저에서 돌리는 학습 환경(`env.mjs`)과 선형 Q 학습 AI(`agent.mjs`). 원본 게임은 피로·잠·기절·베일리 집세만 흉내 낸다. 모드는 바꾸지 않는다.
+- `npm run rl -- 400 28 rl/out/run.json`으로 학습, `node rl/build-page.mjs rl/out/*.json`로 보기 화면(`rl/out/page/`). 시험 `test/rl.test.mjs`.
+
 ## 그림 모드 (`art/`, 별도 모드 LifeUnbound-Art)
 - 캐릭터·옷·전투 그림은 기존 리텍스쳐를 쓴다(사용자 선택: Goose 얼굴 초상 + mysterious 전투 미화). 모드 아이콘·UI 그림은 직접 그린다.
 - 그림 파일은 저장소에 넣지 않는다. GitHub Actions `art` 워크플로가 `art/packs.json`의 팩을 DoL Plus 저장소(gitgud)에서 받아 순서대로 겹치고(뒤가 이김), 원본 img에 없는 경로와 원본과 똑같은 그림은 빼서 `LifeUnbound-Art.mod.zip`을 만든 뒤 draft 릴리스(`packs.json`의 `release`)에만 올린다. 출처·라이선스 파일은 zip 안 `credits/`, 요약은 `art-report.md`.
