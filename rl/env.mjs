@@ -73,6 +73,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];
 const OUTSIDE = /Street$|Alleyways|Beach|Park|Pier|Docks/;
 const SCENE = 'LU Scene';
+const START_POWER = 100 * (0.5 * 291 / 1000 + 0.5 * 3500 / 12000); // 원본 시작 몸의 힘
 
 export class LifeEnv {
   constructor({ boot, seed = 1, days = 84, money = 500 } = {}) {
@@ -237,7 +238,7 @@ export class LifeEnv {
     return h && h.home ? 'LU Home' : 'Bedroom';
   }
 
-  /** 성장 점수: 순자산(£) + 직급·자격증·졸업장 + 단련한 몸(0~1 × 1000) */
+  /** 성장 점수: 순자산(£) + 직급·자격증·졸업장 + 힘이 오른 만큼 × 10 + 싸움판 순위 한 칸에 20 */
   growth() {
     const LU = this.LU;
     const sys = (id) => LU.state.sys(id) || {};
@@ -256,8 +257,12 @@ export class LifeEnv {
     const certs = (ed.certs || []).length;
     const dips = (ed.diplomas || []).length;
     const fit = LU.body.fitness ? LU.body.fitness(this.V) : 0; // 단련한 몸 0~1
-    this.parts = { net: net / 100, rank, certs, dips, fit: Math.round(fit * 100) / 100, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
-    return net / 100 + rank * 100 + certs * 50 + dips * 300 + fit * 1000;
+    // 힘(끝이 없음): 시작 몸(약 29)에서 오른 만큼. 싸움판 순위: 순위 밖 0, 1위 = 60칸
+    const power = LU.body.power ? LU.body.power(this.V) : 0;
+    const ring = (LU.state.sys('body') || {}).ring;
+    const climb = ring ? Math.max(0, LU.body.RING.size + 1 - ring.rank) : 0;
+    this.parts = { net: net / 100, rank, certs, dips, fit: Math.round(fit * 100) / 100, power: Math.round(power), ring: ring ? ring.rank : null, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
+    return net / 100 + rank * 100 + certs * 50 + dips * 300 + (power - START_POWER) * 10 + climb * 20;
   }
 
   /** 쓰러지기 전 경고 신호(퍼텐셜 보상 성형): 피로·스트레스가 차오를수록 낮다.
@@ -491,7 +496,7 @@ export class LifeEnv {
     f.push(this.here === this.home() ? 1 : 0);
     // 몸: 체력·근력·근육통·단련, 경찰 수배 단계, 장면 화면
     f.push(clamp((V.athletics || 0) / 1000, 0, 1), clamp((V.physique || 0) / (V.physiquesize || 12000), 0, 1));
-    f.push(LU.conditions.has('sore') ? 1 : 0, p.fit || 0);
+    f.push(LU.conditions.has('sore') ? 1 : 0, p.fit || 0, clamp((p.power || 0) / 300, 0, 1), p.ring ? clamp((LU.body.RING.size + 1 - p.ring) / LU.body.RING.size, 0, 1) : 0);
     f.push(LU.police ? clamp(LU.police.level() / 5, 0, 1) : 0, this.scene || this.here === SCENE ? 1 : 0);
     f.push(1); // 편향
     return f;

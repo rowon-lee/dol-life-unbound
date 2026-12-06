@@ -8,7 +8,7 @@ export const CATS = [
   { id: 'crime', ko: '훔치기·거리 범죄', color: '#d6334a' },
   { id: 'street', ko: '거리 사건', color: '#e0805a' },
   { id: 'passout', ko: '기절·병원', color: '#f2f2f2' },
-  { id: 'train', ko: '단련', color: '#7fbf3f' },
+  { id: 'train', ko: '단련·싸움판', color: '#7fbf3f' },
   { id: 'police', ko: '경찰·감옥', color: '#3f8fe0' },
 ];
 const IDX = Object.fromEntries(CATS.map((c, i) => [c.id, i]));
@@ -16,7 +16,7 @@ const IDX = Object.fromEntries(CATS.map((c, i) => [c.id, i]));
 export function catOf(key, notes) {
   if (notes && notes.some((n) => /쓰러졌다/.test(n))) return IDX.passout;
   if (/^police\||lawExit/.test(key) || (notes && notes.some((n) => /경찰이|감옥|칼에|사회봉사|경찰이 기다/.test(n)))) return IDX.police;
-  if (/\|train\|/.test(key)) return IDX.train;
+  if (/\|(train|ring)\|/.test(key)) return IDX.train;
   if (/^sleep/.test(key)) return IDX.sleep;
   if (/^go\||^wait/.test(key)) return IDX.move;
   if (/jobWork|hsGig|bizShift|jobDelegate|bizCollect|marketPlasma/.test(key)) return IDX.work;

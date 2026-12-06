@@ -33,6 +33,7 @@
     "systems/body/body.js",
     "systems/body/actions.js",
     "systems/body/training.js",
+    "systems/body/fight.js",
     "systems/med/med.js",
     "systems/med/actions.js",
     "systems/mind/mood.js",

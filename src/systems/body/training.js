@@ -11,7 +11,9 @@
  * 다칠 확률 = 기본 × body.injuryRisk × (1 + 2 × 피로 비율) × (1 + 근육통). 염좌·타박상, 드물게 골절.
  * 쉬면 빠진다: 근력이 10일 넘게 오르지 않으면 날마다 근력 25·체력 1씩 빠진다(바닥 = 근력 최대의 25%, 체력 150).
  *
- * 몸이 좋아진 정도 g = (0.5 × 체력/1000 + 0.5 × 근력/최대 − 0.35) / 0.5 (0~1). 원본 시작 몸(근력 3500/12000)은 0이다.
+ * 숙련 m(모드, 끝이 없음): 운동·싸움마다 오르고, 오를수록 더디다. 오래 쉬면 날마다 0.5씩 빠진다.
+ * 힘 P = 100 × (0.5 × 체력/1000 + 0.5 × 근력/최대) + m. 끝이 없다. 싸움판(fight.js)이 이 값으로 겨룬다.
+ * 몸이 좋아진 정도 g = (0.5 × 체력/1000 + 0.5 × 근력/최대 − 0.35) / 0.5 + m / 300 (0~1). 원본 시작 몸(근력 3500/12000)은 0이다.
  *   g가 0.05를 넘으면 보이는 상태 fit(심각도 g):
  *     body.strength +1(부업·인력시장이 읽음), body.labour ×1.25, body.workPerf ×1.08, body.injuryRisk ×0.6,
  *     body.illness ×0.75, mind.mood +4, need.hungerRate ×1.15·need.thirstRate ×1.1(큰 몸은 더 먹는다).
@@ -22,8 +24,8 @@
   const st = () => LU.state.sys('body');
 
   const TRAIN = {
-    home: { minutes: 40, physique: 70, athletics: 2, tired: 160, hunger: 80, thirst: 150, hygiene: 250, risk: 0.012, use: 3 },
-    park: { minutes: 60, physique: 90, athletics: 9, tired: 260, hunger: 120, thirst: 260, hygiene: 450, risk: 0.022, use: 5 },
+    home: { minutes: 40, physique: 70, athletics: 2, mastery: 0.6, tired: 160, hunger: 80, thirst: 150, hygiene: 250, risk: 0.012, use: 3 },
+    park: { minutes: 60, physique: 90, athletics: 9, mastery: 1, tired: 260, hunger: 120, thirst: 260, hygiene: 450, risk: 0.022, use: 5 },
   };
   const RULE = {
     soreHours: 20,
@@ -36,7 +38,9 @@
     idleDays: 10,
     loss: { physique: 25, athletics: 1 },
     floor: { physique: 0.25, athletics: 150 },
-    fit: { base: 0.35, span: 0.5, show: 0.05 },
+    fit: { base: 0.35, span: 0.5, show: 0.05, mastery: 300 },
+    // 숙련(끝이 없다): 한 번에 mastery / (1 + 숙련 / soft)씩. 원본 근력·체력이 꽉 차도 계속 오르지만 갈수록 느리다(대략 횟수의 제곱근)
+    mastery: { soft: 150, loss: 0.5 },
   };
 
   LU.conditions.define({
@@ -67,14 +71,30 @@
 
   function tr() {
     const s = st();
-    if (!s.train) s.train = { n: 0, lastGain: null, lastPhys: null };
+    if (!s.train) s.train = { n: 0, lastGain: null, lastPhys: null, m: 0 };
+    if (s.train.m == null) s.train.m = 0;
     return s.train;
+  }
+
+  /** 숙련을 더한다(운동·싸움). 오를수록 더디고 끝은 없다. 실제로 오른 양 */
+  function addMastery(x) {
+    const t = tr();
+    const d = x / (1 + t.m / RULE.mastery.soft);
+    t.m += d;
+    t.lastGain = LU.state.core().day;
+    return d;
+  }
+
+  /** 힘(끝이 없음) = 원본 몸 0~100 + 숙련 */
+  function power(V) {
+    const f = 0.5 * clamp(num(V.athletics, 0) / 1000, 0, 1) + 0.5 * clamp(num(V.physique, 0) / size(V), 0, 1);
+    return 100 * f + tr().m;
   }
 
   /** 몸이 좋아진 정도 0~1 */
   function fitness(V) {
     const f = 0.5 * clamp(num(V.athletics, 0) / 1000, 0, 1) + 0.5 * clamp(num(V.physique, 0) / size(V), 0, 1);
-    return clamp((f - RULE.fit.base) / RULE.fit.span, 0, 1);
+    return clamp((f - RULE.fit.base) / RULE.fit.span + tr().m / RULE.fit.mastery, 0, 1);
   }
 
   function syncFit(V) {
@@ -114,6 +134,7 @@
     LU.game.add('physique', dp, V);
     LU.game.add('physiqueuse', T.use, V);
     LU.game.add('athletics', da, V);
+    const dm = addMastery(T.mastery * mul);
     LU.game.add('tiredness', T.tired, V);
     LU.game.add('hunger', T.hunger, V);
     LU.game.add('thirst', T.thirst, V);
@@ -138,7 +159,7 @@
     t.lastGain = LU.state.core().day;
     t.lastPhys = num(V.physique, 0);
     syncFit(V);
-    return { phys: dp, ath: da, hurt, sore: sev };
+    return { phys: dp, ath: da, mastery: dm, hurt, sore: sev };
   }
 
   function pick(w) {
@@ -165,6 +186,7 @@
       if (phys > floorP) LU.game.add('physique', -Math.min(phys - floorP, RULE.loss.physique * n), V);
       const ath = num(V.athletics, 0);
       if (ath > RULE.floor.athletics) LU.game.add('athletics', -Math.min(ath - RULE.floor.athletics, RULE.loss.athletics * n), V);
+      t.m = Math.max(0, t.m - RULE.mastery.loss * n);
     }
     t.lastPhys = num(V.physique, 0);
     syncFit(V);
@@ -214,4 +236,6 @@
   B.syncFit = syncFit;
   B.trainBlocked = blocked;
   B.trainDaily = daily;
+  B.addMastery = addMastery;
+  B.power = power;
 })(globalThis.LU);
