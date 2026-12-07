@@ -137,6 +137,7 @@ export class LifeEnv {
       }
       // 원본: 불안 특성이 없으면 스트레스가 최대 밑일 때 1분에 1씩 준다(깨어 있든 자든)
       if (V.stress < V.stressmax) V.stress = clamp(V.stress - step, 0, V.stressmax);
+      V.pain = clamp(V.pain - step / 2, 0, 200); // 원본: 고통은 한 시간에 30씩 준다(부상 고통 바닥은 몸 시스템이 다시 올린다)
       Object.assign(V, dol(this.minutes / 60, Math.floor(this.sleep)));
       this.LU.clock.tick(V);
       this.dailyOriginal();

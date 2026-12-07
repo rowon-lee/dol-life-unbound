@@ -124,6 +124,7 @@ test('교육생: 기한 안에 훈련 여섯 번이면 1등급, 하루 한 번. 
   S.drills = 0;
   LU.body.TRAIN.drill.risk = 0;
   const place = 'Police Station';
+  const p0 = LU.body.power(V);
   for (let i = 0; i < 6; i++) {
     const d = rows(LU, ctx.State.variables, place).find((a) => a.id === 'specopsDrill');
     assert.equal(d.disabled, undefined, '훈련 ' + i);
@@ -135,7 +136,7 @@ test('교육생: 기한 안에 훈련 여섯 번이면 1등급, 하루 한 번. 
     } else assert.equal(r.key, 'specops.done.course');
   }
   assert.equal(S.tier, 1);
-  assert.ok(LU.body.power(V) > 160, '훈련으로 숙련이 오른다');
+  assert.ok(LU.body.power(V) > p0 + 1, '훈련으로 숙련이 오른다');
 
   const b = member('specops', 0);
   b.LU.specops.st().drills = 2;

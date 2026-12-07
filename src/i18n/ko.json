@@ -1233,6 +1233,7 @@
   "med.report.sick.chronicPain": "뼈가 비뚤게 붙어서 날이 궂을 때마다 그 자리가 쑤신다. 무거운 걸 들면 힘이 먼저 빠지고, 이 욱신거림은 적어도 넉 달은 간다.",
   "med.report.worse.infection": "감염이 피까지 퍼졌다. 항생제 없이는 저절로 낫지 않고, 상처 둘레의 붉은 줄은 하루에 손가락 한 마디씩 길어진다.",
   "med.report.cured": "{what|이/가} 겨우 나았다.",
+  "med.report.icu": "패혈증으로 쓰러져 구급차에 실려 갔다. 중환자실에서 사흘 동안 주사 항생제를 맞고 깨어났고, 청구서는 {amount}이다.",
   "med.report.getting": "약 없이 버티는 동안 {what|이/가} 점점 나빠진다.",
   "med.report.withdrawal": "약을 거르자 손끝이 떨리고 식은땀이 흐른다. 아프던 곳은 약을 먹기 전보다 더 크게 욱신거린다.",
   "med.report.billed": "진료비 청구서가 왔다. {why} {amount}.",

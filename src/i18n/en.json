@@ -1233,6 +1233,7 @@
   "med.report.sick.chronicPain": "The bone knitted crooked. The ache will stay.",
   "med.report.worse.infection": "The infection has reached your blood. Without treatment you could die.",
   "med.report.cured": "{what} has finally eased.",
+  "med.report.icu": "Sepsis drops you. An ambulance takes you to intensive care, where three days of IV antibiotics bring you back. The bill is {amount}.",
   "med.report.getting": "{what} is getting worse without medicine.",
   "med.report.withdrawal": "Your hands shake. Your body is screaming for painkillers.",
   "med.report.billed": "A medical bill arrived: {amount} for {why}.",

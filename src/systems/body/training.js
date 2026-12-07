@@ -43,8 +43,10 @@
     loss: { physique: 25, athletics: 1 },
     floor: { physique: 0.25, athletics: 150 },
     fit: { base: 0.35, span: 0.5, show: 0.05, mastery: 300 },
-    // 숙련(끝이 없다): 한 번에 mastery / (1 + 숙련 / soft)씩. 원본 근력·체력이 꽉 차도 계속 오르지만 갈수록 느리다(대략 횟수의 제곱근)
-    mastery: { soft: 150, loss: 0.5 },
+    // 숙련(끝이 없다): 한 번에 mastery / (1 + 숙련 / soft)씩. 원본 근력·체력이 꽉 차도 계속 오르지만 갈수록 느리다(횟수의 제곱근쯤)
+    // 같은 날 두 번째 운동부터는 숙련이 1 / (1 + sameDay × 그날 한 횟수)만 붙는다(하루에 몇 번을 해도 몸이 받아들이는 양에는 끝이 있다).
+    // 공원 하루 한 번이면 1년에 숙련 80쯤(힘 170쯤), 싸움판 1위(260)는 몇 년 걸린다
+    mastery: { soft: 12, loss: 0.5, sameDay: 1 },
     // 몸 쓰는 근무(job:worked의 risk > 0): 한 시간에 근력·체력이 조금 오르고, cap(근력 최대의 비율·체력)까지는 쉬어서 빠지지 않는다.
     // 그 위의 몸은 따로 단련해야 남는다
     work: { physique: 8, athletics: 0.6, cap: 0.55, athCap: 450 },
@@ -141,7 +143,14 @@
     LU.game.add('physique', dp, V);
     LU.game.add('physiqueuse', T.use, V);
     LU.game.add('athletics', da, V);
-    const dm = addMastery(T.mastery * mul);
+    const t = tr();
+    const day = LU.state.core().day;
+    if (t.dayOf !== day) {
+      t.dayOf = day;
+      t.today = 0;
+    }
+    const dm = addMastery((T.mastery * mul) / (1 + RULE.mastery.sameDay * t.today));
+    t.today += 1;
     LU.game.add('tiredness', T.tired, V);
     LU.game.add('hunger', T.hunger, V);
     LU.game.add('thirst', T.thirst, V);
@@ -161,7 +170,6 @@
     const now = LU.clock.now() + T.minutes;
     const sev = clamp(soreSev + RULE.soreAdd, 0, 1);
     LU.conditions.apply('sore', { severity: sev, src: 'body', until: now + RULE.soreHours * 60 });
-    const t = tr();
     t.n++;
     t.lastGain = LU.state.core().day;
     t.lastPhys = num(V.physique, 0);

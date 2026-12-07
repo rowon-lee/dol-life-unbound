@@ -82,6 +82,8 @@
 
   const RULE = {
     billDue: 14, // 청구서 납부 기한(일)
+    sepsisCollapse: 1, // 패혈증이 이만큼 심해지면 보통 몸은 쓰러져 중환자실로
+    icuDays: 3, // 그때 붙는 집중 치료비 날수
     lateRate: 0.05, // 주마다 연체료
     collectAfter: 28, // 기한이 지나고 이만큼 지나면 추심
     creditCap: 500000, // 외상 한도(미납 합계, 물가 1 기준)
@@ -415,6 +417,17 @@
     if (sr >= RULE.stressHigh) s.stressDays += days;
     else s.stressDays = Math.max(0, s.stressDays - days);
     if (s.stressDays >= RULE.stressDays) fall('insomnia', { sev: 0.5 });
+    // 패혈증이 끝까지 갔다: 죽지 않는 몸은 영생 시스템이 맡는다. 보통 몸은 쓰러져 구급차로 중환자실에 실려 가고,
+    // 응급 이송비에 집중 치료비 icuDays일치가 붙는다(진단서가 남아 직장에는 병가가 된다)
+    const sep = s.ills.find((x) => x.id === 'sepsis');
+    if (sep && sep.sev >= RULE.sepsisCollapse && !LU.conditions.has('undying')) {
+      cure('sepsis', true);
+      for (const x of s.ills) x.dx = true;
+      const amount = LU.pay.price(FEE.emergency + FEE.intensive * RULE.icuDays);
+      bill(amount, 'intensive');
+      ctx.report('med.report.icu', { amount: LU.game.money(amount) }, 'bad');
+      LU.events.emit('med:hospitalized', { why: 'sepsis' });
+    }
     // 요약
     for (const id of s.log.sick) ctx.report('med.report.sick.' + id, null, 'warn');
     for (const id of s.log.worse) ctx.report('med.report.worse.' + id, null, 'warn');

@@ -182,6 +182,22 @@ test('치료 안 한 상처 + 더러움 → 감염, 약이 없으면 패혈증�
   assert.ok(!LU.conditions.has('sepsis'));
 });
 
+test('패혈증을 약 없이 끝까지 버티면 보통 몸은 쓰러져 중환자실로 간다(병이 끝없이 이어지지 않는다)', () => {
+  const ctx = calm(loadMod());
+  const { LU } = ctx;
+  game(ctx, 0, { pain: 0 });
+  let hosp = 0;
+  LU.events.on('med:hospitalized', () => hosp++);
+  LU.med.fall('sepsis', { sev: 0.5, dx: true });
+  med(ctx).ills[0].left = 100 * 1440;
+  game(ctx, at(5, 8));
+  assert.ok(!LU.conditions.has('sepsis'));
+  assert.equal(hosp, 1);
+  const b = med(ctx).bills.find((x) => x.why === 'intensive');
+  assert.ok(b.amount >= 45000 + 90000 * LU.med.RULE.icuDays); // 응급 이송 + 집중 치료 사흘
+  assert.ok(LU.state.core().history.some((h) => h.lines.some((l) => l.key === 'med.report.icu')) || lines(LU).includes('med.report.icu'));
+});
+
 test('굶주림이 사흘 넘게 쌓이면 영양실조, 제대로 먹어야 낫는다', () => {
   const ctx = calm(loadMod());
   const { LU } = ctx;

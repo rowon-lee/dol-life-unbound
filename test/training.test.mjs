@@ -37,6 +37,26 @@ test('근육통 위에 또 하면 덜 오르고, 위로 갈수록 덜 오른다'
   assert.ok(s2.LU.body.train('home', s2.V).phys < a / 3);
 });
 
+test('숙련: 같은 날 여러 번 하면 갈수록 덜 붙고, 날이 바뀌면 다시 온전히. 공원 하루 한 번 1년이면 싸움판 1위(260)에 한참 못 미친다', () => {
+  const { ctx, LU, V } = setup();
+  quiet(LU);
+  const m = [];
+  for (let i = 0; i < 3; i++) {
+    LU.conditions.remove('sore');
+    m.push(LU.body.train('park', V).mastery);
+  }
+  assert.ok(m[1] < m[0] * 0.55 && m[2] < m[0] * 0.4, JSON.stringify(m));
+  LU.state.core().day += 1;
+  LU.conditions.remove('sore');
+  assert.ok(LU.body.train('park', V).mastery > m[1]);
+  // 하루 한 번씩 1년
+  const t = LU.state.sys('body').train;
+  t.m = 0;
+  for (let d = 0; d < 365; d++) LU.body.addMastery(1);
+  assert.ok(t.m > 60 && t.m < 110, String(t.m));
+  assert.ok(100 + t.m < LU.body.RING.top - 40);
+});
+
 test('굶주림·탈진·다친 다리로는 운동할 수 없다', () => {
   const { LU, V } = setup({ hunger: 2000 });
   LU.clock.tick(Object.assign(V, dol(1, 0)));
