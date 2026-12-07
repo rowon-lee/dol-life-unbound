@@ -266,6 +266,8 @@ export class LifeEnv {
     if (job) net += job.owed || 0; // 일하고 아직 못 받은 급여(금요일에 들어온다)도 내 돈이다
     const ed = sys('education');
     const rank = job ? job.rank + 1 : 0;
+    // 점수는 진급한 만큼(직급 × 100)과 수습을 넘긴 직장(+50)만 센다. 붙기만 해도 +100이면 AI가 지원만 되풀이한다(5차에서 찾음)
+    const kept = job && LU.state.core().day >= job.probation ? 50 : 0;
     const certs = (ed.certs || []).length;
     const dips = (ed.diplomas || []).length;
     const fit = LU.body.fitness ? LU.body.fitness(this.V) : 0; // 단련한 몸 0~1
@@ -277,7 +279,7 @@ export class LifeEnv {
     const so = LU.specops ? LU.specops.st() : null;
     const spec = so && so.tier != null ? so.tier + 1 : 0;
     this.parts = { net: net / 100, rank, certs, dips, fit: Math.round(fit * 100) / 100, power: Math.round(power), ring: ring ? ring.rank : null, spec, wage: job ? LU.career.wage(job.field, job.rank) / 100 : 0 };
-    return net / 100 + rank * 100 + certs * 50 + dips * 300 + (power - START_POWER) * 10 + climb * 20 + spec * 150;
+    return net / 100 + (job ? job.rank * 100 : 0) + kept + certs * 50 + dips * 300 + (power - START_POWER) * 10 + climb * 20 + spec * 150;
   }
 
   /** 쓰러지기 전 경고 신호(퍼텐셜 보상 성형): 피로·스트레스가 차오를수록 낮다.

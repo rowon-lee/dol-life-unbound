@@ -77,7 +77,8 @@
     { to: 31, up() {} },
     // 32: 특수부대 시스템(sys.specops). 없으면 init()이 채운다.
     { to: 32, up() {} },
-    // 33: 직업 정규 근무(career.job.full)·병가(job.sickUsed·sickYear, career.note 진단서 기한), 몸 단련 그날 횟수(body.train.dayOf·today). 없으면 다음 정산에서
+    // 33: 직업 정규 근무(career.job.full)·병가(job.sickUsed·sickYear, career.note 진단서 기한), 몸 단련 그날 횟수(body.train.dayOf·today),
+    //     병원 청구서 처음 청구액·연체료 합계(bill.base·fees, 없으면 다음 연체 때 지금 금액으로). 없으면 다음 정산에서
     //     학교를 떠난 사람은 정규 근무로 바뀐다는 알림을 한 번 받고, 병가는 0일부터 센다.
     { to: 33, up() {} },
   ];
