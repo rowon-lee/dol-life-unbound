@@ -13,9 +13,10 @@ const OUT = process.argv[4] || 'rl/out/run.json';
 const RUN_SEED = Number(process.env.RL_SEED || 1);
 const EVAL_SEED = 777;
 const CHECKS = Number(process.env.RL_CHECKS || 6); // 리플레이를 남길 횟수
+const PLANS = process.env.RL_PLANS !== '0'; // 하루 계획으로 고르기(4차부터 기본). RL_PLANS=0이면 링크 하나씩
 
 const boot = nodeBoot();
-const env = new LifeEnv({ boot, days: DAYS });
+const env = new LifeEnv({ boot, days: DAYS, plans: PLANS });
 env.reset(1);
 const agent = new Agent({ dim: env.features().length, seed: RUN_SEED });
 
@@ -25,7 +26,7 @@ const t0 = Date.now();
 
 function evaluate(ep, days = DAYS) {
   const steps = [];
-  const e2 = new LifeEnv({ boot, days });
+  const e2 = new LifeEnv({ boot, days, plans: PLANS });
   const res = runEpisode(e2, agent, { seed: EVAL_SEED, epsilon: 0, learn: false, onStep: (log) => steps.push(log) });
   return { episode: ep, ...res, log: steps };
 }
@@ -54,5 +55,5 @@ const longRun = evaluate(EPISODES, Number(process.env.RL_LONG || 364));
 console.log(`[long ${longRun.days.toFixed(0)}d] score ${Math.round(longRun.score)} net £${Math.round(longRun.parts.net)} rank ${longRun.parts.rank} fit ${longRun.parts.fit} passouts ${longRun.stats.passouts} arrests ${longRun.stats.arrests} jail ${longRun.stats.jailDays}d`);
 
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ episodes: EPISODES, days: DAYS, evalSeed: EVAL_SEED, curve, replays, longRun, agent: agent.toJSON(), sec: (Date.now() - t0) / 1000 }));
+writeFileSync(OUT, JSON.stringify({ episodes: EPISODES, days: DAYS, plans: PLANS, evalSeed: EVAL_SEED, curve, replays, longRun, agent: agent.toJSON(), sec: (Date.now() - t0) / 1000 }));
 console.log('saved', OUT);

@@ -6,6 +6,7 @@ import { nodeBoot } from '../rl/mod.mjs';
 import { catOf, CATS } from '../rl/cats.mjs';
 
 const boot = nodeBoot();
+const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 
 test('강화학습 환경: 장소마다 모드 링크와 다른 장소로 가기, 잠이 보인다', () => {
   const env = new LifeEnv({ boot, days: 2 }).reset(3);
@@ -91,4 +92,45 @@ test('강화학습 환경: 먹지도 마시지도 않으면 며칠 안에 스트
     if (r.log.notes.some((n) => n.startsWith('스트레스를 못 버티고'))) stressOut = true;
   } while (!r.done);
   assert.ok(stressOut, '굶주림·탈수 스트레스로 쓰러진다');
+});
+
+test('하루 계획: 계획 하나가 모드 링크 여러 개로 풀린다(자퇴 → 군인 지원 → 출근, 먹고 씻기)', () => {
+  const env = new LifeEnv({ boot, days: 10, plans: true }).reset(5);
+  const plan = (id) => {
+    const a = env.actions().find((x) => x.key === 'plan|' + id);
+    assert.ok(a, id + ' 계획이 보여야 한다: ' + env.actions().map((x) => x.arg).join(','));
+    return env.step(a);
+  };
+  assert.ok(env.actions().every((a) => a.id === 'plan'));
+  let r = plan('quitSchool');
+  same(r.logs.map((l) => l.key), ['go|LU School Office', 'LU School Office|schoolQuit|']);
+  // 지원은 확률이라 될 때까지(직업마다 7일 뒤 다시 지원할 수 있어 여럿을 돌린다)
+  const roll = env.LU.rng.random;
+  env.LU.rng.random = () => 0.01;
+  r = plan('hunt|army');
+  env.LU.rng.random = roll;
+  assert.equal(env.LU.state.sys('career').job.field, 'army');
+  assert.ok(!env.actions().some((a) => a.key === 'plan|hunt|army')); // 직업이 있으면 지원 계획은 없다
+  // 월요일 아침까지 기다렸다가 출근
+  while (!env.actions().some((a) => a.key === 'plan|work')) plan('wait');
+  r = plan('work');
+  assert.ok(r.logs.some((l) => l.key === '직장|jobWork|'));
+  assert.equal(env.LU.state.sys('career').job.shifts, 1);
+  // 씻기: 고아원 화장실 샤워(원본 흉내)
+  env.V.hygiene = 1500;
+  r = plan('care');
+  assert.ok(r.logs.some((l) => l.key === 'Bathroom|shower|'));
+  assert.equal(env.V.hygiene, 0);
+});
+
+test('하루 계획: 할 수 없는 계획은 15분만 쓰고 끝난다, 장면이 뜨면 장면 링크를 직접 고른다', () => {
+  const env = new LifeEnv({ boot, days: 3, plans: true }).reset(5);
+  const t0 = env.minutes;
+  const r = env.step({ key: 'plan|work', id: 'plan', arg: 'work' }); // 직업이 없다
+  assert.equal(env.minutes - t0, 15);
+  assert.equal(r.logs.length, 1);
+  env.scene = { kind: 'stop', back: env.here };
+  env._plans = null;
+  env._acts = null;
+  assert.ok(env.actions().every((a) => a.id !== 'plan'));
 });

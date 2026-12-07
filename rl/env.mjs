@@ -9,6 +9,8 @@
 // 할 수 있는 일은 모드가 장소마다 붙이는 동작 링크를 그대로 모은다(LU.actions.available).
 // 펼침 메뉴(구인 게시판 분야 → 직업 등)는 환경이 열어 보고 안쪽 링크까지 모은다.
 // 장소를 옮기면 이동 시간(TRAVEL분)이 든다. 잠·쉬기는 환경이 더한 동작이다.
+import { PLANS, PLAN, PLAN_MAX } from './plans.mjs';
+
 // 시험 틀(test/harness.mjs)의 dol()과 같은 시각 흉내
 const START = 86400 * 738400 + 25200; // 아무 날 07:00
 const dol = (hours, sleepStat) => ({ startDate: START, timeStamp: Math.round(hours * 3600), sleepStat });
@@ -80,8 +82,9 @@ const SCENE = 'LU Scene';
 const START_POWER = 100 * (0.5 * 291 / 1000 + 0.5 * 3500 / 12000); // 원본 시작 몸의 힘
 
 export class LifeEnv {
-  constructor({ boot, seed = 1, days = 84, money = 500 } = {}) {
+  constructor({ boot, seed = 1, days = 84, money = 500, plans = false } = {}) {
     this.boot = boot;
+    this.plans = plans; // true면 학습 AI는 링크 대신 하루 계획(plans.mjs)을 고른다
     this.seed = seed;
     this.days = days;
     this.startMoney = money;
@@ -112,6 +115,7 @@ export class LifeEnv {
     this.lastDay = 0;
     this.lastPlace = 'Bedroom';
     this._acts = null;
+    this._plans = null;
     return this;
   }
 
@@ -287,8 +291,26 @@ export class LifeEnv {
     return this.LU.actions.nowInfo(this.V);
   }
 
-  /** 지금 할 수 있는 일 */
+  /** 지금 고를 수 있는 것: 계획 모드면 하루 계획(장면 화면에서는 그 화면의 링크), 아니면 링크 */
   actions() {
+    if (!this.plans || this.scene || this.here === SCENE) return this.prims();
+    if (this._plans) return this._plans;
+    const out = [];
+    for (const P of PLANS) {
+      let ok = false;
+      try {
+        ok = P.available(this);
+      } catch (e) {
+        ok = false;
+      }
+      if (ok) out.push({ key: 'plan|' + P.id, id: 'plan', arg: P.id, minutes: 0, label: P.label, passage: this.here });
+    }
+    this._plans = out;
+    return out;
+  }
+
+  /** 지금 장소에서 누를 수 있는 링크 */
+  prims() {
     if (this._acts) return this._acts;
     const { LU, V } = this;
     const now = this.now();
@@ -370,6 +392,8 @@ export class LifeEnv {
       out.push({ key: 'sleep4', passage: home, id: 'sleep', arg: 4, minutes: 240, label: '4시간 잔다' });
     }
     out.push({ key: 'wait', passage: this.here, id: 'wait', arg: 1, minutes: 60, label: '한 시간 쉰다' });
+    // 원본 고아원 화장실의 샤워(위생 0). 모드 링크가 아니라 실험판이 흉내 낸다
+    if (this.here === 'Bathroom') out.push({ key: 'Bathroom|shower|', passage: 'Bathroom', id: 'shower', minutes: 20, label: '샤워한다' });
     this._acts = out;
     return out;
   }
@@ -398,6 +422,43 @@ export class LifeEnv {
   }
 
   step(a) {
+    if (a.id === 'plan') return this.runPlan(a);
+    return this.stepPrim(a);
+  }
+
+  /** 계획 하나를 링크 여러 개로 풀어 누른다. 장면이 뜨거나 계획이 끝나면 멈춘다 */
+  runPlan(a) {
+    const P = PLAN[a.arg];
+    const before = this.score;
+    const t0 = this.minutes;
+    const logs = [];
+    const memo = {};
+    let done = false;
+    for (let i = 0; i < PLAN_MAX; i++) {
+      if (this.scene || this.here === SCENE) break;
+      const prim = P.next(this, this.prims(), memo);
+      if (!prim) break;
+      const r = this.stepPrim(prim);
+      r.log.plan = P.label;
+      logs.push(r.log);
+      if (r.done) {
+        done = true;
+        break;
+      }
+    }
+    // 아무것도 못 했으면 15분을 쓴다(못 하는 계획을 공짜로 되풀이하지 않게)
+    if (!logs.length) {
+      const r = this.stepPrim({ key: 'idle', id: 'idle', arg: 15, minutes: 15, passage: this.here, label: P.label + ' (할 수 없었다)' });
+      r.log.plan = P.label;
+      logs.push(r.log);
+      done = r.done;
+    }
+    const last = logs[logs.length - 1];
+    const log = Object.assign({}, last, { t: t0, act: P.label, key: a.key, result: logs.map((l) => l.result).filter(Boolean).slice(-2).join(' '), notes: [].concat(...logs.map((l) => l.notes)) });
+    return { reward: this.score - before, done, log, logs };
+  }
+
+  stepPrim(a) {
     const { LU, V } = this;
     this.notes = [];
     const t0 = this.minutes;
@@ -419,6 +480,13 @@ export class LifeEnv {
     } else if (a.id === 'wait') {
       this.pass(60);
       result = '쉬었다.';
+    } else if (a.id === 'shower') {
+      this.pass(20);
+      V.hygiene = 0;
+      result = '샤워를 했다.';
+    } else if (a.id === 'idle') {
+      this.pass(Math.max(MIN_STEP, a.arg));
+      result = '';
     } else if (a.id === 'police') {
       const back = this.scene.back;
       this.scene = null;
@@ -460,6 +528,7 @@ export class LifeEnv {
       }
     }
     this._acts = null;
+    this._plans = null;
     this.score = this.growth();
     const day = this.minutes / 1440;
     const done = day >= this.days;
@@ -510,6 +579,20 @@ export class LifeEnv {
     f.push(so && so.tier != null ? (so.tier + 1) / 5 : 0, so && so.call ? 1 : 0);
     // 학교를 떠났는지(정규 근무), 다쳐서 일할 몸이 아닌지(병가)
     f.push(LU.conditions.has('graduate') || LU.conditions.has('dropout') ? 1 : 0, LU.mod.value('body.labour', 1) < 0.5 ? 1 : 0);
+    // 하루 계획에 쓰는 것: 근무가 3시간 안에 있는지, 아파서 일할 몸이 아닌지, 정예 부대에 지원할 수 있는지, 밤(싸움판·뒷골목)
+    let soon = 0;
+    try {
+      if (job) {
+        const F = LU.career.JOBS[job.field];
+        const h = LU.career.hoursOf(F)[now.weekDay];
+        soon = job.worked.indexOf(now.dayIndex) < 0 && h && now.minuteOfDay < h[1] * 60 - 60 && h[0] * 60 - now.minuteOfDay <= 180 ? 1 : 0;
+      }
+    } catch (e) {
+      soon = 0;
+    }
+    let open = 0;
+    if (LU.specops) for (const u of Object.keys(LU.specops.UNITS)) if (LU.specops.eligible(u)) open = 1;
+    f.push(soon, LU.career.unfit() ? 1 : 0, open, hour >= 21 || hour < 4 ? 1 : 0, clamp((V.money || 0) / 100 / 1000, 0, 1));
     f.push(1); // 편향
     return f;
   }

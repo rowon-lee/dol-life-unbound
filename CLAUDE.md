@@ -43,7 +43,7 @@ sugarcube-2-ModLoader용 모드 zip(`dist/LifeUnbound.mod.zip`)으로 배포한�
 - `src/i18n/en.json`, `ko.json` — 화면 문자열. 빌드 때 `i18n/strings.js`로 생성된다(직접 만들지 말 것). 원본 거리 이름은 번역 모드 용어집(`l10n/ko/glossary.json`)대로 "OO 거리"(Mer Street = 메르 거리)로 쓴다. 기분 까닭 줄 등에 이름이 나오는 상태(보이는 상태, `mind.mood`를 움직이는 숨은 상태)는 `cond.<id>` 키가 있어야 한다(시험이 확인).
 
 ## 강화학습 실험 (`rl/`, 설명은 `rl/README.md`)
-- 모드만 Node·브라우저에서 돌리는 학습 환경(`env.mjs`)과 선형 Q 학습 AI(`agent.mjs`). 원본 게임은 피로·잠·기절·베일리 집세만 흉내 낸다. 모드는 바꾸지 않는다.
+- 모드만 Node·브라우저에서 돌리는 학습 환경(`env.mjs`)과 선형 Q 학습 AI(`agent.mjs`). 4차부터 AI는 하루 계획(`plans.mjs`: 출근·단련·치료·지원·정예 부대 등)을 고르고 환경이 모드 링크로 풀어 누른다. 원본 게임은 피로·잠·기절·베일리 집세만 흉내 낸다. 모드는 바꾸지 않는다.
 - 환경은 원본의 스트레스 감소(1분에 1)·`<<sleepeffects>>`·`$outside`·`$crime`, 경찰 장면(`LU.police.takeover`)·법 장면(`LU Scene`의 나가는 링크만)·판결실(합계로 사회봉사·공개 처벌·감옥)도 흉내 낸다. 점수 = 순자산 + 직급·자격증·졸업장 + 힘이 오른 만큼 × 10 + 싸움판 순위 한 칸에 20.
 - `npm run rl -- 400 28 rl/out/run.json`으로 학습, `node rl/build-page.mjs rl/out/*.json`로 보기 화면(`rl/out/page/`). 시험 `test/rl.test.mjs`.
 

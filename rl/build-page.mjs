@@ -31,6 +31,7 @@ const plain = (file) =>
 const worker = [
   '// 자동 생성: rl/build-page.mjs',
   'function BOOT(' + GLOBALS.join(', ') + ') {\n' + modSource() + '\n}',
+  plain('plans.mjs'),
   plain('env.mjs'),
   plain('agent.mjs'),
   plain('cats.mjs'),

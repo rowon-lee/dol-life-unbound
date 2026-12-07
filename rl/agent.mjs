@@ -119,7 +119,7 @@ export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, ma
     const hours = (env.minutes - before) / 60;
     total += r.reward;
     steps++;
-    if (onStep) onStep(r.log, r);
+    if (onStep) for (const l of r.logs || [r.log]) onStep(l, r);
     const f2 = env.features();
     const acts2 = env.actions();
     const next = agent.choose(acts2, f2, epsilon).a;
