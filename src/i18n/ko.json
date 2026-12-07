@@ -183,7 +183,7 @@
   "job.done.rejected": "{job} 면접에서 떨어졌다. 면접관은 서류를 끝까지 넘겨 보지도 않았고, {days}일 뒤에야 다시 지원할 수 있다.",
   "job.done.quit": "{job} 일을 그만뒀다. 그 자리는 내일이면 다른 사람이 채울 것이다.",
   "job.done.quitPaid": "{job} 일을 그만두면서 남은 급여 {pay|을/를} 받았다. 그 자리는 내일이면 다른 사람이 채울 것이다.",
-  "job.done.work": "{job} 근무를 마쳤다. 오늘 {pay}, 이번 주 급여 {owed}.",
+  "job.done.work": "{job} 근무를 마쳤다. 정수기 물은 마셨지만 밥은 안 나왔다. 오늘 {pay}, 이번 주 급여 {owed}.",
   "job.done.workLate": "늦게 들어간 탓에 모두가 보는 앞에서 한소리 들었다. 오늘 {pay}, 이번 주 급여 {owed}.",
   "job.missed": "근무에 {n}번 나가지 않아 경고가 {warnings}/{max}까지 쌓였다.",
   "job.fired": "{job} 자리에서 잘렸다. 마지막 급여는 {pay}, 사물함은 이미 누군가 비워 놓은 뒤다.",

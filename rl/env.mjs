@@ -27,6 +27,7 @@ export function loadMod(boot, seed) {
 
 const TRAVEL = 10; // 다른 장소로 갈 때 드는 분
 const MIN_STEP = 5; // 한 번 누를 때 적어도 드는 분
+const STALL = 60; // 헛걸음한 계획을 다시 고를 수 없는 분
 const FATIGUE_MAX = 2000;
 const RENT = 10000; // 베일리 집세 £100 (원본 처음 값), 7일마다
 
@@ -116,6 +117,7 @@ export class LifeEnv {
     this.lastPlace = 'Bedroom';
     this._acts = null;
     this._plans = null;
+    this._stall = {};
     return this;
   }
 
@@ -297,6 +299,7 @@ export class LifeEnv {
     if (this._plans) return this._plans;
     const out = [];
     for (const P of PLANS) {
+      if ((this._stall[P.id] || 0) > this.minutes) continue;
       let ok = false;
       try {
         ok = P.available(this);
@@ -446,6 +449,8 @@ export class LifeEnv {
         break;
       }
     }
+    // 길만 걷고 아무것도 못 했으면 그 계획은 한 시간 동안 고를 수 없다(헛걸음 되풀이 막기)
+    if (logs.every((l) => l.id === 'go')) this._stall[P.id] = this.minutes + STALL;
     // 아무것도 못 했으면 15분을 쓴다(못 하는 계획을 공짜로 되풀이하지 않게)
     if (!logs.length) {
       const r = this.stepPrim({ key: 'idle', id: 'idle', arg: 15, minutes: 15, passage: this.here, label: P.label + ' (할 수 없었다)' });
@@ -534,7 +539,7 @@ export class LifeEnv {
     const done = day >= this.days;
     const reward = this.score - before;
     const log = {
-      t: t0, end: this.minutes, place: PLACE_KO[a.passage] || a.passage, act: a.label, key: a.key, result, notes: this.notes,
+      t: t0, end: this.minutes, place: PLACE_KO[a.passage] || a.passage, act: a.label, key: a.key, id: a.id, result, notes: this.notes,
       score: Math.round(this.score), money: Math.round(this.parts.net), parts: { ...this.parts },
     };
     return { reward, done, log };

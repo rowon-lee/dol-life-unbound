@@ -183,7 +183,7 @@
   "job.done.rejected": "The {job} interview didn't go well. You can apply again in {days} days.",
   "job.done.quit": "You quit as {job}.",
   "job.done.quitPaid": "You quit as {job} and got your last {pay}.",
-  "job.done.work": "You finish your shift as {job}. Today {pay}, this week {owed}.",
+  "job.done.work": "You finish your shift as {job}. The water cooler kept you going; no one fed you. Today {pay}, this week {owed}.",
   "job.done.workLate": "You arrived late and got told off. Today {pay}, this week {owed}.",
   "job.missed": "You missed {n} shifts. Warnings {warnings}/{max}.",
   "job.fired": "You were fired as {job}. Final pay {pay}.",

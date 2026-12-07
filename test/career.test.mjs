@@ -144,7 +144,9 @@ test('근무: 근무 시간 창에서만 링크가 뜨고, 끝날 때까지 시�
   V = game(ctx, at(TUE, 15, 45));
   const w = modActs(LU, 'Supermarket', V)[0];
   same([w.id, w.minutes, w.label], ['jobWork', 255, 'job.work']); // 15:45~20:00
+  V.thirst = 1000;
   assert.equal(LU.actions.run('jobWork', null, V).key, 'job.done.work');
+  assert.equal(V.thirst, 1000 - 4 * LU.career.RULE.waterPerHour); // 근무지 정수기 물
   const J = job(ctx);
   const rate = Math.round(LU.career.wage('retail', 0) * 0.9);
   assert.equal(LU.career.payRate(J, LU.state.core().day), rate);

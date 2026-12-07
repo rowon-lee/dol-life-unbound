@@ -60,6 +60,8 @@
     payDay: 6, // 금요일
     tiredPerHour: 70,
     stressPerHour: 30,
+    // 근무지 정수기: 근무 한 시간마다 목마름이 이만큼 내려간다(밥은 직원 식사 권한이 있어야 나온다)
+    waterPerHour: 75,
     // 나이: 서류 나이가 ageBiasFrom살을 넘으면 한 살마다 채용 확률이 깎인다(최대 ageBiasMax).
     // 정년 pushYears년 전부터는 인사평가 점수가 깎이고 명예퇴직 권유를 듣는다(남은 해가 적을수록 세게)
     ageBiasFrom: 45,
@@ -887,6 +889,7 @@
         } else if (++J.streak % RULE.forgiveEvery === 0 && J.warnings > 0) J.warnings -= 1;
         LU.game.add('tiredness', RULE.tiredPerHour * hours, V);
         LU.game.add('stress', RULE.stressPerHour * hours, V);
+        LU.events.emit('food:consumed', { V, thirst: Math.round(RULE.waterPerHour * hours) });
         // 몸 쓰는 일이면 다칠 확률과 부상 종류를 같이 보낸다(몸 시스템이 받는다). 재택은 안전
         const risk = !home && DATA.RISK[J.field];
         LU.events.emit('job:worked', { field: J.field, hours, risk: risk ? risk.rate : 0, kinds: risk ? risk.kinds : null });

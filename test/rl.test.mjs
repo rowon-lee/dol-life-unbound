@@ -113,8 +113,10 @@ test('하루 계획: 계획 하나가 모드 링크 여러 개로 풀린다(자�
   assert.ok(!env.actions().some((a) => a.key === 'plan|hunt|army')); // 직업이 있으면 지원 계획은 없다
   // 월요일 아침까지 기다렸다가 출근
   while (!env.actions().some((a) => a.key === 'plan|work')) plan('wait');
+  Object.assign(env.V, { hunger: 0, thirst: 0, tiredness: 0, stress: 0 }); // 기다리는 동안 굶었으니 채우고 출근
   r = plan('work');
   assert.ok(r.logs.some((l) => l.key === '직장|jobWork|'));
+  assert.equal(r.logs[r.logs.length - 1].key, '직장|jobPerk|staffMeal'); // 일을 마치면 직원 식사
   assert.equal(env.LU.state.sys('career').job.shifts, 1);
   // 씻기: 고아원 화장실 샤워(원본 흉내)
   env.V.hygiene = 1500;
@@ -129,6 +131,7 @@ test('하루 계획: 할 수 없는 계획은 15분만 쓰고 끝난다, 장면�
   const r = env.step({ key: 'plan|work', id: 'plan', arg: 'work' }); // 직업이 없다
   assert.equal(env.minutes - t0, 15);
   assert.equal(r.logs.length, 1);
+  assert.ok(env._stall.work > env.minutes); // 헛걸음한 계획은 한 시간 동안 안 보인다
   env.scene = { kind: 'stop', back: env.here };
   env._plans = null;
   env._acts = null;

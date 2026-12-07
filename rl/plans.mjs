@@ -104,7 +104,12 @@ export const PLANS = [
     label: '출근해서 일한다',
     available: (env) => !!shift(env),
     next(env, prims, t) {
-      if (t.worked) return null;
+      if (t.worked) {
+        // 일을 마치면 근무지 권한(직원 식사·커피·휴게실)을 한 번 쓴다
+        const p = !t.perk && pick(prims, /^직장\|jobPerk\|/);
+        if (p) t.perk = true;
+        return p || null;
+      }
       const wp = env.workplace();
       if (!wp) return null;
       if (env.here !== wp) return goTo(env, prims, wp);
@@ -141,7 +146,11 @@ export const PLANS = [
     next(env, prims, t) {
       if (t.seen) return null;
       const a = at(env, prims, 'Hospital Foyer', /\|medClinic(Bill)?\|/);
-      if (a && /medClinic/.test(a.key)) t.seen = true;
+      if (a && /medClinic/.test(a.key)) {
+        // 진료는 하루 한 번: 받은 날은 자정까지 다시 고를 수 없다
+        t.seen = true;
+        env._stall.doctor = env.minutes + 1440 - now(env).minuteOfDay;
+      }
       return a;
     },
   },
