@@ -137,3 +137,17 @@ test('하루 계획: 할 수 없는 계획은 15분만 쓰고 끝난다, 장면�
   env._acts = null;
   assert.ok(env.actions().every((a) => a.id !== 'plan'));
 });
+
+test('시범(성실한 사람의 하루): 근무가 있으면 출근, 장면 화면에서는 고르지 않는다, 시범을 따르면 그 걸음도 배운다', async () => {
+  const { teacher } = await import('../rl/teacher.mjs');
+  const env = new LifeEnv({ boot, days: 2, plans: true }).reset(5);
+  const plan = (id) => ({ key: 'plan|' + id, id: 'plan', arg: id });
+  assert.equal(teacher(env, [plan('train'), plan('work'), plan('care')]).arg, 'work');
+  assert.equal(teacher(env, [{ key: 'police|comply', id: 'police', arg: 'comply' }]), null);
+  // 시범만 따라 하면 계획만 고르고, 학습 AI의 가중치가 생긴다
+  const ag = new Agent({ dim: env.features().length, seed: 3 });
+  const keys = new Set();
+  runEpisode(env, ag, { seed: 5, epsilon: 0, teacher, teach: 1, onStep: (l) => keys.add(l.plan) });
+  assert.ok(keys.has('먹고 마시고 씻는다') && keys.has('학교를 그만둔다'));
+  assert.ok(ag.w.size > 0);
+});

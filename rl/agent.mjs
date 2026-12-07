@@ -103,12 +103,20 @@ export class Agent {
 }
 
 /** 에피소드 하나: 학습하면서(또는 보기만 하면서) 끝까지 돈다. onStep(log)으로 걸음마다 알린다 */
-export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, maxSteps = 200 * env.days } = {}) {
+export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, maxSteps = 200 * env.days, teacher = null, teach = 0 } = {}) {
   env.reset(seed);
   agent.startEpisode();
+  // 시범: teach 확률로 teacher(env, acts)가 고른 걸음을 따른다(null이면 학습 AI가 고름)
+  const pickAct = (acts, f) => {
+    if (teacher && teach > 0 && agent.rand() < teach) {
+      const t = teacher(env, acts);
+      if (t) return t;
+    }
+    return agent.choose(acts, f, epsilon).a;
+  };
   let f = env.features();
   let acts = env.actions();
-  let { a } = agent.choose(acts, f, epsilon);
+  let a = pickAct(acts, f);
   let total = 0;
   let steps = 0;
   let phi = env.potential();
@@ -122,7 +130,7 @@ export function runEpisode(env, agent, { seed, epsilon, learn = true, onStep, ma
     if (onStep) for (const l of r.logs || [r.log]) onStep(l, r);
     const f2 = env.features();
     const acts2 = env.actions();
-    const next = agent.choose(acts2, f2, epsilon).a;
+    const next = pickAct(acts2, f2);
     const phi2 = env.potential();
     if (learn) agent.learn(f, a.key, r.reward + Math.pow(agent.gammaHour, hours) * phi2 - phi, hours, f2, next.key);
     phi = phi2;

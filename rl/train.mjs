@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { LifeEnv } from './env.mjs';
 import { Agent, runEpisode } from './agent.mjs';
 import { nodeBoot } from './mod.mjs';
+import { teacher } from './teacher.mjs';
 
 const EPISODES = Number(process.argv[2] || 300);
 const DAYS = Number(process.argv[3] || 28);
@@ -14,6 +15,8 @@ const RUN_SEED = Number(process.env.RL_SEED || 1);
 const EVAL_SEED = 777;
 const CHECKS = Number(process.env.RL_CHECKS || 6); // 리플레이를 남길 횟수
 const PLANS = process.env.RL_PLANS !== '0'; // 하루 계획으로 고르기(4차부터 기본). RL_PLANS=0이면 링크 하나씩
+// 시범(5차): 처음 DEMO 비율의 판은 성실한 사람의 하루를 따라 하고(처음 0.9 → 0), 하루 계획일 때만
+const DEMO = PLANS ? Number(process.env.RL_DEMO == null ? 0.5 : process.env.RL_DEMO) : 0;
 
 const boot = nodeBoot();
 const env = new LifeEnv({ boot, days: DAYS, plans: PLANS });
@@ -37,8 +40,9 @@ for (let i = 0; i < CHECKS; i++) checkAt.add(Math.round((i * (EPISODES - 1)) / (
 for (let ep = 0; ep < EPISODES; ep++) {
   // 처음엔 많이 탐험하고 갈수록 줄인다
   const epsilon = Math.max(0.03, 0.3 * Math.pow(0.1, ep / 100));
-  const res = runEpisode(env, agent, { seed: RUN_SEED * 100000 + ep, epsilon });
-  curve.push({ ep, epsilon: +epsilon.toFixed(3), score: Math.round(res.score), net: Math.round(res.parts.net), rank: res.parts.rank, certs: res.parts.certs, passouts: res.stats.passouts, rentPaid: res.stats.rentPaid, rentMissed: res.stats.rentMissed, arrests: res.stats.arrests, fit: res.parts.fit, steps: res.steps });
+  const teach = DEMO > 0 ? Math.max(0, 0.9 * (1 - ep / (DEMO * EPISODES))) : 0;
+  const res = runEpisode(env, agent, { seed: RUN_SEED * 100000 + ep, epsilon, teacher, teach });
+  curve.push({ ep, epsilon: +epsilon.toFixed(3), teach: +teach.toFixed(2), score: Math.round(res.score), net: Math.round(res.parts.net), rank: res.parts.rank, certs: res.parts.certs, passouts: res.stats.passouts, rentPaid: res.stats.rentPaid, rentMissed: res.stats.rentMissed, arrests: res.stats.arrests, fit: res.parts.fit, steps: res.steps });
   if (checkAt.has(ep)) {
     const ev = evaluate(ep);
     replays.push(ev);
@@ -46,7 +50,7 @@ for (let ep = 0; ep < EPISODES; ep++) {
   }
   if (ep % 10 === 0 || ep === EPISODES - 1) {
     const sec = (Date.now() - t0) / 1000;
-    console.log(`ep ${ep} ε=${epsilon.toFixed(2)} score ${Math.round(res.score)} net £${Math.round(res.parts.net)} rank ${res.parts.rank} pass ${res.stats.passouts} rent ${res.stats.rentPaid}/${res.stats.rentMissed} arrests ${res.stats.arrests} fit ${res.parts.fit} steps ${res.steps} keys ${agent.w.size} ${sec.toFixed(0)}s`);
+    console.log(`ep ${ep} ε=${epsilon.toFixed(2)} 시범 ${teach.toFixed(2)} score ${Math.round(res.score)} net £${Math.round(res.parts.net)} rank ${res.parts.rank} pass ${res.stats.passouts} rent ${res.stats.rentPaid}/${res.stats.rentMissed} arrests ${res.stats.arrests} fit ${res.parts.fit} steps ${res.steps} keys ${agent.w.size} ${sec.toFixed(0)}s`);
   }
 }
 
@@ -55,5 +59,5 @@ const longRun = evaluate(EPISODES, Number(process.env.RL_LONG || 364));
 console.log(`[long ${longRun.days.toFixed(0)}d] score ${Math.round(longRun.score)} net £${Math.round(longRun.parts.net)} rank ${longRun.parts.rank} fit ${longRun.parts.fit} passouts ${longRun.stats.passouts} arrests ${longRun.stats.arrests} jail ${longRun.stats.jailDays}d`);
 
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ episodes: EPISODES, days: DAYS, plans: PLANS, evalSeed: EVAL_SEED, curve, replays, longRun, agent: agent.toJSON(), sec: (Date.now() - t0) / 1000 }));
+writeFileSync(OUT, JSON.stringify({ episodes: EPISODES, days: DAYS, plans: PLANS, demo: DEMO, evalSeed: EVAL_SEED, curve, replays, longRun, agent: agent.toJSON(), sec: (Date.now() - t0) / 1000 }));
 console.log('saved', OUT);
