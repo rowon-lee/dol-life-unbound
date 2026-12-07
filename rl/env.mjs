@@ -263,6 +263,7 @@ export class LifeEnv {
     const h = sys('housing').home;
     if (h) net += (h.deposit || 0) - (h.arrears || 0);
     const job = sys('career').job;
+    if (job) net += job.owed || 0; // 일하고 아직 못 받은 급여(금요일에 들어온다)도 내 돈이다
     const ed = sys('education');
     const rank = job ? job.rank + 1 : 0;
     const certs = (ed.certs || []).length;
