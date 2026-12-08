@@ -786,6 +786,28 @@
     v.d = Math.max(0, Math.round((v.d - wear) * 10) / 10);
   });
 
+  /** 개인파산(빚 시스템): 할부 남은 돈은 갚을 빚, 내 차는 파산관재인이 팔아 가져간다. 면책되면 할부가 지워진다 */
+  LU.events.on('debt:tally', (q) => {
+    const s = st();
+    if (!q || !s) return;
+    if (s.fin && s.fin.owed > 0) q.claims.push({ creditor: 'dealer', amount: s.fin.owed });
+    if (s.v && !s.v.stolen) q.car += value(s.v);
+  });
+  LU.events.on('debt:liquidate', (e) => {
+    const s = st();
+    if (!e || !s || !s.v || s.v.stolen) return;
+    s.v = null;
+    s.menu = false;
+    e.car = true;
+    sync();
+  });
+  LU.events.on('debt:discharged', () => {
+    const s = st();
+    if (!s) return;
+    s.fin = null;
+    sync();
+  });
+
   /* ---------- 상태 ---------- */
   function sync() {
     const s = st();

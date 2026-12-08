@@ -617,6 +617,22 @@
     }
   });
 
+  // 사채업자가 일터로 전화했다(빚 시스템): 경고 한 번, 이번 평가 점수가 깎인다
+  LU.events.on('debt:harass', (e) => {
+    try {
+      const J = st().job;
+      if (!e || e.where !== 'work' || !J) return;
+      e.job = true;
+      if (!J.period) J.period = freshPeriod();
+      J.warnings += 1;
+      J.period.score = Math.max(0, J.period.score - 20);
+      J.perf = Math.max(0, J.perf - 10);
+      if (J.warnings >= RULE.fireAt) J.fireNext = true;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
   // 신분을 바꿨다(신분 시스템): 옛 이름으로 다니던 곳에는 다음 날부터 안 나간다. 쌓인 급여는 그 자리에서 받은 셈
   LU.events.on('identity:changed', () => {
     try {

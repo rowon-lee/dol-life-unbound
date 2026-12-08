@@ -394,6 +394,17 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 사채업자가 아는 사람 모두에게 연락을 돌렸다(빚 시스템): 모두 조금씩 멀어지고 뒷말이 돈다
+  LU.events.on('debt:harass', (e) => {
+    try {
+      if (!e || e.where !== 'contacts') return;
+      const s = st();
+      for (const p of s.people) if (alive(p)) shift(p, p.rel === 'parent' || p.rel === 'child' ? -4 : -8);
+      LU.conditions.apply('rumor', { severity: 1, until: now() + 14 * DAY, src: 'social' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 술에 취해 기억이 끊긴 밤(술 시스템): 같이 사는 사람·연인이 그 밤을 기억한다
   LU.events.on('drink:blackout', () => {
     try {

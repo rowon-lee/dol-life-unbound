@@ -119,6 +119,12 @@
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },
     'drink:sober': { add: 10, days: 4 },
+    // 빚
+    'debt:borrowed': { add: -4, days: 2 },
+    'debt:harass': { add: -12, days: 4 },
+    'debt:beaten': { add: -25, days: 7 },
+    'debt:busted': { add: 8, days: 3 },
+    'debt:bankrupt': { add: -16, days: 14 },
     // 아이템
     'item:broke': { add: -4, days: 2 },
     'item:stolen': { add: -8, days: 4 },

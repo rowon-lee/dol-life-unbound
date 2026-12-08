@@ -44,7 +44,7 @@
   const ORGANS = ['eye', 'kidney', 'liver', 'lung', 'heart'];
   // 끌려갔을 때 떼어 가는 후보(심장은 가져가지 않는다: 다음에 또 쓰려고)
   const TAKE = ['kidney', 'liver', 'lung', 'eye'];
-  const DEBTS = ['medicalDebt', 'debtOverdue', 'fineOverdue', 'rentOverdue'];
+  const DEBTS = ['medicalDebt', 'debtOverdue', 'fineOverdue', 'rentOverdue', 'sharkDebt'];
 
   const RULE = {
     clinicPrice: 12000, // 의원 혈장 사례비
