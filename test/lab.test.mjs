@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod as load, dol, quietCity, quietMask } from './harness.mjs';
+import { loadMod as load, dol, quietCity, quietMask, quietHunger } from './harness.mjs';
 
-const loadMod = () => quietMask(quietCity(load()));
+const loadMod = () => quietHunger(quietMask(quietCity(load())));
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;
 const fresh = { tiredness: 0, stress: 0, stressmax: 10000, hunger: 0, thirst: 0, hygiene: 0, pain: 0, trauma: 0, traumamax: 5000 };
 const CRIMES = ['assault', 'coercion', 'destruction', 'exposure', 'obstruction', 'prostitution', 'resisting', 'thievery', 'petty', 'trespassing'];

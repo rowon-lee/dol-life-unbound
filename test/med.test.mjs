@@ -89,13 +89,18 @@ test('외상 청구서: 14일 기한, 주마다 연체료 5%, 28일 더 지나�
   assert.equal(V.money, 0);
   assert.ok(lines(LU).includes('med.report.collections'));
   assert.equal(LU.state.sys('economy').credit.score, score - 60);
+  // 연체료는 처음 청구액 기준으로만 붙고(복리 아님) 추심 뒤에는 더 안 붙는다: 1년이 지나도 처음의 1.2배를 넘지 않는다
+  assert.ok(b.amount <= Math.round(total * 1.2));
+  const owed = b.amount;
+  V = game(ctx, at(400, 8), { money: 0 });
+  assert.equal(med(ctx).bills[0].amount, owed);
   // 추심까지 간 청구서가 있으면 외상을 안 받아 준다
   LU.body.injure('bruise', 'head', { severity: 1 });
-  V = game(ctx, at(43, 9));
+  V = game(ctx, at(400, 9));
   const a = LU.actions.available('Hospital Foyer', V).find((x) => x.id === 'medClinicBill');
   assert.equal(a.disabled, 'med.refused');
   // 돈이 생기면 청구서를 낼 수 있다
-  V = game(ctx, at(43, 10), { money: 10000000 });
+  V = game(ctx, at(400, 10), { money: 10000000 });
   const pay = LU.actions.available('Hospital Foyer', V).find((x) => x.id === 'medPay');
   assert.equal(LU.actions.run('medPay', pay.arg, V).key, 'act.done.medPay');
   assert.equal(med(ctx).bills.length, 0);
@@ -180,6 +185,22 @@ test('치료 안 한 상처 + 더러움 → 감염, 약이 없으면 패혈증�
   // 약을 먹으면 빨리 낫는다
   game(ctx, at(18, 10));
   assert.ok(!LU.conditions.has('sepsis'));
+});
+
+test('패혈증을 약 없이 끝까지 버티면 보통 몸은 쓰러져 중환자실로 간다(병이 끝없이 이어지지 않는다)', () => {
+  const ctx = calm(loadMod());
+  const { LU } = ctx;
+  game(ctx, 0, { pain: 0 });
+  let hosp = 0;
+  LU.events.on('med:hospitalized', () => hosp++);
+  LU.med.fall('sepsis', { sev: 0.5, dx: true });
+  med(ctx).ills[0].left = 100 * 1440;
+  game(ctx, at(5, 8));
+  assert.ok(!LU.conditions.has('sepsis'));
+  assert.equal(hosp, 1);
+  const b = med(ctx).bills.find((x) => x.why === 'intensive');
+  assert.ok(b.amount >= 45000 + 90000 * LU.med.RULE.icuDays); // 응급 이송 + 집중 치료 사흘
+  assert.ok(LU.state.core().history.some((h) => h.lines.some((l) => l.key === 'med.report.icu')) || lines(LU).includes('med.report.icu'));
 });
 
 test('굶주림이 사흘 넘게 쌓이면 영양실조, 제대로 먹어야 낫는다', () => {

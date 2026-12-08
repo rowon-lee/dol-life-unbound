@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 30;
+  const SCHEMA = 33;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -73,6 +73,14 @@
     { to: 29, up() {} },
     // 30: 부업·거리 사건(hustle: 앱 평점·거리 사건·기소 위협·떼인 일당) 추가. 빈 칸은 hustle.init이 채운다.
     { to: 30, up() {} },
+    // 31: 거리 사건 굴림 시각(hustle.lastRoll)·조용한 시간(hustle.quiet), 굶주림·탈수가 이어진 분(survival.starveMin·thirstMin). 없으면 처음 굴림·0으로 친다.
+    { to: 31, up() {} },
+    // 32: 특수부대 시스템(sys.specops). 없으면 init()이 채운다.
+    { to: 32, up() {} },
+    // 33: 직업 정규 근무(career.job.full)·병가(job.sickUsed·sickYear, career.note 진단서 기한), 몸 단련 그날 횟수(body.train.dayOf·today),
+    //     병원 청구서 처음 청구액·연체료 합계(bill.base·fees, 없으면 다음 연체 때 지금 금액으로). 없으면 다음 정산에서
+    //     학교를 떠난 사람은 정규 근무로 바뀐다는 알림을 한 번 받고, 병가는 0일부터 센다.
+    { to: 33, up() {} },
   ];
 
   function vars() {

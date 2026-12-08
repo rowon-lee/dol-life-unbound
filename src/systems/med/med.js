@@ -82,7 +82,10 @@
 
   const RULE = {
     billDue: 14, // 청구서 납부 기한(일)
-    lateRate: 0.05, // 주마다 연체료
+    sepsisCollapse: 1, // 패혈증이 이만큼 심해지면 보통 몸은 쓰러져 중환자실로
+    icuDays: 3, // 그때 붙는 집중 치료비 날수
+    lateRate: 0.05, // 주마다 연체료(처음 청구액 기준)
+    lateCap: 0.2, // 연체료 합계 상한(처음 청구액 기준). 추심으로 넘어가면 더 안 붙는다
     collectAfter: 28, // 기한이 지나고 이만큼 지나면 추심
     creditCap: 500000, // 외상 한도(미납 합계, 물가 1 기준)
     debtScale: 300000, // 미납 이만큼이면 medicalDebt 심각도 1
@@ -213,7 +216,7 @@
     amount = Math.round(amount);
     if (!(amount > 0)) return null;
     const d = today();
-    const b = { n: s.nextBill++, amount, why, day: d, due: d + RULE.billDue, weeks: 0, collected: false };
+    const b = { n: s.nextBill++, amount, base: amount, fees: 0, why, day: d, due: d + RULE.billDue, weeks: 0, collected: false };
     s.bills.push(b);
     s.log.billed.push({ amount, why });
     sync();
@@ -415,6 +418,17 @@
     if (sr >= RULE.stressHigh) s.stressDays += days;
     else s.stressDays = Math.max(0, s.stressDays - days);
     if (s.stressDays >= RULE.stressDays) fall('insomnia', { sev: 0.5 });
+    // 패혈증이 끝까지 갔다: 죽지 않는 몸은 영생 시스템이 맡는다. 보통 몸은 쓰러져 구급차로 중환자실에 실려 가고,
+    // 응급 이송비에 집중 치료비 icuDays일치가 붙는다(진단서가 남아 직장에는 병가가 된다)
+    const sep = s.ills.find((x) => x.id === 'sepsis');
+    if (sep && sep.sev >= RULE.sepsisCollapse && !LU.conditions.has('undying')) {
+      cure('sepsis', true);
+      for (const x of s.ills) x.dx = true;
+      const amount = LU.pay.price(FEE.emergency + FEE.intensive * RULE.icuDays);
+      bill(amount, 'intensive');
+      ctx.report('med.report.icu', { amount: LU.game.money(amount) }, 'bad');
+      LU.events.emit('med:hospitalized', { why: 'sepsis' });
+    }
     // 요약
     for (const id of s.log.sick) ctx.report('med.report.sick.' + id, null, 'warn');
     for (const id of s.log.worse) ctx.report('med.report.worse.' + id, null, 'warn');
@@ -440,13 +454,17 @@
     for (const b of s.bills.slice()) {
       if (d <= b.due) continue;
       // 기한이 지난 주마다 연체료 (한 번에 계산)
+      // 연체료는 처음 청구액의 lateRate씩(복리 아님), 추심으로 넘어가면 더 붙지 않는다(합계 최대 lateCap)
       const weeks = Math.floor((d - b.due - 1) / 7) + 1;
       if (weeks > b.weeks) {
+        if (b.base == null) b.base = b.amount;
         const n = weeks - b.weeks;
-        const fee = Math.round(b.amount * (Math.pow(1 + RULE.lateRate, n) - 1));
+        const room = Math.max(0, Math.round(b.base * RULE.lateCap) - (b.fees || 0));
+        const fee = b.collected ? 0 : Math.min(room, Math.round(b.base * RULE.lateRate * n));
         b.amount += fee;
+        b.fees = (b.fees || 0) + fee;
         b.weeks = weeks;
-        ctx.report('med.report.late', { n: b.n, amount: LU.game.money(b.amount) }, 'warn');
+        if (fee > 0) ctx.report('med.report.late', { n: b.n, amount: LU.game.money(b.amount) }, 'warn');
       }
       // 추심: 기한 + 28일부터, 그 뒤로는 주마다 지갑에서 가져간다
       if (d - b.due >= RULE.collectAfter) {

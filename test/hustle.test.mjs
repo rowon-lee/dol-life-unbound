@@ -92,6 +92,39 @@ test('거리 사건: 낮 거리에 들어서면 굴리고, 같은 시각 다시 
   assert.equal(S(ctx).enc, null, '다른 거리로 가면 사라짐');
 });
 
+test('거리 사건: 거리를 자주 들락날락해도 사건이 더 자주 생기지 않고, 사건 뒤 여섯 시간은 조용하다', () => {
+  const { ctx, LU, V } = start();
+  rows(LU, 'Domus Street', V); // 0.99: 안 생김, 굴린 시각을 적는다
+  const E = LU.hustle.RULE.enc;
+  const hourly = E.day; // 한 시간 몫(구역 범죄율을 곱한다)
+  // 10분 뒤: 한 시간 몫의 1/6만 굴린다. 0.02보다 작으면 안 생긴다
+  const tenMin = 1 - Math.pow(1 - hourly * 3, 10 / 60); // 범죄율이 세 배여도
+  assert.ok(tenMin < 0.06);
+  LU.hustle.rand = () => 0.06;
+  for (let m = 10; m <= 50; m += 10) {
+    game(ctx, at(2, 12, m), { money: 0, crime: V.crime }, 'Barb Street');
+    rows(LU, 'Barb Street', V);
+    game(ctx, at(2, 12, m + 5), { money: 0, crime: V.crime }, 'Domus Street');
+    rows(LU, 'Domus Street', V);
+    assert.equal(S(ctx).enc, null, m + '분: 들락날락으로는 안 생김');
+  }
+  // 사건이 생기면 그 뒤 여섯 시간은 무엇을 굴려도 안 생긴다
+  LU.hustle.rand = () => 0;
+  game(ctx, at(2, 14), { money: 0, crime: V.crime }, 'Domus Street');
+  rows(LU, 'Domus Street', V);
+  assert.ok(S(ctx).enc);
+  game(ctx, at(2, 14, 10), { money: 0, crime: V.crime }, 'Barb Street');
+  rows(LU, 'Barb Street', V);
+  for (const h of [15, 17, 19]) {
+    game(ctx, at(2, h, 30), { money: 0, crime: V.crime }, 'Domus Street');
+    rows(LU, 'Domus Street', V);
+    assert.equal(S(ctx).enc, null, h + '시: 조용한 동안');
+  }
+  game(ctx, at(2, 20, 30), { money: 0, crime: V.crime }, 'Domus Street');
+  rows(LU, 'Domus Street', V);
+  assert.ok(S(ctx).enc, '여섯 시간이 지나면 다시');
+});
+
 test('거리 사건: 쓰러진 사람을 두고 떠나면 30일 죄책감, 심폐소생술로 살리면 살린 기억과 신문 후보', () => {
   const { ctx, LU, V } = start();
   enc(ctx, 'collapse');

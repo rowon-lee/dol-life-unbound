@@ -47,7 +47,7 @@
     ENCOUNTERS,
     RULE,
     init() {
-      return { app: { rating: RULE.app.start, jobs: 0, ban: null, bans: 0, perm: false }, enc: null, lastKey: null, offer: null, mule: 0, owed: [], threats: [], earned: 0, gigs: 0, menu: false, rng: null };
+      return { app: { rating: RULE.app.start, jobs: 0, ban: null, bans: 0, perm: false }, enc: null, lastKey: null, lastRoll: null, quiet: null, offer: null, mule: 0, owed: [], threats: [], earned: 0, gigs: 0, menu: false, rng: null };
     },
   });
 
@@ -128,6 +128,8 @@
     if (id === 'courier' && !(s.offer != null && today() < s.offer)) return 'hustle.why.offer';
     return null;
   }
+  /** 단련한 몸 0~1 (몸 시스템의 상태 fit이 거는 보정치) */
+  const strength = () => clamp(LU.mod.value('body.strength', 0), 0, 1);
   function paid(amount, V, how) {
     st().earned += amount;
     st().gigs += 1;
@@ -142,7 +144,9 @@
     const r = rideOf(q);
     const wet = rainy(V);
     const night = hour >= 22 || hour < 2;
-    let pay = price(D.pay[r] * D.hours * (wet ? D.wet : 1) * (night ? D.night : 1));
+    // 걸어서·자전거로 나르면 단련한 몸(body.strength 0~1)이 더 많은 건수를 뛴다
+    const legs = r === 'foot' || r === 'bike' ? 1 + D.strength * strength() : 1;
+    let pay = price(D.pay[r] * D.hours * (wet ? D.wet : 1) * (night ? D.night : 1) * legs);
     pay += round100(pay * R() * D.tip);
     const p = D.crash[r] * D.hours * (wet ? D.wetCrash : 1) * (tired(V) > RULE.app.tired ? 1.5 : 1);
     const crash = R() < p;
@@ -209,8 +213,10 @@
   function labor(V) {
     const L = RULE.labor;
     const s = st();
-    if (R() >= L.picked) return { picked: false };
-    const pay = price(L.pay * (1 - L.fee));
+    // 반장은 몸 좋은 사람부터 고르고, 몸 좋은 사람에게 더 무거운 일(일당 더)을 준다
+    const str = strength();
+    if (R() >= Math.min(0.95, L.picked + L.strongPick * str)) return { picked: false };
+    const pay = price(L.pay * (1 + L.strongPay * str) * (1 - L.fee));
     LU.game.add('tiredness', L.tired, vars(V));
     let hurtNow = false;
     if (R() < L.hurt) {
@@ -252,17 +258,26 @@
   }
 
   /* ---------- 거리 사건 ---------- */
-  /** 거리에 들어설 때 굴린다. 같은 화면(같은 시각)을 다시 그리면 다시 굴리지 않는다 */
+  /** 거리에 들어설 때 굴린다. 같은 화면(같은 시각)을 다시 그리면 다시 굴리지 않는다.
+   * 확률은 지난 굴림 뒤 흐른 시간만큼(한 시간이면 한 번 몫): 거리를 들락날락해도 사건이 더 자주 생기지 않는다.
+   * 사건이 생기면 RULE.enc.quiet분 동안 새 사건이 없다 */
   function roll(passage, V, now) {
     const s = st();
     if (s.enc && s.enc.at !== passage) leave();
     if (!isStreet(passage) || LU.conditions.has('inLab')) return s.enc;
-    const key = passage + '@' + (now.dayIndex * 1440 + now.minuteOfDay);
+    const T = now.dayIndex * 1440 + now.minuteOfDay;
+    const key = passage + '@' + T;
     if (s.enc || s.lastKey === key) return s.enc;
     s.lastKey = key;
-    const night = inHours(now.hour, [RULE.enc.nightFrom, RULE.enc.nightTo]);
-    const p = (night ? RULE.enc.night : RULE.enc.day) * (crimeAt(passage) / 0.35);
+    if (s.quiet != null && T < s.quiet) return null;
+    const E = RULE.enc;
+    const since = s.lastRoll == null || T < s.lastRoll ? E.window : clamp(T - s.lastRoll, 0, E.window);
+    s.lastRoll = T;
+    const night = inHours(now.hour, [E.nightFrom, E.nightTo]);
+    const hourly = clamp((night ? E.night : E.day) * (crimeAt(passage) / 0.35), 0, 0.95);
+    const p = 1 - Math.pow(1 - hourly, since / E.window);
     if (R() >= p) return null;
+    s.quiet = T + E.quiet;
     const pool = Object.keys(ENCOUNTERS).filter((id) => {
       const E = ENCOUNTERS[id];
       if (E.night && !night) return false;

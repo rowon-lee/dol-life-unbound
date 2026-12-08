@@ -165,6 +165,11 @@ test('취직하면 동료가 생기고, 근무 시간에 근무지에 있다. �
   const b2 = found.bond;
   withRng(LU, 0.99, () => LU.actions.run('socTalk', found.id, V));
   assert.ok(found.bond - b2 < gain1);
+  // 하루에 세 번 넘게 붙잡으면 귀찮아한다
+  withRng(LU, 0.99, () => LU.actions.run('socTalk', found.id, V));
+  const b4 = found.bond;
+  assert.equal(withRng(LU, 0.99, () => LU.actions.run('socTalk', found.id, V)).key, 'act.done.socTalkPester');
+  assert.ok(found.bond < b4);
   // 같이 일하면 조금 가까워진다
   const b3 = mates[1].bond;
   LU.events.emit('job:worked', { field: 'retail', hours: 4 });

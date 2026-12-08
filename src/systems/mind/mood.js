@@ -205,6 +205,13 @@
     'hustle:humiliated': { add: -4, days: 2 },
     'hustle:phished': { add: -12, days: 7 },
     'hustle:gave': { add: 2, days: 2 },
+    // 특수부대
+    'specops:selected': { add: 12, days: 7 },
+    'specops:failed': { add: -10, days: 5 },
+    'specops:promoted': { add: 8, days: 4 },
+    'specops:dropped': { add: -15, days: 10 },
+    'specops:mateKilled': { add: -30, days: 21 },
+    'specops:civilian': { add: -25, days: 21 },
   };
   // 바로 오르는 기분
   const BUMP = { ate: 2, meal: 5, washed: 3 };

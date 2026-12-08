@@ -277,6 +277,7 @@
     },
   });
 
+  const TALK_ANNOY = 3;
   function talk(p, vars) {
     if (p.sick || LU.rng.random() < ignoreChance(p)) {
       S.shift(p, -1);
@@ -287,6 +288,12 @@
     if (LU.conditions.has('depressed') && LU.rng.random() < 0.35) {
       S.shift(p, -3);
       return { key: 'act.done.socTalkBad', vars };
+    }
+    // 하루에 TALK_ANNOY번 넘게 붙잡고 말을 걸면 귀찮아한다(같은 사람에게 수십 번 말을 거는 반복을 막는다)
+    if (p.talks >= TALK_ANNOY) {
+      p.talks++;
+      S.shift(p, -2);
+      return { key: 'act.done.socTalkPester', vars };
     }
     const gain = (3 + 4 * LU.rng.random()) * S.trait(p).gain * imp() * (1 - Math.max(0, p.bond) / 110) / (1 + p.talks);
     p.talks++;

@@ -60,6 +60,8 @@
     payDay: 6, // 금요일
     tiredPerHour: 70,
     stressPerHour: 30,
+    // 근무지 정수기: 근무 한 시간마다 목마름이 이만큼 내려간다(밥은 직원 식사 권한이 있어야 나온다)
+    waterPerHour: 75,
     // 나이: 서류 나이가 ageBiasFrom살을 넘으면 한 살마다 채용 확률이 깎인다(최대 ageBiasMax).
     // 정년 pushYears년 전부터는 인사평가 점수가 깎이고 명예퇴직 권유를 듣는다(남은 해가 적을수록 세게)
     ageBiasFrom: 45,
@@ -68,10 +70,24 @@
     pushYears: 5,
     pushBase: 4,
     pushPer: 3,
+    // 병가: 진단서는 진료 뒤 noteDays일(크게 다쳤으면 noteLong일), 입원 뒤 noteHospital일. 1년에 sickMax일, 수습 중 sickProbation일. 병가 하루마다 기간 점수 sickScore를 깎는다
+    noteDays: 7,
+    noteLong: 28,
+    noteHospital: 14,
+    sickMax: 30,
+    sickProbation: 3,
+    sickScore: 4,
+    // 이력서: 최근 firedWindow일 안에 잘린 한 번마다 채용 확률 −firedPer(최대 firedMax)
+    firedWindow: 365,
+    firedPer: 0.1,
+    firedMax: 0.45,
   };
 
   /** 몸 쓰는 직업인데 팔다리를 크게 다쳤는지 (보정치 body.labour: 골절·염좌가 깎는다) */
   const injured = (f) => !!DATA.RISK[f] && LU.mod.value('body.labour', 1) < 0.5;
+  /** 아파서 일할 몸이 아닌지(병가 사유): 팔다리를 크게 다쳤거나 앓아누웠다 */
+  const SICK = ['flu', 'pneumonia', 'infection', 'sepsis'];
+  const unfit = () => LU.mod.value('body.labour', 1) < 0.5 || SICK.some((id) => LU.conditions.has(id)) || LU.mod.value('body.workPerf', 1) < 0.6;
 
   const ranksOf = (f) => JOBS[f].days.length + 1;
   const top = (f) => ranksOf(f) - 1;
@@ -115,7 +131,36 @@
     return c;
   }
 
-  const shiftDays = (F) => Object.keys(F.hours).map(Number);
+  /* 학생 때 근무표(F.hours)는 방과 후·주말 시간제다. 졸업·자퇴로 학교를 떠나면 정규 근무로 바뀐다.
+   * 정규 근무표는 직업 정의의 full이 있으면 그것, 없으면 학생 근무표의 성격에서 만든다:
+   *   밤 일(학생 근무가 모두 18시 뒤에 시작) 화~토 16~24시, 새벽 일(6시 전에 시작) 월~금 5~13시,
+   *   주말 일(토·일만) 수~일 10~19시, 나머지는 월~금 9~18시. */
+  const WEEK = [2, 3, 4, 5, 6]; // 월~금 (원본 요일 1 = 일요일)
+  function fullHours(F) {
+    if (F.full) return F.full;
+    if (F._full) return F._full;
+    const days = Object.keys(F.hours).map(Number);
+    const starts = days.map((d) => F.hours[d][0]);
+    let wd = WEEK;
+    let h = [9, 18];
+    if (Math.min(...starts) >= 18) {
+      wd = [3, 4, 5, 6, 7];
+      h = [16, 24];
+    } else if (Math.min(...starts) <= 6) h = [5, 13];
+    else if (days.every((d) => d === 1 || d === 7)) {
+      wd = [4, 5, 6, 7, 1];
+      h = [10, 19];
+    }
+    const out = {};
+    for (const d of wd) out[d] = h;
+    Object.defineProperty(F, '_full', { value: out, enumerable: false }); // 정의 데이터에 붙는 계산값(저장 안 함)
+    return out;
+  }
+  /** 학교를 떠났는지(졸업·자퇴): 정규 근무 */
+  const adult = () => LU.conditions.has('graduate') || LU.conditions.has('dropout');
+  /** 지금 쓰는 근무표 */
+  const hoursOf = (F) => (adult() ? fullHours(F) : F.hours);
+  const shiftDays = (F) => Object.keys(hoursOf(F)).map(Number);
 
   /** 직급 기본 시급 (펜스): 맨 아래~맨 위 기하 보간 × 물가 × 보정치(career.wage.<직업>) */
   function wage(f, rank) {
@@ -173,8 +218,15 @@
     const g = LU.game.grades(V).avg;
     const impression = LU.mod.value('social.impression', 1);
     const old = Math.min(RULE.ageBiasMax, Math.max(0, age() - RULE.ageBiasFrom) * RULE.ageBiasPer); // 서류 나이만 보고 거른다
-    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f) - old;
+    const p = 0.6 + 0.06 * g + (impression - 1) + LU.mod.value('career.hire', 0) + 0.15 * cred(f) - old - firedBias();
     return Math.max(0.05, Math.min(0.95, p));
+  }
+
+  /** 이력서: 최근 1년 안에 잘린 횟수만큼 채용 확률이 깎인다(입사 → 결근 → 해고를 되풀이하는 길을 막는다) */
+  function firedBias() {
+    const d = today();
+    const n = (st().history || []).filter((h) => h.why === 'fired' && d - h.to < RULE.firedWindow).length;
+    return Math.min(RULE.firedMax, n * RULE.firedPer);
   }
 
   /** 들어갈 직급: 자격이 있으면 바로 채용하는 직급(면허직·학사장교), 예전 경력이 있으면 그 바로 아래 */
@@ -227,7 +279,7 @@
 
   /** 지금 근무할 수 있는지: 근무일이고 시간 창 안 */
   function shiftNow(F, now) {
-    const h = F.hours[now.weekDay];
+    const h = hoursOf(F)[now.weekDay];
     if (!h) return null;
     const start = h[0] * 60;
     const end = h[1] * 60;
@@ -240,7 +292,7 @@
   function nextShift(F, now) {
     for (let k = 0; k < 8; k++) {
       const wd = LU.clock.weekDay(now.dayIndex + k);
-      const h = F.hours[wd];
+      const h = hoursOf(F)[wd];
       if (!h) continue;
       if (k === 0 && now.minuteOfDay > h[1] * 60 - RULE.lastMin) continue;
       return { inDays: k, weekDay: wd, from: h[0], to: h[1] };
@@ -265,7 +317,7 @@
     s.job = {
       field: f, rank, since: d, rankSince: d, probation: d + RULE.probationDays,
       shifts: 0, rankShifts: 0, perf: 70, warnings: 0, streak: 0, owed: 0, worked: [], perkDay: null,
-      checked: d, paidUntil: d, reviews: 0, period: freshPeriod(), grade: null, dRun: 0, step: 0, waited: 0,
+      checked: d, paidUntil: d, full: adult(), reviews: 0, period: freshPeriod(), grade: null, dRun: 0, step: 0, waited: 0,
     };
     s.best[f] = Math.max(s.best[f] || 0, rank);
     setPosition(s.job);
@@ -291,7 +343,7 @@
   function gradeOf(P, cut) {
     const avg = P.n ? P.score / P.n : 0;
     // career.review: 평판·낙인(가면 시스템)이 거는 점수. cut: 정년이 가까워 깎이는 점수
-    const v = avg - 10 * P.missed - 3 * P.late + LU.mod.value('career.review', 0) - (cut || 0);
+    const v = avg - 10 * P.missed - 3 * P.late - RULE.sickScore * (P.sick || 0) + LU.mod.value('career.review', 0) - (cut || 0);
     for (const g of ['S', 'A', 'B', 'C']) if (v >= RULE.gradeAt[g]) return g;
     return 'D';
   }
@@ -407,6 +459,12 @@
     const d = today();
     const F = JOBS[J.field];
     if (!J.period) J.period = freshPeriod();
+    // 학교를 떠났다: 시간제 근무표가 정규 근무로 바뀐다(어제까지는 옛 근무표로 셌다)
+    if (adult() && !J.full) {
+      J.full = true;
+      J.checked = Math.max(J.checked, d - 1);
+      ctx.report('job.fullTime', { job: jobName(J.field, J.rank), hours: hoursText(F) });
+    }
     // 일터·회식에서 무너진 뒤 경고가 꽉 찼다
     if (J.fireNext) {
       const key = typeof J.fireNext === 'string' ? J.fireNext : 'job.firedCollapse';
@@ -454,8 +512,29 @@
     if (to >= from) {
       const scheduled = countDays(from, to, shiftDays(F));
       const worked = J.worked.filter((x) => x >= from && x <= to).length;
-      const missed = Math.max(0, scheduled - worked);
+      let missed = Math.max(0, scheduled - worked);
       J.checked = to;
+      // 병가: 아파서 못 나왔고 진단서(진료·입원 뒤 RULE.noteDays일)가 있으면 무단결근이 아니다. 급여는 없다.
+      // 1년(입사일부터 365일마다 새로)에 RULE.sickMax일을 넘기면 권고사직, 수습 중이면 RULE.sickProbation일까지만
+      if (missed > 0 && unfit() && s.note != null && s.note >= from) {
+        const yr = Math.floor((d - J.since) / 365);
+        if (J.sickYear !== yr) {
+          J.sickYear = yr;
+          J.sickUsed = 0;
+        }
+        J.sickUsed += missed;
+        J.period.sick = (J.period.sick || 0) + missed;
+        if (from < J.probation && J.sickUsed > RULE.sickProbation) {
+          fire(J, V, ctx, 'job.probationSick');
+          return;
+        }
+        if (J.sickUsed > RULE.sickMax) {
+          fire(J, V, ctx, 'job.firedSick');
+          return;
+        }
+        ctx.report('job.sickLeave', { n: missed, used: J.sickUsed, max: from < J.probation ? RULE.sickProbation : RULE.sickMax }, 'warn');
+        missed = 0;
+      } else if (missed > 0 && unfit()) ctx.report('job.missedNoNote');
       if (missed > 0) {
         J.warnings += missed;
         J.streak = 0;
@@ -492,6 +571,32 @@
         const how = LU.pay.income(pay, V, 'wage');
         ctx.report(how === 'account' ? 'job.paidAccount' : 'job.paidCash', { amount: LU.game.money(pay) });
       }
+    }
+  });
+
+  // 진단서: 병원에서 진료(부상 치료·진단)를 받거나 입원하면 그날부터 RULE.noteDays일 동안 병가를 낼 수 있다
+  // 뼈가 부러졌거나 크게 다쳐 몸 쓰는 일을 못 하는 몸(body.labour 0.5 밑)이면 깁스를 푸는 날까지 noteLong일, 입원하면 noteHospital일
+  const noted = (days) => {
+    try {
+      const n = LU.mod.value('body.labour', 1) < 0.5 ? Math.max(days, RULE.noteLong) : days;
+      st().note = Math.max(st().note || 0, today() + n);
+    } catch (err) {
+      console.error('[LU] 진단서 실패', err);
+    }
+  };
+  LU.events.on('med:treat', (e) => {
+    if (e && e.injuries) noted(RULE.noteDays);
+  });
+  LU.events.on('med:hospitalized', () => noted(RULE.noteHospital));
+
+  // 근무로 쳐 주는 날(특수부대 선발·작전처럼 부대가 보낸 날). e = { field, from, to }(절대 날짜, 둘 다 포함). 급여는 없다
+  LU.events.on('job:excused', (e) => {
+    try {
+      const J = st().job;
+      if (!J || !e || J.field !== e.field) return;
+      for (let d = e.from; d <= e.to && d - e.from < 31; d++) if (J.worked.indexOf(d) < 0) J.worked.push(d);
+    } catch (err) {
+      console.error('[LU] 근무 면제 실패', err);
     }
   });
 
@@ -566,7 +671,7 @@
   function hoursText(F) {
     return shiftDays(F)
       .sort((a, b) => ((a + 5) % 7) - ((b + 5) % 7)) // 월요일부터
-      .map((wd) => LU.t('wd.' + wd) + ' ' + F.hours[wd][0] + '~' + F.hours[wd][1] + LU.t('time.h'))
+      .map((wd) => LU.t('wd.' + wd) + ' ' + hoursOf(F)[wd][0] + '~' + hoursOf(F)[wd][1] + LU.t('time.h'))
       .join(', ');
   }
 
@@ -637,6 +742,8 @@
       const onProb = now.dayIndex != null && now.dayIndex < J.probation;
       out.push({ label: onProb ? 'job.currentProbation' : 'job.current', note: true, vars: { job: jobName(J.field, J.rank), field: LU.t('field.' + J.field), wage: LU.game.money(payRate(J, now.dayIndex)), days: onProb ? J.probation - now.dayIndex : 0 } });
     }
+    const fb = firedBias();
+    if (!s.job && fb > 0) out.push({ label: 'job.firedRecord', note: true, vars: { n: Math.round(fb / RULE.firedPer), pct: Math.round(fb * 100) } });
     for (const sec of DATA.SECTORS) {
       const list = Object.keys(JOBS).filter((f) => JOBS[f].sector === sec);
       out.push({ id: 'jobSector', arg: sec, minutes: 0, label: 'job.sectorRow', vars: { sector: LU.t('sector.' + sec), n: list.length, open: browse.sector === sec ? '▾' : '▸' } });
@@ -782,6 +889,7 @@
         } else if (++J.streak % RULE.forgiveEvery === 0 && J.warnings > 0) J.warnings -= 1;
         LU.game.add('tiredness', RULE.tiredPerHour * hours, V);
         LU.game.add('stress', RULE.stressPerHour * hours, V);
+        LU.events.emit('food:consumed', { V, thirst: Math.round(RULE.waterPerHour * hours) });
         // 몸 쓰는 일이면 다칠 확률과 부상 종류를 같이 보낸다(몸 시스템이 받는다). 재택은 안전
         const risk = !home && DATA.RISK[J.field];
         LU.events.emit('job:worked', { field: J.field, hours, risk: risk ? risk.rate : 0, kinds: risk ? risk.kinds : null });
@@ -833,5 +941,5 @@
     },
   });
 
-  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, blocker, barred, countDays, shiftNow, nextShift, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
+  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, firedBias, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
 })(globalThis.LU);
