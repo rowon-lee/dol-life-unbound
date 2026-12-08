@@ -442,3 +442,13 @@ test('이름을 바꾸면 옛 이름으로 둔 가게는 버린다', () => {
   assert.equal(S(ctx).b, null);
   assert.ok(LU.conditions.has('bizFailed'));
 });
+
+test('상가 매물: 한 판에 같은 가게가 두 번 나오지 않는다', () => {
+  const ctx = calm();
+  const { LU } = ctx;
+  game(ctx, at(2, 10), { money: 0, crime: crimeVars() }, 'LU Realty');
+  for (let i = 0; i < 40; i++) {
+    const kinds = LU.business.rollList().map((x) => x.k);
+    assert.equal(new Set(kinds).size, kinds.length);
+  }
+});
