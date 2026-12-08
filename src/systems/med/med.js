@@ -485,6 +485,23 @@
     sync();
   });
 
+  // 개인파산(빚 시스템): 남은 청구서를 갚을 빚으로 알리고, 면책되면 지운다
+  LU.events.on('debt:tally', (q) => {
+    try {
+      const n = owedTotal();
+      if (q && n > 0) q.claims.push({ creditor: 'med', amount: n });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('debt:discharged', () => {
+    try {
+      st().bills = [];
+      sync();
+    } catch (err) {
+      console.error('[LU] 파산 면책(의료) 실패', err);
+    }
+  });
   // 판결로 압류한 돈이 병원 청구서로 들어온다(법률 시스템). 오래된 청구서부터, 실제로 갚은 만큼 e.applied에 더한다
   LU.events.on('law:paid', (e) => {
     try {

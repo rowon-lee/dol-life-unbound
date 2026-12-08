@@ -578,6 +578,38 @@
   });
 
   /* ---------- 다른 시스템의 일 ---------- */
+  // 개인파산(빚 시스템): 민사 판결·소송 중인 빚을 알리고, 면책되면 지운다.
+  // 벌금, 세금, 일부러 남을 해친 피해 배상, 밀린 직원 급여는 파산으로 안 지워진다(NO_DISCHARGE).
+  // 병원·은행 소송은 그쪽 장부(청구서·대출)가 이미 알리므로 소송비용만 센다
+  const NO_DISCHARGE = ['tax', 'victims', 'victim', 'elite_victim', 'staff'];
+  const BOOKED = ['med', 'bank'];
+  LU.events.on('debt:tally', (q) => {
+    try {
+      const s = st();
+      if (!q || !s) return;
+      for (const j of s.judgments) {
+        if (NO_DISCHARGE.indexOf(j.creditor) >= 0) continue;
+        const n = (BOOKED.indexOf(j.creditor) >= 0 ? 0 : j.owed) + (j.costs || 0);
+        if (n > 0) q.claims.push({ creditor: j.creditor, amount: n });
+      }
+      for (const c of s.cases) {
+        if (c.type !== 'civil' || NO_DISCHARGE.indexOf(c.creditor) >= 0 || BOOKED.indexOf(c.creditor) >= 0) continue;
+        if (c.claim > 0) q.claims.push({ creditor: c.creditor, amount: c.claim });
+      }
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('debt:discharged', () => {
+    try {
+      const s = st();
+      s.judgments = s.judgments.filter((j) => NO_DISCHARGE.indexOf(j.creditor) >= 0);
+      s.cases = s.cases.filter((c) => c.type !== 'civil' || NO_DISCHARGE.indexOf(c.creditor) >= 0);
+      sync();
+    } catch (err) {
+      console.error('[LU] 파산 면책(법) 실패', err);
+    }
+  });
   LU.events.on('med:collections', (e) => {
     try {
       sue('med', e && e.amount);

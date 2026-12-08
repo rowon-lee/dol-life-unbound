@@ -456,6 +456,44 @@
     }
   });
 
+  // 개인파산(빚 시스템): 신청 때 대출과 계좌 돈을 알려 주고, 허가되면 계좌에서 남길 돈 위를 가져가고 대출을 지운다
+  LU.events.on('debt:tally', (q) => {
+    try {
+      const s = st();
+      if (!q || !s) return;
+      if (s.loan && s.loan.owed > 0) q.claims.push({ creditor: 'bank', amount: s.loan.owed });
+      if (s.bank) q.bank += Math.max(0, s.bank.balance);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('debt:liquidate', (e) => {
+    try {
+      const s = st();
+      if (!e || !s.bank || !(s.bank.balance > 0)) return;
+      const keep = Math.min(s.bank.balance, Math.max(0, e.keep || 0));
+      const take = s.bank.balance - keep;
+      e.keep = Math.max(0, (e.keep || 0) - keep);
+      if (take <= 0) return;
+      s.bank.balance = keep;
+      s.today.out += take;
+      e.taken = (e.taken || 0) + take;
+    } catch (err) {
+      console.error('[LU] 파산 계좌 정리 실패', err);
+    }
+  });
+  LU.events.on('debt:discharged', () => {
+    try {
+      const s = st();
+      s.loan = null;
+      s.credit.score = BANK.score.min;
+      s.credit.missed++;
+      syncOverdue(s);
+    } catch (err) {
+      console.error('[LU] 파산 면책(은행) 실패', err);
+    }
+  });
+
   // 신분을 바꿨다(신분 시스템): 옛 이름 계좌·카드·대출은 보관함(past)으로. 계좌 돈은 찾지 못한다.
   // 새 이름은 기록이 없는 점수(thin)에서 시작한다. 들키면 옛 대출이 추심 상태로 돌아오고 점수가 둘 중 낮은 쪽에서 더 깎인다(계좌 돈은 동결된 채)
   LU.events.on('identity:changed', (e) => {

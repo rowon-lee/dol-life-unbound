@@ -89,6 +89,8 @@
     "systems/hustle/actions.js",
     "systems/drink/drink.js",
     "systems/drink/actions.js",
+    "systems/debt/debt.js",
+    "systems/debt/actions.js",
     "systems/specops/units.js",
     "systems/specops/specops.js",
     "systems/specops/actions.js",
