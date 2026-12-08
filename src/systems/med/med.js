@@ -540,6 +540,29 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 술(술 시스템): 금단 발작은 구급차, 진전섬망·간부전은 응급 이송에 집중 치료 며칠, 해독 입원은 입원비
+  LU.events.on('drink:seizure', () => {
+    try {
+      bill(LU.pay.price(FEE.seizure), 'seizure');
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('drink:emergency', (e) => {
+    try {
+      bill(LU.pay.price(FEE.emergency + FEE.intensive * ((e && e.days) || 1)), e && e.why === 'liver' ? 'liver' : 'alcohol');
+      LU.events.emit('med:hospitalized', { why: 'alcohol' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('drink:detox', (e) => {
+    try {
+      if (e && e.fee > 0) bill(e.fee, 'detox');
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 죽지 않는 몸이 패혈증 끝에서 다시 깨어났다(영생 시스템): 피가 한 번 멎고 나니 균도 같이 죽었다
   LU.events.on('undying:revived', (e) => {
     try {
