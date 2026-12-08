@@ -212,6 +212,7 @@
     }
     if (G.drink) {
       I.drank(G.drink);
+      LU.game.add('drunk', 60 * G.drink, V); // 원본 취기(한 잔 = <<drunk 60>>). 술 시스템이 이걸로 마신 잔을 센다
       LU.game.add('stress', -150 * G.drink, V);
       if (G.bottle) I.add('bottle', 1, { at: 'bag' });
     }

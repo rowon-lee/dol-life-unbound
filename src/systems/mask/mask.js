@@ -168,15 +168,16 @@
       tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, 0.6 * sev('bloodLoss'), 0.5 * sev('old_heart'))), // 피를 판 뒤의 빈혈, 늙은 심장의 숨참
       tremor: clamp01(Math.max(
         has('withdrawal') ? 0.6 + 0.4 * sev('withdrawal') : 0,
+        has('alcWithdrawal') ? 0.5 + 0.5 * sev('alcWithdrawal') : 0, // 술 금단: 아침마다 손이 떨린다
         has('stimWithdrawal') ? 0.9 : 0, has('benzoWithdrawal') ? 1 : 0, has('stimCrash') ? 0.4 : 0,
         has('ssriStop') ? 0.3 : 0, has('dietOn') ? 0.15 : 0, (sr - 0.7) / 0.3,
         sev('scar_nerve'), // 죽지 않는 몸: 신경 손상
       )),
-      smell: clamp01(Math.max(has('filthy') ? 1 : has('smelly') ? 0.3 + 0.5 * sev('smelly') : 0, 0.5 * sev('scar_liver'), 0.4 * sev('mech'))), // 간 손상, 몸속 쇠붙이의 쇠·기름 냄새
+      smell: clamp01(Math.max(has('filthy') ? 1 : has('smelly') ? 0.3 + 0.5 * sev('smelly') : 0, 0.5 * sev('scar_liver'), 0.4 * sev('mech'), has('drunkNow') ? 0.9 : has('tipsy') ? 0.4 : 0, 0.35 * sev('alcDep'))), // 간 손상, 몸속 쇠붙이의 쇠·기름 냄새, 술 냄새(어제 마신 술도 땀으로 난다)
       gloom: clamp01(Math.max(has('depressed') ? 0.7 + 0.3 * sev('depressed') : 0, has('gloomy') ? 0.3 + 0.3 * sev('gloomy') : 0, has('depression') ? 0.5 : 0, 0.5 * sev('lonely'))),
       hunger: clamp01(Math.max(has('starving') ? 1 : 0, has('hungry') ? 0.2 + 0.5 * sev('hungry') : 0, has('malnutrition') ? 0.7 : 0, has('dehydrated') ? 0.6 : 0)),
       pain: clamp01(Math.max(inj, (typeof V.pain === 'number' ? V.pain : 0) / 100, has('chronicPain') ? 0.5 : 0, 0.7 * Math.max(sev('scar_knee'), sev('scar_spine'), sev('scar_hand')), 0.6 * sev('old_joint'))), // 늙은 관절
-      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0, 0.7 * sev('bloodLoss'), 0.3 * sev('old_heal'))), // 빈혈로 하얗게 뜬 얼굴, 낫지 않고 끄는 잔병
+      sick: clamp01(Math.max(has('flu') ? 0.3 + 0.4 * sev('flu') : 0, has('pneumonia') ? 0.8 : 0, has('infection') ? 0.5 : 0, has('sepsis') ? 1 : 0, 0.5 * Math.max(sev('scar_heart'), sev('scar_lung')), has('immunoSupp') ? 0.25 : 0, 0.7 * sev('bloodLoss'), 0.3 * sev('old_heal'), 0.8 * sev('liverDisease'))), // 누렇게 뜬 간병 얼굴, 빈혈로 하얗게 뜬 얼굴, 낫지 않고 끄는 잔병
     };
   }
 
@@ -309,7 +310,7 @@
       V = vars(V) || {};
       return typeof V.stress === 'number' && V.stressmax > 0 ? V.stress / V.stressmax : 0;
     })();
-    const withdraw = has('withdrawal') || has('stimWithdrawal') || has('benzoWithdrawal');
+    const withdraw = has('withdrawal') || has('stimWithdrawal') || has('benzoWithdrawal') || has('alcWithdrawal');
     const score = {
       seizure: R.tremor.raw * 1.2 + (withdraw ? 2 : 0), // 금단이면 거의 늘 발작
       vomit: R.hunger.raw + R.sick.raw + (drunk ? 0.5 : 0) + (on('diet') ? 0.3 : 0),

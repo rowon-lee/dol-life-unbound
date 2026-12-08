@@ -394,6 +394,23 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 술에 취해 기억이 끊긴 밤(술 시스템): 같이 사는 사람·연인이 그 밤을 기억한다
+  LU.events.on('drink:blackout', () => {
+    try {
+      const s = st();
+      let hit = false;
+      for (const p of s.people) {
+        if (!alive(p)) continue;
+        if (p.rel === 'partner' || p.rel === 'spouse') {
+          shift(p, -8);
+          hit = true;
+        }
+      }
+      if (hit) s.log.push({ key: 'soc.report.blackout', level: 'warn' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 기절해서 실려 가면 누가 와 주는지
   LU.events.on('med:hospitalized', () => {
     try {

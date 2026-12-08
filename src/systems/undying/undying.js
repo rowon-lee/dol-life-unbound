@@ -389,6 +389,12 @@
     const add = e.to != null ? Math.max(0, e.to - x) : Math.max(0, e.add || 0);
     if (add > 0) damage([e.part], [add, add], 1);
   }));
+  // 술(술 시스템): 굳지 않는 간 대신 손상이 영구로 쌓이고, 금단 발작은 다른 발작처럼 몸을 틀어 놓는다
+  LU.events.on('drink:liver', safe((e) => {
+    const s = st();
+    if (s.undying && e.add > 0) damage(['liver'], [e.add, e.add], 1);
+  }));
+  LU.events.on('drink:seizure', safe(() => wound('seizure')));
   LU.events.on('specops:killed', safe(() => revive('duty')));
   LU.events.on('lab:killed', safe((e) => killed(e.cause, e.n || 1)));
 

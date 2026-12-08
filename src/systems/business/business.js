@@ -84,8 +84,11 @@
   function rollList() {
     const s = st();
     const list = [];
+    // 한 판에 같은 가게가 두 번 나오면 이름만으로는 고를 수 없어서, 종류가 남아 있는 동안은 겹치지 않게 뽑는다
+    let pool = [];
     for (let i = 0; i < RULE.listings; i++) {
-      const k = RULE.listKinds[randInt(0, RULE.listKinds.length - 1)];
+      if (!pool.length) pool = RULE.listKinds.slice();
+      const k = pool.splice(randInt(0, pool.length - 1), 1)[0];
       const K = KINDS[k];
       list.push({ n: s.next++, k, key: round100(K.key[0] + R() * (K.key[1] - K.key[0])), flaw: rollFlaw(), land: R() < RULE.landlord.decent ? 'decent' : 'greedy' });
     }

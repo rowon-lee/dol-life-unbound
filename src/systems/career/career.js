@@ -588,6 +588,7 @@
     if (e && e.injuries) noted(RULE.noteDays);
   });
   LU.events.on('med:hospitalized', () => noted(RULE.noteHospital));
+  LU.events.on('drink:detox', () => noted(RULE.noteDays)); // 해독 입원 5일: 퇴원하며 진단서를 받는다
 
   // 근무로 쳐 주는 날(특수부대 선발·작전처럼 부대가 보낸 날). e = { field, from, to }(절대 날짜, 둘 다 포함). 급여는 없다
   LU.events.on('job:excused', (e) => {

@@ -37,6 +37,8 @@
     physique: (V) => [0, typeof V.physiquesize === 'number' && V.physiquesize > 0 ? V.physiquesize : 12000],
     physiqueuse: () => [0, 1000],
     athletics: () => [0, 1000],
+    // 술(소지품의 소주·밀주): 원본 <<drunk>>처럼 취기를 올린다. 원본이 1분에 1씩 깎는다
+    drunk: () => [0, 1000],
     trauma: (V) => [0, typeof V.traumamax === 'number' && V.traumamax > 0 ? V.traumamax : 5000],
   };
 
