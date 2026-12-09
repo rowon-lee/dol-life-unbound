@@ -9,7 +9,7 @@
  *     requires?: { 'Office Lobby': 'High Street' },   // 이 패시지에서는 이 링크가 보일 때만 붙인다
  *                (함수면 requires(passage, content) → 붙일지. 거리처럼 패시지마다 확인할 링크가 다를 때)
  *     available(passage, V, now) → [{ id, arg?, minutes, label, vars?, wiki?, disabled?, to?, last?, note? }],
- *     run(id, arg, V, now) → { key, vars? } | null,   // 결과 문장 키, 실패면 null
+ *     run(id, arg, V, now) → { key, vars?, more? } | null,   // 결과 문장 키(more: 덧붙는 줄 [{ key, vars }]), 실패면 null
  *   })
  *   to: 다른 패시지로 가는 링크(기본은 같은 패시지를 다시 그림). last: 맨 아래(나가기 등).
  *   note: 링크 대신 안내 한 줄(라벨 키). disabled: 링크 대신 흐린 글 + 이유 키(disabledVars: 이유 글의 값).
@@ -156,6 +156,8 @@
       State.temporary.luActs = acts.map((a) => ({ text: LU.t(a.label, a.vars) + hm(a.minutes), to: a.to || name }));
       let w = '<div class="lu-actions">';
       if (msg) w += '<span class="lu-actions-msg"><<print LU.t(' + JSON.stringify(msg.key) + ', ' + JSON.stringify(msg.vars || {}) + ')>></span><br>';
+      // 결과에 덧붙는 줄(msg.more: [{ key, vars }])
+      if (msg && msg.more) for (const m of msg.more) w += '<span class="lu-actions-msg"><<print LU.t(' + JSON.stringify(m.key) + ', ' + JSON.stringify(m.vars || {}) + ')>></span><br>';
       acts.forEach((a, i) => {
         if (a.note) {
           w += '<span class="lu-actions-note"><<print _luActs[' + i + '].text>></span><br>';

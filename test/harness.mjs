@@ -28,7 +28,13 @@ export function loadMod() {
 export function quietCity(ctx) {
   ctx.LU.city.RULE.eventsPerDay = 0;
   for (const p of Object.values(ctx.LU.city.PHASES)) p.next = {};
-  return quietFriends(quietPower(ctx));
+  return quietWorkplace(quietFriends(quietPower(ctx)));
+}
+
+/** 일터(업종 일·상사·라이벌·야근·체불·팁)를 끈다. 직업 규칙만 보는 시험에서 쓴다. 일터 시험은 따로 본다 */
+export function quietWorkplace(ctx) {
+  ctx.LU.workplace.RULE.off = true;
+  return ctx;
 }
 
 /** 친구의 부탁·보증 부탁·비밀 털어놓기가 저절로 생기지 않게 한다. 친구 시험은 따로 본다 */

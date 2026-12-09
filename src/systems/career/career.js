@@ -305,7 +305,11 @@
   const sys = LU.registerSystem({
     id: 'career',
     init() {
-      return { job: null, retry: {}, best: {}, history: [] };
+      return { job: null, retry: {}, best: {}, history: [], arrears: null };
+    },
+    migrate(s, from) {
+      // 39: 일터(workplace.js) — 상사·라이벌·야근(J.boss·J.rival·J.wp)은 처음 근무할 때 만든다. 밀린 급여
+      if (from < 39 && s.arrears === undefined) s.arrears = null;
     },
   });
 
@@ -340,10 +344,11 @@
   }
 
   /** 기간 점수 → 등급 */
-  function gradeOf(P, cut) {
+  function gradeOf(P, cut, J) {
     const avg = P.n ? P.score / P.n : 0;
-    // career.review: 평판·낙인(가면 시스템)이 거는 점수. cut: 정년이 가까워 깎이는 점수
-    const v = avg - 10 * P.missed - 3 * P.late - RULE.sickScore * (P.sick || 0) + LU.mod.value('career.review', 0) - (cut || 0);
+    // career.review: 평판·낙인(가면 시스템)이 거는 점수. cut: 정년이 가까워 깎이는 점수. 일터(workplace.js): 상사 눈·보복·실적·야근
+    const w = J && LU.workplace ? LU.workplace.reviewAdj(J) : 0;
+    const v = avg - 10 * P.missed - 3 * P.late - RULE.sickScore * (P.sick || 0) + LU.mod.value('career.review', 0) - (cut || 0) + w;
     for (const g of ['S', 'A', 'B', 'C']) if (v >= RULE.gradeAt[g]) return g;
     return 'D';
   }
@@ -365,9 +370,10 @@
     // 정년이 가까우면 면담은 성과보다 나갈 날 이야기로 흐른다
     const push = retirePush(J.field, J.rank);
     if (push) ctx.report('job.retirePush', { left: push.left });
-    const g = gradeOf(J.period, push ? push.cut : 0);
+    const g = gradeOf(J.period, push ? push.cut : 0, J);
     J.grade = g;
     J.period = freshPeriod();
+    if (LU.workplace) LU.workplace.reviewed(J, g, d, ctx);
     if (g === 'D') {
       J.dRun += 1;
       J.warnings += 1;
@@ -397,7 +403,7 @@
     const p = promotion(J, d);
     const eligible = p && !p.miss.length;
     if (eligible) {
-      if (LU.rng.random() < openingChance(J.field, p.to, g, J.waited)) {
+      if (LU.rng.random() < openingChance(J.field, p.to, g, J.waited) * (LU.workplace ? LU.workplace.openingMul(J) : 1)) {
         J.rank += 1;
         J.rankSince = d;
         J.rankShifts = 0;
@@ -566,8 +572,11 @@
     if (countDays(J.paidUntil + 1, d, [RULE.payDay]) > 0) {
       J.paidUntil = d;
       if (J.owed > 0) {
-        const pay = J.owed;
+        const owed = J.owed;
         J.owed = 0;
+        // 일터(workplace.js): 업종에 따라 급여를 떼먹고(체불), 밀린 돈을 돌려주기도 한다
+        const pay = LU.workplace ? LU.workplace.payday(J, owed, ctx) : owed;
+        if (pay <= 0) return;
         const how = LU.pay.income(pay, V, 'wage');
         ctx.report(how === 'account' ? 'job.paidAccount' : 'job.paidCash', { amount: LU.game.money(pay) });
       }
@@ -886,8 +895,6 @@
         const home = LU.actions.isHome(LU.actions.passage()) && JOBS[J.field].place !== HOME && F.remote != null && J.rank >= F.remote;
         if (!home && injured(J.field)) return null;
         const hours = sh.work / 60;
-        const pay = Math.round(hours * payRate(J, now.dayIndex));
-        J.owed += pay;
         J.worked.push(now.dayIndex);
         J.shifts += 1;
         J.rankShifts += 1;
@@ -895,7 +902,15 @@
         // 다친 곳·감기는 body.workPerf로 일 솜씨를 깎는다
         const focus = LU.mod.value('mind.focus', 1) * LU.mod.value('body.workPerf', 1);
         const luck = (LU.rng.random() - 0.5) * 12;
-        const score = Math.max(0, Math.min(100, 100 * focus - (sh.late ? 30 : 0) + luck));
+        let score = Math.max(0, Math.min(100, 100 * focus - (sh.late ? 30 : 0) + luck));
+        let pay = Math.round(hours * payRate(J, now.dayIndex));
+        // 일터(workplace.js): 업종 일·팁·실적·상사·야근 요청
+        const ex = LU.workplace ? LU.workplace.shift(J, { hours, pay, score, late: sh.late, home }, V) : null;
+        if (ex) {
+          pay = ex.pay;
+          score = ex.score;
+        }
+        J.owed += pay;
         J.perf = Math.round(J.perf * 0.75 + score * 0.25);
         if (!J.period) J.period = freshPeriod();
         J.period.n += 1;
@@ -910,7 +925,7 @@
         // 몸 쓰는 일이면 다칠 확률과 부상 종류를 같이 보낸다(몸 시스템이 받는다). 재택은 안전
         const risk = !home && DATA.RISK[J.field];
         LU.events.emit('job:worked', { field: J.field, hours, risk: risk ? risk.rate : 0, kinds: risk ? risk.kinds : null });
-        return { key: sh.late ? 'job.done.workLate' : 'job.done.work', vars: { job: jobName(J.field, J.rank), pay: LU.game.money(pay), owed: LU.game.money(J.owed) } };
+        return { key: sh.late ? 'job.done.workLate' : 'job.done.work', vars: { job: jobName(J.field, J.rank), pay: LU.game.money(pay), owed: LU.game.money(J.owed) }, more: ex ? ex.lines : null };
       }
       return null;
     },
@@ -925,7 +940,7 @@
       const s = st();
       const now = LU.actions.nowInfo();
       let h = '<h4>' + esc(LU.t('job.title')) + '</h4>';
-      if (!s.job || !JOBS[s.job.field]) return h + '<p class="lu-muted">' + esc(LU.t('job.none')) + '</p>';
+      if (!s.job || !JOBS[s.job.field]) return h + '<p class="lu-muted">' + esc(LU.t('job.none')) + '</p>' + (LU.workplace ? LU.workplace.panel(null, esc) : '');
       const J = s.job;
       const F = JOBS[J.field];
       const d = now ? now.dayIndex : today();
@@ -954,6 +969,7 @@
       if (ra != null) h += '<p class="lu-muted">' + esc(LU.t('job.retireInfo', { age: ra, left: Math.max(0, ra - age()) })) + '</p>';
       const pw = powers(J);
       h += '<p>' + esc(LU.t('job.powers')) + ': ' + esc(pw.length ? pw.join(', ') : LU.t('core.none')) + '</p>';
+      if (LU.workplace) h += LU.workplace.panel(J, esc);
       return h;
     },
   });

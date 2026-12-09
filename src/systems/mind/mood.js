@@ -37,6 +37,9 @@
     'edu:dropout': { add: -5, days: 2 },
     'life:birthday': { add: 10, days: 1 },
     'job:retired': { add: 6, days: 5 },
+    'job:humiliated': { add: -15, days: 4 },
+    'job:overtaken': { add: -18, days: 7 },
+    'job:bossChanged': { add: -3, days: 2 },
     // 나이 들기
     'life:doubted': { add: -10, days: 3 },
     'life:strain': { add: -6, days: 2 },
