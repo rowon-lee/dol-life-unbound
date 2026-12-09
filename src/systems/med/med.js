@@ -12,6 +12,12 @@
  *   우울증    우울한 날이 2주 넘게 쌓이면. 항우울제·상담 없이는 거의 낫지 않는다.
  *   불면증    스트레스가 닷새 넘게 높으면. 수면제나 스트레스가 내려가야 낫는다.
  *   만성 통증  골절이 깁스 없이 붙으면. 고통 바닥(body.painFloor)이 오래 남는다.
+ *   외상 후 스트레스(ptsd)  원본 트라우마가 높은 날이 3주 쌓이면. 밤마다 악몽 스트레스, 트라우마 상담 없이는 거의 낫지 않는다.
+ * 상담·입원·위기는 정신 치료 시스템(psych)이 맡고, 의료는 그 결과를 이벤트로 받는다:
+ *   psych:therapy { kind: talk | trauma, days }  우울증·불면증(talk), 외상 후 스트레스(trauma)의 남은 날을 줄인다
+ *   psych:admitted { fee, days, forced }  정신과 병동 입원비 청구서, 병 진단, 항우울제 투여, med:hospitalized { why: psych }
+ *   psych:relapse  우울증이 다시 온다(진단된 채)
+ *   항우울제 적응기(상태 adSide, 심각도 = 아직 안 듣는 정도) 동안은 약이 덜 듣는다.
  * 병은 진단 전에는 증상으로만 보인다. 병원 진료(검사)를 받아야 이름이 붙고 처방이 나온다.
  *
  * 처방약은 처방을 받고 약국에서 사야 듣는다. 항우울제·수면제는 다 먹으면 다시 사야 한다.
@@ -58,6 +64,11 @@
       days: [120, 180], worsen: 0, heal: 1, drug: 'opioid', level: 3,
       effects: [E('body.painFloor', 10), E('body.workPerf', 0.9), E('body.labour', 0.8), E('mind.mood', -8)],
     },
+    // 외상 후 스트레스: 약이 없다. 트라우마 상담(psych:therapy trauma)이 남은 날을 줄인다
+    ptsd: {
+      days: [90, 150], worsen: 0, heal: 0.05, drug: null, level: 4,
+      effects: [E('mind.mood', -10), E('mind.focus', 0.85), E('mind.stressPerHour', 4), E('body.tirednessPerHour', 4), E('body.workPerf', 0.9)],
+    },
   };
   // 처방약: 기본 값(펜스), 한 번 사면 듣는 날
   const DRUG = {
@@ -73,7 +84,6 @@
     bruise: 4000, cut: 12000, burn: 18000, sprain: 25000, concussion: 40000, fracture: 120000,
     flu: 4000,
     intensive: 90000, // 집중 치료(수액·주사 항생제)
-    therapy: 7000, // 상담 치료 한 번
     emergency: 45000, // 기절해서 실려 와 하룻밤 입원
     seizure: 25000, // 사람들 앞에서 발작해 구급차로 응급실, 검사 몇 개
   };
@@ -102,7 +112,11 @@
     depAt: 0.5, // 의존 이만큼부터 의존 상태
     withdrawAfter: 12 * 60, // 의존 중 약이 끊기고 이만큼 지나면 금단(분)
     intensiveCut: 0.4, // 집중 치료가 줄이는 심각도
-    therapyDays: 5, // 상담 한 번이 줄이는 우울증 남은 날
+    traumaHigh: 0.35, // 원본 트라우마 비율이 이만큼 넘는 날이 쌓이면 외상 후 스트레스
+    traumaDays: 21,
+    nightmare: 250, // 외상 후 스트레스가 있으면 밤마다 원본 스트레스 × 심각도
+    adMul: 0.4, // 항우울제가 다 들으면 우울증·불면증 효과가 이만큼으로
+    wardDrug: 7, // 병동에서 나올 때 들려 보내는 항우울제(일)
     drugMul: 2.5, // 약을 먹는 동안 낫는 속도
     painkillerMinutes: 360, // 진통제 한 번이 듣는 시간(몸의 고통 바닥을 낮춘다)
   };
@@ -132,6 +146,12 @@
     return st().ills.find((x) => x.id === id);
   }
 
+  /** 항우울제가 아직 안 듣는 정도(0 = 다 듣는다, 1 = 막 먹기 시작). 정신 치료 시스템의 적응기 상태 adSide */
+  function adWait() {
+    const c = LU.conditions.get('adSide');
+    return c ? Math.max(0, Math.min(1, c.severity || 0)) : 0;
+  }
+
   /** 병 상태를 저장된 병 목록에 맞춘다. 약을 먹는 동안 우울증·불면증은 효과가 약해진다 */
   function sync() {
     const s = st();
@@ -148,7 +168,8 @@
         continue;
       }
       let sev = Math.max(0.15, x.sev);
-      if (drugOn(ILL[id].drug) && (id === 'depression' || id === 'insomnia')) sev *= 0.4;
+      if (drugOn(ILL[id].drug) && id === 'insomnia') sev *= RULE.adMul;
+      if (drugOn(ILL[id].drug) && id === 'depression') sev *= RULE.adMul + (1 - RULE.adMul) * adWait();
       const c = LU.conditions.apply(id, { severity: sev, src: 'med' });
       // 진단 전에는 기분 까닭 같은 곳에 병 이름 대신 증상으로 보인다
       if (x.dx) delete c.label;
@@ -203,6 +224,7 @@
     s.ills.splice(i, 1);
     if (!quiet) s.log.cured.push(id);
     sync();
+    if (!quiet) LU.events.emit('med:cured', { id });
   }
 
   /* ---------- 청구서 ---------- */
@@ -286,7 +308,8 @@
   /** 약국에서 처방약을 산 뒤 */
   function takeDrug(d) {
     const s = st();
-    s.drugs[d] = now() + DRUG[d].days * DAY;
+    s.drugs[d] = Math.max(now(), s.drugs[d] || 0) + DRUG[d].days * DAY;
+    LU.events.emit('med:drug', { drug: d, until: s.drugs[d] });
     if (d === 'opioid') {
       s.pk.load += 2;
       s.pk.last = now();
@@ -316,15 +339,6 @@
     sync();
   }
 
-  function therapy() {
-    const x = illOf('depression');
-    if (!x) return false;
-    x.left = Math.max(0, x.left - RULE.therapyDays * DAY);
-    st().lowDays = Math.max(0, st().lowDays - RULE.therapyDays);
-    if (x.left <= 0) cure('depression');
-    return true;
-  }
-
   const sys = LU.registerSystem({
     id: 'med',
     ILL,
@@ -333,13 +347,14 @@
       return {
         ills: [], bills: [], nextBill: 1, rx: {}, drugs: {},
         pk: { load: 0, dep: 0, last: null },
-        starveH: 0, lowDays: 0, stressDays: 0, fluDays: 0, bed: null, fresh: [],
+        starveH: 0, lowDays: 0, stressDays: 0, traumaDays: 0, fluDays: 0, bed: null, fresh: [],
         log: { sick: [], cured: [], worse: [], billed: [], collected: [], late: [] },
         past: [], // 버린 이름 앞으로 남은 청구서(신분 시스템)
       };
     },
     migrate(s, from) {
       if (from < 16 && !s.past) s.past = [];
+      if (from < 37 && s.traumaDays == null) s.traumaDays = 0;
     },
     onTick(minutes, ctx) {
       const s = ctx.state;
@@ -364,6 +379,7 @@
         const D = ILL[x.id];
         const on = D.drug && drugOn(D.drug);
         let speed = on ? RULE.drugMul : D.heal;
+        if (on && x.id === 'depression') speed = D.heal + (RULE.drugMul - D.heal) * (1 - adWait());
         if (x.id === 'malnutrition') speed = LU.conditions.has('hungry') || LU.conditions.has('starving') ? 0 : 1;
         if (x.id === 'insomnia' && !on && V && typeof V.stress === 'number' && V.stressmax > 0 && V.stress / V.stressmax > 0.5) speed = 0;
         if (x.id === 'depression' && !on && (LU.conditions.has('depressed') || LU.conditions.has('gloomy'))) speed = 0;
@@ -418,6 +434,16 @@
     if (sr >= RULE.stressHigh) s.stressDays += days;
     else s.stressDays = Math.max(0, s.stressDays - days);
     if (s.stressDays >= RULE.stressDays) fall('insomnia', { sev: 0.5 });
+    // 트라우마가 높은 날 → 외상 후 스트레스. 있으면 밤마다 악몽
+    const tr = V && typeof V.trauma === 'number' && V.traumamax > 0 ? V.trauma / V.traumamax : 0;
+    if (tr >= RULE.traumaHigh) s.traumaDays = (s.traumaDays || 0) + days;
+    else s.traumaDays = Math.max(0, (s.traumaDays || 0) - days * 0.5);
+    if (s.traumaDays >= RULE.traumaDays) fall('ptsd', { sev: Math.min(1, 0.3 + tr) });
+    const pt = illOf('ptsd');
+    if (pt && V && !LU.conditions.has('inLab')) {
+      LU.game.add('stress', Math.round(RULE.nightmare * Math.max(0.15, pt.sev) * Math.min(days, 30)), V);
+      if (days >= 1) ctx.report('med.report.nightmare', { what: illName('ptsd', pt.dx) }, 'warn');
+    }
     // 패혈증이 끝까지 갔다: 죽지 않는 몸은 영생 시스템이 맡는다. 보통 몸은 쓰러져 구급차로 중환자실에 실려 가고,
     // 응급 이송비에 집중 치료비 icuDays일치가 붙는다(진단서가 남아 직장에는 병가가 된다)
     const sep = s.ills.find((x) => x.id === 'sepsis');
@@ -549,6 +575,52 @@
       console.error('[LU] 의료 상태 갱신 실패', e);
     }
   });
+  /* ---------- 정신 치료(psych) ---------- */
+  LU.events.on('psych:therapy', (e) => {
+    try {
+      const n = Math.max(0, (e && e.days) || 0) * DAY;
+      const ids = e && e.kind === 'trauma' ? ['ptsd'] : ['depression', 'insomnia'];
+      for (const id of ids) {
+        const x = illOf(id);
+        if (!x) continue;
+        x.left = Math.max(0, x.left - (id === 'insomnia' ? n / 2 : n));
+        if (id === 'depression') st().lowDays = Math.max(0, st().lowDays - n / DAY);
+        if (x.left <= 0) cure(id);
+      }
+      sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('psych:admitted', (e) => {
+    try {
+      const s = st();
+      if (e && e.fee > 0) bill(e.fee, e.forced ? 'psychHold' : 'psych');
+      for (const x of s.ills) x.dx = true; // 병동에서 검사를 다 했다
+      const dep = illOf('depression');
+      if (dep) dep.left = Math.max(DAY, dep.left - ((e && e.days) || 0) * 2 * DAY);
+      if (illOf('insomnia')) cure('insomnia');
+      s.lowDays = 0;
+      if (dep || LU.conditions.has('crisisSigns')) {
+        s.drugs.antidepressant = Math.max(s.drugs.antidepressant || 0, now() + (((e && e.days) || 0) + RULE.wardDrug) * DAY);
+        LU.events.emit('med:drug', { drug: 'antidepressant', until: s.drugs.antidepressant });
+      }
+      sync();
+      LU.events.emit('med:hospitalized', { why: 'psych' });
+    } catch (err) {
+      console.error('[LU] 정신과 입원(의료) 실패', err);
+    }
+  });
+  LU.events.on('psych:relapse', () => {
+    try {
+      const x = fall('depression', { sev: 0.5, dx: true });
+      if (x) x.dx = true; // 이미 다시 와 있었다면 그 병에 진단이 붙는다
+      sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+
   // 사람들 앞에서 발작했다(가면 시스템): 누군가 구급차를 불렀고, 청구서는 본인에게 온다
   LU.events.on('mask:collapse', (e) => {
     try {
@@ -721,5 +793,5 @@
     },
   });
 
-  LU.med = { ILL, DRUG, FEE, OTC, RULE, fall, cure, bill, payBill, owedTotal, creditOk, quote, treat, takeDrug, dose, intensive, therapy, drugOn, illName, sync, onPassage, _sys: sys };
+  LU.med = { ILL, DRUG, FEE, OTC, RULE, fall, cure, bill, payBill, owedTotal, creditOk, quote, treat, takeDrug, dose, intensive, drugOn, illName, sync, onPassage, _sys: sys };
 })(globalThis.LU);

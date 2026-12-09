@@ -241,7 +241,7 @@ test('진통제를 자주 먹으면 의존, 끊기면 금단(기분·스트레�
   assert.ok(!LU.conditions.has('withdrawal'));
 });
 
-test('우울한 날이 2주 쌓이면 우울증, 항우울제를 먹는 동안은 효과가 약하다', () => {
+test('우울한 날이 2주 쌓이면 우울증, 항우울제는 적응기부터 시작하고 상담이 남은 날을 줄인다', () => {
   const ctx = calm(loadMod());
   const { LU } = ctx;
   let V = game(ctx, 0, { pain: 0 });
@@ -257,11 +257,14 @@ test('우울한 날이 2주 쌓이면 우울증, 항우울제를 먹는 동안�
   assert.ok(LU.med.quote().total === 0); // 진단된 병만 있으면 진료비 없음(약국에서 반복 처방)
   V = game(ctx, at(1, 10), { money: 100000 });
   assert.equal(LU.actions.run('medDrug', 'antidepressant', V).key, 'act.done.medDrug');
-  assert.ok(LU.conditions.get('depression').severity < full);
-  // 상담: 남은 날이 준다
+  // 처음 14일은 적응기라 아직 안 듣는다(더 긴 시험은 psych.test.mjs)
+  assert.ok(LU.conditions.has('adSide'));
+  assert.ok(LU.conditions.get('depression').severity >= full * 0.95);
+  // 상담(정신 치료): 월요일 상담실에서 남은 날이 준다
+  V = game(ctx, at(2, 10), { money: 100000 });
   const left = med(ctx).ills[0].left;
-  assert.ok(ids(LU.actions.available('Hospital Foyer', V)).includes('medTherapy'));
-  LU.actions.run('medTherapy', null, V);
+  assert.ok(ids(LU.actions.available('Hospital Foyer', V)).includes('psyTalk'));
+  LU.actions.run('psyTalk', null, V);
   assert.ok(med(ctx).ills[0].left < left);
 });
 

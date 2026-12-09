@@ -63,7 +63,7 @@
   LU.conditions.define({ id: 'liverDisease', effects: [M('body.healRate', 0.6), M('body.illness', 1.5), A('body.tirednessPerHour', 12), A('mind.mood', -8), M('need.hungerRate', 0.8)] });
   LU.conditions.define({ id: 'tipsy', hidden: true, effects: [A('mind.mood', 8), M('mind.focus', 0.85)] });
   LU.conditions.define({ id: 'drunkNow', hidden: true, effects: [M('body.workPerf', 0.7), M('social.impression', 0.85), M('mind.focus', 0.6)] });
-  LU.conditions.define({ id: 'detoxWard', hidden: true, effects: [M('body.labour', 0.3), M('need.hungerRate', 0.15), M('need.thirstRate', 0.15), M('need.hygieneRate', 0.3), A('mind.mood', -10)] });
+  LU.conditions.define({ id: 'detoxWard', hidden: true, effects: [M('body.labour', 0.3), M('need.hungerRate', 0.05), M('need.thirstRate', 0.05), M('need.hygieneRate', 0.3), A('mind.stressPerHour', -30), A('body.tirednessPerHour', -200), A('mind.mood', -10)] });
   LU.conditions.define({ id: 'rx_naltrexone', effects: [A('mind.mood', -2)] });
 
   function vars(V) {
@@ -314,12 +314,20 @@
     const s = st();
     const now = LU.clock.now();
     s.detox = now + RULE.detox.minutes;
+    // 병동에서 먹고 잔다: 들어가는 때에 배고픔·목마름·피로를 비운다(나올 때 discharge가 원본 <<pass>>가 올린 피로를 다시 비운다)
+    const VV = vars(V);
+    if (VV && VV.statFreeze !== true) for (const k of ['hunger', 'thirst', 'tiredness']) LU.game.add(k, -2000, VV);
     s.dep = r3(Math.max(s.peak * RULE.floor, s.dep - RULE.detox.cut));
     s.rx = true;
     s.dx = true;
     s.ep = { seizure: true, dt: true };
     sync(V);
     LU.events.emit('drink:detox', { fee: LU.pay.price(RULE.detox.fee) });
+  }
+  /** 해독 병동에서 나온다(<<pass>> 바로 뒤): 원본은 흐른 시간만큼 피로를 올리지만 병동에서는 밤마다 잤다 */
+  function discharge(V) {
+    const VV = vars(V);
+    if (VV && VV.statFreeze !== true) LU.game.add('tiredness', -2000, VV);
   }
   function startNal(V) {
     const s = st();
@@ -340,5 +348,5 @@
     return Math.floor((LU.clock.now() - s.lastDrink) / DAY);
   }
 
-  LU.drink = { RULE, withdrawal, liverStage, sync, drank, check, detox, startNal, meeting, soberDays, sys };
+  LU.drink = { RULE, withdrawal, liverStage, sync, drank, check, detox, discharge, startNal, meeting, soberDays, sys };
 })(globalThis.LU);
