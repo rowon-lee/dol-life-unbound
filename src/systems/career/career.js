@@ -305,19 +305,21 @@
   const sys = LU.registerSystem({
     id: 'career',
     init() {
-      return { job: null, retry: {}, best: {}, history: [], arrears: null };
+      return { job: null, retry: {}, best: {}, history: [], arrears: null, burn: null };
     },
     migrate(s, from) {
       // 39: 일터(workplace.js) — 상사·라이벌·야근(J.boss·J.rival·J.wp)은 처음 근무할 때 만든다. 밀린 급여
       if (from < 39 && s.arrears === undefined) s.arrears = null;
+      // 40: 노동(labour.js) — 노조·파업·이직 제안·연차(J.lab, 처음 볼 때 만든다), 지침(번아웃)
+      if (from < 40 && s.burn === undefined) s.burn = null;
     },
   });
 
   const freshPeriod = () => ({ n: 0, score: 0, late: 0, missed: 0 });
 
-  function hire(f, d) {
+  function hire(f, d, at) {
     const s = st();
-    const rank = startRank(f);
+    const rank = at != null ? Math.min(top(f), at) : startRank(f);
     s.job = {
       field: f, rank, since: d, rankSince: d, probation: d + RULE.probationDays,
       shifts: 0, rankShifts: 0, perf: 70, warnings: 0, streak: 0, owed: 0, worked: [], perkDay: null,
@@ -340,6 +342,17 @@
     s.job = null;
     setPosition(null);
     LU.events.emit(why === 'fired' ? 'job:fired' : why === 'retired' ? 'job:retired' : 'job:quit', { field: J.field });
+    return pay;
+  }
+
+  /** 같은 직업 다른 회사로 옮긴다(이직 제안, labour.js): 쌓인 급여를 받고 나가 rank 직급·호봉 step으로 들어간다. 수습부터 다시 */
+  function move(f, rank, step, V) {
+    const d = today();
+    const s = st();
+    const pay = leave('quit', V);
+    if (s.arrears && s.arrears.field === f) s.arrears.gone = true;
+    hire(f, d, rank);
+    s.job.step = step || 0;
     return pay;
   }
 
@@ -374,6 +387,7 @@
     J.grade = g;
     J.period = freshPeriod();
     if (LU.workplace) LU.workplace.reviewed(J, g, d, ctx);
+    if (LU.labour) LU.labour.reviewed(J, g, d, ctx);
     if (g === 'D') {
       J.dRun += 1;
       J.warnings += 1;
@@ -496,7 +510,8 @@
     if (s.layoff && s.layoff.sector === F.sector) {
       const L = s.layoff;
       s.layoff = null;
-      const p = L.share * (d < J.probation ? 2 : 1) * (1.3 - 0.6 * (top(J.field) ? J.rank / top(J.field) : 0));
+      // 노조(labour.js): 조합원은 반만
+      const p = L.share * (d < J.probation ? 2 : 1) * (1.3 - 0.6 * (top(J.field) ? J.rank / top(J.field) : 0)) * (LU.labour ? LU.labour.layoffMul(J) : 1);
       if (F.place !== HOME && LU.rng.random() < p) {
         fire(J, V, ctx, 'job.laidOff');
         LU.events.emit('city:laidOff', { field: J.field });
@@ -575,7 +590,8 @@
         const owed = J.owed;
         J.owed = 0;
         // 일터(workplace.js): 업종에 따라 급여를 떼먹고(체불), 밀린 돈을 돌려주기도 한다
-        const pay = LU.workplace ? LU.workplace.payday(J, owed, ctx) : owed;
+        let pay = LU.workplace ? LU.workplace.payday(J, owed, ctx) : owed;
+        if (LU.labour) pay = LU.labour.payday(J, pay, ctx); // 조합비
         if (pay <= 0) return;
         const how = LU.pay.income(pay, V, 'wage');
         ctx.report(how === 'account' ? 'job.paidAccount' : 'job.paidCash', { amount: LU.game.money(pay) });
@@ -827,6 +843,8 @@
               w.disabled = worst ? 'job.unfitFor' : 'job.injured';
               if (worst) w.disabledVars = { why: worst.label ? LU.t(worst.label) : LU.t('cond.' + String(worst.src).split(':')[0]) };
             }
+            // 지쳐서 아침에 몸이 안 움직인 날(labour.js 번아웃)
+            if (!w.disabled && LU.labour && LU.labour.frozen(J, now.dayIndex)) w.disabled = 'lbr.why.frozen';
             out.push(w);
             if (atWork && J.rank >= delegateRank(F, J.field)) out.push({ id: 'jobDelegate', minutes: 15, label: 'job.delegate', vars });
           }
@@ -881,6 +899,7 @@
       }
       const sh = shiftNow(F, now);
       if (!sh || J.worked.indexOf(now.dayIndex) >= 0) return null;
+      if (id === 'jobWork' && LU.labour && LU.labour.frozen(J, now.dayIndex)) return null;
       if (id === 'jobDelegate') {
         if (J.rank < delegateRank(F, J.field)) return null;
         // 부하에게 맡기면 근무로 치고 관리 수당만 받는다(평가 점수는 그대로 반영되지 않는다)
@@ -911,6 +930,8 @@
           score = ex.score;
         }
         J.owed += pay;
+        // 노동(labour.js): 지침이 쌓이고, 파업 중이면 피켓 줄을 지나 들어간다
+        const lx = LU.labour ? LU.labour.shift(J, { hours, home }, V) : [];
         J.perf = Math.round(J.perf * 0.75 + score * 0.25);
         if (!J.period) J.period = freshPeriod();
         J.period.n += 1;
@@ -925,7 +946,7 @@
         // 몸 쓰는 일이면 다칠 확률과 부상 종류를 같이 보낸다(몸 시스템이 받는다). 재택은 안전
         const risk = !home && DATA.RISK[J.field];
         LU.events.emit('job:worked', { field: J.field, hours, risk: risk ? risk.rate : 0, kinds: risk ? risk.kinds : null });
-        return { key: sh.late ? 'job.done.workLate' : 'job.done.work', vars: { job: jobName(J.field, J.rank), pay: LU.game.money(pay), owed: LU.game.money(J.owed) }, more: ex ? ex.lines : null };
+        return { key: sh.late ? 'job.done.workLate' : 'job.done.work', vars: { job: jobName(J.field, J.rank), pay: LU.game.money(pay), owed: LU.game.money(J.owed) }, more: (ex ? ex.lines : []).concat(lx) };
       }
       return null;
     },
@@ -940,7 +961,7 @@
       const s = st();
       const now = LU.actions.nowInfo();
       let h = '<h4>' + esc(LU.t('job.title')) + '</h4>';
-      if (!s.job || !JOBS[s.job.field]) return h + '<p class="lu-muted">' + esc(LU.t('job.none')) + '</p>' + (LU.workplace ? LU.workplace.panel(null, esc) : '');
+      if (!s.job || !JOBS[s.job.field]) return h + '<p class="lu-muted">' + esc(LU.t('job.none')) + '</p>' + (LU.workplace ? LU.workplace.panel(null, esc) : '') + (LU.labour ? LU.labour.panel(null, esc) : '');
       const J = s.job;
       const F = JOBS[J.field];
       const d = now ? now.dayIndex : today();
@@ -970,9 +991,10 @@
       const pw = powers(J);
       h += '<p>' + esc(LU.t('job.powers')) + ': ' + esc(pw.length ? pw.join(', ') : LU.t('core.none')) + '</p>';
       if (LU.workplace) h += LU.workplace.panel(J, esc);
+      if (LU.labour) h += LU.labour.panel(J, esc);
       return h;
     },
   });
 
-  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, firedBias, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, _sys: sys };
+  LU.career = { JOBS, FIELDS: JOBS, RULE, PERKS, wage, payRate, hireChance, firedBias, blocker, barred, countDays, shiftNow, nextShift, hoursOf, fullHours, unfit, promotion, tenure, openingChance, powers, startRank, ranksOf, move, _sys: sys };
 })(globalThis.LU);

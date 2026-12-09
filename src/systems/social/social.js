@@ -374,6 +374,21 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 파업(직업 노동): 같이 나가면 동료와 가까워지고, 혼자 피켓 줄을 지나 들어가면 동료가 등을 돌린다
+  LU.events.on('job:struck', (e) => {
+    try {
+      for (const p of st().people) if (alive(p) && p.job === e.field && p.src === 'work') shift(p, 5);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('job:scabbed', (e) => {
+    try {
+      for (const p of st().people) if (alive(p) && p.job === e.field && p.src === 'work') shift(p, -20);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 같이 일하면 조금 가까워진다(일로 만난 사이는 거기까지)
   LU.events.on('job:worked', (e) => {
     try {

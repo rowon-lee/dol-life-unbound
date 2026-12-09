@@ -31,6 +31,7 @@
     "systems/career/jobs.js",
     "systems/career/career.js",
     "systems/career/workplace.js",
+    "systems/career/labour.js",
     "systems/body/body.js",
     "systems/body/actions.js",
     "systems/body/training.js",

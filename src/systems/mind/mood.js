@@ -40,6 +40,11 @@
     'job:humiliated': { add: -15, days: 4 },
     'job:overtaken': { add: -18, days: 7 },
     'job:bossChanged': { add: -3, days: 2 },
+    'job:scabbed': { add: -8, days: 4 },
+    'job:struck': { add: 3, days: 2 },
+    'job:strikeWon': { add: 12, days: 5 },
+    'job:strikeLost': { add: -12, days: 5 },
+    'job:offer': { add: 6, days: 2 },
     // 나이 들기
     'life:doubted': { add: -10, days: 3 },
     'life:strain': { add: -6, days: 2 },

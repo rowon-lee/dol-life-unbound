@@ -262,7 +262,7 @@
     const A = s.arrears;
     if (A && A.case && d >= A.case) {
       s.arrears = null;
-      if (rand() < RULE.arrears.win) {
+      if (rand() < RULE.arrears.win + (LU.labour ? LU.labour.arrearsBonus(A) : 0)) {
         LU.pay.income(A.amount, V, 'wage');
         ctx.report('wp.caseWon', { amount: money(A.amount) });
       } else ctx.report('wp.caseLost', { amount: money(A.amount) }, 'bad');
@@ -365,6 +365,7 @@
         const [a, b] = RULE.arrears.caseDays;
         const days = a + Math.floor(rand() * (b - a + 1));
         A.case = d + days;
+        A.union = !!(LU.labour && LU.labour.member(s.job)); // 노조가 진정을 같이 낸다
         return { key: 'wp.done.arrears', vars: { amount: money(A.amount), days } };
       }
       const J = s.job;
@@ -383,6 +384,7 @@
         bossFav(J, RULE.ot.fav * (B.t === 'kkondae' ? 2 : 1));
         LU.game.add('tiredness', RULE.ot.tired, V);
         LU.game.add('stress', RULE.ot.stress, V);
+        if (LU.labour) LU.labour.addBurn((RULE.ot.minutes / 60) * LU.labour.RULE.burn.perHour * K.stress * LU.labour.RULE.burn.ot);
         return pay > 0 ? { key: 'wp.done.ot', vars: { pay: money(pay) } } : { key: 'wp.done.otFree' };
       }
       if (J.worked.indexOf(d) < 0) return null;
@@ -414,7 +416,7 @@
       if (id === 'wpReport') {
         if (B.t !== 'abusive' || W.reported) return null;
         W.reported = true;
-        if (rand() < RULE.report.odds) {
+        if (rand() < RULE.report.odds + (LU.labour ? LU.labour.reportBonus(J) : 0)) {
           J.boss = newBoss(d);
           W.revealed = false;
           W.reported = false;
