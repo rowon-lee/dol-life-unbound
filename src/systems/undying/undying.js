@@ -356,7 +356,9 @@
       /* 상태가 아직 없음 */
     }
   };
-  LU.events.on('med:hospitalized', safe(() => revive('hospital')));
+  LU.events.on('med:hospitalized', safe((e) => {
+    if (e.why !== 'psych') revive('hospital'); // 정신과 입원은 죽을 뻔한 일이 아니다
+  }));
   LU.events.on('body:healed', safe((e) => {
     if (e.type === 'fracture') wound('bone', { part: e.part, care: e.care });
   }));

@@ -45,6 +45,7 @@
     trauma: { op: 30, mate: 80, civ: 120, fatal: 150 },
     stressTau: 365,
     nightmare: 300, // 밤마다 원본 스트레스 × dutyStress 심각도
+    therapyCut: 0.1, // 트라우마 상담 한 번이 줄이는 dutyStress 심각도
     guiltDays: 365,
     allowanceEvery: 28,
     dropWait: 365,
@@ -451,6 +452,15 @@
       if (e && st().job === e.field) st().job = null;
     });
   }
+
+  // 트라우마 상담(정신 치료 시스템)이 출동 악몽을 덜어 준다
+  LU.events.on('psych:therapy', (e) => {
+    if (!e || e.kind !== 'trauma') return;
+    const c = LU.conditions.get('dutyStress');
+    if (!c) return;
+    c.severity = Math.max(0, (c.severity || 0) - RULE.therapyCut);
+    if (c.severity < 0.03) LU.conditions.remove('dutyStress');
+  });
 
   LU.specops = { UNITS, RULE, TIERS, st, jobRank, eligible, applyBlock, select, selectOdds, drill, drillBlock, operate, opOdds, leave, sync, unitName, tierName, rand: null, _sys: sys };
 })(globalThis.LU);

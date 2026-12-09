@@ -73,7 +73,14 @@
     'med:collections': { add: -15, days: 5 },
     'med:diagnosed': { add: -6, days: 2 },
     'med:hospitalized': { add: -10, days: 3 },
-    'med:therapy': { add: 6, days: 2 },
+    // 정신 치료
+    'psych:therapy': { add: 6, days: 2 },
+    'psych:exposure': { add: -8, days: 2 },
+    'psych:held': { add: -25, days: 10 },
+    'psych:admitted': { add: -6, days: 4 },
+    'psych:called': { add: 3, days: 1 },
+    'psych:relapse': { add: -15, days: 5 },
+    'psych:stopped': { add: -6, days: 3 },
     // 법률·도시 (P4)
     'law:fined': { add: -10, days: 3 },
     'law:warrant': { add: -18, days: 5 },

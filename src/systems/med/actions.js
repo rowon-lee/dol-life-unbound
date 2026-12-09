@@ -1,6 +1,6 @@
 /* 의료 동작: 병원 로비(Hospital Foyer)와 약국(Pharmacy).
  *   로비   진료 받기(부상 치료·감기·검사·처방). 돈이 모자라면 외상(청구서)으로. 미납이 너무 많거나 추심까지 갔으면 외상을 안 받아 준다.
- *          집중 치료(항생제가 듣는 병), 상담 치료(우울증), 청구서 내기.
+ *          집중 치료(항생제가 듣는 병), 청구서 내기. 상담·입원은 정신 치료 시스템(psych/actions.js).
  *   약국   진통제, 감기약, 처방약(처방전이 있을 때). 약사가 내쫓은 날($daily.pharm.closed)은 없음.
  * 돈은 LU.pay로만 낸다. 몸 치료는 이벤트(med:treat)로 몸에 맡긴다. */
 (function (LU) {
@@ -16,7 +16,7 @@
   const money = (p) => LU.game.money(p);
 
   LU.actions.register({
-    ids: ['medClinic', 'medClinicBill', 'medIntensive', 'medTherapy', 'medPay', 'painkiller', 'coldMeds', 'medDrug'],
+    ids: ['medClinic', 'medClinicBill', 'medIntensive', 'medPay', 'painkiller', 'coldMeds', 'medDrug'],
     requires: { 'Hospital Foyer': 'Hospital front', Pharmacy: 'Hospital Foyer' },
     available(passage, V) {
       const s = st();
@@ -36,12 +36,6 @@
           const p = LU.pay.price(M.FEE.intensive);
           const a = { id: 'medIntensive', minutes: 180, label: 'act.medIntensive', vars: { price: money(p) } };
           if (!LU.pay.canPay(p, V) && !M.creditOk(p)) a.disabled = 'med.refused';
-          out.push(a);
-        }
-        if (has((x) => x.dx && x.id === 'depression')) {
-          const p = LU.pay.price(M.FEE.therapy);
-          const a = { id: 'medTherapy', minutes: 60, label: 'act.medTherapy', vars: { price: money(p) } };
-          if (!LU.pay.canPay(p, V)) a.disabled = 'econ.notEnough';
           out.push(a);
         }
         for (const b of s.bills.slice(0, 4)) {
@@ -101,12 +95,6 @@
         M.bill(p, 'intensive');
         M.intensive();
         return { key: 'act.done.medIntensiveBill', vars: { price: money(p) } };
-      }
-      if (id === 'medTherapy') {
-        const p = LU.pay.price(M.FEE.therapy);
-        if (!LU.pay.charge(p, V, 'medical') || !M.therapy()) return null;
-        LU.events.emit('med:therapy', {});
-        return { key: 'act.done.medTherapy', vars: { price: money(p) } };
       }
       if (id === 'medPay') {
         const b = s.bills.find((x) => x.n === arg);

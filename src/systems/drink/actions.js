@@ -25,7 +25,7 @@
           out.push(a);
         }
         if (s.dep >= R().wdAt) {
-          const a = { id: 'drinkDetox', minutes: 0, wiki: '<<pass ' + R().detox.minutes + '>>', label: 'drink.act.detox', vars: { price: money(LU.pay.price(R().detox.fee)) } };
+          const a = { id: 'drinkDetox', minutes: 0, wiki: '<<pass ' + R().detox.minutes + '>><<run LU.drink.discharge()>>', label: 'drink.act.detox', vars: { price: money(LU.pay.price(R().detox.fee)) } };
           if (s.detox != null && LU.clock.now() < s.detox) a.disabled = 'drink.why.inDetox';
           out.push(a);
         }

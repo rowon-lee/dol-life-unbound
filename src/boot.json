@@ -36,6 +36,8 @@
     "systems/body/fight.js",
     "systems/med/med.js",
     "systems/med/actions.js",
+    "systems/psych/psych.js",
+    "systems/psych/actions.js",
     "systems/mind/mood.js",
     "systems/life/age.js",
     "systems/life/aging.js",
