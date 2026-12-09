@@ -34,6 +34,7 @@ export function quietCity(ctx) {
 /** 일터(업종 일·상사·라이벌·야근·체불·팁)를 끈다. 직업 규칙만 보는 시험에서 쓴다. 일터 시험은 따로 본다 */
 export function quietWorkplace(ctx) {
   ctx.LU.workplace.RULE.off = true;
+  ctx.LU.labour.RULE.off = true;
   return ctx;
 }
 
