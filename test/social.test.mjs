@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod, dol } from './harness.mjs';
+import { loadMod, dol, quietFriends } from './harness.mjs';
 
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 // 시작일은 토요일 07:00. at(일, 시) = 시작일부터 며칠째 몇 시
@@ -29,7 +29,7 @@ function calm(ctx) {
   ctx.LU.body.RULE.fluPerHour = 0;
   for (const k of Object.keys(ctx.LU.npc.LIFE)) if (typeof ctx.LU.npc.LIFE[k] === 'number' && k !== 'callAt') ctx.LU.npc.LIFE[k] = 0;
   ctx.LU.npc.LIFE.callAt = 1000;
-  return ctx;
+  return quietFriends(ctx);
 }
 const soc = (ctx) => ctx.LU.state.sys('social');
 const lines = (LU) => LU.state.core().summary.lines.map((l) => l.key);

@@ -235,7 +235,7 @@
     init() {
       return {
         next: 1, people: [], lastContact: null, start: null, namedLove: null, seeded: false, strangers: { day: null, n: 0 }, search: null, log: [],
-        left: [], funerals: [], faces: {}, voice: false,
+        left: [], funerals: [], faces: {}, voice: false, fr: { rng: null },
       };
     },
     migrate(s, from) {
@@ -256,6 +256,15 @@
       if (from < 24) {
         const d = today();
         if (d != null) for (const p of s.people) if (p.src === 'orphanage' && p.rel !== 'child' && p.born > d - 18 * 365.2425) p.born = Math.floor(d - 18 * 365.2425);
+      }
+      // 38: 친구 관계 깊이(friends.js): 부탁 need, 실망 letdown, 신세 favor, 아는 비밀 knows, 보증 guar·guarAsk, 소개 refDay
+      if (from < 38) {
+        if (!s.fr) s.fr = { rng: null };
+        for (const p of s.people) {
+          if (p.favor == null) p.favor = 0;
+          if (p.letdown == null) p.letdown = 0;
+          if (!p.knows) p.knows = [];
+        }
       }
     },
   });
@@ -602,6 +611,7 @@
     if (p.owes) out.push(LU.t(d > p.owesDue ? 'soc.oweLate' : 'soc.owe', { amount: LU.game.money(p.owes) }));
     if (p.lent) out.push(LU.t('soc.lent', { amount: LU.game.money(p.lent) }));
     if (p.cheat) out.push(LU.t('soc.cheated'));
+    if (LU.friends) for (const x of LU.friends.status(p)) out.push(x);
     return out.join(' · ');
   }
 

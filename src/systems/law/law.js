@@ -863,6 +863,22 @@
       console.error('[LU] 부업 소송(법) 실패', err);
     }
   });
+  // 친구 보증: 친구가 떼먹은 대출을 대부업체가 보증인에게 받아 낸다
+  LU.events.on('social:sued', (e) => {
+    try {
+      if (!e || !(e.amount > 0)) return;
+      const creditor = e.creditor || 'guarantee';
+      // 보증 빚은 여러 번 생길 수 있다: 진행 중인 사건이나 판결 채무에 더한다
+      const s = st();
+      const c = s.cases.find((x) => x.type === 'civil' && x.creditor === creditor);
+      const j = !c && s.judgments.find((x) => x.creditor === creditor);
+      if (c) c.claim += Math.round(e.amount);
+      else if (j) j.owed += Math.round(e.amount);
+      else sue(creditor, e.amount);
+    } catch (err) {
+      console.error('[LU] 보증 소송(법) 실패', err);
+    }
+  });
   // 특수 직업: 과잉 진압·경호 중 폭행·여권법(기소), 다친 사람 가족의 민사
   LU.events.on('specops:charge', (e) => {
     try {

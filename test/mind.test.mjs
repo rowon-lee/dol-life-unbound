@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMod as load, dol, quietPower } from './harness.mjs';
+import { loadMod as load, dol, quietPower, quietFriends } from './harness.mjs';
 
 // 도시 권력 노선의 기분 보정치(긴축 등) 없이 본다
-const loadMod = () => quietPower(load());
+const loadMod = () => quietFriends(quietPower(load()));
 
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 

@@ -414,6 +414,10 @@
   LU.events.on('crew:killed', () => {
     if (st()) addHeat(30);
   });
+  // 돌아선 친구가 경찰에 털어놓았다
+  LU.events.on('social:tipoff', (e) => {
+    if (st() && !LU.conditions.has('inLab')) addHeat((e && e.heat) || 20);
+  });
 
   /* ---------- 정산 ---------- */
   LU.settle.on('npc', (ctx) => {

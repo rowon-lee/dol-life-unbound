@@ -28,7 +28,17 @@ export function loadMod() {
 export function quietCity(ctx) {
   ctx.LU.city.RULE.eventsPerDay = 0;
   for (const p of Object.values(ctx.LU.city.PHASES)) p.next = {};
-  return quietPower(ctx);
+  return quietFriends(quietPower(ctx));
+}
+
+/** 친구의 부탁·보증 부탁·비밀 털어놓기가 저절로 생기지 않게 한다. 친구 시험은 따로 본다 */
+export function quietFriends(ctx) {
+  const R = ctx.LU.friends.RULE;
+  R.need.odds = 0;
+  R.need.sickOdds = 0;
+  R.guar.odds = 0;
+  R.secret.odds = 0;
+  return ctx;
 }
 
 /** 도시 권력(자리·노선·줄)을 멈춘다. 노선이 거는 보정치(단속·재개발 등) 없이 다른 시스템만 보는 시험에서 쓴다 */

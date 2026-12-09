@@ -52,6 +52,8 @@
     'social:breakup': { add: -15, days: 5 },
     'social:dumped': { add: -30, days: 10 },
     'social:betrayed': { add: -25, days: 7 },
+    'social:helped': { add: 6, days: 2 },
+    'social:letdown': { add: -8, days: 3 },
     'social:divorced': { add: -35, days: 14 },
     'social:grief': { add: -35, days: 21 },
     'social:moved': { add: -6, days: 2 },
