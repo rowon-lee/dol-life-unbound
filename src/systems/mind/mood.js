@@ -125,6 +125,14 @@
     'debt:beaten': { add: -25, days: 7 },
     'debt:busted': { add: 8, days: 3 },
     'debt:bankrupt': { add: -16, days: 14 },
+    // 도박
+    'gamble:won': { add: 8, days: 1 },
+    'gamble:lost': { add: -5, days: 1 },
+    'gamble:binge': { add: -18, days: 5 },
+    'gamble:scammed': { add: -14, days: 4 },
+    'gamble:raided': { add: -12, days: 3 },
+    'gamble:jackpot': { add: 25, days: 14 },
+    'gamble:meeting': { add: 3, days: 2 },
     // 아이템
     'item:broke': { add: -4, days: 2 },
     'item:stolen': { add: -8, days: 4 },

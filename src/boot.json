@@ -91,6 +91,8 @@
     "systems/drink/actions.js",
     "systems/debt/debt.js",
     "systems/debt/actions.js",
+    "systems/gamble/gamble.js",
+    "systems/gamble/actions.js",
     "systems/specops/units.js",
     "systems/specops/specops.js",
     "systems/specops/actions.js",

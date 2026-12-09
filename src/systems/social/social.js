@@ -405,6 +405,23 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 몰래 도박으로 돈을 날렸다(도박 시스템): 연인·배우자가 거짓말을 알게 된다
+  LU.events.on('gamble:binge', () => {
+    try {
+      const s = st();
+      let hit = false;
+      for (const p of s.people) {
+        if (!alive(p)) continue;
+        if (p.rel === 'partner' || p.rel === 'spouse') {
+          shift(p, -10);
+          hit = true;
+        }
+      }
+      if (hit) s.log.push({ key: 'soc.report.gambleLie', level: 'warn' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 술에 취해 기억이 끊긴 밤(술 시스템): 같이 사는 사람·연인이 그 밤을 기억한다
   LU.events.on('drink:blackout', () => {
     try {

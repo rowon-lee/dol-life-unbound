@@ -827,6 +827,21 @@
     }
   });
   // 부업·거리 사건: 불법 광고물·야바위 벌금, CCTV로 찾아온 기소(주운 지갑·쓰러진 사람·폭행·현금 수거책), 손님·피해자 소송
+  // 도박(도박 시스템): 사설 토토 계좌 추적·하우스 단속은 벌금, 의존이 깊으면 상습도박 기소
+  LU.events.on('gamble:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'gamble_online');
+    } catch (err) {
+      console.error('[LU] 도박 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('gamble:charge', (e) => {
+    try {
+      charge((e && e.why) || 'gamble_habit', e);
+    } catch (err) {
+      console.error('[LU] 도박 기소(법) 실패', err);
+    }
+  });
   LU.events.on('hustle:fine', (e) => {
     try {
       if (e && e.amount > 0) issueFine(e.amount, e.why || 'hustle_flyer');
