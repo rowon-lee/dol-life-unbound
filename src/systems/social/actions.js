@@ -82,6 +82,7 @@
       const fee = LU.pay.price(R.divorceFee);
       row('socDivorce', 30, 'act.socDivorce', { vars: Object.assign({ price: money(fee) }, vars), disabled: LU.pay.canPay(fee, V) ? null : 'econ.notEnough' });
     }
+    if (LU.friends) for (const r of LU.friends.personRows(p, passage, V)) out.push(r);
     return out;
   }
 
