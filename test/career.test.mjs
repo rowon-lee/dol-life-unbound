@@ -4,7 +4,7 @@ import { loadMod as load, dol, quietCity, quietMask, quietHunger } from './harne
 // 도시의 정리해고와 가면 붕괴가 평가·진급 시험에 끼어들지 않게
 const loadMod = () => quietHunger(quietMask(quietCity(load())));
 // 사람 동작(socPerson 등)은 인간관계 시험에서 따로 본다
-const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|law|item)/.test(x.id || ''));
+const modActs = (LU, ...a) => LU.actions.available(...a).filter((x) => !/^(soc|law|item|gb)/.test(x.id || ''));
 
 // 시작일은 토요일. at(일, 시) = 시작일부터 며칠째 몇 시
 const at = (d, hh, mm = 0) => d * 24 + hh - 7 + mm / 60;

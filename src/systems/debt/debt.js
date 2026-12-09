@@ -59,6 +59,8 @@
       denyLoan: 0.25,
       loanDays: 90, // 신청 전 이 날수 안에 은행 대출을 받았으면
       denyCrew: 0.2,
+      denyGamble: 0.3, // 최근 1년 도박으로 잃은 돈이 이만큼 넘으면 낭비로 본다
+      gambleLoss: 200000,
       keep: 30000, // 남겨 주는 현금
       mark: 1825, // bankrupt 상태 날수
       retry: 365,
@@ -85,6 +87,7 @@
       bk: null, // { filed, decide, fee }
       denied: null, // 불허가 날
       bankLoan: null, // 마지막으로 은행 대출을 받은 날
+      lost: [], // 도박으로 잃은 돈 [{ day, amount }] (최근 1년)
       granted: null, // 면책 날
       log: [],
     };
@@ -213,6 +216,12 @@
     q.assets = q.cash + q.bank;
     return q;
   }
+  /** 최근 1년 도박으로 잃은 돈 */
+  function gambleLoss() {
+    const s = st();
+    const d = today();
+    return (s.lost || []).filter((x) => d - x.day < 365).reduce((a, x) => a + x.amount, 0);
+  }
   /** 신청을 막는 까닭(없으면 null) */
   function bkBlocked(now) {
     const s = st();
@@ -237,7 +246,7 @@
     if (fee > 0 && !LU.pay.charge(fee, vars(V), 'court')) return null;
     const B = RULE.bk;
     const D = B.days;
-    s.bk = { filed: today(), decide: today() + D[0] + Math.floor(LU.rng.random() * (D[1] - D[0] + 1)), fee, total: q.total, loan: s.bankLoan != null && today() - s.bankLoan < B.loanDays };
+    s.bk = { filed: today(), decide: today() + D[0] + Math.floor(LU.rng.random() * (D[1] - D[0] + 1)), fee, total: q.total, loan: s.bankLoan != null && today() - s.bankLoan < B.loanDays, gambled: gambleLoss() >= B.gambleLoss * LU.pay.level() };
     sync();
     return s.bk;
   }
@@ -245,10 +254,10 @@
     const B = RULE.bk;
     const bk = s.bk;
     s.bk = null;
-    let deny = B.deny + (bk.loan ? B.denyLoan : 0) + (LU.conditions.has('crewMember') ? B.denyCrew : 0);
+    let deny = B.deny + (bk.loan ? B.denyLoan : 0) + (LU.conditions.has('crewMember') ? B.denyCrew : 0) + (bk.gambled ? B.denyGamble : 0);
     if (LU.rng.random() < deny) {
       s.denied = today();
-      ctx.report('debt.report.denied', null, 'bad');
+      ctx.report(bk.gambled ? 'debt.report.deniedGamble' : 'debt.report.denied', null, 'bad');
       LU.events.emit('debt:bankrupt', { granted: false });
       return;
     }
@@ -287,6 +296,20 @@
       s.wages.push({ day: today(), amount: p.amount });
       if (s.wages.length > 60) s.wages.splice(0, s.wages.length - 60);
     } catch (e) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('gamble:lost', (e) => {
+    try {
+      const s = st();
+      if (!e || !(e.amount > 0)) return;
+      if (!s.lost) s.lost = [];
+      const d = today();
+      const last = s.lost[s.lost.length - 1];
+      if (last && last.day === d) last.amount += e.amount;
+      else s.lost.push({ day: d, amount: e.amount });
+      while (s.lost.length && d - s.lost[0].day >= 365) s.lost.shift();
+    } catch (err) {
       /* 상태가 아직 없음 */
     }
   });
@@ -374,5 +397,5 @@
     sync();
   });
 
-  LU.debt = { RULE, limit, offers, tempted, borrow, interest, payInterest, payAll, report, tally, bkBlocked, feeOf, file, sync, wage28 };
+  LU.debt = { RULE, limit, offers, tempted, borrow, interest, payInterest, payAll, report, tally, bkBlocked, feeOf, file, sync, wage28, gambleLoss };
 })(globalThis.LU);

@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 35;
+  const SCHEMA = 36;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -85,6 +85,8 @@
     { to: 34, up() {} },
     // 35: 빚 시스템(sys.debt: 사채·개인파산). 없으면 init()이 채운다.
     { to: 35, up() {} },
+    // 36: 도박 시스템(sys.gamble). 빚 시스템에 도박으로 잃은 돈 기록(sys.debt.lost)이 생긴다.
+    { to: 36, up(lu) { if (lu.sys && lu.sys.debt && !lu.sys.debt.lost) lu.sys.debt.lost = []; } },
   ];
 
   function vars() {
