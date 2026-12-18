@@ -10,7 +10,7 @@
     perPaper: 3,
     keep: 5,
     // 경기별 짧은 기사 갈래 수(news.filler.<경기>.<번호>), 늘 있는 기사(news.filler.any.<번호>)
-    filler: { boom: 4, normal: 5, slump: 6, crisis: 6, any: 8 },
+    filler: { boom: 4, normal: 5, slump: 6, crisis: 6, any: 14 },
     usedKeep: 12, // 최근에 쓴 짧은 기사는 다시 안 쓴다
   };
 
