@@ -1,13 +1,17 @@
-/* 개조와 인간성 (사이버펑크 TRPG 묶음 1).
+/* 개조와 인간성 (사이버펑크 TRPG 묶음 1·2).
  *
  * 몸에 기계를 넣으면 힘·집중·기분이 오르는 대신 사람다움(인간성 hum 0~100)이 깎이고, 기계 값은 계약으로 몸에 묶인다.
- *   개조     WARE 일곱(ware.js). 팔·다리·눈은 원래 몸을 잘라 내고 넣는다. 잘 돌면 상태 cw_<id>(효과 on),
+ *   개조     WARE 열넷(ware.js). 등급 GRADE: 싸구려(값 45%, 효과 60%, 1.8배 빨리 닳고 하루에 2%로 그날 멈춤)·보통·고급(값 2.4배, 효과 1.4배(cwTop_<id>),
+ *            0.6배로 닳고 인간성 손실 −2). 병원은 보통·고급, 시술소는 싸구려·보통. 뇌 칩·반사 신경 가속기는 신경 포트가, 팔 속 총은 강화 의수가 먼저 있어야 한다.
+ *            겉치레 개조는 180일이 지나면 유행이 지나(cwDated) 인상이 깎이고, 정비(새 무늬)로 되돌린다. 팔·다리·눈은 원래 몸을 잘라 내고 넣는다. 잘 돌면 상태 cw_<id>(효과 on),
  *            잠기거나 고장 나면 cwOff_<id>(효과 off). 떼어 내면 잘린 자리가 남는다(limbLost_<자리>). 기본 의수·의족·의안(BASIC)이 메우기만 한다.
  *   인간성   넣을 때마다 주사위를 굴려 깎인다(암시장은 한 번 더). 넣은 개조마다 최대치(cap)가 3씩 영영 줄고,
  *            상담(psych:therapy)과 연인·배우자만 최대치까지 되돌린다.
  *            70 밑 hollow(기분·인상), 50 밑이면 7일마다 사람들 친밀도가 깎이고(cyber:cold → 사람),
  *            30 밑이면 날마다 확률로 발작(cyber:episode → 위기 점수): 거리에서 사람을 때림(폭행 수치·기소), 기억 없이 다른 곳에서 깸(지갑),
  *            집 물건을 부숨. 0에 닿으면 법원 명령으로 무기 개조(팔·반사 신경)를 떼어 낸다(cyber:lost).
+ *            20 밑에서 거리 발작이면 개조 이상 대응반이 온다: 힘(body:power)으로 따돌릴 확률을 굴려, 잡히면 뼈가 부러지고 무기 개조를 그 자리에서 뜯기며
+ *            기소(cyber_psycho), 따돌리면 30일 쫓김(cwHunted: law.heat, 날마다 8%로 다시 옴) + 폭행 수치.
  *   값       병원(Hospital Foyer, 평일 9~18시, 심리 평가 인간성 50 이상, 반사 신경 가속기는 안 판다):
  *              일시불 / 구독(계약금 10%, 28일마다 24번, 총 1.35배, 해마다 40%로 약관이 바뀌어 15% 오름(세 번까지)) /
  *              회사 지원(직장이 내고 3년 근속, 그 전에 그만두거나 잘리면 남은 몫을 회사가 소송, 파업하는 동안 원격으로 꺼짐).
@@ -56,9 +60,17 @@
 
   /* ---------- 상태 정의 ---------- */
   const WARE = LU.cyberData.WARE;
+  const GRADE = LU.cyberData.GRADE;
   for (const id of Object.keys(WARE)) {
     LU.conditions.define({ id: 'cw_' + id, effects: WARE[id].on });
     LU.conditions.define({ id: 'cwOff_' + id, effects: WARE[id].off });
+    // 고급: 효과를 0.4배 더 (mul은 1에서 떨어진 만큼)
+    const ex = GRADE.top.extra;
+    LU.conditions.define({
+      id: 'cwTop_' + id,
+      hidden: true,
+      effects: WARE[id].on.map((e) => (e.mul != null ? { stat: e.stat, mul: 1 + (e.mul - 1) * ex } : { stat: e.stat, add: e.add * ex })),
+    });
   }
   const A = (stat, add) => ({ stat, add });
   const M = (stat, mul) => ({ stat, mul });
@@ -72,6 +84,8 @@
   LU.conditions.define({ id: 'cwCorp', effects: [A('career.review', R().corp.review), A('mind.stressPerHour', 2)] });
   LU.conditions.define({ id: 'cwTracked', hidden: true, effects: [M('law.heat', 1.1)] });
   LU.conditions.define({ id: 'cwUnreg', hidden: true, effects: [A('career.hire', -0.1)] });
+  LU.conditions.define({ id: 'cwDated', effects: [M('social.impression', 0.9), A('mind.mood', -2)] });
+  LU.conditions.define({ id: 'cwHunted', effects: [M('law.heat', R().squad.heat), A('mind.stressPerHour', 6), A('mind.mood', -6)] });
   LU.conditions.define({ id: 'cwBackroom', hidden: true, effects: [] }); // 부두 뒷골목 시술소를 들었다(영생 시스템이 머 거리 링크를 보여 준다)
 
   function fresh() {
@@ -80,7 +94,7 @@
       hum: 100,
       cap: 100,
       low: 100, // 가장 낮았던 인간성
-      ware: {}, // id → { tier, src, plan, price, since, wear, broke, reg, jail, bond, strike }
+      ware: {}, // id → { tier, grade, src, plan, price, since, styled, wear, broke, glitch, reg, jail, bond, strike }
       subs: [], // 구독 계약 { id, fee, left, owe, next, lockAt, raiseAt, raises, orphan }
       lost: {}, // 잘린 자리 → 날
       ransom: null, // { id, due, amount }
@@ -88,28 +102,38 @@
       episodes: 0,
       ordered: 0, // 법원 명령으로 떼어 낸 횟수
       seen: false, // 병원 센터에 가 봤다
+      hunted: null, // 개조 이상 대응반이 쫓는 마지막 날
+      squads: 0,
     };
   }
 
   /* ---------- 값 ---------- */
   const isBasic = (id) => id.indexOf('basic_') === 0;
   const slotOf = (id) => (isBasic(id) ? id.slice(6) : id);
-  function priceOf(id, src) {
-    const base = isBasic(id) ? D().BASIC[slotOf(id)].price : WARE[id].price;
+  const gradeOf = (x) => (x && GRADE[x.grade] ? x.grade : 'std');
+  const okGrade = (src, g) => R().grades[src === 'black' ? 'black' : 'hospital'].indexOf(g) >= 0;
+  function priceOf(id, src, grade) {
+    const base = isBasic(id) ? D().BASIC[slotOf(id)].price : WARE[id].price * GRADE[grade || 'std'].price;
     const mul = src === 'black' ? (isBasic(id) ? R().black.basicMul : R().black.mul) : 1;
     return Math.round(LU.pay.price(base * mul) / 1000) * 1000; // £10 단위
   }
-  function feeOf(id) {
+  function feeOf(id, grade) {
     const S = R().sub;
-    return Math.round((priceOf(id, 'hospital') * S.mul) / S.n / 100) * 100; // £1 단위
+    return Math.round((priceOf(id, 'hospital', grade) * S.mul) / S.n / 100) * 100; // £1 단위
   }
-  function downOf(id) {
-    return Math.round((priceOf(id, 'hospital') * R().sub.down) / 100) * 100;
+  function downOf(id, grade) {
+    return Math.round((priceOf(id, 'hospital', grade) * R().sub.down) / 100) * 100;
   }
   function servicePrice(id) {
     const x = st().ware[id];
     if (!x) return 0;
-    return Math.round(LU.pay.price(WARE[id].price * (x.reg ? R().hospital.serviceMul : R().black.serviceMul)) / 100) * 100;
+    return Math.round(LU.pay.price(WARE[id].price * GRADE[gradeOf(x)].price * (x.reg ? R().hospital.serviceMul : R().black.serviceMul)) / 100) * 100;
+  }
+  /** 겉치레 개조가 유행이 지났나 */
+  function dated(id) {
+    const x = st().ware[id];
+    if (!x || id !== 'glow' || x.tier !== 'full') return false;
+    return today() - (x.styled != null ? x.styled : x.since) > R().dated.days;
   }
   /** 직장(직위 상태 pos_<직업>) */
   function jobField() {
@@ -122,8 +146,8 @@
   /** 구독 계약에 남은 돈(밀린 돈 + 남은 회차) */
   const debtOf = (c) => c.owe + c.left * c.fee;
 
-  /** 넣을 수 없는 까닭(없으면 null). tier: full | basic. id는 개조 id 또는 basic 자리(arm·legs·eye) */
-  function blocked(id, src, plan, V) {
+  /** 넣을 수 없는 까닭(없으면 null). tier: full | basic. id는 개조 id 또는 basic 자리(arm·legs·eye). grade 없으면 보통 */
+  function blocked(id, src, plan, V, grade) {
     const s = st();
     if (!s) return 'cyber.why.none';
     if (!adult()) return 'cyber.why.student';
@@ -135,6 +159,8 @@
     if (!W) return 'cyber.why.none';
     const x = s.ware[id];
     if (x && x.tier === 'full') return 'cyber.why.have';
+    if (!okGrade(src, grade || 'std')) return 'cyber.why.grade';
+    if (W.needs && !(s.ware[W.needs] && s.ware[W.needs].tier === 'full')) return 'cyber.why.need.' + W.needs;
     if (src === 'hospital') {
       if (!W.legal) return 'cyber.why.illegal';
       if (s.hum < R().evalMin) return 'cyber.why.eval';
@@ -160,32 +186,33 @@
   }
 
   /* ---------- 넣기 ---------- */
-  /** 넣는다. opts { src: hospital|black, plan: cash|sub|corp|basic }. 돈은 여기서 낸다. 결과 { lost, infect, junk, paid } 또는 null */
+  /** 넣는다. opts { src: hospital|black, plan: cash|sub|corp|basic, grade: cheap|std|top }. 돈은 여기서 낸다. 결과 { lost, infect, junk, paid } 또는 null */
   function install(id, opts, V) {
     V = vars(V);
     const s = st();
     const src = opts.src === 'black' ? 'black' : 'hospital';
     const plan = opts.plan || 'cash';
-    if (blocked(id, src, plan, V)) return null;
     const basic = plan === 'basic';
+    const grade = basic ? 'std' : opts.grade || 'std';
+    if (blocked(id, src, plan, V, grade)) return null;
     const key = basic ? 'basic_' + id : id;
     // 돈
     let paid = 0;
     if (src === 'black') {
-      paid = priceOf(key, 'black');
+      paid = priceOf(key, 'black', grade);
       if ((LU.game.get('money', V) || 0) < paid) return null;
       LU.game.add('money', -paid, V);
     } else if (plan === 'cash' || basic) {
-      paid = priceOf(key, 'hospital');
+      paid = priceOf(key, 'hospital', grade);
       if (!LU.pay.charge(paid, V, 'medical')) return null;
     } else if (plan === 'sub') {
-      paid = downOf(id);
+      paid = downOf(id, grade);
       if (!LU.pay.charge(paid, V, 'medical')) return null;
     }
     const slot = basic ? id : WARE[id].slot;
     // 같은 자리에 있던 기본 의수 등은 빼낸다
     if (!basic && s.ware[id] && s.ware[id].tier === 'basic') delete s.ware[id];
-    const x = { tier: basic ? 'basic' : 'full', src, plan: basic ? 'cash' : plan, price: priceOf(key, 'hospital'), since: today(), wear: 0, broke: false, reg: src === 'hospital', jail: src === 'black', bond: null, strike: false };
+    const x = { tier: basic ? 'basic' : 'full', grade, src, plan: basic ? 'cash' : plan, price: priceOf(key, 'hospital', grade), since: today(), wear: 0, broke: false, reg: src === 'hospital', jail: src === 'black', bond: null, strike: false };
     const out = { lost: 0, infect: false, junk: false, paid };
     if (src === 'black' && !basic && rand() < R().black.junk) {
       x.wear = R().black.junkWear;
@@ -193,7 +220,7 @@
     }
     if (plan === 'sub') {
       const S = R().sub;
-      s.subs.push({ id, fee: feeOf(id), left: S.n, owe: 0, next: today() + S.every, lockAt: null, raiseAt: today() + S.raise.every, raises: 0, orphan: false });
+      s.subs.push({ id, fee: feeOf(id, grade), left: S.n, owe: 0, next: today() + S.every, lockAt: null, raiseAt: today() + S.raise.every, raises: 0, orphan: false });
       x.plan = 'sub';
     }
     if (plan === 'corp') x.bond = { field: jobField(), until: today() + R().corp.bond, share: x.price };
@@ -202,12 +229,13 @@
     // 인간성
     let n = roll(basic ? D().BASIC[id].hum : WARE[id].hum);
     if (src === 'black') n += roll(R().black.extraHum);
+    if (!basic) n = Math.max(1, n + GRADE[grade].hum);
     s.cap = Math.max(0, s.cap - (basic ? R().cap.basic : R().cap.full));
     lose(n);
     out.lost = n;
     out.infect = rand() < (src === 'black' ? R().black.infect : R().hospital.infect);
     sync();
-    LU.events.emit('cyber:installed', { id, src, plan, lost: n, basic });
+    LU.events.emit('cyber:installed', { id, src, plan, lost: n, basic, grade });
     LU.events.emit('cyber:surgery', { id, src, infect: out.infect });
     return out;
   }
@@ -227,6 +255,8 @@
     sync();
     LU.events.emit('body:hurt', { kinds: R().hurtOnRemove, src: 'cyber' });
     LU.events.emit('cyber:removed', { id, why });
+    // 팔 속 총은 의수 안에 있다: 의수가 빠지면 같이 빠진다
+    if (id === 'arm' && s.ware.gun) remove('gun', why);
     return true;
   }
 
@@ -333,6 +363,7 @@
     } else if (!LU.pay.charge(p, V, 'medical')) return null;
     x.wear = 0;
     x.broke = false;
+    if (id === 'glow') x.styled = today();
     sync();
     return p;
   }
@@ -354,7 +385,7 @@
     const s = st();
     const x = s.ware[id];
     if (!x || x.tier !== 'full') return false;
-    if (x.broke || x.strike) return false;
+    if (x.broke || x.strike || x.glitch === today()) return false;
     const c = subOf(id);
     return !(c && c.lockAt != null);
   }
@@ -365,8 +396,11 @@
       const x = s.ware[id];
       const on = x && x.tier === 'full' && working(id);
       const off = x && x.tier === 'full' && !on;
-      if (on) LU.conditions.apply('cw_' + id, { severity: 1, src: 'cyber' });
+      const g = on ? gradeOf(x) : null;
+      if (on) LU.conditions.apply('cw_' + id, { severity: GRADE[g].sev, src: 'cyber' });
       else if (has('cw_' + id)) LU.conditions.remove('cw_' + id);
+      if (on && g === 'top') LU.conditions.apply('cwTop_' + id, { severity: 1, src: 'cyber' });
+      else if (has('cwTop_' + id)) LU.conditions.remove('cwTop_' + id);
       if (off) LU.conditions.apply('cwOff_' + id, { severity: 1, src: 'cyber' });
       else if (has('cwOff_' + id)) LU.conditions.remove('cwOff_' + id);
     }
@@ -392,6 +426,10 @@
     const unreg = ids.some((k) => s.ware[k].tier === 'full' && !s.ware[k].reg && WARE[k].weapon);
     if (unreg) LU.conditions.apply('cwUnreg', { severity: 1, src: 'cyber' });
     else if (has('cwUnreg')) LU.conditions.remove('cwUnreg');
+    if (dated('glow')) LU.conditions.apply('cwDated', { severity: 1, src: 'cyber' });
+    else if (has('cwDated')) LU.conditions.remove('cwDated');
+    if (s.hunted != null && s.hunted >= today()) LU.conditions.apply('cwHunted', { severity: 1, src: 'cyber' });
+    else if (has('cwHunted')) LU.conditions.remove('cwHunted');
     if ((ids.length || s.seen) && !has('cwBackroom')) LU.conditions.apply('cwBackroom', { severity: 1, src: 'cyber' });
   }
 
@@ -416,6 +454,11 @@
     let charged = false;
     if (kind === 'street') {
       LU.events.emit('law:crime', { crime: 'assault', pts: E.assault, V });
+      if (s.hum < R().squad.at) {
+        LU.events.emit('cyber:episode', { kind, severe: true });
+        squad(ctx, V, true);
+        return;
+      }
       if (rand() < E.charge) {
         charged = true;
         LU.events.emit('cyber:charge', { why: 'cyber_assault' });
@@ -428,6 +471,36 @@
     LU.events.emit('cyber:episode', { kind, severe: false });
     ctx.report('cyber.report.episode.' + kind + (charged ? 'Charged' : ''), { amount: money(amount) }, 'bad');
   }
+  /** 개조 이상 대응반. first: 발작 현장(따돌릴 수 있다), 아니면 쫓기다 다시 걸림 */
+  function squad(ctx, V, first) {
+    const s = st();
+    const Q = R().squad;
+    s.squads++;
+    const q = { V };
+    LU.events.emit('body:power', q);
+    const power = q.power || 0;
+    const esc = 1 / (1 + Math.exp(-(power - Q.power) / Q.spread));
+    if (rand() < esc) {
+      s.hunted = today() + Q.huntDays;
+      LU.events.emit('law:crime', { crime: 'resisting', pts: Q.escapePts, V });
+      LU.events.emit('news:item', { key: 'news.cyber.squadEscaped', vars: {}, w: 3 });
+      LU.events.emit('cyber:squad', { caught: false });
+      ctx.report(first ? 'cyber.report.squadEscaped' : 'cyber.report.squadAgainEscaped', { days: Q.huntDays }, 'bad');
+      sync();
+      return false;
+    }
+    s.hunted = null;
+    const gone = [];
+    for (const id of Object.keys(s.ware)) if (s.ware[id] && WARE[id] && WARE[id].weapon && s.ware[id].tier === 'full') if (remove(id, 'squad')) gone.push(LU.t('cyber.ware.' + id));
+    LU.events.emit('city:assaulted', { kinds: Q.kinds, src: 'cyber' });
+    LU.events.emit('cyber:charge', { why: 'cyber_psycho' });
+    LU.events.emit('news:item', { key: 'news.cyber.squad', vars: {}, w: 3 });
+    LU.events.emit('cyber:squad', { caught: true });
+    ctx.report(gone.length ? 'cyber.report.squad' : 'cyber.report.squadNone', { ware: gone.join(', ') }, 'bad');
+    sync();
+    return true;
+  }
+
   function courtOrder(ctx) {
     const s = st();
     s.ordered++;
@@ -452,7 +525,7 @@
     for (const id of Object.keys(s.ware)) {
       const x = s.ware[id];
       if (x.tier !== 'full' || x.broke) continue;
-      const mul = (x.src === 'black' ? R().black.wearMul : 1) * (undying ? R().undyingWear : 1);
+      const mul = (x.src === 'black' ? R().black.wearMul : 1) * (undying ? R().undyingWear : 1) * GRADE[gradeOf(x)].wear;
       const before = x.wear;
       x.wear = r2(Math.min(1, x.wear + (ctx.days * mul) / WARE[id].wear));
       if (x.wear >= 1) {
@@ -482,6 +555,23 @@
         ctx.report('cyber.report.cold', null, 'warn');
       }
     } else s.coldAt = null;
+    // 싸구려 부품: 그날 멈춤
+    for (const id of Object.keys(s.ware)) {
+      const x = s.ware[id];
+      const gl = GRADE[gradeOf(x)].glitch;
+      if (x.tier !== 'full' || !gl || x.broke) continue;
+      if (rand() < 1 - Math.pow(1 - gl, Math.min(ctx.days, 30))) {
+        x.glitch = d;
+        ctx.report('cyber.report.glitch', { ware: LU.t('cyber.ware.' + id) }, 'warn');
+      }
+    }
+    // 대응반에 쫓기는 중
+    if (s.hunted != null) {
+      if (s.hunted < d) {
+        s.hunted = null;
+        ctx.report('cyber.report.huntOver', null, 'good');
+      } else if (V && rand() < 1 - Math.pow(1 - R().squad.again, Math.min(ctx.days, 30))) squad(ctx, V, false);
+    }
     // 0에 닿음
     if (s.hum <= 0) {
       courtOrder(ctx);
@@ -618,7 +708,7 @@
   }));
 
   LU.cyber = {
-    WARE, priceOf, feeOf, downOf, servicePrice, blocked, install, remove, payArrears, payOff, service, payRansom, working, sync, episode, courtOrder,
-    jobField, debtOf, subOf, fullCount, gain, lose, rand: null,
+    WARE, GRADE, priceOf, feeOf, downOf, servicePrice, blocked, install, remove, payArrears, payOff, service, payRansom, working, sync, episode, courtOrder, squad,
+    jobField, debtOf, subOf, fullCount, gain, lose, gradeOf, dated, rand: null,
   };
 })(globalThis.LU);
