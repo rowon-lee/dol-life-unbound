@@ -49,7 +49,8 @@
     ad: { onset: 14, stopAfter: 21, stopDays: 7, gap: 1, relapseWithin: 60, relapseCourse: 90, relapseOdds: 0.4, relapseWait: [14, 60] },
     crisis: {
       tau: 4, signs: 40, danger: 70, notice: 0.2, certain: 90, certainDays: 3, cancel: 50,
-      w: { dep: 40, trauma: 30, depressed: 15, gloomy: 6, lonely: 15, debt: 15, habit: 5, ptsd: 10, disgraced: 8, therapy: 8, therapyBond: 10, drug: 10, partner: 6, activation: 8 },
+      w: { dep: 40, trauma: 30, depressed: 15, gloomy: 6, lonely: 15, debt: 15, habit: 5, ptsd: 10, disgraced: 8, therapy: 8, therapyBond: 10, drug: 10, partner: 6, activation: 8, hollow: 20 },
+      episode: { add: 20, severe: 60 }, // 개조 발작(cyber:episode)이 위기 점수에 바로 더한다
       debts: ['medicalDebt', 'sharkDebt', 'debtOverdue', 'rentOverdue', 'fineOverdue', 'garnish', 'sharkHounded'],
       habits: ['alcDep', 'gambleDep', 'withdrawal', 'alcWithdrawal'],
     },
@@ -222,6 +223,7 @@
     t += W.debt * Math.max(0, ...RULE.crisis.debts.map((id) => (has(id) ? Math.min(1, sev(id) || 0.5) : 0)));
     for (const id of RULE.crisis.habits) if (has(id)) t += W.habit;
     t += W.ptsd * sev('ptsd');
+    t += W.hollow * sev('hollow'); // 개조로 깎인 인간성
     if (has('disgraced')) t += W.disgraced;
     if (has('inTherapy')) t -= W.therapy + W.therapyBond * s.bond;
     if (s.ad.until != null && s.ad.until > now()) t -= W.drug * (1 - sev('adSide'));
@@ -346,6 +348,17 @@
       if (s.ad.start != null && s.ad.until != null && T - s.ad.until >= RULE.ad.gap * DAY) stopped(s.ad.until);
       if (s.ad.start == null) s.ad.start = T;
       s.ad.until = e.until;
+      sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // 개조 발작(개조 시스템): 사람들이 본 일이라 위기 점수가 바로 오른다
+  LU.events.on('cyber:episode', (e) => {
+    try {
+      const s = st();
+      const E = RULE.crisis.episode;
+      s.cr = r3(Math.min(100, s.cr + (e && e.severe ? E.severe : E.add)));
       sync();
     } catch (err) {
       /* 상태가 아직 없음 */

@@ -717,6 +717,14 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 개조 수술(개조 시스템): 암시장은 자주 곪는다
+  LU.events.on('cyber:surgery', (e) => {
+    try {
+      if (e && e.infect) fall('infection', { sev: 0.35 });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 깁스 없이 붙은 골절은 만성 통증이 된다
   LU.events.on('body:healed', (p) => {
     try {

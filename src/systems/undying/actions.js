@@ -94,7 +94,14 @@
       const s = st();
       if (!s) return [];
       if (passage === PLACE.backroom) return backroomRows(V, now);
-      if (!LU.actions.decent(V) || !involved()) return [];
+      if (!LU.actions.decent(V)) return [];
+      // 개조 시스템이 시술소를 알려 주면(상태 cwBackroom) 죽지 않는 몸이 아니어도 머 거리에서 보인다
+      if (passage === PLACE.street && !involved() && LU.conditions.has('cwBackroom')) {
+        const a = { label: 'undying.backroom', to: PLACE.backroom, minutes: 5 };
+        if (!backroomOpen(now)) a.disabled = 'undying.backroomClosed';
+        return [a];
+      }
+      if (!involved()) return [];
       if (passage === 'Hospital Foyer') {
         const ready = Object.keys(wait()).some((p) => LU.state.core().day >= wait()[p].ready);
         const out = [{ id: 'undyingDesk', minutes: 0, label: deskOpen ? 'undying.deskClose' : ready ? 'undying.deskReady' : 'undying.desk' }];

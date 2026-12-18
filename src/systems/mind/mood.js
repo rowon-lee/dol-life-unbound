@@ -143,6 +143,12 @@
     'debt:busted': { add: 8, days: 3 },
     'debt:bankrupt': { add: -16, days: 14 },
     // 도박
+    'cyber:installed': { add: 6, days: 2 },
+    'cyber:locked': { add: -14, days: 5 },
+    'cyber:repossessed': { add: -25, days: 10 },
+    'cyber:ripped': { add: -25, days: 10 },
+    'cyber:episode': { add: -18, days: 7 },
+    'cyber:ransom': { add: -10, days: 3 },
     'gamble:won': { add: 8, days: 1 },
     'gamble:lost': { add: -5, days: 1 },
     'gamble:binge': { add: -18, days: 5 },

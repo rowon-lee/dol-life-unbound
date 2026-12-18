@@ -894,6 +894,36 @@
       console.error('[LU] 특수 직업 소송(법) 실패', err);
     }
   });
+  // 개조(개조 시스템): 발작 중 폭행 기소, 회수 뒤 남은 구독료·회사 지원 반환 소송
+  LU.events.on('cyber:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'cyber_illegal');
+    } catch (err) {
+      console.error('[LU] 개조 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('cyber:charge', (e) => {
+    try {
+      charge((e && e.why) || 'cyber_assault', e);
+    } catch (err) {
+      console.error('[LU] 개조 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('cyber:sued', (e) => {
+    try {
+      if (!e || !(e.amount > 0)) return;
+      // 계약이 여러 개일 수 있다: 진행 중인 사건이나 판결 채무에 더한다
+      const creditor = e.creditor || 'cyberCorp';
+      const s = st();
+      const c = s.cases.find((x) => x.type === 'civil' && x.creditor === creditor);
+      const j = !c && s.judgments.find((x) => x.creditor === creditor);
+      if (c) c.claim += Math.round(e.amount);
+      else if (j) j.owed += Math.round(e.amount);
+      else sue(creditor, e.amount);
+    } catch (err) {
+      console.error('[LU] 개조 소송(법) 실패', err);
+    }
+  });
   // 다른 시스템이 저지른 범죄가 안 잡혀도 원본 범죄 수치에 남긴다(경찰 수배가 이걸 센다)
   LU.events.on('law:crime', (e) => {
     if (!e || !e.crime || !(e.pts > 0)) return;
