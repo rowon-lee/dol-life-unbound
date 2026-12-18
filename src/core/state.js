@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 42;
+  const SCHEMA = 43;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -100,6 +100,8 @@
         if (c.squads == null) c.squads = 0;
       },
     },
+    // 43: 도시 소개를 한 번 보였는지(sys.city.intro). 옛 세이브는 다음 정산에서 한 번 본다.
+    { to: 43, up() {} },
   ];
 
   function vars() {

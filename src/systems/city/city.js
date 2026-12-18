@@ -1,4 +1,9 @@
-/* 도시·세계 (P4). 원본 마을의 거리를 구역으로 나누고, 구역마다 범죄율과 경찰이 있다.
+/* 도시·세계 (P4, 사이버펑크 묶음 3). 원본 마을은 바닷가 기업 도시 세이블 항이다(이름은 i18n world.city).
+ * 거리를 구역으로 나누고, 구역마다 범죄율과 경찰이 있다. 구역은 네 등급(ZONES)으로 묶인다:
+ *   기업 중심가(tower: 다뉴브·클리프·하이) 기업 경비 카메라 → 단속 ×1.35·강도 ×0.3,
+ *   상가(market), 주거(block: 강도 ×1.1), 버려진 구역(waste: 경찰이 안 옴 → 단속 ×0.55·강도 ×1.5).
+ *   지금 구역 등급은 숨은 상태 zone_<등급>(onPassage가 맞춤).
+ * 기업 여섯(CORPS)이 도시를 나눠 갖고, 기업 사건(기업 분쟁·정전·산성비·정보 유출·인수 합병)이 신문에 이름을 걸고 나온다.
  * 도시 전체에는 경기(호황·보통·침체·위기)와 실업률, 그리고 사건(정리해고·연쇄 강도·특별 단속·독감 유행·
  * 물가 폭등·금리 인상·공장 화재·약물 사망·비리·살인)이 있다. 분위기대로 대개 나쁜 쪽으로 기운다.
  *
@@ -38,6 +43,18 @@
   const BY_PASSAGE = {};
   for (const k of Object.keys(DISTRICTS)) BY_PASSAGE[DISTRICTS[k].passage] = k;
 
+  // 구역 등급
+  const ZONES = {
+    tower: ['danube', 'cliff', 'high'],
+    market: ['barb', 'oxford', 'nightingale', 'connudatus'],
+    block: ['domus', 'harvest', 'starfish', 'park'],
+    waste: ['wolf', 'elk', 'mer', 'residential', 'commercial', 'industrial'],
+  };
+  const ZONE_OF = {};
+  for (const z of Object.keys(ZONES)) for (const d of ZONES[z]) ZONE_OF[d] = z;
+  // 도시를 나눠 가진 기업: 분야(신문·사건에 이름이 나온다)
+  const CORPS = { argent: 'medical', halcyon: 'finance', orca: 'port', veil: 'security', nova: 'food', volta: 'power' };
+
   // 경기. unemp 실업률 목표(%), crime 범죄율 배수, next 하루에 다른 단계로 갈 확률
   const PHASES = {
     boom: { unemp: 3.2, crime: 0.9, next: { normal: 0.006, slump: 0.0015 } },
@@ -51,6 +68,9 @@
   LU.conditions.define({ id: 'econ_slump', hidden: true, effects: [A('career.hire', -0.12), M('npc.jobLoss', 2), M('npc.jobFind', 0.6), A('econ.inflation', -0.01), A('mind.mood', -3)] });
   LU.conditions.define({ id: 'econ_crisis', hidden: true, effects: [A('career.hire', -0.25), M('npc.jobLoss', 3.5), M('npc.jobFind', 0.35), A('econ.inflation', 0.04), A('econ.loanRate', 0.05), A('mind.mood', -6)] });
   LU.conditions.define({ id: 'patrol', hidden: true, effects: [{ stat: 'law.heat', mul: 1.6 }] });
+  LU.conditions.define({ id: 'zone_tower', hidden: true, effects: [M('law.heat', 1.35), M('city.mug', 0.3)] });
+  LU.conditions.define({ id: 'zone_block', hidden: true, effects: [M('city.mug', 1.1)] });
+  LU.conditions.define({ id: 'zone_waste', hidden: true, effects: [M('law.heat', 0.55), M('city.mug', 1.5)] });
 
   // 사건. w 경기별 가중치, days 기간, district 구역 사건이면 범죄율·경찰 더하기, effects 숨은 상태 효과,
   // sector 정리해고 분야, months 잘 생기는 달, n 신문 제목 갈래 수
@@ -65,6 +85,12 @@
     factoryFire: { w: { boom: 0.4, normal: 0.4, slump: 0.6, crisis: 0.8 }, days: [3, 3], district: { crime: 0, at: ['elk', 'mer', 'industrial'] }, effects: [{ stat: 'body.injuryRisk', mul: 1.3 }], n: 2 },
     overdose: { w: { boom: 0.4, normal: 0.6, slump: 1, crisis: 1.6 }, days: [14, 30], effects: [{ stat: 'npc.death', mul: 1.6 }], n: 2 },
     scandal: { w: { boom: 0.8, normal: 0.8, slump: 1, crisis: 1.2 }, days: [7, 14], effects: [A('mind.mood', -2)], n: 3 },
+    // 기업 사건. corps 이름이 나오는 기업(없으면 아무 기업 둘)
+    corpWar: { w: { boom: 0.4, normal: 0.6, slump: 1, crisis: 1.6 }, days: [7, 21], district: { crime: 0.2, at: ['wolf', 'elk', 'mer', 'industrial', 'commercial', 'connudatus'] }, effects: [M('body.injuryRisk', 1.2), A('mind.mood', -3)], n: 3, corps: 2 },
+    blackout: { w: { boom: 0.3, normal: 0.5, slump: 0.7, crisis: 1.2 }, days: [1, 4], effects: [A('mind.mood', -4), A('mind.stressPerHour', 2)], n: 2, corps: ['volta'] },
+    acidRain: { w: { boom: 0.5, normal: 0.5, slump: 0.5, crisis: 0.6 }, days: [3, 10], effects: [M('body.illness', 1.4), M('need.hygieneRate', 1.3)], months: [9, 10, 11, 12, 1, 2, 3], n: 2, corps: ['orca'] },
+    dataLeak: { w: { boom: 0.6, normal: 0.6, slump: 0.6, crisis: 0.8 }, days: [14, 30], effects: [A('econ.creditBonus', -25), A('mind.stressPerHour', 1)], n: 2, corps: ['halcyon', 'argent'] },
+    buyout: { w: { boom: 1.2, normal: 0.8, slump: 1, crisis: 0.6 }, days: [14, 14], effects: [M('npc.jobLoss', 2)], sectors: ['office', 'media', 'shop'], n: 2, corps: 2 },
   };
   for (const id of Object.keys(EVENTS)) LU.conditions.define({ id: 'ev_' + id, hidden: true, effects: EVENTS[id].effects });
 
@@ -148,6 +174,15 @@
     return 0.5;
   }
 
+  /** 지금 구역 등급을 숨은 상태로 */
+  function syncZone(d) {
+    const z = d ? ZONE_OF[d] : null;
+    for (const k of ['tower', 'block', 'waste']) {
+      if (k === z) LU.conditions.apply('zone_' + k, { severity: 1, src: 'city' });
+      else if (LU.conditions.has('zone_' + k)) LU.conditions.remove('zone_' + k);
+    }
+  }
+
   /* ---------- 경기·사건 ---------- */
   function syncPhase() {
     const ph = st().phase;
@@ -175,11 +210,22 @@
       e.d = pick(pool);
     }
     if (D.sectors) e.sector = D.sectors[Math.floor(LU.rng.random() * D.sectors.length)];
+    if (D.corps) {
+      const pool = Array.isArray(D.corps) ? D.corps.slice() : Object.keys(CORPS);
+      const want = Array.isArray(D.corps) ? 1 : D.corps;
+      e.corps = [];
+      while (e.corps.length < want && pool.length) e.corps.push(pool.splice(Math.floor(LU.rng.random() * pool.length), 1)[0]);
+    }
     s.events.push(e);
     LU.conditions.apply('ev_' + id, { severity: 1, until: LU.clock.now() + len * DAY, src: 'city' });
     const vars = { district: e.d ? LU.t('city.d.' + e.d) : '', sector: e.sector ? LU.t('sector.' + e.sector) : '' };
+    if (e.corps) {
+      vars.corp = LU.t('corp.' + e.corps[0]);
+      vars.corp2 = e.corps[1] ? LU.t('corp.' + e.corps[1]) : '';
+    }
     LU.events.emit('news:item', { key: 'news.ev.' + id + '.' + Math.floor(LU.rng.random() * D.n), vars, w: 5 });
     if (id === 'layoffs') LU.events.emit('city:layoffs', { sector: e.sector, share: s.phase === 'crisis' ? 0.4 : 0.25 });
+    if (id === 'buyout') LU.events.emit('city:layoffs', { sector: e.sector, share: 0.2 });
     if (ctx) ctx.report('city.report.event.' + id, vars, 'warn');
     return e;
   }
@@ -189,6 +235,11 @@
     const days = ctx.days;
     const d = today();
     if (s.phaseSince == null) s.phaseSince = d;
+    // 처음 한 번: 도시 소개
+    if (!s.intro) {
+      s.intro = true;
+      ctx.report('world.intro', null, 'info');
+    }
     // 경기: 하루 확률을 흐른 날 수만큼
     const P = PHASES[s.phase] || PHASES.normal;
     for (const to of Object.keys(P.next)) {
@@ -284,6 +335,7 @@
     const d = here(V, passage);
     if (d) LU.conditions.apply('patrol', { severity: policeOf(d), src: 'city' });
     else if (LU.conditions.has('patrol')) LU.conditions.remove('patrol');
+    syncZone(d);
     const sd = districtOf(passage);
     if (!sd || !V || V.statFreeze === true || !V.outside || last == null) return null;
     if (!LU.actions.decent(V)) return null;
@@ -342,6 +394,7 @@
       const s = st();
       if (today() == null) return '';
       let h = '<h4>' + esc(LU.t('city.title')) + '</h4>';
+      h += '<p class="lu-muted">' + esc(LU.t('world.tagline')) + '</p>';
       const infl = inflationYear();
       h += '<p' + (s.phase === 'crisis' || s.phase === 'slump' ? ' class="lu-warn"' : '') + '>' + esc(LU.t('city.econ', { phase: LU.t('city.phase.' + s.phase), unemp: s.unemp.toFixed(1) })) +
         (infl != null ? ' · ' + esc(LU.t('city.inflation', { pct: infl.toFixed(1) })) : '') + '</p>';
@@ -354,7 +407,7 @@
         const g = danger(k, hour);
         const evs = s.events.filter((e) => e.d === k).map((e) => LU.t('city.ev.' + e.id));
         h += '<li><span class="lu-cond' + (g >= 3 ? ' red' : '') + '">' + esc(LU.t('city.d.' + k) + (k === cur ? ' ' + LU.t('city.here') : '')) + '</span> <span class="lu-muted">' +
-          esc(LU.t('city.danger.' + g) + (evs.length ? ' · ' + evs.join(', ') : '')) + '</span></li>';
+          esc(LU.t('city.zone.' + ZONE_OF[k]) + ' · ' + LU.t('city.danger.' + g) + (evs.length ? ' · ' + evs.join(', ') : '')) + '</span></li>';
       }
       h += '</ul>';
       const wide = s.events.filter((e) => !e.d).map((e) => LU.t('city.ev.' + e.id) + ' ' + LU.t('city.evLeft', { days: e.until - today() }));
@@ -363,5 +416,5 @@
     },
   });
 
-  LU.city = { DISTRICTS, PHASES, EVENTS, RULE, BY_PASSAGE, districtOf, here, crimeOf, policeOf, danger, nightMul, startEvent, syncPhase, onPassage, mug, plainStreet, inflationYear, _sys: sys };
+  LU.city = { DISTRICTS, ZONES, ZONE_OF, CORPS, syncZone, PHASES, EVENTS, RULE, BY_PASSAGE, districtOf, here, crimeOf, policeOf, danger, nightMul, startEvent, syncPhase, onPassage, mug, plainStreet, inflationYear, _sys: sys };
 })(globalThis.LU);

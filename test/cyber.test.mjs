@@ -312,7 +312,7 @@ test('옛 세이브(스키마 40)에도 개조 칸이 생긴다', () => {
   const V = ctx.State.variables;
   V.lu = { schema: 40, core: { lang: 'ko' }, sys: {}, conds: [] };
   const lu = ctx.LU.state.ensure();
-  assert.equal(lu.schema, 42);
+  assert.equal(lu.schema, 43);
   assert.equal(lu.sys.cyber.hum, 100);
 });
 
