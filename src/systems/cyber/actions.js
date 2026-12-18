@@ -13,11 +13,13 @@
   const MAP = () => (LU.vehicleData && LU.vehicleData.MAP) || {};
   const BACKROOM = 'LU Backroom';
   const ware = (id) => LU.t('cyber.ware.' + id);
-  const ORDER = ['arm', 'legs', 'eye', 'reflex', 'cortex', 'mood', 'skin'];
+  const ORDER = ['port', 'arm', 'gun', 'legs', 'eye', 'blade', 'wire', 'reflex', 'cortex', 'mood', 'skin', 'liver', 'lung', 'glow'];
   const SLOTS = ['arm', 'legs', 'eye'];
 
   let desk = false; // 센터 목록을 펼쳤는지
   let pick = null; // 고른 개조(값 내는 방법을 펼침)
+  let grade = 'std'; // 병원에서 고른 등급
+  let bpick = null; // 시술소에서 고른 개조(등급을 펼침)
 
   function requires(passage, content) {
     if (passage === 'Hospital Foyer') return !!content.querySelector('[data-passage="Hospital front"]');
@@ -65,9 +67,9 @@
     // 정비(등록 개조)
     for (const id of ORDER) {
       const x = s.ware[id];
-      if (!x || x.tier !== 'full' || !x.reg || (x.wear < 0.3 && !x.broke)) continue;
+      if (!x || x.tier !== 'full' || !x.reg || (x.wear < 0.3 && !x.broke && !C().dated(id))) continue;
       const p = C().servicePrice(id);
-      const a = { id: 'cwService', arg: id + ':hospital', minutes: M.service, label: 'cyber.act.service', vars: { ware: ware(id), price: money(p), pct: Math.round(x.wear * 100) } };
+      const a = { id: 'cwService', arg: id + ':hospital', minutes: M.service, label: id === 'glow' ? 'cyber.act.restyle' : 'cyber.act.service', vars: { ware: ware(id), price: money(p), pct: Math.round(x.wear * 100) } };
       if (x.bricked) a.disabled = 'cyber.why.bricked';
       else if (closed) a.disabled = 'cyber.why.closed';
       else if (!LU.pay.canPay(p, V)) a.disabled = 'econ.notEnough';
@@ -91,11 +93,14 @@
       out.push({ id: 'cwPick', arg: id, minutes: 0, label: 'cyber.act.pick', vars: { ware: ware(id), price: money(C().priceOf(id, 'hospital')), open: pick === id ? '▾' : '▸' } });
       if (pick !== id) continue;
       out.push({ label: 'cyber.desc.' + id, note: true });
+      const other = R().grades.hospital.find((g) => g !== grade) || 'std';
+      out.push({ id: 'cwGrade', arg: other, minutes: 0, label: 'cyber.act.grade', vars: { grade: LU.t('cyber.grade.' + grade), other: LU.t('cyber.grade.' + other) } });
+      out.push({ label: 'cyber.gradeDesc.' + grade, note: true });
       for (const plan of ['cash', 'sub', 'corp']) {
-        const vars = { ware: ware(id), price: money(C().priceOf(id, 'hospital')), down: money(C().downOf(id)), fee: money(C().feeOf(id)), n: R().sub.n, years: Math.round(R().corp.bond / 365) };
-        const a = { id: 'cwBuy', arg: id + ':' + plan, minutes: M.full, label: 'cyber.act.buy.' + plan, vars };
-        const why = C().blocked(id, 'hospital', plan, V);
-        const need = plan === 'cash' ? C().priceOf(id, 'hospital') : plan === 'sub' ? C().downOf(id) : 0;
+        const vars = { ware: ware(id), price: money(C().priceOf(id, 'hospital', grade)), down: money(C().downOf(id, grade)), fee: money(C().feeOf(id, grade)), n: R().sub.n, years: Math.round(R().corp.bond / 365) };
+        const a = { id: 'cwBuy', arg: id + ':' + plan + ':' + grade, minutes: M.full, label: 'cyber.act.buy.' + plan, vars };
+        const why = C().blocked(id, 'hospital', plan, V, grade);
+        const need = plan === 'cash' ? C().priceOf(id, 'hospital', grade) : plan === 'sub' ? C().downOf(id, grade) : 0;
         if (why) a.disabled = why;
         else if (closed) a.disabled = 'cyber.why.closed';
         else if (need > 0 && !LU.pay.canPay(need, V)) a.disabled = 'econ.notEnough';
@@ -134,14 +139,25 @@
     for (const id of ORDER) {
       const x = s.ware[id];
       if (x && x.tier === 'full') continue;
-      const p = C().priceOf(id, 'black');
-      row({ id: 'cwBlack', arg: id + ':full', minutes: R().desk.minutes.full, label: 'cyber.act.black', vars: { ware: ware(id), price: money(p) } }, p);
+      out.push({ id: 'cwPickB', arg: id, minutes: 0, label: 'cyber.act.pickBlack', vars: { ware: ware(id), price: money(C().priceOf(id, 'black', 'cheap')), open: bpick === id ? '▾' : '▸' } });
+      if (bpick !== id) continue;
+      out.push({ label: 'cyber.desc.' + id, note: true });
+      out.push({ label: 'cyber.backroomGrades', note: true });
+      for (const g of R().grades.black) {
+        const p = C().priceOf(id, 'black', g);
+        const a = { id: 'cwBlack', arg: id + ':full:' + g, minutes: R().desk.minutes.full, label: 'cyber.act.black', vars: { ware: ware(id), price: money(p), grade: LU.t('cyber.grade.' + g) } };
+        const why = C().blocked(id, 'black', 'cash', V, g);
+        if (why) {
+          a.disabled = why;
+          out.push(a);
+        } else row(a, p);
+      }
     }
     return out;
   }
 
   LU.actions.register({
-    ids: ['cwDesk', 'cwPick', 'cwBuy', 'cwArrears', 'cwPayoff', 'cwService', 'cwBlack', 'cwRansom'],
+    ids: ['cwDesk', 'cwPick', 'cwGrade', 'cwPickB', 'cwBuy', 'cwArrears', 'cwPayoff', 'cwService', 'cwBlack', 'cwRansom'],
     requires,
     available(passage, V, now) {
       const s = st();
@@ -179,21 +195,32 @@
       }
       if (id === 'cwPick') {
         pick = pick === arg ? null : arg;
+        grade = 'std';
         return null;
       }
-      const [what, how] = String(arg || '').split(':');
+      if (id === 'cwGrade') {
+        if (R().grades.hospital.indexOf(arg) >= 0) grade = arg;
+        return null;
+      }
+      if (id === 'cwPickB') {
+        bpick = bpick === arg ? null : arg;
+        return null;
+      }
+      const [what, how, g] = String(arg || '').split(':');
       if (id === 'cwBuy') {
         if (deskClosed(now || { weekDay: 2, hour: 12 })) return null;
-        const r = C().install(what, { src: 'hospital', plan: how }, V);
+        const r = C().install(what, { src: 'hospital', plan: how, grade: g || 'std' }, V);
         if (!r) return null;
         pick = null;
+        grade = 'std';
         const key = how === 'basic' ? 'cyber.done.basic.' + what : 'cyber.done.' + how;
-        return { key, vars: { ware: ware(what), price: money(r.paid), lost: r.lost, hum: Math.round(s.hum), fee: money(C().feeOf(what)) }, more: r.infect ? [{ key: 'cyber.done.infect' }] : undefined };
+        return { key, vars: { ware: ware(what), price: money(r.paid), lost: r.lost, hum: Math.round(s.hum), fee: money(C().feeOf(what, g || 'std')) }, more: r.infect ? [{ key: 'cyber.done.infect' }] : undefined };
       }
       if (id === 'cwBlack') {
         if (now && !backroomOpen(now)) return null;
-        const r = C().install(what, { src: 'black', plan: how === 'basic' ? 'basic' : 'cash' }, V);
+        const r = C().install(what, { src: 'black', plan: how === 'basic' ? 'basic' : 'cash', grade: g || 'std' }, V);
         if (!r) return null;
+        bpick = null;
         const more = [];
         if (r.junk) more.push({ key: 'cyber.done.junk' });
         if (r.infect) more.push({ key: 'cyber.done.infect' });
@@ -270,8 +297,10 @@
         else if (x.broke) tag = LU.t('cyber.tag.broke');
         else if (x.strike) tag = LU.t('cyber.tag.strike');
         else if (c && c.lockAt != null) tag = LU.t(c.orphan ? 'cyber.tag.orphan' : 'cyber.tag.locked', { days: Math.max(0, R().sub.repoDays - (today() - c.lockAt)) });
+        else if (x.glitch === today()) tag = LU.t('cyber.tag.glitch');
         else tag = LU.t('cyber.tag.wear', { pct: Math.round(x.wear * 100) });
-        let how = LU.t('cyber.plan.' + (x.src === 'black' ? 'black' : x.plan));
+        if (C().dated(id) && !x.broke) tag = LU.t('cyber.tag.dated');
+        let how = LU.t('cyber.grade.' + C().gradeOf(x)) + ' · ' + LU.t('cyber.plan.' + (x.src === 'black' ? 'black' : x.plan));
         if (c) how += ' · ' + LU.t('cyber.panel.sub', { left: c.left, fee: money(c.fee) });
         if (x.bond) how += ' · ' + LU.t('cyber.panel.bond', { days: Math.max(0, x.bond.until - today()) });
         out += li(C().working(id) ? '' : 'red', ware(id) + ' — ' + tag, how);
@@ -279,6 +308,7 @@
       for (const c of s.subs) if (c.ghost) out += li('red', LU.t('cyber.panel.ghost', { ware: ware(c.id) }), LU.t('cyber.panel.sub', { left: c.left, fee: money(c.fee) }));
       for (const k of lost) out += li('red', LU.t('cyber.panel.lost.' + k), LU.t('cyber.panel.lostDesc'));
       if (s.ransom) out += li('red', LU.t('cyber.panel.ransom', { ware: ware(s.ransom.id), amount: money(s.ransom.amount) }), LU.t('cyber.panel.ransomDays', { days: Math.max(0, s.ransom.due - today()) }));
+      if (s.hunted != null && s.hunted >= today()) out += li('red', LU.t('cyber.panel.hunted'), LU.t('cyber.panel.huntedDays', { days: s.hunted - today() }));
       if (s.episodes) out += li('', LU.t('cyber.panel.episodes', { n: s.episodes }), '');
       return out + '</ul>';
     },

@@ -258,14 +258,14 @@
     const L = RULE.liver;
     const over = s.load - L.at;
     if (has('undying')) {
-      if (over > 0) s.scar += over * L.gain * days;
+      if (over > 0) s.scar += over * L.gain * days * LU.mod.value('drink.liver', 1);
       if (s.scar >= L.scarStep) {
         LU.events.emit('drink:liver', { add: r3(s.scar) });
         s.scar = 0;
       }
     } else if (over > 0) {
       const before = liverStage(s.liver);
-      s.liver = r3(Math.min(1, s.liver + over * L.gain * days));
+      s.liver = r3(Math.min(1, s.liver + over * L.gain * days * LU.mod.value('drink.liver', 1)));
       const after = liverStage(s.liver);
       if (after && after !== before && after !== 'fatty') ctx.report(s.dx ? 'drink.report.liver.' + after : 'drink.report.liverSx', null, 'warn');
       if (s.liver >= 1) {
