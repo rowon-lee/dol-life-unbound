@@ -429,6 +429,17 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 인간성이 깎여 사람을 대하는 게 차가워졌다(개조 시스템): 모두와 멀어진다, 가족은 덜
+  LU.events.on('cyber:cold', (e) => {
+    try {
+      const n = Math.max(0, (e && e.amount) || 0);
+      if (!n) return;
+      const s = st();
+      for (const p of s.people) if (alive(p)) shift(p, -(p.rel === 'parent' || p.rel === 'child' ? Math.ceil(n / 2) : n));
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 몰래 도박으로 돈을 날렸다(도박 시스템): 연인·배우자가 거짓말을 알게 된다
   LU.events.on('gamble:binge', () => {
     try {

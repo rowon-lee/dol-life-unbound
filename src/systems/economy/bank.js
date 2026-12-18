@@ -384,6 +384,16 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 개조 구독료가 밀려 회수됐다(개조 시스템): 탈것 회수와 같다
+  LU.events.on('cyber:repossessed', (p) => {
+    try {
+      const s = st();
+      s.credit.score = clampScore(s.credit.score + BANK.score.missed * 2 + (p && p.owed > 0 ? BANK.score.collections : 0));
+      s.credit.missed++;
+    } catch (e) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 진료비 추심: 신용점수가 크게 깎인다
   LU.events.on('med:collections', () => {
     try {

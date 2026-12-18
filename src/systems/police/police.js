@@ -219,6 +219,7 @@
     let p = F.base + clamp(LU.game.get('athletics', V), 0, 2000) / F.athletics - F.perLevel * level() + (RULE.fleeKind[kind] || 0);
     if (LU.conditions.has('overloaded')) p -= F.heavy;
     if (LU.mod.value('body.labour', 1) < 0.6) p -= F.hurt;
+    p += LU.mod.value('police.flee', 0); // 개조 다리·반사 신경, 잘린 다리
     return clamp(p, F.min, F.max);
   }
 
@@ -282,7 +283,8 @@
       const what = q.found.map((x) => x.name + (x.n > 1 ? ' ×' + x.n : '')).join(', ');
       const pre = lines.concat([{ key: 'police.found', vars: { what } }]);
       const moonshine = q.found.some((x) => x.k === 'moonshine');
-      const r = { V, why: moonshine ? 'bootleg' : 'counterfeit', crime: 'petty', pts: 60, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
+      const chrome = q.found.some((x) => x.k === 'cyberware'); // 등록 없는 무기 개조(개조 시스템)
+      const r = { V, why: chrome ? 'cyber_illegal' : moonshine ? 'bootleg' : 'counterfeit', crime: chrome ? 'assault' : 'petty', pts: chrome ? 120 : 60, serious: chrome, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
       LU.events.emit('law:book', r);
       addHeat(3);
       LU.events.emit('police:searched', { found: true });

@@ -63,3 +63,10 @@ test('도시 권력 노선이 기분 까닭 줄에 날것 키(cond.pw_*)로 나�
   assert.equal(LU.t('cond.pw_mayor_austerity'), '시장의 긴축');
   assert.equal(LU.t('cond.pw_boss_drugs'), '부두 보스의 약 장사');
 });
+
+test('상태가 거는 보정치는 모두 생활 창에 보일 이름(stat.*)이 있다', () => {
+  const { LU } = loadMod();
+  const miss = new Set();
+  for (const id of LU.conditions.ids()) for (const e of LU.conditions.def(id).effects) for (const c of ['en', 'ko']) if (!LU.i18n.has('stat.' + e.stat, c)) miss.add(c + ':' + e.stat);
+  assert.deepEqual([...miss], []);
+});

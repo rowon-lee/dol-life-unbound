@@ -363,6 +363,10 @@
     if (e.type === 'fracture') wound('bone', { part: e.part, care: e.care });
   }));
   LU.events.on('city:assaulted', safe(() => wound('beaten')));
+  // 병원에서 개조 수술을 받으면(개조 시스템) 검사 기록이 남는다
+  LU.events.on('cyber:surgery', safe((e) => {
+    if (e && e.src === 'hospital' && st().undying) st().records += 1;
+  }));
   LU.events.on('mask:collapse', safe((e) => {
     if (e.kind === 'seizure') wound('seizure');
   }));

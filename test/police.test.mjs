@@ -290,3 +290,15 @@ test('예전 세이브(스키마 25)에도 경찰 칸이 생긴다', () => {
   assert.equal(ctx.State.variables.lu.schema, ctx.LU.state.SCHEMA);
   assert.equal(ctx.LU.state.sys('police').heat, 0);
 });
+
+test('응하면 몸도 뒤진다: 등록 없는 무기 개조는 훈방 없이 불법 개조로 기소된다', () => {
+  const { ctx, LU } = start({ money: 5000000 });
+  LU.police.addHeat(12);
+  LU.conditions.apply('graduate', { severity: 1, src: 'education' });
+  assert.ok(LU.cyber.install('arm', { src: 'black' }, ctx.State.variables));
+  S(ctx).pend = { kind: 'stop', at: LU.clock.now() };
+  const out = LU.police.choose('comply', ctx.State.variables, 'Barb Street');
+  assert.notEqual(out, 'warn');
+  assert.ok(keys(ctx).includes('police.found'));
+  assert.ok(LU.state.sys('law').cases.some((c) => c.type === 'criminal' && c.why === 'cyber_illegal'), out);
+});

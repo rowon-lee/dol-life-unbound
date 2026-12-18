@@ -97,7 +97,8 @@
   /** 힘(끝이 없음) = 원본 몸 0~100 + 숙련 */
   function power(V) {
     const f = 0.5 * clamp(num(V.athletics, 0) / 1000, 0, 1) + 0.5 * clamp(num(V.physique, 0) / size(V), 0, 1);
-    return 100 * f + tr().m;
+    // 개조(사이버웨어)가 보정치 body.power로 더한다
+    return LU.mod.value('body.power', 100 * f + tr().m);
   }
 
   /** 몸이 좋아진 정도 0~1 */
