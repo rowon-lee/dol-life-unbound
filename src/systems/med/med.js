@@ -668,6 +668,15 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 임상시험 심한 부작용(임상시험): 동의서대로 회사는 안 낸다. 응급 + 집중 치료
+  LU.events.on('trial:emergency', (e) => {
+    try {
+      bill(LU.pay.price(FEE.emergency + FEE.intensive * ((e && e.days) || 1)), 'trial');
+      LU.events.emit('med:hospitalized', { why: 'trial' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('drink:detox', (e) => {
     try {
       if (e && e.fee > 0) bill(e.fee, 'detox');

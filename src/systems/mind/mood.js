@@ -152,6 +152,8 @@
     'stage:stalker': { add: -8, days: 4 },
     'surv:spotted': { add: -6, days: 2 },
     'surv:droned': { add: -5, days: 2 },
+    'trial:dropped': { add: -5, days: 2 },
+    'trial:emergency': { add: -15, days: 7 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },
