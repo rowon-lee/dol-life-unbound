@@ -34,7 +34,9 @@
   const label = (k, q) => I.name({ k, q: q || 'std' });
   const qty = (x) => (I.isStack(x.k) ? LU.t('item.' + x.k) + ' ×' + x.n : I.name(x) + ' ' + Math.round(x.d) + '/' + Math.round(x.cap));
   function unitPrice(k, q) {
-    return LU.pay.price(I.newPrice(k, q));
+    const G = GOODS[k];
+    const block = G && G.food && G.food.block ? LU.mod.value('food.block', 1) : 1; // 노바 식품 위탁 계약이면 단백질 블록이 싸진다
+    return LU.pay.price(Math.round(I.newPrice(k, q) * block));
   }
 
   /* ---------- 가게 ---------- */

@@ -30,7 +30,7 @@
     halcyon: [A('econ.loanRate', 0.03), A('econ.creditBonus', -20)],
     veil: [M('law.heat', 1.15), M('city.mug', 0.9)],
     orca: [A('econ.inflation', 0.01)],
-    nova: [M('econ.priceMul', 1.05)],
+    nova: [M('econ.priceMul', 1.05), M('food.block', 0.75)],
     volta: [A('mind.stressPerHour', 1), M('econ.priceMul', 1.02)],
   };
 

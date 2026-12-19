@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 54;
+  const SCHEMA = 55;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -120,6 +120,8 @@
     { to: 52, up() {} },
     { to: 53, up() {} },
     { to: 54, up() {} },
+    // 55: 캡슐 숙소·단백질 블록(sys.items.blocks). 없으면 0으로 본다.
+    { to: 55, up() {} },
   ];
 
   function vars() {

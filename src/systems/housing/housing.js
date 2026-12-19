@@ -35,11 +35,17 @@
   };
   const today = () => LU.state.core().day;
   const st = () => LU.state.sys('housing');
+  // 방값 주기와 밀린 뒤 남는 날: 캡슐은 7일·1일, 나머지는 28일·7일
+  const cycleOf = (type) => (HOMES[type] && HOMES[type].cycle) || RULE.cycle;
+  const graceOf = (type) => (HOMES[type] && HOMES[type].grace != null ? HOMES[type].grace : RULE.grace);
+  // 단백질 블록 값은 노바 식품 위탁 계약 같은 보정치 food.block을 곱한다
+  const cookPrice = (c) => LU.pay.price(Math.round(COOK[c].price * (COOK[c].food.block ? LU.mod.value('food.block', 1) : 1)));
   const A = (stat, add) => ({ stat, add });
   const M = (stat, mul) => ({ stat, mul });
 
   // 사는 집이 거는 상태. 화면 목록에도 보인다
   const HOME_EFFECTS = {
+    capsule: [A('mind.mood', -12), M('social.impression', 0.85), M('body.illness', 1.2), M('need.hygieneRate', 1.2), { stat: 'mind.stressPerHour', add: 3 }],
     jjokbang: [A('mind.mood', -14), M('social.impression', 0.85), M('body.illness', 1.4), M('need.hygieneRate', 1.3)],
     gosiwon: [A('mind.mood', -10), M('social.impression', 0.92), M('body.illness', 1.15), { stat: 'mind.stressPerHour', add: 2 }],
     banjiha: [A('mind.mood', -6), M('social.impression', 0.95), M('body.illness', 1.25)],
@@ -235,7 +241,7 @@
       rent: T.rent,
       fee: T.fee,
       since: day,
-      due: day + RULE.cycle,
+      due: day + cycleOf(type),
       end: H.term ? day + H.term : null,
       landlord: pickLandlord(H.tier),
       arrears: 0,
@@ -317,7 +323,7 @@
         const T = terms(type, 'monthly');
         const day = today();
         s.home = {
-          type, kind: 'monthly', deposit: 0, rent: T.rent, fee: T.fee, since: day, due: day + RULE.cycle, end: null,
+          type, kind: 'monthly', deposit: 0, rent: T.rent, fee: T.fee, since: day, due: day + cycleOf(type), end: null,
           landlord: pickLandlord(HOMES[type].tier), arrears: 0, run: 0, evictOn: null, notice: null, mold: 0, vanished: false,
         };
         s.lastStreet = HOMES[type].street;
@@ -373,9 +379,9 @@
     }
     h.arrears += amount;
     h.run += 1;
-    if (h.evictOn == null && !h.end) h.evictOn = h.due + RULE.grace;
+    if (h.evictOn == null && !h.end) h.evictOn = h.due + graceOf(h.type);
     LU.events.emit('housing:rentLate', { amount: h.arrears });
-    ctx.report(h.end ? 'housing.rentMissed' : 'housing.rentMissedRoom', { amount: money(amount), owed: money(h.arrears), run: h.run }, 'warn');
+    ctx.report(h.end ? 'housing.rentMissed' : h.type === 'capsule' ? 'housing.rentMissedCapsule' : 'housing.rentMissedRoom', { amount: money(amount), owed: money(h.arrears), run: h.run }, 'warn');
   }
 
   function contractEnd(h, V, ctx) {
@@ -424,7 +430,7 @@
     while (s.home === h && h.due <= day && n < 120) {
       n += 1;
       payCycle(h, V, ctx);
-      h.due += RULE.cycle;
+      h.due += cycleOf(h.type);
     }
     if (h.end && h.run >= RULE.evictRun) evict(V, 'arrears', ctx);
     else if (!h.end && h.notice == null && h.arrears > 0 && h.evictOn != null && day >= h.evictOn) evict(V, 'arrears', ctx);
@@ -524,7 +530,7 @@
   function signRows(type, kind, V) {
     const T = terms(type, kind);
     const vars = { deposit: money(T.deposit), rent: money(T.rent), fee: money(T.fee), total: money(T.upfront) };
-    const what = kind === 'jeonse' ? 'jeonse' : HOMES[type].term ? 'monthly' : 'room';
+    const what = kind === 'jeonse' ? 'jeonse' : HOMES[type].term ? 'monthly' : type === 'capsule' ? 'capsule' : 'room';
     const a = { id: 'houseSign', arg: type + ':' + kind, minutes: 60, label: 'housing.sign.' + what, vars };
     const why = blocker(type, kind, V);
     if (why) {
@@ -582,7 +588,7 @@
     out.push({ id: 'houseWash', minutes: W.minutes, label: 'housing.wash.' + H.wash });
     out.push({ id: 'houseWater', minutes: 1, label: 'housing.water' });
     for (const c of H.cook) {
-      const p = LU.pay.price(COOK[c].price);
+      const p = cookPrice(c);
       const a = { id: 'houseCook', arg: c, minutes: COOK[c].minutes, label: 'housing.cook.' + c, vars: { price: money(p) } };
       if (!LU.pay.canPay(p, V)) a.disabled = 'econ.notEnough';
       out.push(a);
@@ -668,7 +674,7 @@
       if (id === 'houseCook') {
         const C = COOK[arg];
         if (!C || H.cook.indexOf(arg) < 0) return null;
-        const p = LU.pay.price(C.price);
+        const p = cookPrice(arg);
         if (!LU.pay.charge(p, V, 'shop')) return null;
         LU.events.emit('food:consumed', Object.assign({ V }, C.food));
         return { key: 'housing.done.cook.' + arg, vars: { price: money(p) } };
@@ -738,7 +744,7 @@
       const name = LU.t('housing.name.' + h.type) + ' · ' + LU.t('housing.street.' + h.type);
       out += '<p>' + esc(name) + ' · ' + esc(LU.t(h.kind === 'jeonse' ? 'housing.kind.jeonse' : 'housing.kind.monthly')) + '</p>';
       const vars = { rent: money(h.rent), fee: money(h.fee), deposit: money(h.deposit), date: LU.clock.dateText(h.due) };
-      out += '<p class="lu-muted">' + esc(LU.t(h.kind === 'jeonse' ? 'housing.panelJeonse' : 'housing.panelMonthly', vars)) + '</p>';
+      out += '<p class="lu-muted">' + esc(LU.t(h.kind === 'jeonse' ? 'housing.panelJeonse' : h.type === 'capsule' ? 'housing.panelCapsule' : 'housing.panelMonthly', vars)) + '</p>';
       if (h.end != null) out += '<p class="lu-muted">' + esc(LU.t('housing.panelEnd', { date: LU.clock.dateText(h.end) })) + '</p>';
       if (h.arrears > 0) out += '<p class="lu-warn">' + esc(LU.t('housing.panelArrears', { amount: money(h.arrears) })) + '</p>';
       if (h.notice != null) out += '<p class="lu-warn">' + esc(LU.t('housing.panelNotice', { date: LU.clock.dateText(h.notice) })) + '</p>';

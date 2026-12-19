@@ -44,6 +44,8 @@
   LU.conditions.define({ id: 'overloaded', effects: [M('body.moveEfficiency', 0.8), A('body.tirednessPerHour', 15), A('mind.mood', -3)] });
   LU.conditions.define({ id: 'brandBag', hidden: true, effects: [M('social.impression', 1.05)] });
   LU.conditions.define({ id: 'poorDiet', effects: [M('body.healRate', 0.8), M('body.illness', 1.3), A('mind.mood', -6), M('mind.focus', 0.92), M('need.hungerRate', 1.1)] });
+  // 끼니 대부분이 단백질 블록: 맛이 없어 먹는 일이 고역이 되고 배가 빨리 꺼진다
+  LU.conditions.define({ id: 'blockDiet', effects: [A('mind.mood', -4), M('need.hungerRate', 1.08)] });
   LU.conditions.define({ id: 'goodDiet', effects: [M('body.healRate', 1.1), M('body.illness', 0.9), A('mind.mood', 3)] });
   LU.conditions.define({ id: 'warmRoom', effects: [M('body.illness', 0.7), M('need.hungerRate', 0.92), A('mind.mood', 3)] });
   LU.conditions.define({ id: 'methanol', effects: [M('mind.focus', 0.6), M('body.workPerf', 0.8), A('mind.mood', -15), A('body.tirednessPerHour', 10)] });
@@ -61,6 +63,7 @@
       inv: [{ id: 1, k: p.k, q: p.q, d: p.d, cap: p.cap, at: 'bag' }],
       next: 2,
       diet: RULE.diet.start,
+      blocks: 0, // 끼니 가운데 단백질 블록 비율(0~1)
       brew: null, // 술밑: { ready(일), n }
       drinks: null, // 오늘 마신 잔: { day, n }
       traced: null, // 경찰이 밀주 출처를 쫓는 마지막 날
@@ -365,6 +368,16 @@
     s.diet = Math.round((s.diet + (q - s.diet) * Math.min(1, p.hunger / RULE.diet.per)) * 1000) / 1000;
     sync();
   }
+  /** 단백질 블록 끼니 비율. food:consumed에 block이 실려 오면 블록 끼니 */
+  function eatBlock(p) {
+    const s = st();
+    if (!p || !(p.hunger > 0)) return;
+    const R = RULE.block;
+    const b = s.blocks || 0;
+    s.blocks = Math.round((b + ((p.block ? 1 : 0) - b) * Math.min(1, p.hunger / R.per)) * 1000) / 1000;
+    if (s.blocks >= R.on) LU.conditions.apply('blockDiet', { severity: clamp((s.blocks - R.off) / (1 - R.off), 0.2, 1), src: 'items' });
+    else if (s.blocks < R.off && LU.conditions.has('blockDiet')) LU.conditions.remove('blockDiet');
+  }
   function vitamin() {
     const s = st();
     const R = RULE.diet;
@@ -420,6 +433,7 @@
     }
   };
   LU.events.on('survival:ate', safe((p) => eatDiet({ hunger: p.amount, diet: p.diet })));
+  LU.events.on('food:consumed', safe((p) => eatBlock(p)));
   // 뒷골목 일거리가 공구를 쓴다(차 부품·빈집 털기). dry면 가방에 성한 게 있는지만. 쓰면 한 번 쓴 만큼 닳는다
   LU.events.on('item:use', safe((e) => {
     const x = best(e.k, 'bag');
