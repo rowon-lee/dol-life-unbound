@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 47;
+  const SCHEMA = 48;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -110,6 +110,8 @@
     { to: 46, up() {} },
     // 47: 출신 경로(sys.origin). 없으면 init()이 채운다. 첫 npc 정산이 출신을 굴린다.
     { to: 47, up() {} },
+    // 48: 넷 침입(sys.net). 없으면 init()이 채운다.
+    { to: 48, up() {} },
   ];
 
   function vars() {

@@ -112,6 +112,8 @@
     "systems/role/actions.js",
     "systems/origin/origin.js",
     "systems/origin/actions.js",
+    "systems/net/net.js",
+    "systems/net/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

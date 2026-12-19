@@ -29,6 +29,7 @@
     levels: [10, 25, 45, 70, 90], // 단계 문턱(주목)
     perPts: 20, // 원본 범죄 수치 이만큼 = 주목 1
     tau: [3, 5, 10, 20, 40, 60], // 단계별 식는 시간 상수(일)
+    netWipe: 30, // 넷 침입으로 수배 서버 기록을 지우면 주목 −30
     floorWanted: 45, // 구인장·벌금 미납 수배(law의 wanted)가 있으면
     stop: [0, 0.02, 0.05, 0.08, 0.12, 0.16], // 시간당 검문 확률(law.heat 1 기준)
     stopGap: 180, // 검문 뒤 이만큼(분)은 다시 안 막는다
@@ -417,6 +418,15 @@
     if (st()) addHeat(30);
   });
   // 돌아선 친구가 경찰에 털어놓았다
+  // 넷 침입으로 수배 서버 기록을 지웠다
+  LU.events.on('net:wiped', (e) => {
+    if (!e || e.what !== 'police' || !st()) return;
+    const s = st();
+    if (s.heat <= 0) return;
+    s.heat = clamp(s.heat - RULE.netWipe, floor(), 100);
+    sync();
+    e.done = true;
+  });
   LU.events.on('social:tipoff', (e) => {
     if (st() && !LU.conditions.has('inLab')) addHeat((e && e.heat) || 20);
   });

@@ -246,6 +246,20 @@
     return b;
   }
 
+  // 넷 침입으로 병원 청구 서버를 건드렸다: 추심 안 간 가장 큰 청구서가 절반
+  LU.events.on('net:wiped', (e) => {
+    try {
+      if (!e || e.what !== 'bill' || !st()) return;
+      const b = st().bills.filter((x) => !x.collected).sort((a, c) => c.amount - a.amount)[0];
+      if (!b) return;
+      b.amount = Math.round(b.amount * 0.5);
+      sync();
+      e.done = true;
+    } catch (err) {
+      console.error('[LU] 청구서 지우기(의료) 실패', err);
+    }
+  });
+
   /** 청구서 하나 내기 */
   function payBill(n, V) {
     const s = st();

@@ -59,6 +59,7 @@
       crew: { strip: 'tech', collect: 'solo', enforce: 'solo', courier: 'nomad', deal: 'fixer', smuggle: 'nomad', lookout: 'nomad', burglary: 'tech', torch: 'tech' },
       crewXp: 3,
       lent: 3, favor: 4, opened: 8, port: 6, crafted: 3, patched: 1, chopped: 4, stole: 3,
+      net: 2, // 넷 침입에서 방벽 한 겹 뚫을 때마다 해커
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
     },
   };
@@ -192,6 +193,7 @@
     if (e.done) gain('medic', X.aid);
   }));
   LU.events.on('hustle:saved', safe(() => gain('medic', X.saved)));
+  LU.events.on('net:done', safe((e) => gain('hacker', X.net * (e.layers || 0))));
   LU.events.on('rescue:alone', safe(() => gain('medic', X.alone)));
   LU.events.on('crew:snitched', safe(() => gain('lawman', X.snitched)));
   LU.events.on('mask:held', safe(() => gain('performer', X.held)));

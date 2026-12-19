@@ -902,6 +902,28 @@
       console.error('[LU] 개조 벌금(법) 실패', err);
     }
   });
+  LU.events.on('net:charge', (e) => {
+    try {
+      charge((e && e.why) || 'net_intrusion', e);
+    } catch (err) {
+      console.error('[LU] 넷 침입 기소(법) 실패', err);
+    }
+  });
+  // 넷 침입으로 시청 민원 서버의 벌금 기록을 지웠다: 가장 최근 벌금 하나(이의신청 중인 것 빼고)
+  LU.events.on('net:wiped', (e) => {
+    try {
+      if (!e || e.what !== 'fine') return;
+      const s = st();
+      const f = s.fines.filter((x) => !x.contest).sort((a, b) => b.day - a.day)[0];
+      if (!f) return;
+      s.fines.splice(s.fines.indexOf(f), 1);
+      if (f.warrant) liftWarrant(f.warrant, vars());
+      sync();
+      e.done = true;
+    } catch (err) {
+      console.error('[LU] 벌금 기록 지우기(법) 실패', err);
+    }
+  });
   LU.events.on('cyber:charge', (e) => {
     try {
       charge((e && e.why) || 'cyber_assault', e);

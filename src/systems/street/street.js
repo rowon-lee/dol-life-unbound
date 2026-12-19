@@ -60,7 +60,7 @@
     grimStress: 600, // 찾던 사람이 죽어 있었다
     fixerGone: 0.002, // 하루에 해결사가 잡혀가거나 죽을 확률
     rat: { cut: 40, days: 365 },
-    gain: { heist: 12, heistBlood: 8, fightWin: 2, champ: 10, crewRank: 5, fled: 3, bounty: 8, squad: 6, saved: 2, specops: 4 },
+    gain: { heist: 12, heistBlood: 8, fightWin: 2, champ: 10, crewRank: 5, fled: 3, bounty: 8, squad: 6, saved: 2, specops: 4, net: 4 },
     news: [60, 80], // 이 평판을 처음 넘으면 신문
   };
 
@@ -316,6 +316,10 @@
     if (e.caught === false) gain(G2.squad, 'squad');
   }));
   LU.events.on('hustle:saved', safe(() => gain(G2.saved, 'saved')));
+  // 보안 4 넘는 기업 서버를 끝까지 뚫으면 이름이 돈다
+  LU.events.on('net:done', safe((e) => {
+    if (e.ok && e.sec >= 4) gain(G2.net, 'net');
+  }));
   LU.events.on('specops:promoted', safe(() => gain(G2.specops, 'specops')));
   LU.events.on('crew:expelled', safe((e) => {
     if (e.why !== 'snitch') return;
