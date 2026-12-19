@@ -165,7 +165,7 @@
     let inj = 0;
     for (const c of LU.conditions.all()) if (INJURY_RE.test(c.id)) inj = Math.max(inj, 0.3 + 0.5 * (c.severity == null ? 1 : c.severity));
     return {
-      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, has('drugCrash_boost') ? 0.7 : 0, 0.6 * sev('bloodLoss'), 0.5 * sev('old_heart'))), // 피를 판 뒤의 빈혈, 늙은 심장의 숨참
+      tired: clamp01(Math.max((fat - 0.3) / 0.55, has('insomnia') ? 0.45 : 0, has('exhausted') ? 1 : 0, has('stimCrash') ? 0.7 : 0, has('drugCrash_boost') ? 0.7 : 0, has('feedbackBurn') ? 0.5 : 0, 0.6 * sev('bloodLoss'), 0.5 * sev('old_heart'))), // 피를 판 뒤의 빈혈, 늙은 심장의 숨참
       tremor: clamp01(Math.max(
         has('withdrawal') ? 0.6 + 0.4 * sev('withdrawal') : 0,
         has('alcWithdrawal') ? 0.5 + 0.5 * sev('alcWithdrawal') : 0, // 술 금단: 아침마다 손이 떨린다

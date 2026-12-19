@@ -52,7 +52,7 @@
       w: { dep: 40, trauma: 30, depressed: 15, gloomy: 6, lonely: 15, debt: 15, habit: 5, ptsd: 10, disgraced: 8, therapy: 8, therapyBond: 10, drug: 10, partner: 6, activation: 8, hollow: 20 },
       episode: { add: 20, severe: 60 }, // 개조 발작(cyber:episode)이 위기 점수에 바로 더한다
       debts: ['medicalDebt', 'sharkDebt', 'debtOverdue', 'rentOverdue', 'fineOverdue', 'garnish', 'sharkHounded'],
-      habits: ['alcDep', 'gambleDep', 'withdrawal', 'alcWithdrawal', 'drugDep', 'drugWithdrawal'],
+      habits: ['alcDep', 'gambleDep', 'withdrawal', 'alcWithdrawal', 'drugDep', 'drugWithdrawal', 'senseDep', 'senseWithdrawal'],
     },
     hold: { days: 3, emergency: 45000, after: 35 },
     ward: { days: 7, perDay: 30000, after: 20 },
