@@ -804,6 +804,14 @@
       console.error('[LU] 탈것 소송(법) 실패', err);
     }
   });
+  // 기자: 근거가 약한 기사로 걸린 명예훼손 소송
+  LU.events.on('media:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'corp_halcyon', e.amount);
+    } catch (err) {
+      console.error('[LU] 명예훼손 소송(법) 실패', err);
+    }
+  });
   // 기업 지배: 기업을 건드린 사람에게 거는 민사 소송
   LU.events.on('corp:sued', (e) => {
     try {

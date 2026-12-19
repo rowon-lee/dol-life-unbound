@@ -183,6 +183,8 @@
   LU.events.on('gang:job', safe((e) => {
     if (!e.caught && X.gang[e.g]) gain(X.gang[e.g], X.gangXp);
   }));
+  // 기사·방송 한 건마다 무게 / 5만큼 기자 경험
+  LU.events.on('media:published', safe((e) => gain('media', Math.max(1, Math.round((e.w || 0) / 5)))));
   LU.events.on('crew:lent', safe(() => gain('fixer', X.lent)));
   LU.events.on('power:favor', safe(() => gain('fixer', X.favor)));
   LU.events.on('business:opened', safe(() => gain('fixer', X.opened)));
