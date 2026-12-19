@@ -143,6 +143,13 @@
     'ripper:opened': { add: 5, days: 3 },
     'ripper:death': { add: -20, days: 14 },
     'ripper:raided': { add: -15, days: 7 },
+    // 공연·클럽
+    'stage:danced': { add: 3, days: 1 },
+    'stage:flop': { add: -5, days: 2 },
+    'stage:signed': { add: 6, days: 4 },
+    'stage:dropped': { add: -12, days: 7 },
+    'stage:scandal': { add: -18, days: 10 },
+    'stage:stalker': { add: -8, days: 4 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },

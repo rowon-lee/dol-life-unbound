@@ -138,6 +138,8 @@
     "systems/contract/actions.js",
     "systems/ripper/ripper.js",
     "systems/ripper/actions.js",
+    "systems/stage/stage.js",
+    "systems/stage/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

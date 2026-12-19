@@ -231,3 +231,11 @@
 <br><br>
 <<lu_t "ripper.placeDesc">>
 <br><br>
+
+:: LU Club [lu exitCheckBypass]
+/* 공연·클럽: 코뉴다투스 거리 지하 클럽(22~5시). 춤·오픈 마이크·정기 공연·음반 계약 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "stage.place">></span>
+<br><br>
+<<lu_t "stage.placeDesc">>
+<br><br>
