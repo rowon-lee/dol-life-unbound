@@ -911,6 +911,13 @@
     }
   });
   // 개조(개조 시스템): 발작 중 폭행 기소, 회수 뒤 남은 구독료·회사 지원 반환 소송
+  LU.events.on('surv:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'surv_jammer');
+    } catch (err) {
+      console.error('[LU] 감시망 벌금(법) 실패', err);
+    }
+  });
   LU.events.on('cyber:fine', (e) => {
     try {
       if (e && e.amount > 0) issueFine(e.amount, e.why || 'cyber_illegal');
