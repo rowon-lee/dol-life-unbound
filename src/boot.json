@@ -118,6 +118,8 @@
     "systems/drugs/actions.js",
     "systems/arms/arms.js",
     "systems/arms/actions.js",
+    "systems/sense/sense.js",
+    "systems/sense/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

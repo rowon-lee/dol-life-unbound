@@ -902,6 +902,13 @@
       console.error('[LU] 개조 벌금(법) 실패', err);
     }
   });
+  LU.events.on('sense:charge', (e) => {
+    try {
+      charge((e && e.why) || 'sense_evidence', e);
+    } catch (err) {
+      console.error('[LU] 감각 녹화 기소(법) 실패', err);
+    }
+  });
   LU.events.on('net:charge', (e) => {
     try {
       charge((e && e.why) || 'net_intrusion', e);
