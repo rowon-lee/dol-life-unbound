@@ -24,6 +24,14 @@ export function loadMod() {
   // 출신 경로(원수의 손쓰기·은인의 돈·역할 경험 씨앗)는 다른 시험의 돈·주목·역할을 흔들어서 기본으로 끈다.
   // 출신 시험은 liveOrigin(ctx)으로 켠다.
   ctx.LU.origin.RULE.off = true;
+  // 기업 지배(도시 위탁 계약의 보정치·기업 보복)도 병원비·단속·물가를 흔들어서 기본으로 끈다. 기업 시험은 liveCorp(ctx)로 켠다.
+  ctx.LU.corp.RULE.off = true;
+  return ctx;
+}
+
+/** 기업 지배를 켠다(loadMod는 기본으로 끈다) */
+export function liveCorp(ctx) {
+  ctx.LU.corp.RULE.off = false;
   return ctx;
 }
 

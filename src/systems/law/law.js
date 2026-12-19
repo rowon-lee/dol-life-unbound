@@ -804,6 +804,14 @@
       console.error('[LU] 탈것 소송(법) 실패', err);
     }
   });
+  // 기업 지배: 기업을 건드린 사람에게 거는 민사 소송
+  LU.events.on('corp:sued', (e) => {
+    try {
+      if (e && e.amount > 0) sue(e.creditor || 'corp_halcyon', e.amount);
+    } catch (err) {
+      console.error('[LU] 기업 소송(법) 실패', err);
+    }
+  });
   // 사업체: 점검·단속·세무조사 벌금, 하우스·방화·세탁·조세 포탈 기소, 밀린 급여·월세 소송
   LU.events.on('business:fine', (e) => {
     try {

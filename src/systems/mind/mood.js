@@ -176,6 +176,8 @@
     'gang:hit': { add: -12, days: 7 },
     'gang:gift': { add: 4, days: 3 },
     'gang:hang': { add: 2, days: 1 },
+    'corp:hit': { add: -10, days: 7 },
+    'corp:cardLost': { add: -6, days: 5 },
     'sense:feedback': { add: -12, days: 7 },
     'sense:binge': { add: -8, days: 3 },
     'sense:leaked': { add: -10, days: 5 },
