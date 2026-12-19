@@ -374,6 +374,10 @@
   LU.events.on('sculpt:done', safe((e) => {
     if (e && e.legal && st().undying) st().records += 1;
   }));
+  // 임상시험: 검사에 쓴 피와 조직이 기록으로 남는다
+  LU.events.on('trial:sampled', safe(() => {
+    if (st().undying) st().records += 1;
+  }));
   LU.events.on('mask:collapse', safe((e) => {
     if (e.kind === 'seizure') wound('seizure');
   }));

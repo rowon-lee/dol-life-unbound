@@ -142,6 +142,8 @@
     "systems/stage/actions.js",
     "systems/surv/surv.js",
     "systems/surv/actions.js",
+    "systems/trial/trial.js",
+    "systems/trial/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
