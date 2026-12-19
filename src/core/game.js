@@ -189,16 +189,24 @@
   }
 
   /** 원본 겉모습(읽기만): 머리 색 $haircolour, 길이 $hairlength(0~1000), 뒷머리 $hairtype, 앞머리 $fringetype.
-   *  신분 시스템이 미제 파일 사진과 지금 얼굴이 얼마나 닮았는지 볼 때 쓴다. 길이는 200 단위 칸으로 */
+   *  신분 시스템이 미제 파일 사진과 지금 얼굴이 얼마나 닮았는지 볼 때 쓴다. 길이는 200 단위 칸으로.
+   *  face = 얼굴을 고친 번호(look:face 질의, 얼굴 고치기 시스템이 채움, 없으면 0) */
   function look(V) {
     V = vars(V);
     const str = (x) => (typeof x === 'string' ? x : '');
-    return { colour: str(V.haircolour), length: Math.max(0, Math.min(5, Math.floor(num(V.hairlength) / 200))), style: str(V.hairtype), fringe: str(V.fringetype) };
+    const q = { face: 0 };
+    if (LU.events) LU.events.emit('look:face', q);
+    return { colour: str(V.haircolour), length: Math.max(0, Math.min(5, Math.floor(num(V.hairlength) / 200))), style: str(V.hairtype), fringe: str(V.fringetype), face: q.face || 0 };
   }
+  /** 얼굴을 고친 번호가 다른 두 겉모습이면 닮음에 곱하는 값(뼈가 달라 머리가 같아도 잘 못 알아본다) */
+  const FACE_MUL = 0.35;
+  const faceMul = (a, b) => (((a && a.face) || 0) === ((b && b.face) || 0) ? 1 : FACE_MUL);
 
   LU.game = {
     money,
     look,
+    FACE_MUL,
+    faceMul,
     transforms,
     CRIMES,
     crimes,

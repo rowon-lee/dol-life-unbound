@@ -370,6 +370,10 @@
   LU.events.on('cyber:surgery', safe((e) => {
     if (e && e.src === 'hospital' && st().undying) st().records += 1;
   }));
+  // 의원에서 얼굴을 고쳐도 검사 기록이 남는다(얼굴 고치기 시스템)
+  LU.events.on('sculpt:done', safe((e) => {
+    if (e && e.legal && st().undying) st().records += 1;
+  }));
   LU.events.on('mask:collapse', safe((e) => {
     if (e.kind === 'seizure') wound('seizure');
   }));

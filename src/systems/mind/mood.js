@@ -184,6 +184,8 @@
     'nomad:kin': { add: 6, days: 14 },
     'nomad:raided': { add: -6, days: 7 },
     'nomad:lost': { add: -10, days: 14 },
+    'sculpt:done': { add: -8, days: 10 },
+    'sculpt:botched': { add: -20, days: 30 },
     'sense:feedback': { add: -12, days: 7 },
     'sense:binge': { add: -8, days: 3 },
     'sense:leaked': { add: -10, days: 5 },

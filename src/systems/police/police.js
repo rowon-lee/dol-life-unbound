@@ -145,7 +145,7 @@
     x += 0.25 * (1 - Math.min(1, Math.abs(a.length - b.length) / 2));
     x += a.style === b.style ? 0.2 : 0;
     x += a.fringe === b.fringe ? 0.2 : 0;
-    return clamp(x, 0, 1);
+    return clamp(x * LU.game.faceMul(a, b), 0, 1);
   }
 
   /* ---------- 거리 ---------- */
@@ -420,6 +420,12 @@
     s.poster = null;
     s.stake = null;
     sync();
+  });
+  // 새 얼굴이 시청 주민 기록에 올라갔다(얼굴 고치기 시스템): 붙어 있던 전단을 새 얼굴로 다시 뽑는다
+  LU.events.on('sculpt:registered', () => {
+    const s = st();
+    if (!s || !s.poster) return;
+    s.poster = { look: LU.game.look(vars()), day: today() };
   });
   // 떠돌이 일가를 따라 도시 밖에 나가 있었다: 그동안 주목이 더 식는다
   LU.events.on('nomad:away', (e) => {

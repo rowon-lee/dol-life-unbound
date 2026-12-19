@@ -144,7 +144,7 @@
     if (f.fringe === L.fringe) x += W.fringe;
     // 말투: 파일 속 사람이 교정 전 목소리였고 지금도 교정을 안 받았으면 같다
     if (!st().voice || file.voice) x += W.voice;
-    return r2(clamp01(x));
+    return r2(clamp01(x) * LU.game.faceMul(f, L)); // 얼굴을 고쳤으면 덜 닮는다
   }
 
   function simMax(V) {
