@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 59;
+  const SCHEMA = 60;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -130,6 +130,8 @@
     { to: 58, up() {} },
     // 59: 넷 장비·넷 감시국(sys.net의 deck·progs·watch). 없으면 net이 채운다.
     { to: 59, up() {} },
+    // 60: 공기와 물(sys.air 새 시스템). init이 채운다.
+    { to: 60, up() {} },
   ];
 
   function vars() {

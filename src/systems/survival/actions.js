@@ -97,6 +97,7 @@
       }
       if (id === 'water') {
         apply(AMOUNT.water, V);
+        LU.events.emit('water:tap', { V, home: null });
         return { key: 'act.done.water' };
       }
       if (id === 'washUp') {

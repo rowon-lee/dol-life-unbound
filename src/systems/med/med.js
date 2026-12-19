@@ -659,6 +659,15 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 호흡 부전(공기와 물): 응급 + 집중 치료
+  LU.events.on('air:emergency', (e) => {
+    try {
+      bill(LU.pay.price(FEE.emergency + FEE.intensive * ((e && e.days) || 1)), 'lung');
+      LU.events.emit('med:hospitalized', { why: 'lung' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('drink:detox', (e) => {
     try {
       if (e && e.fee > 0) bill(e.fee, 'detox');
