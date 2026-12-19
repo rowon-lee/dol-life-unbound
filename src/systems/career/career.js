@@ -177,13 +177,15 @@
   }
 
   /** 관련 학과 자격증 비율 (0~1, 1이면 졸업장) */
+  // 꽂힌 기술 칩(칩 시스템)이 주는 자격 chipCred·chipCert도 같이 친다
+  const credSev = (d) => Math.max((LU.conditions.get('credential', d) || {}).severity || 0, (LU.conditions.get('chipCred', d) || {}).severity || 0);
+  const certOk = (c) => LU.conditions.has('cert', c) || LU.conditions.has('chipCert', c);
   function cred(f) {
-    const c = LU.conditions.get('credential', JOBS[f].dept);
-    return c ? c.severity : 0;
+    return credSev(JOBS[f].dept);
   }
 
-  const hasDiploma = (d) => (d === '*' ? LU.conditions.all().some((c) => c.id === 'credential' && c.severity >= 1 - 1e-9) : ((LU.conditions.get('credential', d) || {}).severity || 0) >= 1 - 1e-9);
-  const hasQual = (q) => (q.cert ? LU.conditions.has('cert', q.cert) : hasDiploma(q.diploma));
+  const hasDiploma = (d) => (d === '*' ? LU.conditions.all().some((c) => (c.id === 'credential' || c.id === 'chipCred') && c.severity >= 1 - 1e-9) : credSev(d) >= 1 - 1e-9);
+  const hasQual = (q) => (q.cert ? certOk(q.cert) : hasDiploma(q.diploma));
   function qualText(q) {
     if (q.cert) return LU.t('job.req.cert', { course: LU.t('edu.course.' + q.cert) });
     return q.diploma === '*' ? LU.t('job.req.anyDiploma') : LU.t('job.req.diploma', { dept: LU.t('edu.dept.' + q.diploma) });
@@ -203,7 +205,7 @@
     const e = JOBS[f].entry;
     if (barred(f)) return { key: 'job.barred' };
     if (pastRetire(f, startRank(f))) return { key: 'job.tooOld', vars: { age: DATA.retireAge(f, startRank(f)) } };
-    if (e.cert && !LU.conditions.has('cert', e.cert)) return { key: 'job.needCert', vars: { cert: LU.t('edu.course.' + e.cert) } };
+    if (e.cert && !certOk(e.cert)) return { key: 'job.needCert', vars: { cert: LU.t('edu.course.' + e.cert) } };
     if (e.diploma && !hasDiploma(e.diploma)) return { key: 'job.needQual', vars: { req: qualText({ diploma: e.diploma }) } };
     const g = LU.game.grades(V);
     if (e.avg != null && g.avg < e.avg) return { key: 'job.needAvg', vars: { grade: LU.game.gradeLetter(e.avg) } };
@@ -672,6 +674,15 @@
       if (st().job) leave('vanished');
     } catch (err) {
       console.error('[LU] 연구소 이송(직업) 실패', err);
+    }
+  });
+  // 기술 칩 자격이 들켰거나 칩 자격이 꺼진 채 지나갔다(칩 시스템): 다음 정산에 잘린다
+  LU.events.on('chip:caught', (e) => {
+    try {
+      const J = st().job;
+      if (J && (!e || !e.field || e.field === J.field)) J.fireNext = e && e.why === 'lapsed' ? 'job.firedChipLapse' : 'job.firedChip';
+    } catch (err) {
+      /* 상태가 아직 없음 */
     }
   });
   // 위조 서류가 들켰다: 그 서류로 들어간 곳이면 다음 정산에 잘린다

@@ -34,7 +34,7 @@
   function aid(kind) {
     const s = st();
     let n = 0;
-    const pro = LU.conditions.has('cert', 'firstAid');
+    const pro = LU.conditions.has('cert', 'firstAid') || LU.conditions.has('chipCert', 'firstAid');
     for (const inj of s.injuries) {
       if (kind === 'splint') {
         if (inj.t === 'fracture' && inj.care !== 'cast' && inj.care !== 'splint') {
@@ -77,7 +77,7 @@
       if (id !== 'firstAid') return null;
       const list = s.injuries.filter((i) => aidable(i) || i.bleed);
       if (!list.length) return null;
-      const pro = LU.conditions.has('cert', 'firstAid');
+      const pro = LU.conditions.has('cert', 'firstAid') || LU.conditions.has('chipCert', 'firstAid');
       for (const inj of list) {
         if (aidable(inj)) inj.care = pro ? 'aidPro' : 'aid';
         delete inj.bleed;

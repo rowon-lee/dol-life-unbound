@@ -130,6 +130,8 @@
     "systems/nomad/actions.js",
     "systems/sculpt/sculpt.js",
     "systems/sculpt/actions.js",
+    "systems/chip/chip.js",
+    "systems/chip/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
