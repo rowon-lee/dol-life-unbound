@@ -169,6 +169,7 @@
     'net:sold': { add: 4, days: 2 },
     'net:burned': { add: -12, days: 7 },
     'net:traced': { add: -10, days: 5 },
+    'net:raided': { add: -16, days: 10 },
     'drugs:overdose': { add: -12, days: 10 },
     'drugs:binge': { add: -6, days: 3 },
     'arms:jammed': { add: -6, days: 3 },
