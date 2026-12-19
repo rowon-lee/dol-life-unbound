@@ -106,6 +106,8 @@
     "systems/cyber/actions.js",
     "systems/rescue/rescue.js",
     "systems/rescue/actions.js",
+    "systems/street/street.js",
+    "systems/street/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
