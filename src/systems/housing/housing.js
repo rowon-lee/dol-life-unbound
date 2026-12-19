@@ -48,6 +48,7 @@
     capsule: [A('mind.mood', -12), M('social.impression', 0.85), M('body.illness', 1.2), M('need.hygieneRate', 1.2), { stat: 'mind.stressPerHour', add: 3 }],
     jjokbang: [A('mind.mood', -14), M('social.impression', 0.85), M('body.illness', 1.4), M('need.hygieneRate', 1.3)],
     gosiwon: [A('mind.mood', -10), M('social.impression', 0.92), M('body.illness', 1.15), { stat: 'mind.stressPerHour', add: 2 }],
+    mega: [A('mind.mood', -5), M('social.impression', 0.95), M('body.illness', 1.1), { stat: 'mind.stressPerHour', add: 1 }],
     banjiha: [A('mind.mood', -6), M('social.impression', 0.95), M('body.illness', 1.25)],
     oneroom: [A('mind.mood', 2)],
     officetel: [A('mind.mood', 4), M('social.impression', 1.03)],
@@ -298,7 +299,27 @@
   // 탈것: 집이 있는 거리(집 앞 주차). 모드 집이 없으면 비워 둔다(고아원 도무스 거리)
   LU.events.on('housing:where', (q) => {
     const s = st();
-    if (q && s && s.home && HOMES[s.home.type]) q.street = HOMES[s.home.type].street;
+    if (q && s && s.home && HOMES[s.home.type]) {
+      q.street = HOMES[s.home.type].street;
+      q.type = s.home.type;
+    }
+  });
+  // 메가빌딩: 관리 회사가 재개발한다며 나가라고 통보한다(계약 기간이 남아도 보증금만 돌려준다)
+  LU.events.on('mega:condemned', (e) => {
+    const s = st();
+    const h = s && s.home;
+    if (!h || h.type !== 'mega' || h.notice != null) return;
+    h.notice = today() + ((e && e.days) || RULE.notice);
+    h.end = null; // 계약 중간에 나가도 위약금 없음
+    if (e) e.date = h.notice;
+  });
+  // 메가빌딩: 관리비 인상
+  LU.events.on('mega:feeHike', (e) => {
+    const s = st();
+    const h = s && s.home;
+    if (!h || h.type !== 'mega' || !e || !e.mul) return;
+    h.fee = nice(h.fee * e.mul);
+    e.fee = h.fee;
   });
 
   /* ---------- 신분 (신분 시스템) ----------

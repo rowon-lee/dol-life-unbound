@@ -48,7 +48,7 @@
     },
     inhaler: { price: 3000, days: 14 },
     water: { price: 4000, days: 90, mul: 0.1 },
-    tap: { base: 0.015, acid: 4, orca: 1.5, waste: 2, home: { banjiha: 2, jjokbang: 2, gosiwon: 1.5, capsule: 1.5, officetel: 0.5, apartment: 0.5, penthouse: 0.5 }, delay: [6, 24], days: [2, 4] },
+    tap: { base: 0.015, acid: 4, orca: 1.5, waste: 2, home: { banjiha: 2, jjokbang: 2, gosiwon: 1.5, capsule: 1.5, mega: 1.3, officetel: 0.5, apartment: 0.5, penthouse: 0.5 }, delay: [6, 24], days: [2, 4] },
   };
 
   LU.conditions.define({ id: 'smogDay', effects: [A('mind.mood', -3), A('body.tirednessPerHour', 2), M('mind.focus', 0.95)] });

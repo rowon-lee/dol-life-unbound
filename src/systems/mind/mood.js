@@ -162,6 +162,7 @@
     'race:lostCar': { add: -15, days: 7 },
     'scrap:stripped': { add: -10, days: 5 },
     'data:breach': { add: -6, days: 3 },
+    'mega:death': { add: -8, days: 4 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },
