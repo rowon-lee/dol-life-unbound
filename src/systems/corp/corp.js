@@ -169,7 +169,8 @@
     const h = s.heat[c];
     const p = (odds) => 1 - Math.pow(1 - odds, days);
     const name = LU.t('corp.' + c);
-    if (h >= RULE.kill.at && rand() < p(RULE.kill.odds)) {
+    const shield = LU.mod.value('corp.shield', 1); // 이름난 기자는 함부로 못 건드린다
+    if (h >= RULE.kill.at && rand() < p(RULE.kill.odds * shield)) {
       s.kills += 1;
       s.heat[c] = Math.max(0, h - RULE.kill.after);
       LU.events.emit('city:assaulted', { kinds: RULE.kill.kinds, why: 'corp', lethal: RULE.kill.lethal });
@@ -177,7 +178,7 @@
       ctx.report('corp.report.kill', { corp: name }, 'bad');
       return 'kill';
     }
-    if (h >= RULE.beat.at && rand() < p((h / 100) * RULE.beat.odds)) {
+    if (h >= RULE.beat.at && rand() < p((h / 100) * RULE.beat.odds * shield)) {
       s.beaten += 1;
       LU.events.emit('city:assaulted', { kinds: RULE.beat.kinds, why: 'corp' });
       LU.events.emit('corp:hit', { corp: c, kind: 'beat' });
@@ -231,6 +232,22 @@
     const c = RULE.heist[e.k];
     if (c) hit(c, RULE.hit.heist, 'heist');
   }));
+  // 기자: 기사·방송이 기업의 눈을 올리고 힘을 깎는다, 입막음 돈을 받으면 눈이 내려간다, 위탁 기업을 묻는 질의
+  LU.events.on('media:pressed', safe((e) => {
+    const s = st();
+    if (!e.corp || s.pw[e.corp] == null) return;
+    if (e.heat > 0) hit(e.corp, e.heat, 'media');
+    if (e.pw > 0 && !RULE.off) s.pw[e.corp] = Math.round(clamp(s.pw[e.corp] - e.pw, 0, 100) * 10) / 10;
+  }));
+  LU.events.on('media:hushed', safe((e) => {
+    const s = st();
+    if (e.corp && s.heat[e.corp] != null) s.heat[e.corp] = Math.max(0, s.heat[e.corp] - (e.heat || 0));
+    sync();
+  }));
+  LU.events.on('corp:info', (q) => {
+    const s = st();
+    if (q && s && !RULE.off) q.contract = s.contract;
+  });
   LU.events.on('identity:changed', safe(() => {
     const s = st();
     for (const c of CORPS) s.heat[c] = Math.round(s.heat[c] * RULE.wash * 10) / 10;

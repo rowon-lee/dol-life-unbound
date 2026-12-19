@@ -124,6 +124,8 @@
     "systems/gangs/actions.js",
     "systems/corp/corp.js",
     "systems/corp/actions.js",
+    "systems/media/media.js",
+    "systems/media/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
