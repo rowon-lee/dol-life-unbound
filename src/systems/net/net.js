@@ -170,7 +170,7 @@
       }
       if (T.news) LU.events.emit('news:item', { key: 'news.net.' + T.news, vars: { corp: name }, w: 3 });
     }
-    LU.events.emit('net:done', { t, sec: T.sec, ok, layers: passed });
+    LU.events.emit('net:done', { t, sec: T.sec, ok, layers: passed, corp: T.corp || null });
     let caught = false;
     if (s.trace >= 100) {
       caught = true;

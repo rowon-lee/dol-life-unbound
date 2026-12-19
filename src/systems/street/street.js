@@ -271,7 +271,7 @@
     more.push({ key: 'street.after.paid', vars: { got: money(got), cut: money(cut) } });
     if (G.news) LU.events.emit('news:item', { key: 'news.street.' + g.k, vars: { corp: vv.corp }, w: 2 });
     gain(G.rep, 'gig');
-    LU.events.emit('street:paid', { k: g.k, amount: got });
+    LU.events.emit('street:paid', { k: g.k, amount: got, corp: g.corp || null });
     return { ok: true, caught: false, got, cut, lines: more };
   }
 
