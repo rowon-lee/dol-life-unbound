@@ -139,6 +139,10 @@
     'contract:breached': { add: -15, days: 7 },
     'contract:bought': { add: 6, days: 4 },
     'contract:defected': { add: -6, days: 5 },
+    // 내 시술소
+    'ripper:opened': { add: 5, days: 3 },
+    'ripper:death': { add: -20, days: 14 },
+    'ripper:raided': { add: -15, days: 7 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },

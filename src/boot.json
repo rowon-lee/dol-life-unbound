@@ -136,6 +136,8 @@
     "systems/air/actions.js",
     "systems/contract/contract.js",
     "systems/contract/actions.js",
+    "systems/ripper/ripper.js",
+    "systems/ripper/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

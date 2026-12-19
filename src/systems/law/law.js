@@ -925,6 +925,13 @@
       console.error('[LU] 감각 녹화 기소(법) 실패', err);
     }
   });
+  LU.events.on('ripper:charge', (e) => {
+    try {
+      charge((e && e.why) || 'ripper_unlicensed', e);
+    } catch (err) {
+      console.error('[LU] 내 시술소 기소(법) 실패', err);
+    }
+  });
   LU.events.on('net:charge', (e) => {
     try {
       charge((e && e.why) || 'net_intrusion', e);
