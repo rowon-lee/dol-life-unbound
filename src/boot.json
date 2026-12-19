@@ -152,6 +152,8 @@
     "systems/race/actions.js",
     "systems/scrap/scrap.js",
     "systems/scrap/actions.js",
+    "systems/datasale/datasale.js",
+    "systems/datasale/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

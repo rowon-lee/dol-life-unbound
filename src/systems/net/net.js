@@ -321,6 +321,13 @@
     gear(s).watch = r1(s.watch * 0.5);
     sync();
   });
+  // 내 정보 팔기: 뇌파 기록이 넘어가 넷 감시국이 내 신호를 안다
+  LU.events.on('net:watched', (e) => {
+    const s = st();
+    if (!s || !e || !e.add) return;
+    s.watch = r1(clamp(gear(s).watch + e.add, 0, 100));
+    sync();
+  });
   // 연구소에 끌려가면 덱도 잃는다
   LU.events.on('lab:taken', () => {
     const s = st();

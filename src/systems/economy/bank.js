@@ -451,6 +451,16 @@
     }
   });
   // 뒷골목: 빌려준 명의가 범죄에 쓰였다. 신용점수가 깎이고, 통장이면 지급 정지
+  // 내 정보 팔기: 판 정보가 새어 나가 명의 도용 대출 시도가 신용 기록에 남는다
+  LU.events.on('data:breach', (e) => {
+    try {
+      const s = st();
+      if (!s || !e || !e.score) return;
+      s.credit.score = clampScore(s.credit.score + e.score);
+    } catch (err) {
+      console.error('[LU] 정보 유출(은행) 실패', err);
+    }
+  });
   LU.events.on('crew:nameUsed', (e) => {
     try {
       const s = st();
