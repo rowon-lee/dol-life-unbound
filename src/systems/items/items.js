@@ -291,6 +291,7 @@
     x.cap = Math.max(0, x.cap - P.cap);
     x.d = Math.min(x.cap, x.d + P.add);
     sync(V);
+    LU.events.emit('item:patched', { k: x.k });
     return x;
   }
 
@@ -302,7 +303,7 @@
     const R = RULE.shopRepair;
     const base = newPrice(x.k, x.q);
     if (!base) return { refuse: 'junk' };
-    const cost = LU.pay.price(base * (R.base + R.per * (1 - x.d / 100)));
+    const cost = LU.pay.price(base * (R.base + R.per * (1 - x.d / 100)) * LU.mod.value('tech.repair', 1)); // 기술자 특기가 깎는다
     if (x.q === 'cheap' && cost > LU.pay.price(base) * R.refuse) return { refuse: 'cheap', cost };
     return { cost };
   }

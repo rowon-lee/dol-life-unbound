@@ -146,7 +146,7 @@
     const night = hour >= 22 || hour < 2;
     // 걸어서·자전거로 나르면 단련한 몸(body.strength 0~1)이 더 많은 건수를 뛴다
     const legs = r === 'foot' || r === 'bike' ? 1 + D.strength * strength() : 1;
-    let pay = price(D.pay[r] * D.hours * (wet ? D.wet : 1) * (night ? D.night : 1) * legs);
+    let pay = price(D.pay[r] * D.hours * (wet ? D.wet : 1) * (night ? D.night : 1) * legs * LU.mod.value('hustle.drive', 1));
     pay += round100(pay * R() * D.tip);
     const p = D.crash[r] * D.hours * (wet ? D.wetCrash : 1) * (tired(V) > RULE.app.tired ? 1.5 : 1);
     const crash = R() < p;
@@ -180,7 +180,7 @@
         lines.push({ key: 'hustle.line.driverCrash', vars: { amount: money(amount) } });
         continue;
       }
-      pay += price(randInt(D.pay[0], D.pay[1]));
+      pay += price(randInt(D.pay[0], D.pay[1]) * LU.mod.value('hustle.drive', 1));
       if (R() < D.assault) {
         LU.events.emit('city:assaulted', { kinds: { bruise: 3 } });
         lines.push({ key: 'hustle.line.driverHit' });

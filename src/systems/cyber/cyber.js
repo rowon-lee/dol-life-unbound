@@ -127,7 +127,7 @@
   function servicePrice(id) {
     const x = st().ware[id];
     if (!x) return 0;
-    return Math.round(LU.pay.price(WARE[id].price * GRADE[gradeOf(x)].price * (x.reg ? R().hospital.serviceMul : R().black.serviceMul)) / 100) * 100;
+    return Math.round(LU.pay.price(WARE[id].price * GRADE[gradeOf(x)].price * (x.reg ? R().hospital.serviceMul : R().black.serviceMul) * LU.mod.value('tech.repair', 1)) / 100) * 100;
   }
   /** 겉치레 개조가 유행이 지났나 */
   function dated(id) {

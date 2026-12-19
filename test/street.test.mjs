@@ -228,5 +228,6 @@ test('일감에서 다치면 몸이 부상을 받고, 응급 구조가 그 종�
   LU.street.work(99, V, MON(21));
   same(hurt, ['guard']);
   assert.equal(LU.state.sys('rescue').pend.why, 'guard');
-  assert.ok(LU.rescue.RULE.lethal.gig > 0 && LU.rescue.RULE.crime.includes('gig'));
+  assert.ok(LU.rescue.RULE.lethal.fixer > 0 && LU.rescue.RULE.crime.includes('fixer'));
+  assert.ok(!LU.rescue.RULE.crime.includes('gig'), '부업 앱 배달·대리운전 사고는 범죄가 아니다');
 });

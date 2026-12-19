@@ -14,7 +14,7 @@
  *   신경 포트 cw_port, 운전 vehicle:ride 질의). 범죄 일감은 그다음 법의 law:offense 질의로 잡혔는지 정한다.
  *   보수는 현금, 해결사 몫(20% − 신뢰만큼, 최소 10%)을 뗀다. 기업 일감은 끝난 뒤 의뢰인이 입을 막으러 올 수 있다
  *   (betray: 보수 없이 city:assaulted { why: cleanup } → 응급 구조가 치명상을 굴린다).
- *   일하다 다칠 수 있다(body:hurt { src: gig | guard }). 해결사는 가끔 잡혀가거나 죽어 사라진다(신뢰 0부터 새로).
+ *   일하다 다칠 수 있다(body:hurt { src: fixer | guard }). 해결사는 가끔 잡혀가거나 죽어 사라진다(신뢰 0부터 새로).
  * 자기 씨앗 s.rng(시험은 LU.street.rand). 정산 npc(잊힘·해결사·게시판). 기분 기억 street:*. */
 (function (LU) {
   'use strict';
@@ -98,6 +98,7 @@
   function gain(x, why) {
     const s = st();
     if (!s || !(x !== 0)) return;
+    if (x > 0) x *= LU.mod.value('street.fame', 1); // 공연가 특기
     const before = tier();
     s.rep = r1(clamp(s.rep + x, 0, 100));
     s.peak = Math.max(s.peak, s.rep);
@@ -124,7 +125,7 @@
     return s.fx;
   }
   function cutOf() {
-    return Math.max(RULE.cut.min, RULE.cut.base - 0.1 * (fixer().trust / 100));
+    return Math.max(0.05, Math.max(RULE.cut.min, RULE.cut.base - 0.1 * (fixer().trust / 100)) + LU.mod.value('street.cut', 0));
   }
   function open(nowI) {
     const [a, b] = RULE.hours;
@@ -177,7 +178,7 @@
     const bonus = st().rep / C.repBonus;
     if (G.check === 'none') return clamp(C.none + bonus, 0.05, 0.97);
     if (G.check === 'focus') return clamp(C.focusBase + C.focusMul * LU.mod.value('mind.focus', 1) + bonus, 0.05, 0.95);
-    if (G.check === 'port') return clamp((has('cw_port') ? C.port[1] : C.port[0]) + bonus, 0.05, 0.95);
+    if (G.check === 'port') return clamp((has('cw_port') ? C.port[1] : C.port[0]) + bonus + LU.mod.value('street.hack', 0), 0.05, 0.95);
     const q = { V: vars(V) };
     LU.events.emit('body:power', q);
     const p = typeof q.power === 'number' ? q.power : 50;
@@ -214,7 +215,7 @@
     if (G.stress && V) LU.game.add('stress', G.stress, V);
     // 일하다 다침
     if (G.hurt && rand() < G.hurt.odds) {
-      LU.events.emit('body:hurt', { kinds: G.hurt.kinds, src: G.crime ? 'gig' : 'guard', lethal: G.hurt.lethal });
+      LU.events.emit('body:hurt', { kinds: G.hurt.kinds, src: G.crime ? 'fixer' : 'guard', lethal: G.hurt.lethal });
       more.push({ key: 'street.after.hurt.' + g.k });
     }
     const exits = [{ label: 'street.exit.back', to: 'LU Fixer', minutes: 20 }];
