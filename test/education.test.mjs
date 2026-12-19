@@ -138,11 +138,11 @@ test('학적부: 원본이 센 빠진 수업을 4주마다 성적표로 알리�
   assert.ok(!LU.conditions.has('truant'));
 });
 
-test('생활 창 칸: 나이, 몸, 싸움판, 병, 응급 구조, 정신 치료, 술, 죽지 않는 몸, 몸값, 연구소, 개조, 넷 침입, 거리 약, 마음, 가면, 사람, 옛사람, 법, 경찰 수배, 신분, 형사, 뒷골목, 거리 평판, 한탕, 탈것, 가게, 부업, 돈, 도박, 빚, 집, 연금·상속, 소지품, 일, 출신, 역할, 특수부대, 고등학교, 학업, 도시, 권력, 신문 순서', () => {
+test('생활 창 칸: 나이, 몸, 싸움판, 병, 응급 구조, 정신 치료, 술, 죽지 않는 몸, 몸값, 연구소, 개조, 넷 침입, 거리 약, 무기, 마음, 가면, 사람, 옛사람, 법, 경찰 수배, 신분, 형사, 뒷골목, 거리 평판, 한탕, 탈것, 가게, 부업, 돈, 도박, 빚, 집, 연금·상속, 소지품, 일, 출신, 역할, 특수부대, 고등학교, 학업, 도시, 권력, 신문 순서', () => {
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10), { money: 1234 });
-  same(LU.panel.ids(), ['life', 'body', 'ring', 'med', 'rescue', 'psych', 'drink', 'undying', 'market', 'lab', 'cyber', 'net', 'drugs', 'mind', 'mask', 'social', 'socialPast', 'law', 'police', 'identity', 'identityCase', 'crew', 'street', 'heist', 'vehicle', 'business', 'hustle', 'money', 'gamble', 'debt', 'housing', 'estate', 'items', 'career', 'origin', 'role', 'specops', 'school', 'education', 'city', 'power', 'news']);
+  same(LU.panel.ids(), ['life', 'body', 'ring', 'med', 'rescue', 'psych', 'drink', 'undying', 'market', 'lab', 'cyber', 'net', 'drugs', 'arms', 'mind', 'mask', 'social', 'socialPast', 'law', 'police', 'identity', 'identityCase', 'crew', 'street', 'heist', 'vehicle', 'business', 'hustle', 'money', 'gamble', 'debt', 'housing', 'estate', 'items', 'career', 'origin', 'role', 'specops', 'school', 'education', 'city', 'power', 'news']);
   const h = LU.panel.html(V);
   assert.ok(h.indexOf('£12.34') > 0);
   assert.ok(h.indexOf(LU.t('job.none')) > 0);

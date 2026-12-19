@@ -171,15 +171,15 @@
     return Math.round(LU.pay.price(g.pay) / 100) * 100;
   }
 
-  /** 일이 될 확률 */
-  function odds(g, V) {
+  /** 일이 될 확률. use면 실제로 하는 것(무기가 닳고 탄을 쓴다), 아니면 보여 주기만 */
+  function odds(g, V, use) {
     const G = GIGS[g.k];
     const C = RULE.check;
     const bonus = st().rep / C.repBonus;
     if (G.check === 'none') return clamp(C.none + bonus, 0.05, 0.97);
     if (G.check === 'focus') return clamp(C.focusBase + C.focusMul * LU.mod.value('mind.focus', 1) + bonus, 0.05, 0.95);
     if (G.check === 'port') return clamp((has('cw_port') ? C.port[1] : C.port[0]) + bonus + LU.mod.value('street.hack', 0), 0.05, 0.95);
-    const q = { V: vars(V) };
+    const q = { V: vars(V), fight: G.check === 'power', dry: !use }; // 힘 일감은 무기도 쓴다
     LU.events.emit('body:power', q);
     const p = typeof q.power === 'number' ? q.power : 50;
     let x = 1 / (1 + Math.exp(-(p - (G.diff || 0)) / C.power)) + bonus;
@@ -220,7 +220,7 @@
     }
     const exits = [{ label: 'street.exit.back', to: 'LU Fixer', minutes: 20 }];
     // 일이 됐나
-    if (rand() >= odds(g, V)) {
+    if (rand() >= odds(g, V, true)) {
       s.failed += 1;
       fx.trust = clamp(fx.trust + RULE.trust.fail, 0, RULE.trust.max);
       gain(RULE.fail);

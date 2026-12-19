@@ -163,7 +163,7 @@
     const E = ENEMIES[s.enemy.k];
     const who = LU.t('origin.enemy.' + s.enemy.k);
     if (E.end === 'fight') {
-      const q = { V };
+      const q = { V, fight: true }; // 무기가 있으면 더한다
       LU.events.emit('body:power', q);
       const p = typeof q.power === 'number' ? q.power : 50;
       const win = rand() < 1 / (1 + Math.exp(-(p - E.diff) / RULE.fight));

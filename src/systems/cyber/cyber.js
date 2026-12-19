@@ -476,7 +476,7 @@
     const s = st();
     const Q = R().squad;
     s.squads++;
-    const q = { V };
+    const q = { V, fight: true }; // 대응반과는 무기로도 맞선다
     LU.events.emit('body:power', q);
     const power = q.power || 0;
     const esc = 1 / (1 + Math.exp(-(power - Q.power) / Q.spread));

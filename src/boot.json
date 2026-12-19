@@ -116,6 +116,8 @@
     "systems/net/actions.js",
     "systems/drugs/drugs.js",
     "systems/drugs/actions.js",
+    "systems/arms/arms.js",
+    "systems/arms/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
