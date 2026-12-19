@@ -146,6 +146,8 @@
     "systems/trial/actions.js",
     "systems/wipe/wipe.js",
     "systems/wipe/actions.js",
+    "systems/companion/companion.js",
+    "systems/companion/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

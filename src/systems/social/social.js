@@ -201,7 +201,8 @@
     const love = namedLove(V).reduce((a, x) => a + x.love, 0);
     if (s.namedLove != null && love > s.namedLove + 0.5) s.lastContact = now();
     s.namedLove = love;
-    const sev = loneliness(V);
+    // 보정치 social.lonely(AI 동반자 등)가 외로움을 덜거나 키운다
+    const sev = clamp01(LU.mod.value('social.lonely', loneliness(V)));
     if (sev >= 0.15) LU.conditions.apply('lonely', { severity: sev, src: 'social' });
     else if (LU.conditions.has('lonely')) LU.conditions.remove('lonely');
     const P = partner();
@@ -436,6 +437,24 @@
       if (!n) return;
       const s = st();
       for (const p of s.people) if (alive(p)) shift(p, -(p.rel === 'parent' || p.rel === 'child' ? Math.ceil(n / 2) : n));
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  // AI 동반자: 날마다 붙어 사는 만큼 사람들과 멀어지고, 연인·배우자가 대화 기록을 보면 크게 떨어진다
+  LU.events.on('companion:cold', (e) => {
+    try {
+      const n = Math.max(0, (e && e.amount) || 0);
+      if (!n) return;
+      for (const p of st().people) if (alive(p) && p.rel !== 'parent' && p.rel !== 'child') shift(p, -n);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('companion:caught', () => {
+    try {
+      const P = partner();
+      if (P) shift(P, -12);
     } catch (err) {
       /* 상태가 아직 없음 */
     }
