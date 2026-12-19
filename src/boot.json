@@ -150,6 +150,8 @@
     "systems/companion/actions.js",
     "systems/race/race.js",
     "systems/race/actions.js",
+    "systems/scrap/scrap.js",
+    "systems/scrap/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

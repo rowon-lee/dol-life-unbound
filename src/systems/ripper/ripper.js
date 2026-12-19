@@ -228,6 +228,22 @@
     s.open = null;
     s.queue = [];
   }
+  // 고철장 재조립(고철장 시스템): 내가 맞춘 부품을 수술실 선반에. dry면 시술소가 있는지만
+  LU.events.on('ripper:stock', (e) => {
+    try {
+      const s = st();
+      if (!s || !s.open || !e) return;
+      e.done = true;
+      if (e.dry) return;
+      const room = Math.max(0, RULE.part.max - s.open.parts);
+      const n = Math.min(room, e.n || 0);
+      const bad = Math.min(n, e.bad || 0);
+      s.open.parts += n;
+      s.open.bad += bad;
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('identity:changed', () => abandon());
   LU.events.on('lab:taken', () => abandon());
 
