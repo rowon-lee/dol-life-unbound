@@ -150,6 +150,8 @@
     'stage:dropped': { add: -12, days: 7 },
     'stage:scandal': { add: -18, days: 10 },
     'stage:stalker': { add: -8, days: 4 },
+    'surv:spotted': { add: -6, days: 2 },
+    'surv:droned': { add: -5, days: 2 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },

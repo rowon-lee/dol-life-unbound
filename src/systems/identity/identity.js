@@ -444,6 +444,13 @@
     s.heat = clamp(s.heat + RULE.pension.doubtHeat, 0, 100);
     sync();
   }));
+  // 거리 카메라가 형사가 쫓는 얼굴을 찍었다(감시망)
+  LU.events.on('surv:spotted', safe((e) => {
+    if (!e || e.why !== 'file') return;
+    const s = st();
+    s.heat = clamp(s.heat + 3, 0, 100);
+    sync();
+  }));
   // 본명으로 지문까지 찍고 늙지 않았음을 증명했다: 신고된 것과 같다
   LU.events.on('pension:proved', safe(() => {
     if (!forged()) outed();

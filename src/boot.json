@@ -140,6 +140,8 @@
     "systems/ripper/actions.js",
     "systems/stage/stage.js",
     "systems/stage/actions.js",
+    "systems/surv/surv.js",
+    "systems/surv/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
