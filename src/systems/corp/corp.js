@@ -244,6 +244,12 @@
     if (e.corp && s.heat[e.corp] != null) s.heat[e.corp] = Math.max(0, s.heat[e.corp] - (e.heat || 0));
     sync();
   }));
+  // 전속 계약(contract.js): 계약을 깨거나 빼돌려지면 그 기업의 눈이 오른다
+  LU.events.on('corp:crossed', safe((e) => {
+    const s = st();
+    if (!e.corp || s.heat[e.corp] == null) return;
+    if (e.heat > 0) hit(e.corp, e.heat, 'contract');
+  }));
   // 떠돌이 일가를 따라 도시 밖에 나가 있었다: 기업의 눈이 식는다
   LU.events.on('nomad:away', safe((e) => {
     const s = st();

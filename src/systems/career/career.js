@@ -333,7 +333,7 @@
     return rank;
   }
 
-  function leave(why, V) {
+  function leave(why, V, key) {
     const s = st();
     const J = s.job;
     if (!J) return 0;
@@ -343,7 +343,7 @@
     if (s.history.length > 10) s.history.length = 10;
     s.job = null;
     setPosition(null);
-    LU.events.emit(why === 'fired' ? 'job:fired' : why === 'retired' ? 'job:retired' : 'job:quit', { field: J.field });
+    LU.events.emit(why === 'fired' ? 'job:fired' : why === 'retired' ? 'job:retired' : 'job:quit', { field: J.field, why, key: key || null });
     return pay;
   }
 
@@ -370,7 +370,7 @@
 
   function fire(J, V, ctx, key) {
     const name = jobName(J.field, J.rank);
-    const pay = leave('fired', V);
+    const pay = leave('fired', V, key);
     ctx.report(key, { job: name, pay: LU.game.money(pay) }, 'warn');
   }
 
@@ -677,6 +677,15 @@
     }
   });
   // 기술 칩 자격이 들켰거나 칩 자격이 꺼진 채 지나갔다(칩 시스템): 다음 정산에 잘린다
+  // 기업 전속 계약의 품위 조항(contract.js): 기업이 계약을 끊으면 회사도 다음 정산에 자른다
+  LU.events.on('corp:dismissed', (e) => {
+    try {
+      const J = st().job;
+      if (J && (!e || !e.field || e.field === J.field)) J.fireNext = 'job.firedCorp';
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('chip:caught', (e) => {
     try {
       const J = st().job;

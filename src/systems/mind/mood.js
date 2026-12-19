@@ -134,6 +134,11 @@
     'drink:emergency': { add: -30, days: 10 },
     'air:sick': { add: -8, days: 4 },
     'air:emergency': { add: -30, days: 14 },
+    // 기업 전속 계약
+    'contract:signed': { add: 4, days: 3 },
+    'contract:breached': { add: -15, days: 7 },
+    'contract:bought': { add: 6, days: 4 },
+    'contract:defected': { add: -6, days: 5 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },
