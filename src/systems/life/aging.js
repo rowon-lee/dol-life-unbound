@@ -104,8 +104,10 @@
 
   /** 서류 나이와 얼굴 나이가 벌어진 정도 → 의심 0~1 */
   function doubtOf(docAge) {
-    return clamp01((docAge - FACE - RULE.doubt.from) / RULE.doubt.span);
+    return clamp01((docAge - faceAge() - RULE.doubt.from) / RULE.doubt.span);
   }
+  /** 얼굴 나이: 얼굴을 나이 들어 보이게 고쳤으면(보정치 life.faceAge) 더 많다 */
+  const faceAge = () => Math.round(LU.mod.value('life.faceAge', FACE));
   const docAge = () => Math.round(LU.mod.value('life.age', 0));
 
   function setCond(id, s) {
@@ -210,10 +212,11 @@
     if (!s.flowing) return '';
     let h = '';
     const doc = docAge();
-    if (doc - FACE >= 5) {
+    const face = faceAge();
+    if (doc - face >= 5) {
       const dv = sev('ageDoubt');
       const band = dv <= 0 ? 0 : dv < 0.35 ? 1 : dv < 0.7 ? 2 : 3;
-      h += '<p>' + esc(LU.t('life.face', { face: FACE, doc })) + '</p>';
+      h += '<p>' + esc(LU.t('life.face', { face, doc })) + '</p>';
       h += '<p class="lu-muted">' + esc(LU.t('life.doubtBand.' + band)) + '</p>';
     }
     const worn = PARTS.filter((k) => LU.conditions.has('old_' + k)).map((k) => LU.t('cond.old_' + k));
@@ -222,5 +225,5 @@
     return h;
   }
 
-  LU.life.aging = { FACE, OLD, PARTS, RULE, fill, onsets, innerAge, oldness, doubtOf, sync, doubted, panelHtml };
+  LU.life.aging = { FACE, faceAge, OLD, PARTS, RULE, fill, onsets, innerAge, oldness, doubtOf, sync, doubted, panelHtml };
 })(globalThis.LU);

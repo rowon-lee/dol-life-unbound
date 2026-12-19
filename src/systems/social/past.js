@@ -107,7 +107,7 @@
     if (f.style === L.style) x += W.style;
     if (f.fringe === L.fringe) x += W.fringe;
     if (!s.voice || face.voice) x += W.voice; // 지금 교정한 말투가 그때 목소리와 다르면 빠진다
-    return Math.round(clamp01(x) * 100) / 100;
+    return Math.round(clamp01(x) * LU.game.faceMul(f, L) * 100) / 100; // 얼굴을 고쳤으면 덜 닮는다
   }
 
   /** 마주쳤을 때 알아볼 확률(상황 배수 전) */

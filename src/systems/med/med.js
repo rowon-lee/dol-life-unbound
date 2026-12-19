@@ -760,6 +760,14 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 얼굴 고치기 수술(얼굴 고치기 시스템): 뒷골목은 자주 곪는다
+  LU.events.on('sculpt:done', (e) => {
+    try {
+      if (e && e.infect) fall('infection', { sev: 0.35 });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 깁스 없이 붙은 골절은 만성 통증이 된다
   LU.events.on('body:healed', (p) => {
     try {

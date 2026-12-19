@@ -111,7 +111,7 @@
     if (x.style === y.style) v += W.style;
     if (x.fringe === y.fringe) v += W.fringe;
     if (!a.voice && !b.voice) v += W.voice;
-    return r2(clamp01(v));
+    return r2(clamp01(v) * LU.game.faceMul(x, y));
   }
 
   /** 사진판 → { photos, deaths, hospital, seen, pairs, years } */
@@ -384,6 +384,10 @@
     st().log.push({ key: 'identity.case.report.hospital', vars: { n: board().hospital }, level: 'warn' });
   }));
   LU.events.on('identity:stopped', safe(() => photo('stop')));
+  // 새 얼굴이 주민 기록에 올라가면 맡은 형사가 그 사진을 받는다(얼굴 고치기 시스템)
+  LU.events.on('sculpt:registered', safe(() => {
+    if (st().case && st().case.photos.length) photo('sculpt');
+  }));
   LU.events.on('identity:outed', safe(() => photo('outed')));
   LU.events.on('identity:exposed', safe((e) => {
     const c = cs();
