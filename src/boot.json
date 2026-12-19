@@ -110,6 +110,8 @@
     "systems/street/actions.js",
     "systems/role/role.js",
     "systems/role/actions.js",
+    "systems/origin/origin.js",
+    "systems/origin/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
