@@ -58,6 +58,8 @@
       streetFixer: 1, // 일감 하나마다 해결사에도
       crew: { strip: 'tech', collect: 'solo', enforce: 'solo', courier: 'nomad', deal: 'fixer', smuggle: 'nomad', lookout: 'nomad', burglary: 'tech', torch: 'tech' },
       crewXp: 3,
+      gang: { jaw: 'solo', tide: 'nomad', hearth: 'lawman' }, // 패거리 일 돕기(잡히지 않은 것)
+      gangXp: 3,
       lent: 3, favor: 4, opened: 8, port: 6, crafted: 3, patched: 1, chopped: 4, stole: 3,
       net: 2, // 넷 침입에서 방벽 한 겹 뚫을 때마다 해커
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
@@ -177,6 +179,9 @@
   LU.events.on('street:betrayed', safe(() => gain('fixer', X.streetFixer)));
   LU.events.on('crew:worked', safe((e) => {
     if (!e.caught && X.crew[e.kind]) gain(X.crew[e.kind], X.crewXp);
+  }));
+  LU.events.on('gang:job', safe((e) => {
+    if (!e.caught && X.gang[e.g]) gain(X.gang[e.g], X.gangXp);
   }));
   LU.events.on('crew:lent', safe(() => gain('fixer', X.lent)));
   LU.events.on('power:favor', safe(() => gain('fixer', X.favor)));

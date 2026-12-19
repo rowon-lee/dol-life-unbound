@@ -198,7 +198,9 @@
     const key = basic ? 'basic_' + id : id;
     // 돈
     let paid = 0;
-    if (src === 'black') {
+    if (opts.free) {
+      paid = 0; // 패거리가 공짜로 넣어 준다(gang:gift)
+    } else if (src === 'black') {
       paid = priceOf(key, 'black', grade);
       if ((LU.game.get('money', V) || 0) < paid) return null;
       LU.game.add('money', -paid, V);
@@ -689,6 +691,39 @@
       const x = s.ware[id];
       if (x.tier === 'full' && !x.reg && WARE[id].weapon) q.found.push({ k: 'cyberware', n: 1, value: 0, name: LU.t('cyber.ware.' + id) });
     }
+  }));
+  // 개조 패거리: 몇 개 넣었나(질의), 공짜 개조(질의, 싸구려·암시장), 적이 된 패거리가 뜯어 감
+  LU.events.on('cyber:count', safe((q) => {
+    q.n = fullCount();
+  }));
+  LU.events.on('cyber:gift', safe((q) => {
+    const V = vars(q.V);
+    for (const id of q.ids || []) {
+      const why = blocked(id, 'black', 'cash', V, 'cheap');
+      if (why) {
+        if (why === 'cyber.why.student') q.why = why; // 학생이면 어느 개조도 안 된다
+        continue;
+      }
+      if (q.dry) {
+        q.id = id;
+        return;
+      }
+      const out = install(id, { src: 'black', plan: 'cash', grade: 'cheap', free: true }, V);
+      if (out) {
+        q.id = id;
+        q.out = out;
+      }
+      return;
+    }
+  }));
+  LU.events.on('gang:rip', safe((q) => {
+    const s = st();
+    const can = R().rip.slots.filter((id) => s.ware[id] && s.ware[id].tier === 'full');
+    if (!can.length) return;
+    const id = can[Math.floor(rand() * can.length)];
+    remove(id, 'ripped');
+    LU.events.emit('cyber:ripped', { id, by: 'gang' });
+    q.id = id;
   }));
   // 밤에 강도를 당하면 값나가는 개조를 뜯어 간다(구독 계약은 남는다)
   LU.events.on('city:mugged', safe(() => {
