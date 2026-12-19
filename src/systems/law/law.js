@@ -932,6 +932,13 @@
       console.error('[LU] 감각 녹화 기소(법) 실패', err);
     }
   });
+  LU.events.on('race:charge', (e) => {
+    try {
+      charge((e && e.why) || 'race_street', e);
+    } catch (err) {
+      console.error('[LU] 거리 경주 기소(법) 실패', err);
+    }
+  });
   LU.events.on('ripper:charge', (e) => {
     try {
       charge((e && e.why) || 'ripper_unlicensed', e);

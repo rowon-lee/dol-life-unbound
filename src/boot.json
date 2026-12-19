@@ -148,6 +148,8 @@
     "systems/wipe/actions.js",
     "systems/companion/companion.js",
     "systems/companion/actions.js",
+    "systems/race/race.js",
+    "systems/race/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

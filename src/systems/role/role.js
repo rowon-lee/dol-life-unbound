@@ -65,6 +65,7 @@
       nomad: { fix: ['tech', 3], smuggle: ['nomad', 4], convoy: ['solo', 4], road: ['nomad', 15] },
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
       stage: { busk: 1, mic: 2, gig: 4, protest: 4 }, // 공연(무대 질만큼 더) → 공연가
+      race: { win: 5, lose: 2 }, // 거리 경주(단속 빼고) → 떠돌이
       ripper: { stitch: 1, chip: 2, repair: 3, install: 4, wound: 4 }, // 내 시술소 수술(성공) → 의료기술자, 개조를 만지면 기술자 1
     },
   };
@@ -221,6 +222,9 @@
   LU.events.on('rescue:alone', safe(() => gain('medic', X.alone)));
   LU.events.on('crew:snitched', safe(() => gain('lawman', X.snitched)));
   LU.events.on('mask:held', safe(() => gain('performer', X.held)));
+  LU.events.on('race:done', safe((e) => {
+    if (e && !e.raided) gain('nomad', e.won ? X.race.win : X.race.lose);
+  }));
   LU.events.on('stage:played', safe((e) => gain('performer', (X.stage[e.kind] || 1) * (0.5 + (e.q || 0)))));
   LU.events.on('hustle:worked', safe((e) => {
     if (e.gig === 'delivery' || e.gig === 'driver') gain('nomad', X.deliver);
