@@ -154,6 +154,8 @@
     "systems/scrap/actions.js",
     "systems/datasale/datasale.js",
     "systems/datasale/actions.js",
+    "systems/mega/mega.js",
+    "systems/mega/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

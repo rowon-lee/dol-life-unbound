@@ -115,7 +115,7 @@
 
   const RULE = {
     pockets: 4, // 가방 없이 들 수 있는 무게(kg)
-    homeCap: { orphanage: 15, capsule: 4, jjokbang: 12, gosiwon: 10, banjiha: 50, oneroom: 70, officetel: 90, apartment: 180, penthouse: 400 },
+    homeCap: { orphanage: 15, capsule: 4, jjokbang: 12, gosiwon: 10, mega: 30, banjiha: 50, oneroom: 70, officetel: 90, apartment: 180, penthouse: 400 },
     junkCap: 20, // 최대 내구도가 이 밑이면 더 못 때운다(고물)
     patch: { tape: { add: 40, cap: 15 }, glue: { add: 25, cap: 12 } }, // 테이프·접착제로 때우기: 내구도 +add, 최대 내구도 −cap
     shopRepair: { base: 0.15, per: 0.5, brandCap: 10, refuse: 0.5 }, // 수리비 = 새 값 × (base + per × 닳은 비율)
