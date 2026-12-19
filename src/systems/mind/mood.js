@@ -154,6 +154,8 @@
     'surv:droned': { add: -5, days: 2 },
     'trial:dropped': { add: -5, days: 2 },
     'trial:emergency': { add: -15, days: 7 },
+    'wipe:relapse': { add: -12, days: 7 },
+    'wipe:leaked': { add: -8, days: 5 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },
@@ -454,6 +456,17 @@
       }
     });
   }
+  // 기억 지우기: 최근 나쁜 기억을 지우면 기분이 나쁜 기억이 모두 사라진다
+  LU.events.on('wipe:done', (e) => {
+    try {
+      if (!e || e.kind !== 'recent') return;
+      const s = st();
+      s.memories = s.memories.filter((m) => m.add >= 0);
+      refresh();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('survival:ate', (p) => bump(p && p.amount >= 900 ? BUMP.meal : BUMP.ate));
   LU.events.on('survival:washed', () => bump(BUMP.washed));
 

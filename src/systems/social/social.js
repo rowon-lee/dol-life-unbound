@@ -440,6 +440,26 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 기억 지우기: 함께 겪은 일을 잊어 아는 사람 모두 멀어진다. 엉뚱한 기억이 지워지면 얼굴과 이름까지 잊는다
+  const forgetAll = (n) => {
+    if (!(n > 0)) return;
+    const s = st();
+    for (const p of s.people) if (alive(p)) shift(p, -(p.rel === 'parent' || p.rel === 'child' ? Math.ceil(n / 2) : n));
+  };
+  LU.events.on('wipe:done', (e) => {
+    try {
+      forgetAll((e && e.forget) || 0);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
+  LU.events.on('wipe:forgot', (e) => {
+    try {
+      forgetAll((e && e.amount) || 0);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 얼굴을 고쳤다(얼굴 고치기 시스템): 아는 사람 모두 낯설어한다. 가까울수록 더
   LU.events.on('sculpt:done', () => {
     try {
