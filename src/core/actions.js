@@ -106,7 +106,17 @@
     return true;
   }
 
+  /** 화면 본문을 통째로 바꾼다(:passagerender의 ev.content). 원본 창 틀(#customOverlayContainer: 저장·옵션 창)은
+   *  패시지 안에 있어서 같이 지우면 저장·특성 버튼이 오류를 낸다. 그 틀만 떼어 두었다가 다시 붙인다 */
+  function replaceContent(content, wikiText) {
+    const $c = jQuery(content);
+    const keep = $c.find('#customOverlayContainer').detach();
+    $c.empty().append(jQuery('<div>').wiki(wikiText).contents());
+    if (keep.length) $c.append(keep);
+  }
+
   LU.actions = {
+    replaceContent,
     register(p) {
       for (const id of p.ids) {
         if (byId[id]) throw new Error('[LU] 동작 id 중복: ' + id);

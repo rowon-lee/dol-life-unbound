@@ -44,7 +44,7 @@
     },
     skin: {
       price: 1300000, hum: [2, 6, 3], slot: 'skin', legal: true, weapon: false, wear: 180,
-      on: [M('body.injuryRisk', 0.6), M('social.impression', 0.93)],
+      on: [M('body.injuryRisk', 0.6), M('body.lethal', 0.6), M('social.impression', 0.93)],
       off: [M('body.illness', 1.3), M('social.impression', 0.85)],
     },
     // 묶음 2

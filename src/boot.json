@@ -104,6 +104,8 @@
     "systems/cyber/ware.js",
     "systems/cyber/cyber.js",
     "systems/cyber/actions.js",
+    "systems/rescue/rescue.js",
+    "systems/rescue/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

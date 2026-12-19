@@ -377,7 +377,7 @@
           if (R() < F.witness) threat('hustle_assault', 'assault', F.pts);
           return { key: k + 'Won' };
         }
-        LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 2, concussion: 0.3 } });
+        LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 2, concussion: 0.3 }, why: 'brawl' });
         return { key: k + 'Lost' };
       }
       case 'fight.run': {
@@ -473,7 +473,7 @@
     // 목격자 진술의 보복
     if (s.revenge != null && d >= s.revenge) {
       s.revenge = null;
-      LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 1 } });
+      LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 1 }, why: 'brawl' });
       ctx.report('hustle.report.revenge', null, 'warn');
     }
     const a = s.app;

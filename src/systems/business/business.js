@@ -695,7 +695,7 @@
         LU.events.emit('business:threatened', { stage: 1 });
         ctx.report('biz.report.proWindow', null, 'warn');
       } else if (pro.stage === 2) {
-        LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 2, fracture: 0.5 } });
+        LU.events.emit('city:assaulted', { kinds: { bruise: 3, cut: 2, fracture: 0.5 }, why: 'racket' });
         LU.events.emit('business:threatened', { stage: 2 });
         ctx.report('biz.report.proBeaten', null, 'warn');
       } else {

@@ -46,9 +46,9 @@ test('진료비 견적: 접수비 + 부상마다 정해진 값 + 감기. 내면 
   const q = LU.med.quote();
   assert.equal(q.total, LU.pay.price(F.consult) + LU.pay.price(F.fracture) + LU.pay.price(F.cut) + LU.pay.price(F.flu));
   // 돈이 없으면 외상 진료
-  same(ids(LU.actions.available('Hospital Foyer', V)), ['medClinicBill']);
+  same(ids(LU.actions.available('Hospital Foyer', V)).filter((x) => x !== 'rsDesk'), ['medClinicBill']); // 응급 구조 창구는 따로
   V = game(ctx, 0.5, { money: 500000 });
-  same(ids(LU.actions.available('Hospital Foyer', V)), ['medClinic']);
+  same(ids(LU.actions.available('Hospital Foyer', V)).filter((x) => x !== 'rsDesk'), ['medClinic']);
   const total = LU.med.quote().total;
   assert.equal(total, q.total); // 반 시간 사이에 조금 나아도 값은 그대로
   const r = LU.actions.run('medClinic', null, V);
@@ -59,7 +59,7 @@ test('진료비 견적: 접수비 + 부상마다 정해진 값 + 감기. 내면 
   assert.ok(!LU.conditions.has('bleeding'));
   assert.equal(LU.conditions.get('fracture_arm', 'armR').care, 'cast');
   // 다 치료했으면 진료 줄이 없다
-  same(ids(LU.actions.available('Hospital Foyer', V)), []);
+  same(ids(LU.actions.available('Hospital Foyer', V)).filter((x) => x !== 'rsDesk'), []);
 });
 
 test('외상 청구서: 14일 기한, 주마다 연체료 5%, 28일 더 지나면 추심(지갑·신용점수), 외상 거절', () => {

@@ -145,7 +145,7 @@
         const to = kind === 'return' ? PLACE.cell : PLACE.scene;
         State.temporary.luLab = { link, to };
         const w = '<span class="lu-place"><<print LU.t("lab.scene.pickup")>></span><br><br><<print LU.lab.pickupText(' + JSON.stringify(kind) + ')>><br><br><div class="lu-actions"><<link `_luLab.link` `_luLab.to`>>' + (kind === 'pickup' ? '<<run LU.lab.intake()>>' : '') + '<</link>></div>';
-        jQuery(ev.content).empty().append(jQuery('<div>').wiki(w).contents()); // 글 노드까지(children()은 요소만 옮긴다)
+        LU.actions.replaceContent(ev.content, w); // 글 노드까지(children()은 요소만 옮긴다)
       } catch (e) {
         console.error('[LU] 연구소 이송 화면 실패', e);
       }
