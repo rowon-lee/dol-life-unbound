@@ -187,7 +187,7 @@
     return 1 + Math.min(RULE.surcharge.max, RULE.surcharge.per * n);
   }
   function feeOf(tier) {
-    return Math.round(LU.pay.price(TIERS[tier].fee) * surchargeMul());
+    return Math.round(LU.pay.price(TIERS[tier].fee) * surchargeMul() * LU.mod.value('rescue.fee', 1));
   }
   function deskOpen(nowI) {
     return !!nowI && nowI.weekDay >= 2 && nowI.weekDay <= 6 && nowI.hour >= RULE.desk.hours[0] && nowI.hour < RULE.desk.hours[1];

@@ -378,6 +378,10 @@
   LU.events.on('wipe:done', safe((e) => {
     if (e && e.legal && st().undying) st().records += 1;
   }));
+  // 내 정보 팔기: 건강 기록을 팔면 되살아난 기록도 같이 넘어간다
+  LU.events.on('data:sold', safe((e) => {
+    if (e && e.kind === 'health' && st().undying) st().records += 1;
+  }));
   // 임상시험: 검사에 쓴 피와 조직이 기록으로 남는다
   LU.events.on('trial:sampled', safe(() => {
     if (st().undying) st().records += 1;

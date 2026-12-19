@@ -441,6 +441,16 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 내 정보 팔기: 연락처를 팔아 스팸·사기 전화가 사람들에게 간다
+  LU.events.on('data:contacts', (e) => {
+    try {
+      const n = Math.max(0, (e && e.amount) || 0);
+      if (!n) return;
+      for (const p of st().people) if (alive(p)) shift(p, -n);
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // AI 동반자: 날마다 붙어 사는 만큼 사람들과 멀어지고, 연인·배우자가 대화 기록을 보면 크게 떨어진다
   LU.events.on('companion:cold', (e) => {
     try {

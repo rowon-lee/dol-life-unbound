@@ -66,6 +66,7 @@
     let c = RULE.cover.market;
     for (const z of ['tower', 'block', 'waste']) if (has('zone_' + z)) c = RULE.cover[z];
     if (has('contract_veil')) c *= RULE.veil;
+    c *= LU.mod.value('surv.cover', 1); // 내 정보 팔기: 판 위치·얼굴 기록으로 더 잘 찍힘
     return clamp(c, 0, 1);
   }
   function hide(traceOnly) {
