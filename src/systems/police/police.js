@@ -30,6 +30,7 @@
     perPts: 20, // 원본 범죄 수치 이만큼 = 주목 1
     tau: [3, 5, 10, 20, 40, 60], // 단계별 식는 시간 상수(일)
     netWipe: 30, // 넷 침입으로 수배 서버 기록을 지우면 주목 −30
+    gunshot: 8, // 총을 쏘면(무기 시스템 arms:fired) 주목 +8
     floorWanted: 45, // 구인장·벌금 미납 수배(law의 wanted)가 있으면
     stop: [0, 0.02, 0.05, 0.08, 0.12, 0.16], // 시간당 검문 확률(law.heat 1 기준)
     stopGap: 180, // 검문 뒤 이만큼(분)은 다시 안 막는다
@@ -287,8 +288,11 @@
       const chrome = q.found.some((x) => x.k === 'cyberware'); // 등록 없는 무기 개조(개조 시스템)
       const supply = q.found.some((x) => x.k === 'drugsSupply'); // 거리 약 여러 개(약물 시스템)
       const drugs = supply || q.found.some((x) => x.k === 'drugs');
-      const why = chrome ? 'cyber_illegal' : supply ? 'drug_supply' : drugs ? 'drug_possession' : moonshine ? 'bootleg' : 'counterfeit';
-      const r = { V, why, crime: chrome ? 'assault' : 'petty', pts: chrome || supply ? 120 : drugs ? 80 : 60, serious: chrome || supply, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
+      const gun = q.found.some((x) => x.k === 'gun'); // 허가 없는 총(무기 시스템)
+      const blade = q.found.some((x) => x.k === 'blade'); // 칼·충격기
+      const why = chrome ? 'cyber_illegal' : gun ? 'arms_gun' : supply ? 'drug_supply' : drugs ? 'drug_possession' : blade ? 'arms_blade' : moonshine ? 'bootleg' : 'counterfeit';
+      const heavy = chrome || gun || supply;
+      const r = { V, why, crime: chrome || gun ? 'assault' : 'petty', pts: heavy ? 120 : drugs ? 80 : 60, serious: heavy, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
       LU.events.emit('law:book', r);
       addHeat(3);
       LU.events.emit('police:searched', { found: true });
@@ -429,6 +433,10 @@
     s.heat = clamp(s.heat - RULE.netWipe, floor(), 100);
     sync();
     e.done = true;
+  });
+  // 총을 쏘면 신고가 들어온다(무기 시스템)
+  LU.events.on('arms:fired', () => {
+    if (st() && !LU.conditions.has('inLab')) addHeat(RULE.gunshot);
   });
   LU.events.on('social:tipoff', (e) => {
     if (st() && !LU.conditions.has('inLab')) addHeat((e && e.heat) || 20);

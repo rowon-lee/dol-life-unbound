@@ -207,3 +207,11 @@
 <br><br>
 <<lu_t `LU.business.descKey()`>>
 <br><br>
+
+:: LU Night Market [lu exitCheckBypass]
+/* 무기 시스템: 메르 거리 부두 컨테이너 야시장(21~4시). 물건·탄·고치기·되팔기 링크는 actions가 붙인다. */
+<<set $outside to 1>><<effects>>
+<span class="lu-place"><<lu_t "arms.place">></span>
+<br><br>
+<<lu_t "arms.placeDesc">>
+<br><br>
