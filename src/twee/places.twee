@@ -215,3 +215,11 @@
 <br><br>
 <<lu_t "arms.placeDesc">>
 <br><br>
+
+:: LU Caravan [lu exitCheckBypass]
+/* 떠돌이 일가: 하베스트 거리 끝 옛 국도 휴게소 터 야영지. 일가가 머무는 동안만 사람이 있다. 링크는 actions가 붙인다. */
+<<set $outside to 1>><<effects>>
+<span class="lu-place"><<lu_t "nomad.place">></span>
+<br><br>
+<<lu_t `LU.nomad.here() ? "nomad.placeDesc" : "nomad.placeEmpty"`>>
+<br><br>

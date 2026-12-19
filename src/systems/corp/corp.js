@@ -244,6 +244,13 @@
     if (e.corp && s.heat[e.corp] != null) s.heat[e.corp] = Math.max(0, s.heat[e.corp] - (e.heat || 0));
     sync();
   }));
+  // 떠돌이 일가를 따라 도시 밖에 나가 있었다: 기업의 눈이 식는다
+  LU.events.on('nomad:away', safe((e) => {
+    const s = st();
+    const m = e.corp || 1;
+    for (const c of CORPS) s.heat[c] = Math.round(s.heat[c] * m * 10) / 10;
+    sync();
+  }));
   LU.events.on('corp:info', (q) => {
     const s = st();
     if (q && s && !RULE.off) q.contract = s.contract;

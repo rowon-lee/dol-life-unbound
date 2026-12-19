@@ -126,6 +126,8 @@
     "systems/corp/actions.js",
     "systems/media/media.js",
     "systems/media/actions.js",
+    "systems/nomad/nomad.js",
+    "systems/nomad/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
