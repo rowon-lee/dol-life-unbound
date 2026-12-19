@@ -156,6 +156,8 @@
     "systems/datasale/actions.js",
     "systems/mega/mega.js",
     "systems/mega/actions.js",
+    "systems/drone/drone.js",
+    "systems/drone/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
