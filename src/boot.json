@@ -114,6 +114,8 @@
     "systems/origin/actions.js",
     "systems/net/net.js",
     "systems/net/actions.js",
+    "systems/drugs/drugs.js",
+    "systems/drugs/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

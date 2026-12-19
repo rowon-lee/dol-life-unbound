@@ -51,7 +51,7 @@
     },
     serious: 0.3, // 이미 있는 골절·뇌진탕 하나마다 치명상·심장 멎을 확률 +30%
     // 범죄 중 다친 것: 구독 약관 위반
-    crime: ['crew', 'crewjob', 'police', 'bounty', 'squad', 'still', 'fixer', 'blackice'],
+    crime: ['crew', 'crewjob', 'police', 'bounty', 'squad', 'still', 'fixer', 'blackice', 'overdose'],
     save: { base: 0.05, step: 0.03, block: 10, max: 12 },
     self: { kit: 4, bare: 7, kitMul: 0.6 },
     cpr: { window: 8, public: 0.5 },

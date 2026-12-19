@@ -285,7 +285,10 @@
       const pre = lines.concat([{ key: 'police.found', vars: { what } }]);
       const moonshine = q.found.some((x) => x.k === 'moonshine');
       const chrome = q.found.some((x) => x.k === 'cyberware'); // 등록 없는 무기 개조(개조 시스템)
-      const r = { V, why: chrome ? 'cyber_illegal' : moonshine ? 'bootleg' : 'counterfeit', crime: chrome ? 'assault' : 'petty', pts: chrome ? 120 : 60, serious: chrome, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
+      const supply = q.found.some((x) => x.k === 'drugsSupply'); // 거리 약 여러 개(약물 시스템)
+      const drugs = supply || q.found.some((x) => x.k === 'drugs');
+      const why = chrome ? 'cyber_illegal' : supply ? 'drug_supply' : drugs ? 'drug_possession' : moonshine ? 'bootleg' : 'counterfeit';
+      const r = { V, why, crime: chrome ? 'assault' : 'petty', pts: chrome || supply ? 120 : drugs ? 80 : 60, serious: chrome || supply, price: value, pre, caughtTitle: 'police.scene.title', warnKey: 'police.warn', warnBrokeKey: 'police.warnBroke' };
       LU.events.emit('law:book', r);
       addHeat(3);
       LU.events.emit('police:searched', { found: true });
