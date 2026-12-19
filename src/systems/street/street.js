@@ -60,7 +60,7 @@
     grimStress: 600, // 찾던 사람이 죽어 있었다
     fixerGone: 0.002, // 하루에 해결사가 잡혀가거나 죽을 확률
     rat: { cut: 40, days: 365 },
-    gain: { heist: 12, heistBlood: 8, fightWin: 2, champ: 10, crewRank: 5, fled: 3, bounty: 8, squad: 6, saved: 2, specops: 4, net: 4, protest: 2 },
+    gain: { heist: 12, heistBlood: 8, fightWin: 2, champ: 10, crewRank: 5, fled: 3, bounty: 8, squad: 6, saved: 2, specops: 4, net: 4, protest: 2, raceWin: 1, raceLegend: 4 },
     news: [60, 80], // 이 평판을 처음 넘으면 신문
   };
 
@@ -322,6 +322,9 @@
   }));
   LU.events.on('specops:promoted', safe(() => gain(G2.specops, 'specops')));
   LU.events.on('stage:protest', safe(() => gain(G2.protest, 'protest')));
+  LU.events.on('race:done', safe((e) => {
+    if (e && e.won) gain(e.tier === 'legend' || e.tier === 'pink' ? G2.raceLegend : G2.raceWin, 'race');
+  }));
   LU.events.on('crew:expelled', safe((e) => {
     if (e.why !== 'snitch') return;
     const s = st();

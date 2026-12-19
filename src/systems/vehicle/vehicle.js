@@ -776,6 +776,28 @@
     if (!v || v.at !== q.at || v.clamp) return;
     q.k = v.k;
     q.cls = MODELS[v.k].cls;
+    q.id = v.id;
+    q.d = v.d;
+    q.skill = s.lic.skill;
+    q.stolen = !!v.stolen;
+    q.value = value(v);
+  });
+  /** 거리 경주(경주 시스템): 차를 걸고 졌다 → 차를 넘긴다. 할부는 남는다 */
+  LU.events.on('vehicle:forfeit', (e) => {
+    const s = st();
+    if (!s || !s.v || (e && e.id != null && e.id !== s.v.id)) return;
+    s.v = null;
+    s.menu = false;
+    sync();
+    if (e) e.done = true;
+  });
+  /** 거리 경주 단속(경주 시스템): 차를 견인해 경찰서 보관소로 */
+  LU.events.on('vehicle:seize', (e) => {
+    const s = st();
+    if (!s || !s.v) return;
+    impound(null);
+    sync();
+    if (e) e.done = true;
   });
   /** 부업(배달)에 탈것을 썼다: 시간만큼 닳고, 사고가 나면 더 찌그러진다 */
   LU.events.on('vehicle:used', (e) => {
