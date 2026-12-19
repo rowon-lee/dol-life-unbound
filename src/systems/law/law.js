@@ -918,6 +918,20 @@
       console.error('[LU] 감시망 벌금(법) 실패', err);
     }
   });
+  LU.events.on('drone:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'drone_unreg');
+    } catch (err) {
+      console.error('[LU] 드론 벌금(법) 실패', err);
+    }
+  });
+  LU.events.on('drone:charge', (e) => {
+    try {
+      charge((e && e.why) || 'drone_armed', e);
+    } catch (err) {
+      console.error('[LU] 드론 기소(법) 실패', err);
+    }
+  });
   LU.events.on('cyber:fine', (e) => {
     try {
       if (e && e.amount > 0) issueFine(e.amount, e.why || 'cyber_illegal');
