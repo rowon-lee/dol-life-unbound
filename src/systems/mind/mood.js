@@ -186,6 +186,8 @@
     'nomad:lost': { add: -10, days: 14 },
     'sculpt:done': { add: -8, days: 10 },
     'sculpt:botched': { add: -20, days: 30 },
+    'chip:caught': { add: -14, days: 7 },
+    'chip:fog': { add: -10, days: 10 },
     'sense:feedback': { add: -12, days: 7 },
     'sense:binge': { add: -8, days: 3 },
     'sense:leaked': { add: -10, days: 5 },

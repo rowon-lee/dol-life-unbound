@@ -231,7 +231,7 @@
 
   /** 법 지식·변호사 */
   function defense(c) {
-    const cred = (LU.conditions.get('credential', 'law') || {}).severity || 0;
+    const cred = Math.max((LU.conditions.get('credential', 'law') || {}).severity || 0, (LU.conditions.get('chipCred', 'law') || {}).severity || 0);
     let d = LU.mod.value('law.defense', 0) + 0.15 * cred;
     if (c && c.lawyer) d += LAW.lawyer[c.lawyer] || 0;
     return clamp(d, 0, 0.8);
