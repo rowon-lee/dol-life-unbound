@@ -169,6 +169,8 @@
     'net:sold': { add: 4, days: 2 },
     'net:burned': { add: -12, days: 7 },
     'net:traced': { add: -10, days: 5 },
+    'drugs:overdose': { add: -12, days: 10 },
+    'drugs:binge': { add: -6, days: 3 },
     'gamble:won': { add: 8, days: 1 },
     'gamble:lost': { add: -5, days: 1 },
     'gamble:binge': { add: -18, days: 5 },
