@@ -134,6 +134,8 @@
     "systems/chip/actions.js",
     "systems/air/air.js",
     "systems/air/actions.js",
+    "systems/contract/contract.js",
+    "systems/contract/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
