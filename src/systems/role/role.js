@@ -62,6 +62,7 @@
       gangXp: 3,
       lent: 3, favor: 4, opened: 8, port: 6, crafted: 3, patched: 1, chopped: 4, stole: 3,
       net: 2, // 넷 침입에서 방벽 한 겹 뚫을 때마다 해커
+      nomad: { fix: ['tech', 3], smuggle: ['nomad', 4], convoy: ['solo', 4], road: ['nomad', 15] },
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
     },
   };
@@ -165,6 +166,11 @@
     gain('fixer', X.heist / 2);
   }));
   LU.events.on('police:fled', safe(() => gain('nomad', X.fled)));
+  // 떠돌이 일가 일: 정비 → 기술자, 밀수 운반(안 잡힘)·길 따라 나가기 → 떠돌이, 호송 → 용병
+  LU.events.on('nomad:job', safe((e) => {
+    const r = X.nomad[e.kind];
+    if (r && !e.caught) gain(r[0], r[1]);
+  }));
   LU.events.on('cyber:squad', safe((e) => {
     if (e.caught === false) gain('solo', X.squad);
   }));

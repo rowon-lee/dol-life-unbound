@@ -421,6 +421,14 @@
     s.stake = null;
     sync();
   });
+  // 떠돌이 일가를 따라 도시 밖에 나가 있었다: 그동안 주목이 더 식는다
+  LU.events.on('nomad:away', (e) => {
+    if (!st()) return;
+    const s = st();
+    s.heat = Math.max(floor(), s.heat * ((e && e.heat) || 1));
+    s.stake = null;
+    sync();
+  });
   LU.events.on('crew:killed', () => {
     if (st()) addHeat(30);
   });
