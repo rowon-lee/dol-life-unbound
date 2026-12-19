@@ -74,6 +74,8 @@
     lab: { parts: ['heart', 'brain', 'lung', 'nerve'], hit: [0.03, 0.08] },
     // 특수 직업 현장에서 죽었다(specops:killed): 총·불·물·폭발
     duty: { parts: ['heart', 'lung', 'gut', 'brain', 'eye'], hit: [0.15, 0.3] },
+    // 치명상으로 피가 다 빠져 죽었다(응급 구조 시스템 rescue:died)
+    mortal: { parts: ['heart', 'brain', 'kidney', 'lung'], hit: [0.15, 0.3] },
   };
   // 죽지는 않아도 몸이 틀어지는 일
   const WOUND = {
@@ -357,7 +359,8 @@
     }
   };
   LU.events.on('med:hospitalized', safe((e) => {
-    if (e.why !== 'psych') revive('hospital'); // 정신과 입원은 죽을 뻔한 일이 아니다
+    // 정신과 입원은 죽을 뻔한 일이 아니다. 치명상에서 심장이 안 멎고 실려 온 것(wound)도
+    if (e.why !== 'psych' && e.why !== 'wound') revive('hospital');
   }));
   LU.events.on('body:healed', safe((e) => {
     if (e.type === 'fracture') wound('bone', { part: e.part, care: e.care });
@@ -402,6 +405,9 @@
   }));
   LU.events.on('drink:seizure', safe(() => wound('seizure')));
   LU.events.on('specops:killed', safe(() => revive('duty')));
+  LU.events.on('rescue:died', safe((e) => {
+    if (e.undying) revive('mortal');
+  }));
   LU.events.on('lab:killed', safe((e) => killed(e.cause, e.n || 1)));
 
   /* ---------- 정산 (body 단계) ---------- */

@@ -149,6 +149,11 @@
     'cyber:ripped': { add: -25, days: 10 },
     'cyber:episode': { add: -18, days: 7 },
     'cyber:ransom': { add: -10, days: 3 },
+    // 응급 구조
+    'rescue:saved': { add: -18, days: 10 },
+    'rescue:alone': { add: -22, days: 10 },
+    'rescue:clawback': { add: -15, days: 7 },
+    'rescue:lapsed': { add: -6, days: 3 },
     'gamble:won': { add: 8, days: 1 },
     'gamble:lost': { add: -5, days: 1 },
     'gamble:binge': { add: -18, days: 5 },

@@ -103,7 +103,7 @@
   /** 맞는다: 부상·스트레스, 지갑을 털어 빚을 깎는다(take) */
   function beat(V, why, take) {
     const s = st();
-    LU.events.emit('city:assaulted', { kinds: RULE.beatKinds });
+    LU.events.emit('city:assaulted', { kinds: RULE.beatKinds, why: 'crew' });
     LU.game.add('stress', RULE.beatStress, vars(V));
     let taken = 0;
     if (take) {
@@ -229,7 +229,7 @@
       if (G.stress && !occupied) LU.game.add('stress', G.stress, V);
       const hurt = (G.hurt || 0) + (war && G.hurt ? RULE.war.hurt : 0);
       if (hurt && R() < hurt) {
-        LU.events.emit('body:hurt', { kinds: RULE.hurtKinds, src: 'crew' });
+        LU.events.emit('body:hurt', { kinds: RULE.hurtKinds, src: 'crewjob' });
         lines.push({ key: 'crew.after.hurt.' + g.k });
       }
       if (G.short && R() < G.short) {
@@ -289,7 +289,7 @@
       if (s.finger) return null;
       s.finger = true;
       LU.conditions.apply('fingerCut', { severity: 1, src: 'crew' });
-      LU.events.emit('body:hurt', { kinds: { cut: 1 }, part: 'armL', src: 'crew' });
+      LU.events.emit('body:hurt', { kinds: { cut: 1 }, part: 'armL', src: 'finger' });
       LU.game.add('stress', RULE.beatStress, vars(V));
     } else return null;
     const was = s.rank;

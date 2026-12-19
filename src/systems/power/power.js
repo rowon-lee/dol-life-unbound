@@ -458,7 +458,7 @@
     const fields = TRACKS[old.track].purge;
     if (fields) LU.events.emit('power:purge', { fields, share: RULE.purge.tied, why: 'purge' });
     if (old.track === 'gang') {
-      LU.events.emit('city:assaulted', { kinds: RULE.mugKinds });
+      LU.events.emit('city:assaulted', { kinds: RULE.mugKinds, why: 'cleanup' });
       LU.game.add('stress', RULE.beatStress, vars());
     }
     t.state = 'over';
@@ -512,7 +512,7 @@
     if (tr === 'police' || tr === 'court') {
       LU.events.emit('power:charge', { why: 'frame' });
     } else if (tr === 'gang') {
-      LU.events.emit('city:assaulted', { kinds: RULE.mugKinds });
+      LU.events.emit('city:assaulted', { kinds: RULE.mugKinds, why: 'cleanup' });
       LU.game.add('stress', RULE.beatStress, vars());
     } else {
       LU.conditions.apply('blacklisted', { severity: 1, until: now() + RULE.days.blacklisted * DAY, src: 'power' });
@@ -750,7 +750,7 @@
     let pay = 0;
     if (caught) {
       if (f.track === 'police') {
-        LU.events.emit('city:assaulted', { kinds: RULE.mugKinds });
+        LU.events.emit('city:assaulted', { kinds: RULE.mugKinds, why: 'police' });
         LU.game.add('stress', RULE.beatStress, vars(V));
       } else LU.events.emit('power:charge', { why: 'errand' });
     } else {

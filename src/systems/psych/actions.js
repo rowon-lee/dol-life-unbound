@@ -126,7 +126,7 @@
         const who = st().who || 'friend';
         const w = '<span class="lu-place"><<print LU.t("psych.hold.title")>></span><br><br><<print LU.t("psych.hold.text.' + who + '")>><br><br><div class="lu-actions">' +
           '<<link `LU.t("psych.hold.go")` "LU Scene">><<run LU.psych.goHold()>><</link>><br></div>';
-        jQuery(ev.content).empty().append(jQuery('<div>').wiki(w).contents());
+        LU.actions.replaceContent(ev.content, w);
       } catch (e) {
         console.error('[LU] 보호 입원 장면 실패', e);
       }

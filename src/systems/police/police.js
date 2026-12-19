@@ -323,7 +323,7 @@
     }
     LU.game.crime('resisting', F.failPts, V);
     s.total = LU.game.crimes(V).total;
-    LU.events.emit('city:assaulted', { kinds: kind === 'bounty' ? RULE.huntKinds : RULE.tackleKinds });
+    LU.events.emit('city:assaulted', { kinds: kind === 'bounty' ? RULE.huntKinds : RULE.tackleKinds, why: kind === 'bounty' ? 'bounty' : 'police' });
     LU.game.add('stress', RULE.stress * 2, V);
     LU.events.emit('police:tackled', { kind });
     lines.push({ key: 'police.tackled.' + kind });

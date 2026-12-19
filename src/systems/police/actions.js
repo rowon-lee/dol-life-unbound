@@ -71,7 +71,7 @@
           else w += '<<link `_luPolice[' + i + '].label` "LU Scene">><<run LU.police.choose(_luPolice[' + i + '].arg, null, _luPoliceBack)>><</link>><br>';
         });
         w += '</div>';
-        jQuery(ev.content).empty().append(jQuery('<div>').wiki(w).contents());
+        LU.actions.replaceContent(ev.content, w);
       } catch (e) {
         console.error('[LU] 경찰 장면 실패', e);
       }
