@@ -132,6 +132,8 @@
     // 술
     'drink:seizure': { add: -25, days: 7 },
     'drink:emergency': { add: -30, days: 10 },
+    'air:sick': { add: -8, days: 4 },
+    'air:emergency': { add: -30, days: 14 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },

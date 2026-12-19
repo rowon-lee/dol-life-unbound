@@ -30,7 +30,7 @@ function calm(ctx) {
 }
 const med = (ctx) => ctx.LU.state.sys('med');
 const body = (ctx) => ctx.LU.state.sys('body');
-const ids = (acts) => acts.map((a) => a.id).filter((id) => !/^law/.test(id || ''));
+const ids = (acts) => acts.map((a) => a.id).filter((id) => !/^(law|air)/.test(id || ''));
 const lines = (LU) => LU.state.core().summary.lines.map((l) => l.key);
 
 test('진료비 견적: 접수비 + 부상마다 정해진 값 + 감기. 내면 몸이 치료 상태를 바꾼다', () => {

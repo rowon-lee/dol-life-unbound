@@ -669,6 +669,7 @@
       }
       if (id === 'houseWater') {
         LU.events.emit('food:consumed', { V, thirst: 700 });
+        LU.events.emit('water:tap', { V, home: h.type });
         return { key: 'housing.done.water' + (h.type === 'banjiha' || h.type === 'jjokbang' ? '.bad' : '') };
       }
       if (id === 'houseCook') {

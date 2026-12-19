@@ -407,6 +407,11 @@
     const s = st();
     if (s.undying && e.add > 0) damage(['liver'], [e.add, e.add], 1);
   }));
+  // 스모그(공기와 물): 낫지 않는 폐 대신 영생 폐 손상이 영구로 쌓인다
+  LU.events.on('air:lung', safe((e) => {
+    const s = st();
+    if (s.undying && e.add > 0) damage(['lung'], [e.add, e.add], 1);
+  }));
   LU.events.on('drink:seizure', safe(() => wound('seizure')));
   LU.events.on('specops:killed', safe(() => revive('duty')));
   LU.events.on('rescue:died', safe((e) => {

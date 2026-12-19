@@ -132,6 +132,8 @@
     "systems/sculpt/actions.js",
     "systems/chip/chip.js",
     "systems/chip/actions.js",
+    "systems/air/air.js",
+    "systems/air/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
