@@ -23,6 +23,8 @@
 
   const GOODS = {
     /* ---------- 먹을 것: 썩지 않는다 ---------- */
+    // 노바 식품 단백질 블록: 콩·곤충 가루를 눌러 굳힌 회색 덩어리. 싸고 배는 차지만 식단 질은 바닥이다. 값은 보정치 food.block을 곱한다
+    protein: { cat: 'food', w: 0.08, stack: true, pack: 6, price: 120, food: { hunger: 650, block: true }, diet: 0.08 },
     ramen: { cat: 'food', w: 0.12, stack: true, pack: 5, price: 300, food: { hunger: 700, thirst: -50 }, diet: 0.12, hot: true },
     canned: { cat: 'food', w: 0.4, stack: true, pack: 1, price: 180, food: { hunger: 550 }, diet: 0.35 },
     bread: { cat: 'food', w: 0.1, stack: true, pack: 4, price: 220, food: { hunger: 400 }, diet: 0.28 },
@@ -68,7 +70,7 @@
     Supermarket: {
       check: 'Shopping Centre',
       hours: [8, 21],
-      sells: [['ramen'], ['canned'], ['bread'], ['rice'], ['eggs'], ['veg'], ['water'], ['coffee'], ['soju'], ['vitamin'], ['tape'], ['glue'], ['sugar'], ['yeast'], ['sewing', 'std'], ['thermometer', 'std'], ['backpack', 'cheap']],
+      sells: [['protein'], ['ramen'], ['canned'], ['bread'], ['rice'], ['eggs'], ['veg'], ['water'], ['coffee'], ['soju'], ['vitamin'], ['tape'], ['glue'], ['sugar'], ['yeast'], ['sewing', 'std'], ['thermometer', 'std'], ['backpack', 'cheap']],
     },
     Pharmacy: { check: 'Hospital Foyer', hours: [8, 20], sells: [['gauze'], ['kit']] },
     'Furniture Shop': {
@@ -113,7 +115,7 @@
 
   const RULE = {
     pockets: 4, // 가방 없이 들 수 있는 무게(kg)
-    homeCap: { orphanage: 15, jjokbang: 12, gosiwon: 10, banjiha: 50, oneroom: 70, officetel: 90, apartment: 180, penthouse: 400 },
+    homeCap: { orphanage: 15, capsule: 4, jjokbang: 12, gosiwon: 10, banjiha: 50, oneroom: 70, officetel: 90, apartment: 180, penthouse: 400 },
     junkCap: 20, // 최대 내구도가 이 밑이면 더 못 때운다(고물)
     patch: { tape: { add: 40, cap: 15 }, glue: { add: 25, cap: 12 } }, // 테이프·접착제로 때우기: 내구도 +add, 최대 내구도 −cap
     shopRepair: { base: 0.15, per: 0.5, brandCap: 10, refuse: 0.5 }, // 수리비 = 새 값 × (base + per × 닳은 비율)
@@ -124,6 +126,7 @@
     muggedTake: { cheap: 0.25, std: 0.55, brand: 0.85, fake: 0.6 }, // 강도가 휴대폰·가방을 가져갈 확률
     robbedTake: 0.6, // 집 도둑이 값나가는 것 하나를 가져갈 확률
     floodRuin: ['phone', 'heater', 'label', 'blankBag', 'sugar', 'yeast', 'bread'], // 반지하 침수 때 집에 있으면 못 쓰게 되는 것
+    block: { per: 4000, on: 0.6, off: 0.45 }, // 단백질 블록 끼니 비율: 이만큼 먹은 배고픔으로 움직이고, on 위면 blockDiet, off 밑이면 풀림
     diet: { start: 0.5, per: 8000, poor: 0.32, good: 0.7, vitaminTo: 0.45, vitaminStep: 0.08, unknown: 0.5 },
     brewDays: 7,
     brewMake: 4, // 한 번에 나오는 밀주 병 수

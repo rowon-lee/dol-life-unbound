@@ -7,15 +7,18 @@
  *   term       계약 기간(일). 0이면 4주씩 이어지는 방(쪽방·고시원: 보증금이 없거나 작고, 밀리면 7일 뒤 쫓겨남)
  *   move       이삿짐 비용
  *   wash       씻는 곳: sink(공용 수돗가) shared(공용 샤워실) shower(샤워) bath(욕조)
- *   cook       먹는 방법: cup(컵라면) stove(라면 끓이기) delivery(배달)
+ *   cook       먹는 방법: vend(자판기 단백질 블록) cup(컵라면) stove(라면 끓이기) delivery(배달)
  *   sleepTired 그 집에서 한 시간 잘 때 더해지는 피로(원본은 한 시간에 약 250 줄인다. 음수면 더 잘 쉼)
  *   noise      한 번 잘 때 소음에 깰 확률
  *   screen     입주 심사: 최근 28일 급여가 (월세+관리비)의 이 배수 이상이어야 한다(전세는 관리비 기준)
+ *   cycle      방값을 내는 주기(일, 없으면 RULE.cycle 28일). grace는 밀린 뒤 쫓겨나기까지 남는 날(없으면 RULE.grace)
  *   hazards    하루 확률: theft(도난) bedbugs(빈대) fire(화재) peep(창밖 시선), flood·draft·mold는 따로 계산 */
 (function (LU) {
   'use strict';
 
   const HOMES = {
+    // 캡슐 숙소: 관 크기 칸을 일주일씩 빌린다. 보증금이 없고, 하루만 밀려도 칸 문 비밀번호가 바뀐다. 먹는 것은 복도 자판기 단백질 블록뿐
+    capsule: { tier: 1, street: 'Elk Street', check: 'Nightingale Street', walk: 2, deposit: 0, rent: 4200, fee: 0, jeonse: null, term: 0, cycle: 7, grace: 1, move: 300, wash: 'shared', cook: ['vend'], sleepTired: 50, noise: 0.4, screen: 0, hazards: { theft: 0.04, bedbugs: 0.015 } },
     jjokbang: { tier: 1, street: 'Harvest Street', check: 'Farm Road 1', walk: 3, deposit: 0, rent: 16000, fee: 0, jeonse: null, term: 0, move: 1000, wash: 'sink', cook: ['cup'], sleepTired: 40, noise: 0.35, screen: 0, hazards: { theft: 0.03, bedbugs: 0.02, draft: true } },
     gosiwon: { tier: 1, street: 'Mer Street', check: 'Docks', walk: 4, deposit: 10000, rent: 24000, fee: 0, jeonse: null, term: 0, move: 1000, wash: 'shared', cook: ['cup'], sleepTired: 30, noise: 0.3, screen: 0, hazards: { theft: 0.015, bedbugs: 0.01, fire: 0.0006 } },
     banjiha: { tier: 2, street: 'Domus Street', check: 'Orphanage', walk: 3, deposit: 100000, rent: 32000, fee: 3000, jeonse: 2000000, term: 730, move: 6000, wash: 'shower', cook: ['stove'], sleepTired: 15, noise: 0.12, screen: 1, hazards: { flood: true, mold: 0.02, peep: 0.012 } },
@@ -36,6 +39,7 @@
   const COOK = {
     cup: { minutes: 10, price: 150, food: { hunger: 600, diet: 0.1 } },
     stove: { minutes: 20, price: 250, food: { hunger: 900, thirst: 100, diet: 0.25 } },
+    vend: { minutes: 5, price: 150, food: { hunger: 650, diet: 0.08, block: true } }, // 자판기 단백질 블록(값은 보정치 food.block을 곱한다)
     delivery: { minutes: 45, price: 1400, food: { hunger: 1400, thirst: 300, diet: 0.45 } },
   };
 
