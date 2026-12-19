@@ -792,6 +792,15 @@
     if (e) e.done = true;
   });
   /** 거리 경주 단속(경주 시스템): 차를 견인해 경찰서 보관소로 */
+  /** 고철장 재조립(고철장 시스템): 내 손으로 손본다. max까지만, dry면 손볼 차가 있는지만 */
+  LU.events.on('vehicle:mend', (e) => {
+    const s = st();
+    if (!s || !s.v || !e || s.v.at === 'impound' || s.v.d >= (e.max || 85)) return;
+    e.done = true;
+    if (e.dry) return;
+    s.v.d = Math.min(e.max || 85, Math.round((s.v.d + (e.add || 0)) * 10) / 10);
+    sync();
+  });
   LU.events.on('vehicle:seize', (e) => {
     const s = st();
     if (!s || !s.v) return;

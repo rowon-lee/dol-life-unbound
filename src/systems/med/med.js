@@ -791,6 +791,14 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 고철장에서 녹슨 쇠에 베임(고철장 시스템)
+  LU.events.on('scrap:cut', (e) => {
+    try {
+      if (e && e.infect) fall('infection', { sev: 0.3 });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   // 얼굴 고치기 수술(얼굴 고치기 시스템): 뒷골목은 자주 곪는다
   LU.events.on('sculpt:done', (e) => {
     try {

@@ -66,6 +66,7 @@
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
       stage: { busk: 1, mic: 2, gig: 4, protest: 4 }, // 공연(무대 질만큼 더) → 공연가
       race: { win: 5, lose: 2 }, // 거리 경주(단속 빼고) → 떠돌이
+      scrap: { found: 1, built: 3, failed: 1 }, // 고철장 뒤지기·재조립 → 기술자
       ripper: { stitch: 1, chip: 2, repair: 3, install: 4, wound: 4 }, // 내 시술소 수술(성공) → 의료기술자, 개조를 만지면 기술자 1
     },
   };
@@ -200,6 +201,8 @@
   LU.events.on('cyber:installed', safe((e) => {
     if (e.id === 'port') gain('hacker', X.port);
   }));
+  LU.events.on('scrap:found', safe(() => gain('tech', X.scrap.found)));
+  LU.events.on('scrap:built', safe((e) => gain('tech', e.ok ? X.scrap.built : X.scrap.failed)));
   LU.events.on('ripper:op', safe((e) => {
     if (!e.ok) return;
     gain('medic', X.ripper[e.kind] || 1);

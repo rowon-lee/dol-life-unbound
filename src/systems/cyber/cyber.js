@@ -692,6 +692,24 @@
       if (x.tier === 'full' && !x.reg && WARE[id].weapon) q.found.push({ k: 'cyberware', n: 1, value: 0, name: LU.t('cyber.ware.' + id) });
     }
   }));
+  // 고철장 재조립(고철장 시스템): 집에서 가장 닳은 개조를 손본다(질의). dry면 고칠 것이 있는지만. 실패면 fail만큼 더 닳는다
+  LU.events.on('cyber:mend', safe((q) => {
+    const s = st();
+    let best = null;
+    for (const id of Object.keys(s.ware || {})) {
+      const x = s.ware[id];
+      if (!x || x.tier !== 'full' || x.bricked || x.broke || !(x.wear > 0.1)) continue;
+      if (!best || x.wear > s.ware[best].wear) best = id;
+    }
+    if (!best) return;
+    q.id = best;
+    if (q.dry) return;
+    const x = s.ware[best];
+    if (q.fail) x.wear = Math.min(0.99, Math.round((x.wear + q.fail) * 100) / 100);
+    else x.wear = Math.round(x.wear * (1 - (q.cut || 0)) * 100) / 100;
+    q.done = true;
+    sync();
+  }));
   // 개조 패거리: 몇 개 넣었나(질의), 공짜 개조(질의, 싸구려·암시장), 적이 된 패거리가 뜯어 감
   LU.events.on('cyber:count', safe((q) => {
     q.n = fullCount();
