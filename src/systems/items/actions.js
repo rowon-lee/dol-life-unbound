@@ -241,6 +241,7 @@
     I.add(k, n, { q: q || 'cheap', at: GOODS[k].home ? 'home' : 'bag', cap: k === 'still' ? 70 : 100, d: k === 'still' ? 70 : undefined });
     s.made = (s.made || 0) + 1;
     I.sync(V);
+    LU.events.emit('item:crafted', { r });
     return { key: 'item.done.make.' + r };
   }
 
@@ -275,6 +276,7 @@
     s.brew = null;
     s.made = (s.made || 0) + 1;
     I.sync(V);
+    LU.events.emit('item:crafted', { r: 'distill' });
     return { key: 'item.done.distill', vars: { n } };
   }
 

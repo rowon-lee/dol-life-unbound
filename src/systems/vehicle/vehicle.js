@@ -306,7 +306,7 @@
     const v = st().v;
     if (!v) return 0;
     const top = v.lemon ? 85 : 95;
-    const p = v.value * Math.max(0, top - v.d) / 100 * RULE.repair * (quiet ? 1 + RULE.quietFix : 1);
+    const p = v.value * Math.max(0, top - v.d) / 100 * RULE.repair * (quiet ? 1 + RULE.quietFix : 1) * LU.mod.value('tech.repair', 1);
     return round100(LU.pay.price(p)) + (v.bill || 0);
   }
   /** 정식 정비소(매매상) 수리. 뺑소니 흔적이 있으면 정비공이 신고할 수 있다. quiet: 조직 정비소(비싸고 신고 없음) */
@@ -366,7 +366,7 @@
     const C = RULE.crash;
     const tired = clamp(LU.game.get('tiredness', V) / 1000, 0, 2);
     const night = hour != null && (hour >= 21 || hour < 5) ? C.night : 1;
-    return clamp(C.base * MODELS[v.k].crash * (1 + tired) * (drunk(V) ? C.drunk : 1) * weatherMul(V) * night * (1.4 - 0.6 * s.lic.skill) * (v.d < 40 ? C.worn : 1), 0, 0.6);
+    return clamp(C.base * MODELS[v.k].crash * (1 + tired) * (drunk(V) ? C.drunk : 1) * weatherMul(V) * night * (1.4 - 0.6 * s.lic.skill) * (v.d < 40 ? C.worn : 1) * LU.mod.value('vehicle.crash', 1), 0, 0.6);
   }
   function chaseChance(V) {
     const s = st();

@@ -6,7 +6,7 @@
  * 정의 데이터(LU.data)는 코드에 있으므로 저장하지 않는다. */
 (function (LU) {
   'use strict';
-  const SCHEMA = 45;
+  const SCHEMA = 46;
 
   // 스키마가 바뀔 때마다 여기에 { to, up(lu) } 를 추가한다. 오래된 세이브도 살아남아야 한다.
   const migrations = [
@@ -106,6 +106,8 @@
     { to: 44, up() {} },
     // 45: 거리 평판·해결사(sys.street). 없으면 init()이 채운다.
     { to: 45, up() {} },
+    // 46: 역할과 특기(sys.role). 없으면 init()이 채운다.
+    { to: 46, up() {} },
   ];
 
   function vars() {

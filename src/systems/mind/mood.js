@@ -159,6 +159,8 @@
     'street:failed': { add: -5, days: 3 },
     'street:betrayed': { add: -15, days: 10 },
     'street:ratted': { add: -20, days: 14 },
+    'role:ranked': { add: 5, days: 3 },
+    'role:changed': { add: 3, days: 3 },
     'gamble:won': { add: 8, days: 1 },
     'gamble:lost': { add: -5, days: 1 },
     'gamble:binge': { add: -18, days: 5 },
