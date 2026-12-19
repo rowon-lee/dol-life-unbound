@@ -606,6 +606,19 @@
       /* 상태가 아직 없음 */
     }
   });
+  // 기억 지우기: 외상 기억을 지우면 외상 후 스트레스의 남은 날이 지운 양만큼 준다(넉 달 기준)
+  LU.events.on('wipe:done', (e) => {
+    try {
+      if (!e || e.kind !== 'trauma') return;
+      const x = illOf('ptsd');
+      if (!x) return;
+      x.left = Math.max(0, x.left - (e.cut || 0) * 120 * DAY);
+      if (x.left <= 0) cure('ptsd');
+      sync();
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('psych:admitted', (e) => {
     try {
       const s = st();

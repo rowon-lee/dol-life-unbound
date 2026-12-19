@@ -461,6 +461,14 @@
     c.severity = Math.max(0, (c.severity || 0) - RULE.therapyCut);
     if (c.severity < 0.03) LU.conditions.remove('dutyStress');
   });
+  // 기억 지우기: 외상 기억을 지운 만큼 출동 악몽이 준다
+  LU.events.on('wipe:done', (e) => {
+    if (!e || e.kind !== 'trauma') return;
+    const c = LU.conditions.get('dutyStress');
+    if (!c) return;
+    c.severity = Math.max(0, (c.severity || 0) * (1 - (e.cut || 0)));
+    if (c.severity < 0.03) LU.conditions.remove('dutyStress');
+  });
 
   LU.specops = { UNITS, RULE, TIERS, st, jobRank, eligible, applyBlock, select, selectOdds, drill, drillBlock, operate, opOdds, leave, sync, unitName, tierName, rand: null, _sys: sys };
 })(globalThis.LU);
