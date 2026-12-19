@@ -142,7 +142,7 @@ test('생활 창 칸: 나이, 몸, 싸움판, 병, 응급 구조, 정신 치료,
   const ctx = loadMod();
   const { LU } = ctx;
   const V = game(ctx, at(MON, 10), { money: 1234 });
-  same(LU.panel.ids(), ['life', 'body', 'ring', 'med', 'rescue', 'air', 'psych', 'drink', 'undying', 'market', 'lab', 'cyber', 'net', 'chip', 'drugs', 'arms', 'sense', 'mind', 'mask', 'social', 'socialPast', 'law', 'police', 'identity', 'identityCase', 'crew', 'street', 'gangs', 'corp', 'contract', 'media', 'nomad', 'sculpt', 'heist', 'vehicle', 'business', 'hustle', 'money', 'gamble', 'debt', 'housing', 'estate', 'items', 'career', 'origin', 'role', 'specops', 'school', 'education', 'city', 'power', 'news']);
+  same(LU.panel.ids(), ['life', 'body', 'ring', 'med', 'rescue', 'air', 'psych', 'drink', 'undying', 'market', 'lab', 'cyber', 'net', 'chip', 'drugs', 'arms', 'sense', 'mind', 'mask', 'social', 'socialPast', 'law', 'police', 'identity', 'identityCase', 'crew', 'street', 'gangs', 'corp', 'contract', 'media', 'nomad', 'sculpt', 'heist', 'vehicle', 'business', 'ripper', 'hustle', 'money', 'gamble', 'debt', 'housing', 'estate', 'items', 'career', 'origin', 'role', 'specops', 'school', 'education', 'city', 'power', 'news']);
   const h = LU.panel.html(V);
   assert.ok(h.indexOf('£12.34') > 0);
   assert.ok(h.indexOf(LU.t('job.none')) > 0);

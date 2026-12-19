@@ -223,3 +223,11 @@
 <br><br>
 <<lu_t `LU.nomad.here() ? "nomad.placeDesc" : "nomad.placeEmpty"`>>
 <br><br>
+
+:: LU Ripper [lu exitCheckBypass]
+/* 내 시술소: 메르 거리 부두 뒷골목 빈 방을 꾸린 수술실(20~4시). 환자·수술·문 닫기 링크는 actions가 붙인다. */
+<<set $outside to 0>><<effects>>
+<span class="lu-place"><<lu_t "ripper.place">></span>
+<br><br>
+<<lu_t "ripper.placeDesc">>
+<br><br>

@@ -64,6 +64,7 @@
       net: 2, // 넷 침입에서 방벽 한 겹 뚫을 때마다 해커
       nomad: { fix: ['tech', 3], smuggle: ['nomad', 4], convoy: ['solo', 4], road: ['nomad', 15] },
       aid: 2, saved: 8, alone: 3, promoted: 8, snitched: 3, held: 2, deliver: 2, escaped: 4,
+      ripper: { stitch: 1, chip: 2, repair: 3, install: 4, wound: 4 }, // 내 시술소 수술(성공) → 의료기술자, 개조를 만지면 기술자 1
     },
   };
 
@@ -197,6 +198,15 @@
   LU.events.on('cyber:installed', safe((e) => {
     if (e.id === 'port') gain('hacker', X.port);
   }));
+  LU.events.on('ripper:op', safe((e) => {
+    if (!e.ok) return;
+    gain('medic', X.ripper[e.kind] || 1);
+    if (e.kind === 'install' || e.kind === 'repair') gain('tech', 1);
+  }));
+  // 등급을 묻는 질의(내 시술소 솜씨)
+  LU.events.on('role:rank', (q) => {
+    if (q && q.id) q.rank = rankOf(q.id);
+  });
   LU.events.on('item:crafted', safe(() => gain('tech', X.crafted)));
   LU.events.on('item:patched', safe(() => gain('tech', X.patched)));
   LU.events.on('vehicle:chopped', safe(() => gain('tech', X.chopped)));
