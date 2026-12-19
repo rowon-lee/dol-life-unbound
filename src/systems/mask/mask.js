@@ -83,7 +83,7 @@
     standingBase: 15, // 평판은 이 값을 향해 천천히 돌아간다
     standingTau: 60,
     gain: { work: 1, hoesik: 6, party: 10, promoted: 6 },
-    loss: { fired: 15, convicted: 30, evicted: 10, exposed: 30, missedHoesik: 6, missedParty: 8, fake: 12 },
+    loss: { fired: 15, convicted: 30, evicted: 10, exposed: 30, missedHoesik: 6, missedParty: 8, fake: 12, scandal: 15 },
     workAt: 55, // 이 가면 이상으로 근무하면 평판 +
     hoesikChance: 0.18, // 근무 뒤 회식 초대(직급이 높을수록 + 0.3 × 직위)
     hoesikFee: 2500,
@@ -484,6 +484,8 @@
   LU.events.on('housing:evicted', safe(() => standing(-RULE.loss.evicted)));
   // 들고 다닌 브랜드 가방이 짝퉁인 게 들켰다(아이템 시스템)
   LU.events.on('item:fakeSpotted', safe(() => standing(-RULE.loss.fake)));
+  // 공연으로 이름이 난 뒤 숨긴 것이 기사로 나면 평판이 깎인다
+  LU.events.on('stage:scandal', safe(() => standing(-RULE.loss.scandal)));
 
   // 인사평가 면담: 그 자리에서 무너지면 직업이 강등·해고한다(e.collapse, e.hard)
   LU.events.on('job:review', safe((e) => {

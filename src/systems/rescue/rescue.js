@@ -47,7 +47,7 @@
     // 폭력·사고 종류마다 치명상 확률(그 일로 다친 뒤 한 번)
     lethal: {
       mug: 0.015, shark: 0.03, crew: 0.05, police: 0.03, bounty: 0.08, cleanup: 0.12, racket: 0.04, squad: 0.1, brawl: 0.02,
-      crash: 0.05, hustle: 0.02, crewjob: 0.03, still: 0.02, work: 0.004, gig: 0.02, fixer: 0.03, guard: 0.02, enemy: 0.03, blackice: 0.06, gang: 0.04, gangjob: 0.03, corp: 0.06, convoy: 0.04, raid: 0.04, ripper: 0.04,
+      crash: 0.05, hustle: 0.02, crewjob: 0.03, still: 0.02, work: 0.004, gig: 0.02, fixer: 0.03, guard: 0.02, enemy: 0.03, blackice: 0.06, gang: 0.04, gangjob: 0.03, corp: 0.06, convoy: 0.04, raid: 0.04, ripper: 0.04, stalker: 0.03,
     },
     serious: 0.3, // 이미 있는 골절·뇌진탕 하나마다 치명상·심장 멎을 확률 +30%
     // 범죄 중 다친 것: 구독 약관 위반
