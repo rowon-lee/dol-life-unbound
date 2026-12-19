@@ -46,6 +46,14 @@ test('조사 자리표시 앞에 같은 이름을 또 쓰지 않는다 ({job}{jo
   assert.equal(LU.t('job.needQual', { req: '회계 기초 자격증' }), '회계 기초 자격증이 필요하다');
 });
 
+test('조사 짝은 받침 있는 쪽이 앞이다({x|과/와}, 한 글자짜리나 거꾸로 쓴 짝 금지)', () => {
+  const { langs } = buildStrings();
+  const OK = new Set(['을/를', '이/가', '은/는', '과/와', '으로/로', '이에요/예요', '이라/라', '이랑/랑', '아/야', '이다/다', '이었다/였다', '이라는/라는', '이나/나', '이든/든', '이며/며', '이고/고', '이야/야', '이지만/지만', '이면/면', '이라고/라고']);
+  const bad = [];
+  for (const [k, v] of Object.entries(langs.ko)) for (const m of v.matchAll(/\{\w+\|([^}]+)\}/g)) if (!OK.has(m[1])) bad.push(k + ' ' + m[1]);
+  assert.deepEqual(bad, []);
+});
+
 test('화면에 이름이 나오는 상태(보이는 상태, 기분을 움직이는 숨은 상태)는 모두 en/ko 이름이 있다', () => {
   const { LU } = loadMod();
   const miss = [];

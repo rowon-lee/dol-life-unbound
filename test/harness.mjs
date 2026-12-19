@@ -21,6 +21,15 @@ export function loadMod() {
   // 그러지 않으면 init이 Date.now() 씨앗으로 굴러 같은 씨앗에서도 결과가 가끔 달라진다.
   ctx.State.variables.lu = { schema: ctx.LU.state.SCHEMA, core: { rng: Number(process.env.LU_SEED || 20261122) >>> 0 }, sys: {}, conds: [] };
   ctx.LU.state.ensure();
+  // 출신 경로(원수의 손쓰기·은인의 돈·역할 경험 씨앗)는 다른 시험의 돈·주목·역할을 흔들어서 기본으로 끈다.
+  // 출신 시험은 liveOrigin(ctx)으로 켠다.
+  ctx.LU.origin.RULE.off = true;
+  return ctx;
+}
+
+/** 출신 경로를 켠다(loadMod는 기본으로 끈다) */
+export function liveOrigin(ctx) {
+  ctx.LU.origin.RULE.off = false;
   return ctx;
 }
 

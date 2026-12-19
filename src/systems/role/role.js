@@ -171,6 +171,8 @@
     gain('fixer', X.streetFixer);
   };
   LU.events.on('street:paid', safe(streetDone));
+  // 출신 경로가 굴린 어린 시절 경험(첫 정산 한 번)
+  LU.events.on('origin:rolled', safe((e) => gain(e.role, e.xp)));
   LU.events.on('street:betrayed', safe(() => gain('fixer', X.streetFixer)));
   LU.events.on('crew:worked', safe((e) => {
     if (!e.caught && X.crew[e.kind]) gain(X.crew[e.kind], X.crewXp);
