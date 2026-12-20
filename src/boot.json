@@ -172,6 +172,8 @@
     "systems/backup/actions.js",
     "systems/pet/pet.js",
     "systems/pet/actions.js",
+    "systems/purist/purist.js",
+    "systems/purist/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
