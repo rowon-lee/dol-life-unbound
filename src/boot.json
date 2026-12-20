@@ -164,6 +164,8 @@
     "systems/stock/actions.js",
     "systems/bond/bond.js",
     "systems/bond/actions.js",
+    "systems/unrest/unrest.js",
+    "systems/unrest/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
