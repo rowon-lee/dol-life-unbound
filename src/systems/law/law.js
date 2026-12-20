@@ -925,6 +925,13 @@
       console.error('[LU] 드론 벌금(법) 실패', err);
     }
   });
+  LU.events.on('insure:charge', (e) => {
+    try {
+      charge((e && e.why) || 'insure_fraud', e);
+    } catch (err) {
+      console.error('[LU] 보험 사기 기소(법) 실패', err);
+    }
+  });
   LU.events.on('drone:charge', (e) => {
     try {
       charge((e && e.why) || 'drone_armed', e);

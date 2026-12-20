@@ -158,6 +158,8 @@
     "systems/mega/actions.js",
     "systems/drone/drone.js",
     "systems/drone/actions.js",
+    "systems/insure/insure.js",
+    "systems/insure/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
