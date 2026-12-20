@@ -170,6 +170,8 @@
     "systems/bounty/actions.js",
     "systems/backup/backup.js",
     "systems/backup/actions.js",
+    "systems/pet/pet.js",
+    "systems/pet/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

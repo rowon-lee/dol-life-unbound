@@ -494,7 +494,7 @@
       evict(V, 'fire', ctx);
       return;
     }
-    if (Z.theft && roll(Z.theft, days)) {
+    if (Z.theft && roll(Z.theft * LU.mod.value('housing.theft', 1), days)) {
       const cash = LU.game.get('money', V);
       if (cash >= 500) {
         const take = Math.max(100, Math.round(cash * (0.2 + 0.3 * LU.rng.random())));
