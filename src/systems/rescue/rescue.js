@@ -426,6 +426,11 @@
       return hospital('late', a || { eta: 60, by: 'public' }, lines, why);
     }
     lines.push({ key: a ? 'rescue.line.tooLate' : 'rescue.line.noOne' });
+    // 마지막 기회: 떠 둔 뇌가 있으면 다른 시스템(인격 백업)이 새 몸으로 살려 낸다
+    const q = { why, lines: [], saved: false, exits: null };
+    LU.events.emit('rescue:lastChance', q);
+    lines.push(...q.lines);
+    if (q.saved) return { out: 'restored', lines, exits: q.exits || [{ label: 'rescue.exit.hospital', to: 'Hospital Foyer', minutes: 0 }] };
     const c = LU.clock.current && LU.clock.current();
     s.dead = { day: today(), lived: c ? c.gameDay : null, why, age: Math.round(LU.mod.value('life.age', 0)) || 18, lines: lines.slice() };
     LU.events.emit('rescue:died', { undying: false, why });

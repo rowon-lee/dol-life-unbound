@@ -230,6 +230,8 @@
     'nomad:raided': { add: -6, days: 7 },
     'nomad:lost': { add: -10, days: 14 },
     'sculpt:done': { add: -8, days: 10 },
+    'backup:restored': { add: -20, days: 30 },
+    'backup:lapsed': { add: -4, days: 3 },
     'sculpt:botched': { add: -20, days: 30 },
     'chip:caught': { add: -14, days: 7 },
     'chip:fog': { add: -10, days: 10 },

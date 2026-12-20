@@ -723,6 +723,14 @@
   });
   // 치명상(응급 구조 시스템): 구조·이송·수술·집중 치료 청구서(구독이 낸 몫은 빼고), 약관 위반 청구.
   // 실려 오면 검사를 다 하고 부상은 진료·깁스. 심장이 멎었다 돌아왔으면 critical, 아니면 wound로 입원을 알린다
+  LU.events.on('backup:billed', (e) => {
+    try {
+      if (e && e.amount > 0) bill(e.amount, 'backup');
+      LU.events.emit('med:hospitalized', { why: 'backup' });
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('rescue:billed', (e) => {
     try {
       if (e && e.amount > 0) bill(e.amount, e.why === 'clawback' ? 'clawback' : 'rescue');
