@@ -490,6 +490,17 @@
     }
   });
   // 얼굴을 고쳤다(얼굴 고치기 시스템): 아는 사람 모두 낯설어한다. 가까울수록 더
+  LU.events.on('backup:restored', () => {
+    try {
+      const s = st();
+      for (const p of s.people) {
+        if (!alive(p)) continue;
+        shift(p, p.rel === 'partner' || p.rel === 'spouse' ? -12 : -6);
+      }
+    } catch (err) {
+      /* 상태가 아직 없음 */
+    }
+  });
   LU.events.on('sculpt:done', () => {
     try {
       const s = st();

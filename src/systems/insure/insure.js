@@ -41,7 +41,7 @@
     age: { from: 30, per: 0.02 },
     group: 0.75,
     dataHealth: 1.3,
-    excluded: ['trial', 'clawback', 'insureBack'],
+    excluded: ['trial', 'clawback', 'insureBack', 'backup'],
     investigate: 0.6,
     appeal: { within: 30, days: 14, odds: 0.4 },
     ban: 365,

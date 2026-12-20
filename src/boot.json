@@ -168,6 +168,8 @@
     "systems/unrest/actions.js",
     "systems/bounty/bounty.js",
     "systems/bounty/actions.js",
+    "systems/backup/backup.js",
+    "systems/backup/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
