@@ -48,7 +48,7 @@
   const st = () => LU.state.sys('drone');
   const has = (id) => LU.conditions.has(id);
   const vars = (V) => V || (typeof State !== 'undefined' ? State.variables : null);
-  const paused = () => has('inLab') || has('onRoad');
+  const paused = () => has('inLab') || has('onRoad') || has('atSea');
   const inHours = (h, [a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b);
   const round100 = (x) => Math.round(x / 100) * 100;
 

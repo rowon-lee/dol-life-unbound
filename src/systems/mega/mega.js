@@ -69,7 +69,7 @@
     return q.type === 'mega';
   }
   const kin = () => has('megaKin');
-  const paused = () => has('inLab') || has('onRoad');
+  const paused = () => has('inLab') || has('onRoad') || has('atSea');
 
   function sync() {
     const s = st();

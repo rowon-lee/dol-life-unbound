@@ -162,6 +162,8 @@
     "systems/insure/actions.js",
     "systems/stock/stock.js",
     "systems/stock/actions.js",
+    "systems/bond/bond.js",
+    "systems/bond/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",

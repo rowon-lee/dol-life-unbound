@@ -166,7 +166,7 @@
     const s = st();
     if (!s) return;
     lungSync();
-    const out = isOutside(V) && !has('inLab') && !has('onRoad');
+    const out = isOutside(V) && !has('inLab') && !has('onRoad') && !has('atSea');
     const here = out ? local(V) : 0;
     const m = maskOf(here);
     const on = out && m.wear === 'gas';
@@ -178,7 +178,7 @@
 
   function onTick(minutes, c) {
     const s = c.state;
-    if (!s || has('inLab') || has('onRoad')) return;
+    if (!s || has('inLab') || has('onRoad') || has('atSea')) return;
     const V = c.vars;
     // 물이 늦게 탈이 난다
     if (s.sickAt != null && now() >= s.sickAt) {

@@ -106,7 +106,7 @@
   /* ---------- 시간이 흐름 ---------- */
   function onTick(minutes, c) {
     const s = c.state;
-    if (!s || has('inLab') || has('onRoad')) return;
+    if (!s || has('inLab') || has('onRoad') || has('atSea')) return;
     const V = c.vars;
     sync(V);
     if (!isOutside(V) || minutes <= 0) return;
