@@ -257,6 +257,11 @@
     for (const c of CORPS) s.heat[c] = Math.round(s.heat[c] * m * 10) / 10;
     sync();
   }));
+  // 기업 힘(주식이 읽는다)
+  LU.events.on('corp:power', (q) => {
+    const s = st();
+    if (q && s && s.pw) q.pw = Object.assign({}, s.pw);
+  });
   LU.events.on('corp:info', (q) => {
     const s = st();
     if (q && s && !RULE.off) q.contract = s.contract;

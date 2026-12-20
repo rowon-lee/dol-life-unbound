@@ -925,6 +925,20 @@
       console.error('[LU] 드론 벌금(법) 실패', err);
     }
   });
+  LU.events.on('stock:charge', (e) => {
+    try {
+      charge((e && e.why) || 'stock_insider', e);
+    } catch (err) {
+      console.error('[LU] 내부자 거래 기소(법) 실패', err);
+    }
+  });
+  LU.events.on('stock:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'stock_disgorge');
+    } catch (err) {
+      console.error('[LU] 부당이득 환수(법) 실패', err);
+    }
+  });
   LU.events.on('insure:charge', (e) => {
     try {
       charge((e && e.why) || 'insure_fraud', e);

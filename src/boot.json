@@ -160,6 +160,8 @@
     "systems/drone/actions.js",
     "systems/insure/insure.js",
     "systems/insure/actions.js",
+    "systems/stock/stock.js",
+    "systems/stock/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
