@@ -925,6 +925,13 @@
       console.error('[LU] 드론 벌금(법) 실패', err);
     }
   });
+  LU.events.on('unrest:fine', (e) => {
+    try {
+      if (e && e.amount > 0) issueFine(e.amount, e.why || 'unrest_curfew');
+    } catch (err) {
+      console.error('[LU] 시위·통행금지 벌금(법) 실패', err);
+    }
+  });
   LU.events.on('stock:charge', (e) => {
     try {
       charge((e && e.why) || 'stock_insider', e);
