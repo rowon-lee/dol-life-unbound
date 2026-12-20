@@ -164,6 +164,8 @@
     'data:breach': { add: -6, days: 3 },
     'mega:death': { add: -8, days: 4 },
     'drone:lost': { add: -6, days: 3 },
+    'insure:voided': { add: -12, days: 5 },
+    'insure:settled': { add: 4, days: 2 },
     'drink:blackout': { add: -14, days: 3 },
     'drink:detox': { add: -8, days: 5 },
     'drink:meeting': { add: 4, days: 2 },

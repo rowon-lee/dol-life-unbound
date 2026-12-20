@@ -242,9 +242,33 @@
     s.bills.push(b);
     s.log.billed.push({ amount, why });
     sync();
-    LU.events.emit('med:billed', { amount, why });
+    LU.events.emit('med:billed', { n: b.n, amount, why });
     return b;
   }
+
+  // 의료 보험이 청구서 몫을 냈다: 그 청구서를 깎고 남는 돈은 e.left로 돌려준다(이미 낸 청구서면 전부)
+  LU.events.on('insure:paid', (e) => {
+    try {
+      if (!e || !(e.amount > 0) || !st()) return;
+      const b = st().bills.find((x) => x.n === e.n);
+      if (!b) return;
+      const cut = Math.min(b.amount, e.amount);
+      b.amount -= cut;
+      e.left = e.amount - cut;
+      if (b.amount <= 0) st().bills.splice(st().bills.indexOf(b), 1);
+      sync();
+    } catch (err) {
+      console.error('[LU] 보험금(의료) 실패', err);
+    }
+  });
+  // 고지 의무 위반·보험 사기로 계약이 무효: 받은 보험금을 병원이 다시 청구한다
+  LU.events.on('insure:clawback', (e) => {
+    try {
+      if (e && e.amount > 0) bill(e.amount, 'insureBack');
+    } catch (err) {
+      console.error('[LU] 보험금 반환 청구(의료) 실패', err);
+    }
+  });
 
   // 넷 침입으로 병원 청구 서버를 건드렸다: 추심 안 간 가장 큰 청구서가 절반
   LU.events.on('net:wiped', (e) => {

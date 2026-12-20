@@ -382,6 +382,10 @@
   LU.events.on('data:sold', safe((e) => {
     if (e && e.kind === 'health' && st().undying) st().records += 1;
   }));
+  // 의료 보험 가입 검진: 피 검사가 기록으로 남는다
+  LU.events.on('insure:screened', safe(() => {
+    if (st().undying) st().records += 1;
+  }));
   // 임상시험: 검사에 쓴 피와 조직이 기록으로 남는다
   LU.events.on('trial:sampled', safe(() => {
     if (st().undying) st().records += 1;
