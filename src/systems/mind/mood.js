@@ -170,6 +170,8 @@
     'bond:missed': { add: -6, days: 3 },
     'bond:lost': { add: -12, days: 5 },
     'bond:free': { add: 10, days: 5 },
+    'bounty:caught': { add: 5, days: 3 },
+    'bounty:beaten': { add: -6, days: 3 },
     'unrest:marched': { add: 3, days: 2 },
     'unrest:gassed': { add: -8, days: 3 },
     'unrest:looted': { add: -3, days: 2 },

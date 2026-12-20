@@ -166,6 +166,8 @@
     "systems/bond/actions.js",
     "systems/unrest/unrest.js",
     "systems/unrest/actions.js",
+    "systems/bounty/bounty.js",
+    "systems/bounty/actions.js",
     "core/theme.js",
     "core/mobile.js",
     "core/ui.js",
