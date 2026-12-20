@@ -242,7 +242,7 @@
     return out;
   }
 
-  /** 떼어 낸다. why: repo | ripped | court | ransom | bankrupt. 잘린 자리가 남는다(팔·다리·눈) */
+  /** 떼어 낸다. why: repo | ripped | court | ransom | bankrupt | strip(개조 거부 공동체). 잘린 자리가 남는다(팔·다리·눈) */
   function remove(id, why) {
     const s = st();
     const x = s.ware[id];
@@ -713,6 +713,16 @@
   // 개조 패거리: 몇 개 넣었나(질의), 공짜 개조(질의, 싸구려·암시장), 적이 된 패거리가 뜯어 감
   LU.events.on('cyber:count', safe((q) => {
     q.n = fullCount();
+    q.ids = Object.keys(st().ware).filter((k) => st().ware[k].tier === 'full');
+  }));
+  // 개조 거부 공동체: 모임이 인간성을 조금 되돌리고(최대치까지), 공동체 의사가 개조를 떼어 낸다(질의)
+  LU.events.on('purist:meeting', safe((e) => {
+    gain(e.hum || 0);
+    sync();
+  }));
+  LU.events.on('cyber:strip', safe((q) => {
+    if (!q.id || !st().ware[q.id] || st().ware[q.id].tier !== 'full') return;
+    q.done = remove(q.id, 'strip');
   }));
   LU.events.on('cyber:gift', safe((q) => {
     const V = vars(q.V);
